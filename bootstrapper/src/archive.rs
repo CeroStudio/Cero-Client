@@ -8,7 +8,15 @@ pub fn extract_zip(zip_path: &Path, dest: &Path, log: &Log) -> Result<(), String
 
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).map_err(|e| format!("zip entry: {e}"))?;
-        let outpath = dest.join(entry.name());
+        let name = entry
+            .name()
+            .map_err(|e| format!("zip entry name: {e}"))?
+            .into_owned();
+        // Reject entries that would be written outside of `dest` (zip slip).
+        let rel = entry
+            .enclosed_name()
+            .ok_or_else(|| format!("chemin dangereux dans le zip : {name}"))?;
+        let outpath = dest.join(rel);
         if entry.is_dir() {
             fs::create_dir_all(&outpath).map_err(|e| format!("mkdir {outpath:?}: {e}"))?;
             continue;
@@ -20,7 +28,7 @@ pub fn extract_zip(zip_path: &Path, dest: &Path, log: &Log) -> Result<(), String
             fs::File::create(&outpath).map_err(|e| format!("create {outpath:?}: {e}"))?;
         std::io::copy(&mut entry, &mut outfile)
             .map_err(|e| format!("extract {outpath:?}: {e}"))?;
-        log.note(&format!("→ {}", entry.name()));
+        log.note(&format!("→ {name}"));
     }
     Ok(())
 }
