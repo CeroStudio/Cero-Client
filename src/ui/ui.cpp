@@ -45,6 +45,9 @@ extern "C" {
 
 #if defined(__linux__) || defined(__BSD__)
   #include <gtk/gtk.h>
+  #ifdef GDK_WINDOWING_WAYLAND
+    #include <gdk/gdkwayland.h>
+  #endif
   #include <gio/gio.h>
   #include <webkit2/webkit2.h>
 #endif
@@ -70,6 +73,19 @@ void ui_apply_system_theme() {
     bool dark = system_prefers_dark();
     g_object_set(gtk_settings_get_default(),
                  "gtk-application-prefer-dark-theme", dark, NULL);
+}
+
+// GTK3 asks the compositor for server-side decorations even when the window is
+// undecorated, so KWin & co. draw a title bar. Claim client-side decorations
+// instead. The surface is recreated on every show, hence the "map" handler.
+static void on_window_map(GtkWidget* widget, gpointer) {
+#ifdef GDK_WINDOWING_WAYLAND
+    GdkWindow* gdkwin = gtk_widget_get_window(widget);
+    if (gdkwin && GDK_IS_WAYLAND_WINDOW(gdkwin))
+        gdk_wayland_window_announce_csd(gdkwin);
+#else
+    (void)widget;
+#endif
 }
 
 static void on_size_allocate(GtkWidget* widget, GdkRectangle* alloc, gpointer) {
@@ -462,6 +478,16 @@ void* ui_create(const char* title) {
 #endif
     webview_t w = webview_create(0, nullptr);
     webview_set_title(w, title);
+
+#if defined(__linux__) || defined(__BSD__)
+    // Must happen before webview_set_size(), which shows the window.
+    GtkWidget* win = GTK_WIDGET(webview_get_window(w));
+    if (win) {
+        gtk_window_set_decorated(GTK_WINDOW(win), FALSE);
+        g_signal_connect(win, "map", G_CALLBACK(on_window_map), NULL);
+    }
+#endif
+
     webview_set_size(w, 1100, 600, WEBVIEW_HINT_NONE);
 
 #if defined(__linux__) || defined(__BSD__)
