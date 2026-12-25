@@ -157,8 +157,7 @@ pacman -S --needed \
     mingw-w64-x86_64-libpsl \
     mingw-w64-x86_64-brotli \
     mingw-w64-x86_64-zstd \
-    mingw-w64-x86_64-openssl \
-    mingw-w64-x86_64-gtk4
+    mingw-w64-x86_64-openssl
 ```
 
 Install **Python** (natively, "Add python.exe to PATH"), **JDK 17

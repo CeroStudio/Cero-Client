@@ -254,7 +254,11 @@ def bundle_windows_dlls(webview2_lib, curl_linked_statically):
         fail_(f"WebView2Loader.dll introuvable dans {webview2_lib}")
 
     if not curl_linked_statically:
+        # DLLs must come from the toolchain that linked the binary: in CI, MSYS2
+        # is not installed in C:/msys64.
+        gcc_path = shutil.which("gcc")
         mingw_bin_candidates = [
+            *([os.path.dirname(gcc_path)] if gcc_path else []),
             "C:/msys64/mingw64/bin",
             "/mingw64/bin",
         ]
@@ -266,6 +270,7 @@ def bundle_windows_dlls(webview2_lib, curl_linked_statically):
         else:
             runtime_dlls = [
                 "libcurl-4.dll", "libssl-3-x64.dll", "libcrypto-3-x64.dll",
+                "libssl-4-x64.dll", "libcrypto-4-x64.dll",
                 "libssh2-1.dll", "libnghttp2-14.dll", "libnghttp3-9.dll",
                 "libngtcp2-16.dll", "libngtcp2_crypto_libressl-0.dll",
                 "zlib1.dll", "libzstd-1.dll", "libbrotlidec.dll", "libbrotlicommon.dll",

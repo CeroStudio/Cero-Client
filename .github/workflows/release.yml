@@ -30,7 +30,9 @@ permissions:
 jobs:
 
   build-linux:
-    runs-on: ubuntu-latest
+    # Pinned: a newer image would raise the glibc required by the released
+    # binaries, and its GCC (>= 14) rejects the installer's GTK pointer types.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -173,6 +175,7 @@ jobs:
           install: >-
             git
             make
+            mingw-w64-x86_64-make
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-pkg-config
             mingw-w64-x86_64-curl
@@ -182,7 +185,6 @@ jobs:
             mingw-w64-x86_64-brotli
             mingw-w64-x86_64-zstd
             mingw-w64-x86_64-openssl
-            mingw-w64-x86_64-gtk4
             zip
 
       - uses: actions/setup-python@v5
