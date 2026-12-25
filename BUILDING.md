@@ -233,7 +233,7 @@ client side**.
   fallback when no arm64 build exists for that Java major).
 - **`-XstartOnFirstThread`** is added for Minecraft 1.13+ (LWJGL 3 / GLFW).
 - Browser opening uses `open` instead of `xdg-open`.
-- The `macOS check` workflow builds on `macos-14`, starts the launcher for
+- The `macOS check` workflow builds on `macos-15`, starts the launcher for
   20 seconds and uploads the log and a screenshot (`macos-smoke-test`
   artifact). Run it from the Actions tab when no Mac is at hand.
 
