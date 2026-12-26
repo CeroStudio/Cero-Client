@@ -137,7 +137,7 @@ obj/%.o: src/%.cpp
 CXX      = c++
 CFLAGS   = -O2 -MMD -MP -Iinclude {tray_define} {tray_cflags} $(shell {pkg_config_path_export}pkg-config --cflags libcurl)
 CXXFLAGS = -O2 -std=c++17 -MMD -MP -Iinclude $(shell {pkg_config_path_export}pkg-config --cflags gtk+-3.0 libcurl)
-LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gtk+-3.0 libcurl) {tray_ldflags} {dl_flag}
+LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gtk+-3.0 libcurl) {tray_ldflags} -pthread {dl_flag}
 
 TARGET   = CeroClient
 OBJS     = {objs_str}
