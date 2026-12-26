@@ -8,7 +8,7 @@ import java.util.List;
 public final class FpsModule extends TextHudModule {
 
     public FpsModule() {
-        super("fps", "FPS", true, Corner.TOP_LEFT, 4, 4);
+        super("fps", true, Corner.TOP_LEFT, 4, 4);
     }
 
     @Override

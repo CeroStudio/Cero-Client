@@ -14,6 +14,11 @@ java {
     targetCompatibility = JavaVersion.VERSION_1_8
 }
 
+// Also refuses the methods that Java 8 does not have. Java 8 itself has no such option, and does not need it.
+if (JavaVersion.current().isJava9Compatible) {
+    tasks.withType<JavaCompile> { options.release.set(8) }
+}
+
 repositories { mavenCentral();
     maven("https://repo.spongepowered.org/maven/");
     maven("https://maven.fabricmc.net/")

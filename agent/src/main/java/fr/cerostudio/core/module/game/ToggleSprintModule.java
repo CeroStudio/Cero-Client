@@ -13,11 +13,11 @@ import fr.cerostudio.api.module.setting.BooleanSetting;
 /** One press on the sprint key keeps sprinting, a second one stops. */
 public final class ToggleSprintModule extends Module {
 
-    private final BooleanSetting always = setting(new BooleanSetting("always", "Toujours sprinter", false));
+    private final BooleanSetting always = setting(new BooleanSetting("always", false));
     private final SprintLatch latch = new SprintLatch();
 
     public ToggleSprintModule() {
-        super("toggle-sprint", "Sprint continu", ModuleCategory.GAME, false);
+        super("toggle-sprint", ModuleCategory.GAME, false);
         listen(ClientTickEvent.class, event -> {
             if (event.getPhase() == ClientTickEvent.Phase.START && CeroApi.isGameReady()) tick(CeroApi.game());
         });

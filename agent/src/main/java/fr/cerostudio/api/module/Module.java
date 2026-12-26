@@ -38,7 +38,6 @@ public abstract class Module {
     }
 
     private final String id;
-    private final String name;
     private final ModuleCategory category;
     private final List<Setting<?>> settings = new ArrayList<>();
     private final List<Listener<?>> listeners = new ArrayList<>();
@@ -50,22 +49,18 @@ public abstract class Module {
     private boolean blocked;
     private boolean active;
 
-    /** @param id lowercase letters, digits and hyphens: it is the name of the module in the profiles */
-    protected Module(String id, String name, ModuleCategory category, boolean enabledByDefault) {
+    /** @param id lowercase letters, digits and hyphens: it is the name of the module in the profiles.
+     *           The translations give the displayed names: module.&lt;id&gt; and setting.&lt;setting id&gt; */
+    protected Module(String id, ModuleCategory category, boolean enabledByDefault) {
         if (!id.matches("[a-z0-9-]+")) throw new IllegalArgumentException("identifiant de module invalide : " + id);
         this.id = id;
-        this.name = name;
         this.category = category;
-        this.enabled = setting(new BooleanSetting("enabled", "Activé", enabledByDefault));
-        this.toggleKey = setting(new KeySetting("key", "Raccourci", Key.UNKNOWN));
+        this.enabled = setting(new BooleanSetting("enabled", enabledByDefault));
+        this.toggleKey = setting(new KeySetting("key", Key.UNKNOWN));
     }
 
     public final String id() {
         return id;
-    }
-
-    public final String name() {
-        return name;
     }
 
     public final ModuleCategory category() {
@@ -102,6 +97,11 @@ public abstract class Module {
     /** True when the module really runs: enabled and not blocked. */
     public final boolean isActive() {
         return active;
+    }
+
+    /** Gives every setting its default value back. Keeps the module on or off. */
+    public final void resetSettings() {
+        for (Setting<?> setting : settings) if (setting != enabled) setting.reset();
     }
 
     protected final <S extends Setting<?>> S setting(S setting) {

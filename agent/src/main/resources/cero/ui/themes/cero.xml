@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Colors are written #RRGGBB or #RRGGBBAA. accent="launcher" follows the color chosen in the launcher.
+  radius: panels, card-radius: cards, control-radius: buttons and fields. scale: size of the whole interface.
+-->
+<theme name="Cero" background="#050505" veil="#00000099" panel="#0a0a0bf0" card="#ffffff0a" raised="#ffffff17"
+       line="#ffffff1c" text="#ffffff" muted="#a1a1aa" accent="launcher" danger="#f87171"
+       radius="20" card-radius="14" control-radius="10" scale="1"/>

@@ -14,6 +14,11 @@ final class LegacyGame extends BaseGame {
     private static final String[] SLOTS = {"HEAD", "CHEST", "LEGS", "FEET"};
 
     private final Field screen;
+    private final Method setScreen;
+    private final Method cursorX;
+    private final Method cursorY;
+    private final Field displayWidth;
+    private final Field displayHeight;
     private final Field hideGui;
     private final Field debugScreen;
     private final Method keyCode;
@@ -50,6 +55,12 @@ final class LegacyGame extends BaseGame {
         level = Reflect.field(game, "field_71441_e");
         player = Reflect.field(game, "field_71439_g");
         screen = Reflect.field(game, "field_71462_r");
+        setScreen = Reflect.method(game, new Class<?>[]{screen.getType()}, "func_147108_a");
+        Class<?> mouse = Reflect.type(loader, "org.lwjgl.input.Mouse");
+        cursorX = Reflect.method(mouse, "getX");
+        cursorY = Reflect.method(mouse, "getY");
+        displayWidth = Reflect.field(game, "field_71443_c");
+        displayHeight = Reflect.field(game, "field_71440_d");
         fps = Reflect.field(game, "field_71470_ab");
         options = Reflect.get(Reflect.field(game, "field_71474_y"), minecraft);
         hideGui = Reflect.field(options.getClass(), "field_74319_N");
@@ -121,6 +132,22 @@ final class LegacyGame extends BaseGame {
     @Override
     Object screen() {
         return Reflect.get(screen, minecraft);
+    }
+
+    @Override
+    void setScreen(Object value) {
+        Reflect.call(setScreen, minecraft, value);
+    }
+
+    @Override
+    int mouseX(int screenWidth) {
+        return Reflect.callInt(cursorX, null) * screenWidth / Math.max(1, (Integer) Reflect.get(displayWidth, minecraft));
+    }
+
+    /** LWJGL 2 counts from the bottom. */
+    @Override
+    int mouseY(int screenHeight) {
+        return screenHeight - 1 - Reflect.callInt(cursorY, null) * screenHeight / Math.max(1, (Integer) Reflect.get(displayHeight, minecraft));
     }
 
     @Override

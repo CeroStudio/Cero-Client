@@ -4,6 +4,7 @@ import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.api.game.EffectInfo;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -14,7 +15,7 @@ public final class EffectsModule extends TextHudModule {
     private static final int ENDLESS_TICKS = 32147;
 
     public EffectsModule() {
-        super("effects", "Effets", false, Corner.TOP_RIGHT, 4, 30);
+        super("effects", false, Corner.TOP_RIGHT, 4, 30);
     }
 
     @Override
@@ -25,6 +26,11 @@ public final class EffectsModule extends TextHudModule {
             lines.add(effect.getName() + level + " " + duration(effect.getDurationTicks()));
         }
         return lines;
+    }
+
+    @Override
+    List<String> sample() {
+        return Arrays.asList("Speed 2 1:30", "Strength 0:45");
     }
 
     static String duration(int ticks) {

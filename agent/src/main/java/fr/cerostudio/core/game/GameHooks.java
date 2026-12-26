@@ -13,6 +13,7 @@ import fr.cerostudio.api.event.client.RenderHudEvent;
 import fr.cerostudio.api.event.client.ScreenCloseEvent;
 import fr.cerostudio.api.event.client.ScreenOpenEvent;
 import fr.cerostudio.api.input.Key;
+import fr.cerostudio.core.module.game.TitleScreenModule;
 import fr.cerostudio.core.world.WorldTracker;
 
 import java.lang.reflect.Field;
@@ -31,7 +32,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, KEYBOARD, MOUSE, CHAT, SCREEN
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN
     }
 
     private interface Action {
@@ -45,6 +46,7 @@ public final class GameHooks {
     private static BaseDraw draw;
     private static LegacyInput legacyInput;
     private static Object lastScreen;
+    private static TitlePainter title;
     private static Field gammaField;
 
     private GameHooks() {}
@@ -82,7 +84,9 @@ public final class GameHooks {
         }
         CeroApi.events().post(new ClientTickEvent(ClientTickEvent.Phase.END));
         WorldTracker.onClientTick(minecraft);
-        if (game != null) guard(Hook.SCREEN, GameHooks::checkScreen);
+        if (game == null) return;
+        guard(Hook.MENU, () -> ScreenHost.tick(game));
+        guard(Hook.SCREEN, GameHooks::checkScreen);
     }
 
     private static void checkScreen() {
@@ -125,14 +129,52 @@ public final class GameHooks {
         if (game == null) return;
         guard(Hook.HUD, () -> {
             if (!game.inWorld() || game.isHudHidden()) return;
-            if (draw == null) draw = BaseDraw.create(game.minecraft, isLegacy());
-            draw.begin(context);
-            try {
-                CeroApi.events().post(new RenderHudEvent(draw));
-            } finally {
-                draw.end();
-            }
+            paint(context, draw -> CeroApi.events().post(new RenderHudEvent(draw)));
         });
+    }
+
+    // --- Screens ---
+
+    /** Called by the screen of {@link ScreenFactory}. */
+    public static void screen(Object context) {
+        guard(Hook.MENU, () -> paint(context, draw -> ScreenHost.render(game, draw)));
+        if (FAILED.contains(Hook.MENU)) game.setScreen(null);
+    }
+
+    public static void screenClosed() {
+        guard(Hook.MENU, ScreenHost::closed);
+    }
+
+    public static void typed(int codePoint) {
+        ScreenHost.typed(codePoint);
+    }
+
+    /** After the game has drawn its title screen. */
+    public static void title(Object context, Object screen) {
+        if (game == null) return;
+        guard(Hook.TITLE, () -> {
+            if (!CeroApi.modules().get(TitleScreenModule.ID).isActive()) return;
+            if (title == null) title = new TitlePainter(game);
+            paint(context, draw -> {
+                draw.pushFront();
+                title.render(draw, context, screen);
+                draw.pop();
+            });
+        });
+    }
+
+    private interface Painter {
+        void paint(BaseDraw draw) throws ReflectiveOperationException;
+    }
+
+    private static void paint(Object context, Painter painter) throws ReflectiveOperationException {
+        if (draw == null) draw = BaseDraw.create(game.minecraft, isLegacy());
+        draw.begin(context);
+        try {
+            painter.paint(draw);
+        } finally {
+            draw.end();
+        }
     }
 
     // --- Camera and light ---

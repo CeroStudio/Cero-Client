@@ -23,8 +23,10 @@ final class LegacyDraw extends BaseDraw {
     private final Field displayHeight;
     private final Method scaledWidth;
     private final Method scaledHeight;
+    private final Method scaleFactor;
     private int width;
     private int height;
+    private int factor;
 
     LegacyDraw(Object minecraft) throws ReflectiveOperationException {
         this.minecraft = minecraft;
@@ -53,6 +55,7 @@ final class LegacyDraw extends BaseDraw {
         displayWidth = Reflect.field(game, "field_71443_c");
         displayHeight = Reflect.field(game, "field_71440_d");
         scaledWidth = Reflect.method(scaled, "func_78326_a");
+        scaleFactor = Reflect.method(scaled, "func_78325_e");
         scaledHeight = Reflect.method(scaled, "func_78328_b");
     }
 
@@ -64,6 +67,7 @@ final class LegacyDraw extends BaseDraw {
                     : resolution.newInstance(minecraft, Reflect.get(displayWidth, minecraft), Reflect.get(displayHeight, minecraft));
             width = Reflect.callInt(scaledWidth, scaled);
             height = Reflect.callInt(scaledHeight, scaled);
+            factor = Reflect.callInt(scaleFactor, scaled);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -83,6 +87,21 @@ final class LegacyDraw extends BaseDraw {
     @Override
     public int screenHeight() {
         return height;
+    }
+
+    @Override
+    int pixelWidth() {
+        return (Integer) Reflect.get(displayWidth, minecraft);
+    }
+
+    @Override
+    int pixelHeight() {
+        return (Integer) Reflect.get(displayHeight, minecraft);
+    }
+
+    @Override
+    double guiScale() {
+        return factor;
     }
 
     @Override

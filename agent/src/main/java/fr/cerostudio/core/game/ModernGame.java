@@ -16,6 +16,14 @@ final class ModernGame extends BaseGame {
 
     private final Object screenOwner;
     private final Field screen;
+    private final Method setScreen;
+    private final Object mouse;
+    private final Field cursorX;
+    private final Field cursorY;
+    private final Object window;
+    private final Method windowWidth;
+    private final Method windowHeight;
+    private final Object textInput; // 26.1 and later
     private final Object hudOwner;
     private final Field hudHidden;
     private final Object debugOwner;
@@ -63,6 +71,15 @@ final class ModernGame extends BaseGame {
         Field ownScreen = Reflect.findField(game, "screen");
         screenOwner = ownScreen != null ? minecraft : gui;
         screen = ownScreen != null ? ownScreen : Reflect.field(gui.getClass(), "screen");
+        setScreen = Reflect.method(screenOwner.getClass(), new Class<?>[]{screen.getType()}, "setScreen");
+        mouse = Reflect.get(Reflect.field(game, "mouseHandler"), minecraft);
+        cursorX = Reflect.field(mouse.getClass(), "xpos");
+        cursorY = Reflect.field(mouse.getClass(), "ypos");
+        window = Reflect.get(Reflect.field(game, "window"), minecraft);
+        windowWidth = Reflect.method(window.getClass(), "getScreenWidth");
+        windowHeight = Reflect.method(window.getClass(), "getScreenHeight");
+        Method textInputManager = Reflect.findMethod(game, new Class<?>[0], "textInputManager");
+        textInput = textInputManager == null ? null : Reflect.call(textInputManager, minecraft);
         Field hideGui = Reflect.findField(options.getClass(), "hideGui");
         hudOwner = hideGui != null ? options : Reflect.get(Reflect.field(gui.getClass(), "hud"), gui);
         hudHidden = hideGui != null ? hideGui : Reflect.field(hudOwner.getClass(), "isHidden");
@@ -145,6 +162,34 @@ final class ModernGame extends BaseGame {
     @Override
     Object screen() {
         return Reflect.get(screen, screenOwner);
+    }
+
+    @Override
+    void setScreen(Object value) {
+        Reflect.call(setScreen, screenOwner, value);
+    }
+
+    @Override
+    int mouseX(int screenWidth) {
+        return (int) ((Double) Reflect.get(cursorX, mouse) * screenWidth / Math.max(1, Reflect.callInt(windowWidth, window)));
+    }
+
+    @Override
+    int mouseY(int screenHeight) {
+        return (int) ((Double) Reflect.get(cursorY, mouse) * screenHeight / Math.max(1, Reflect.callInt(windowHeight, window)));
+    }
+
+    @Override
+    void setTextInput(boolean enabled) {
+        if (textInput == null) return;
+        String name = enabled ? "startTextInput" : "stopTextInput";
+        Method method = Reflect.findMethod(textInput.getClass(), new Class<?>[]{Object.class}, name);
+        if (method != null) {
+            Reflect.call(method, textInput, this);
+            return;
+        }
+        method = Reflect.findMethod(textInput.getClass(), new Class<?>[0], name); // 26.1 and 26.2
+        if (method != null) Reflect.call(method, textInput);
     }
 
     @Override

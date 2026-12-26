@@ -1,0 +1,201 @@
+import fr.cerostudio.api.CeroApi;
+import fr.cerostudio.api.event.client.RenderHudEvent;
+import fr.cerostudio.api.module.Module;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Uses the in-game menu like a player: mouse, keyboard and text. */
+final class MenuCheck {
+
+    /** Input and pictures, given by the probe. */
+    interface Hands {
+        void move(int x, int y) throws Exception;
+        void press(boolean down) throws Exception;
+        void scroll(int notches) throws Exception;
+        void type(String text) throws Exception;
+        void key(int[] codes) throws Exception;
+        void screenshot(String name);
+        /** Center of a control of the interface, or null. */
+        int[] find(String id) throws Exception;
+        String screen();
+        /** Null before 26.1, where the characters always arrive. */
+        Boolean canWrite();
+    }
+
+    static final int[] ESCAPE = {1, 256, 41};
+    static final int[] BACKSPACE = {14, 259, 42};
+    static final int[] KEY_K = {37, 75, 14};
+    static final int[] MENU = {54, 344, 229};
+    private static final String OURS = "GeneratedScreen";
+
+    private final Hands hands;
+    final List<String> problems = new ArrayList<>();
+    private int screenWidth, step;
+
+    MenuCheck(Hands hands) {
+        this.hands = hands;
+        CeroApi.events().register(RenderHudEvent.class, e -> screenWidth = e.getDraw().screenWidth());
+    }
+
+    private void expect(boolean ok, String problem) {
+        if (!ok) problems.add("menu : " + problem);
+    }
+
+    private boolean isEnabled(String module) {
+        return CeroApi.modules().get(module).isEnabled();
+    }
+
+    /** The mouse goes to a control on one call, and clicks on the next one. */
+    private void point(String id) throws Exception {
+        int[] center = hands.find(id);
+        if (center == null) problems.add("menu : " + id + " introuvable, étape " + (step - 1));
+        else hands.move(center[0], center[1]);
+    }
+
+    private String fps(String setting) {
+        return ModuleCheck.setting("fps", setting).save();
+    }
+
+    /** One action per call, a few ticks apart. Returns true at the end. */
+    boolean next() throws Exception {
+        switch (step++) {
+            case 0: hands.key(MENU); break;
+            case 1:
+                expect(hands.screen().equals(OURS), "pas ouvert par Shift droit, écran " + hands.screen());
+                expect(!Boolean.TRUE.equals(hands.canWrite()), "saisie de texte active sans champ choisi");
+                point("search");
+                break;
+            case 2: hands.screenshot("menu"); break;
+            case 3: click(); break;
+            case 4:
+                expect(!Boolean.FALSE.equals(hands.canWrite()), "saisie de texte inactive dans la recherche");
+                hands.type("zoo");
+                break;
+            case 5:
+                expect(hands.find("module:fps") == null, "la recherche ne filtre pas");
+                point("module:zoom");
+                break;
+            case 6: click(); break;
+            case 7:
+                expect(!isEnabled("zoom") && isEnabled("fps"), "la carte n'éteint pas le module");
+                click();
+                break;
+            case 8:
+                expect(isEnabled("zoom"), "la carte ne rallume pas le module");
+                point("search");
+                break;
+            case 9: click(); break;
+            case 10: for (int i = 0; i < 3; i++) hands.key(BACKSPACE); break;
+            case 11: point("settings:fps"); break;
+            case 12: click(); break;
+            case 13: point("setting:key"); break;
+            case 14: click(); break;
+            case 15: hands.key(KEY_K); break;
+            case 16:
+                expect(fps("key").equals("k"), "raccourci " + fps("key"));
+                click();
+                break;
+            case 17: hands.key(ESCAPE); break; // removes it
+            case 18:
+                expect(fps("key").equals("none"), "Échap n'enlève pas le raccourci");
+                expect(isEnabled("fps"), "le raccourci agit pendant la saisie");
+                hands.scroll(-3);
+                break;
+            case 19: point("setting:text-color"); break;
+            case 20: click(); break;
+            case 21: hands.screenshot("color"); break;
+            case 22: point("palette:3"); break;
+            case 23: click(); break;
+            case 24:
+                expect(fps("text-color").equals("#FFF87171"), "couleur " + fps("text-color"));
+                ModuleCheck.setting("fps", "text-color").load("#FF5555");
+                hands.key(ESCAPE); // back to the settings
+                break;
+            case 25: point("page:themes"); break;
+            case 26: click(); break;
+            case 27: hands.screenshot("themes"); break;
+            case 28: point("theme:braise"); break;
+            case 29: click(); break;
+            case 30: point("page:all"); break;
+            case 31: click(); break;
+            case 32: hands.screenshot("braise"); break;
+            case 33: point("page:themes"); break;
+            case 34: click(); break;
+            case 35: point("theme:cero"); break;
+            case 36: click(); break;
+            case 37: point("page:all"); break;
+            case 38: click(); break;
+            case 39: point("new-profile"); break;
+            case 40: click(); break;
+            case 41: hands.type("pv p"); break; // the space is not allowed
+            case 42: point("create-profile"); break;
+            case 43: click(); break;
+            case 44:
+                expect(CeroApi.modules().profile().equals("pvp"), "profil non créé, " + CeroApi.modules().profile());
+                expect(fps("scale").equals("1.5"), "le profil créé ne reprend pas les réglages");
+                point("profile:" + ModuleCheck.PROFILE);
+                break;
+            case 45: click(); break;
+            case 46:
+                expect(CeroApi.modules().profile().equals(ModuleCheck.PROFILE), "profil " + CeroApi.modules().profile());
+                point("profile:pvp");
+                break;
+            case 47: point("delete:pvp"); break;
+            case 48: click(); break;
+            case 49:
+                expect(CeroApi.modules().profiles().contains("pvp"), "profil supprimé sans confirmation");
+                click();
+                break;
+            case 50:
+                expect(!CeroApi.modules().profiles().contains("pvp"), "profil non supprimé");
+                point("edit-hud");
+                break;
+            case 51: click(); break;
+            case 52: point("hud:fps"); break;
+            case 53: hands.press(true); break;
+            case 54: hands.press(false); break;
+            case 55: hands.screenshot("editor"); break;
+            case 56: point("hud-remove"); break;
+            case 57: click(); break;
+            case 58:
+                expect(!isEnabled("fps"), "l'éditeur ne retire pas le module");
+                point("hud-add");
+                break;
+            case 59: click(); break;
+            case 60: point("add:fps"); break;
+            case 61: click(); break;
+            case 62:
+                expect(isEnabled("fps"), "l'éditeur ne remet pas le module");
+                hands.key(ESCAPE); // closes its settings
+                break;
+            case 63: point("hud:fps"); break;
+            case 64: hands.press(true); break;
+            case 65: hands.move(screenWidth / 2, 40); break;
+            case 66: hands.screenshot("move"); break;
+            case 67: hands.press(false); break;
+            case 68:
+                expect(fps("corner").equals("top_center"), "fps en " + fps("corner"));
+                expect(!fps("y").equals("4"), "l'éditeur ne déplace pas le module");
+                hands.key(ESCAPE); // closes its settings
+                break;
+            case 69: hands.key(ESCAPE); break; // back to the menu
+            case 70:
+                expect(hands.screen().equals(OURS), "l'éditeur ne revient pas au menu");
+                hands.key(ESCAPE);
+                break;
+            case 71:
+                break;
+            default:
+                expect(hands.screen().equals("none"), "Échap laisse l'écran " + hands.screen());
+                for (Module module : CeroApi.modules().all()) expect(module.isEnabled(), module.id() + " éteint à la fin");
+                return true;
+        }
+        return false;
+    }
+
+    private void click() throws Exception {
+        hands.press(true);
+        hands.press(false);
+    }
+}

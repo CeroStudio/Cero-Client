@@ -4,10 +4,11 @@
     python3 tests/launch/run.py                  every version of the Play menu
     python3 tests/launch/run.py 1.8.9 1.21.11    some versions
     python3 tests/launch/run.py --menu 1.8.9     only reach the title screen
+    python3 tests/launch/run.py --quick 1.8.9    only the title screen and the in-game menu, alone
 
 Default scenario: one client creates a world and opens it, a second one joins it, leaves,
 joins again and is disconnected when the world closes. The first one also checks the game API (HUD,
-keys, chat, player) and the modules, and leaves screenshots in tests/out/versions/logs/<version>*.png.
+keys, chat, player), the modules and the menu, and leaves screenshots in tests/out/versions/logs/<version>*.png.
 Two games run at the same time. The pilot versions are then started again to check the kept settings.
 
 Needs a finished build (python3 build.py), kwin_wayland, Xwayland and spectacle. The games run in a virtual
@@ -39,6 +40,7 @@ PILOTS = ("1.8.9", "1.21.11")
 EXPECTED = {
     "menu": ["GameStart"],
     "restart": ["GameStart"],
+    "quick": ["GameStart", "WorldJoin"],
     "host": ["GameStart", "WorldJoin", "WorldLeave"],
     "join": ["GameStart"] + [f"ServerConnect {ADDRESS}", "ServerDisconnect"] * 2,
 }
@@ -64,7 +66,7 @@ def build_tools(work):
     tool = (lambda n: os.path.join(home, "bin", n)) if home else (lambda n: n)
     subprocess.run([tool("javac"), "-nowarn", "-Xlint:-options", "--release", "8", "-d", work, "-cp", AGENT,
                     os.path.join(HERE, "Probe.java"), os.path.join(HERE, "GameCheck.java"),
-                    os.path.join(HERE, "ModuleCheck.java")], check=True)
+                    os.path.join(HERE, "ModuleCheck.java"), os.path.join(HERE, "MenuCheck.java")], check=True)
     manifest = os.path.join(work, "manifest")
     with open(manifest, "w") as f:
         f.write("Premain-Class: Probe\n")
@@ -189,9 +191,11 @@ def run_version(version, roles, tools, timeout):
             report = os.path.join(shared, role + ".txt")
             if os.path.exists(report):
                 shutil.copy(report, os.path.join(OUT, "logs", f"{version}-{role}.probe.txt"))
-            for name, suffix in (("screen", ""), ("modules", "-modules"), ("zoom", "-zoom")):
+            for name, suffix in (("screen", ""), ("modules", "-modules"), ("zoom", "-zoom"),
+                                 ("title", "-title"), ("menu", "-menu"), ("editor", "-editor"), ("move", "-move"), ("themes", "-themes"), ("braise", "-braise"),
+                                 ("color", "-color")):
                 screen = os.path.join(shared, name + ".png")
-                if role == "host" and os.path.exists(screen):
+                if role in ("host", "quick") and os.path.exists(screen):
                     shutil.copy(screen, os.path.join(OUT, "logs", f"{version}{suffix}.png"))
             problems += [f"{role} : {p}" for p in check(role, shared, log)]
     label = version + (" (relancé)" if roles == ["restart"] else "")
@@ -205,6 +209,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("versions", nargs="*", help="par défaut : toutes celles du menu Play")
     parser.add_argument("--menu", action="store_true", help="s'arrêter au menu principal")
+    parser.add_argument("--quick", action="store_true", help="seulement les écrans de CeroClient")
     parser.add_argument("--timeout", type=int, default=300, help="secondes par version")
     args = parser.parse_args()
 
@@ -214,13 +219,13 @@ def main():
         sys.exit("Lance d'abord python3 build.py.")
     os.makedirs(os.path.join(OUT, "logs"), exist_ok=True)
 
-    roles = ["menu"] if args.menu else ["host", "join"]
+    roles = ["menu"] if args.menu else ["quick"] if args.quick else ["host", "join"]
     with tempfile.TemporaryDirectory(prefix="cero-tools-") as work:
         tools = build_tools(work)
         failed = []
         for version in args.versions or play_versions():
             ok = run_version(version, roles, tools, args.timeout)
-            if ok and not args.menu and version in PILOTS:
+            if ok and not args.menu and not args.quick and version in PILOTS:
                 ok = run_version(version, ["restart"], tools, args.timeout)
             if not ok:
                 failed.append(version)

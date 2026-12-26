@@ -3,8 +3,8 @@ package fr.cerostudio.api.module.setting;
 /** An ARGB color, written #AARRGGBB. */
 public final class ColorSetting extends Setting<Integer> {
 
-    public ColorSetting(String id, String name, int defaultValue) {
-        super(id, name, defaultValue);
+    public ColorSetting(String id, int defaultValue) {
+        super(id, defaultValue);
     }
 
     @Override

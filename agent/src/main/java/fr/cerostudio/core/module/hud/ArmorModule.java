@@ -6,15 +6,16 @@ import fr.cerostudio.api.game.ItemInfo;
 import fr.cerostudio.api.module.setting.BooleanSetting;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public final class ArmorModule extends TextHudModule {
 
-    private final BooleanSetting heldItem = setting(new BooleanSetting("held-item", "Objet en main", true));
-    private final BooleanSetting percent = setting(new BooleanSetting("percent", "En pourcentage", false));
+    private final BooleanSetting heldItem = setting(new BooleanSetting("held-item", true));
+    private final BooleanSetting percent = setting(new BooleanSetting("percent", false));
 
     public ArmorModule() {
-        super("armor", "Armure", false, Corner.BOTTOM_RIGHT, 4, 50);
+        super("armor", false, Corner.BOTTOM_RIGHT, 4, 50);
     }
 
     @Override
@@ -27,6 +28,11 @@ public final class ArmorModule extends TextHudModule {
         List<String> lines = new ArrayList<>();
         for (ItemInfo item : items) lines.add(item.getName() + durability(item));
         return lines;
+    }
+
+    @Override
+    List<String> sample() {
+        return Arrays.asList("Diamond Helmet 363/363", "Diamond Boots 429/429");
     }
 
     private String durability(ItemInfo item) {

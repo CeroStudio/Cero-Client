@@ -19,11 +19,11 @@ class HudFormatTest {
 
     @Test
     void directions() {
-        assertEquals("Sud", CoordinatesModule.direction(0));
-        assertEquals("Ouest", CoordinatesModule.direction(90));
-        assertEquals("Est", CoordinatesModule.direction(-90));
-        assertEquals("Nord", CoordinatesModule.direction(180 + 720));
-        assertEquals("Sud-Est", CoordinatesModule.direction(-45));
+        assertEquals(0, CoordinatesModule.direction(0));
+        assertEquals(2, CoordinatesModule.direction(90));
+        assertEquals(6, CoordinatesModule.direction(-90));
+        assertEquals(4, CoordinatesModule.direction(180 + 720));
+        assertEquals(7, CoordinatesModule.direction(-45));
     }
 
     @Test

@@ -10,13 +10,11 @@ import java.util.Locale;
 
 public final class CoordinatesModule extends TextHudModule {
 
-    private static final String[] DIRECTIONS = {"Sud", "Sud-Ouest", "Ouest", "Nord-Ouest", "Nord", "Nord-Est", "Est", "Sud-Est"};
-
-    private final BooleanSetting decimals = setting(new BooleanSetting("decimals", "Décimales", false));
-    private final BooleanSetting direction = setting(new BooleanSetting("direction", "Direction", true));
+    private final BooleanSetting decimals = setting(new BooleanSetting("decimals", false));
+    private final BooleanSetting direction = setting(new BooleanSetting("direction", true));
 
     public CoordinatesModule() {
-        super("coordinates", "Coordonnées", false, Corner.TOP_LEFT, 4, 55);
+        super("coordinates", false, Corner.TOP_LEFT, 4, 55);
     }
 
     @Override
@@ -24,7 +22,7 @@ public final class CoordinatesModule extends TextHudModule {
         GameApi game = CeroApi.game();
         List<String> lines = new ArrayList<>();
         lines.add("X " + format(game.x()) + "  Y " + format(game.y()) + "  Z " + format(game.z()));
-        if (direction.get()) lines.add(direction(game.yaw()));
+        if (direction.get()) lines.add(CeroApi.lang().get("direction." + direction(game.yaw())));
         return lines;
     }
 
@@ -32,8 +30,8 @@ public final class CoordinatesModule extends TextHudModule {
         return decimals.get() ? String.format(Locale.ROOT, "%.1f", value) : String.valueOf((long) Math.floor(value));
     }
 
-    /** A yaw of 0 looks south, and it is not limited to one turn. */
-    static String direction(float yaw) {
-        return DIRECTIONS[Math.floorMod(Math.round(yaw / 45), 8)];
+    /** From 0 (south, a yaw of 0) to 7, clockwise. The yaw is not limited to one turn. */
+    static int direction(float yaw) {
+        return Math.floorMod(Math.round(yaw / 45), 8);
     }
 }

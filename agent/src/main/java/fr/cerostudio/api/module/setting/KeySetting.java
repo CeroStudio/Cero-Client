@@ -9,8 +9,8 @@ public final class KeySetting extends Setting<Key> {
 
     private static final String NONE = "none";
 
-    public KeySetting(String id, String name, Key defaultValue) {
-        super(id, name, defaultValue);
+    public KeySetting(String id, Key defaultValue) {
+        super(id, defaultValue);
     }
 
     public boolean matches(Key key) {

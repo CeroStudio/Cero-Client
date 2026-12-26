@@ -16,6 +16,9 @@ final class GraphicsDraw extends BaseDraw {
     private final Object window;
     private final Method screenWidth;
     private final Method screenHeight;
+    private final Method pixelWidth;
+    private final Method pixelHeight;
+    private final Method guiScale;
     private final Method textWidth;
     private final Method text;
     private final Method rect;
@@ -39,6 +42,9 @@ final class GraphicsDraw extends BaseDraw {
         window = Reflect.get(Reflect.field(game, "window"), minecraft);
         screenWidth = Reflect.method(window.getClass(), "getGuiScaledWidth");
         screenHeight = Reflect.method(window.getClass(), "getGuiScaledHeight");
+        pixelWidth = Reflect.method(window.getClass(), "getWidth");
+        pixelHeight = Reflect.method(window.getClass(), "getHeight");
+        guiScale = Reflect.method(window.getClass(), "getGuiScale");
         textWidth = Reflect.method(font.getClass(), new Class<?>[]{String.class}, "width");
 
         Class<?> context = Reflect.type(loader, CONTEXT);
@@ -110,6 +116,21 @@ final class GraphicsDraw extends BaseDraw {
     }
 
     @Override
+    int pixelWidth() {
+        return Reflect.callInt(pixelWidth, window);
+    }
+
+    @Override
+    int pixelHeight() {
+        return Reflect.callInt(pixelHeight, window);
+    }
+
+    @Override
+    double guiScale() {
+        return ((Number) Reflect.call(guiScale, window)).doubleValue();
+    }
+
+    @Override
     public int textWidth(String value) {
         return Reflect.callInt(textWidth, font, value);
     }
@@ -163,6 +184,11 @@ final class GraphicsDraw extends BaseDraw {
     public void translate(float x, float y) {
         if (flatPose) Reflect.call(translate, Reflect.call(pose, graphics), x, y);
         else Reflect.call(translate, Reflect.call(pose, graphics), x, y, 0f);
+    }
+
+    @Override
+    void raise() {
+        if (!flatPose) Reflect.call(translate, Reflect.call(pose, graphics), 0f, 0f, 1f);
     }
 
     @Override

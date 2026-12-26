@@ -9,12 +9,12 @@ import java.util.List;
 
 public final class CpsModule extends TextHudModule {
 
-    private final BooleanSetting rightClick = setting(new BooleanSetting("right-click", "Afficher le clic droit", true));
+    private final BooleanSetting rightClick = setting(new BooleanSetting("right-click", true));
     private final ClickCounter left = new ClickCounter();
     private final ClickCounter right = new ClickCounter();
 
     public CpsModule() {
-        super("cps", "Clics par seconde", false, Corner.TOP_LEFT, 4, 21);
+        super("cps", false, Corner.TOP_LEFT, 4, 21);
         listen(MouseButtonEvent.class, event -> {
             if (!event.isPressed() || CeroApi.game().isScreenOpen()) return;
             if (event.getButton() == MouseButtonEvent.LEFT) left.click(ClickCounter.now());

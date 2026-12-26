@@ -15,6 +15,7 @@
     "MixinInput$MouseWheel",
     "MixinChat$Modern",
     "MixinFov$Modern",
-    "MixinGamma$Direct"
+    "MixinGamma$Direct",
+    "MixinTitle$Direct"
   ]
 }

@@ -1,0 +1,420 @@
+package fr.cerostudio.core.ui;
+
+import fr.cerostudio.api.CeroApi;
+import fr.cerostudio.api.config.ConfigApi;
+import fr.cerostudio.api.draw.Draw;
+import fr.cerostudio.api.event.EventBus;
+import fr.cerostudio.api.event.client.MouseButtonEvent;
+import fr.cerostudio.api.game.GameApi;
+import fr.cerostudio.api.input.Key;
+import fr.cerostudio.api.lang.LangApi;
+import fr.cerostudio.api.launcher.LauncherSettings;
+import fr.cerostudio.api.module.HudModule;
+import fr.cerostudio.api.module.Module;
+import fr.cerostudio.api.module.ModuleApi;
+import fr.cerostudio.core.module.Modules;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.Graphics2D;
+import java.awt.geom.AffineTransform;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.lang.reflect.Field;
+import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Uses the interface without the game. The pictures in build/ui show the style without starting Minecraft. */
+class UiTest {
+
+    private static final float GAME_SCALE = 2;
+
+    @TempDir
+    Path dir;
+    private Icons icons;
+    private Themes themes;
+    private Canvas canvas;
+    private Ui ui;
+    private UiScreen screen;
+    private int width = 1280;
+    private int height = 720;
+    private int[] mouse = {0, 0};
+    private BufferedImage window;
+    private int painted;
+    private final Map<Integer, int[]> tiles = new HashMap<>();
+
+    private static void set(String field, Object value) throws Exception {
+        Field target = CeroApi.class.getDeclaredField(field);
+        target.setAccessible(true);
+        target.set(null, value);
+    }
+
+    @BeforeEach
+    void start() throws Exception {
+        EventBus events = new EventBus();
+        ConfigApi config = new ConfigApi(dir.toString(), events);
+        set("eventBus", events);
+        set("configApi", config);
+        set("langApi", new LangApi("fr"));
+        set("launcherSettings", LauncherSettings.read(dir.toString()));
+        ModuleApi modules = new ModuleApi(events, config);
+        set("moduleApi", modules);
+        set("gameApi", Proxy.newProxyInstance(GameApi.class.getClassLoader(), new Class<?>[]{GameApi.class}, (proxy, method, args) -> {
+            Class<?> type = method.getReturnType();
+            if (method.getName().equals("inWorld")) return true;
+            if (type == boolean.class) return false;
+            if (type == int.class) return 0;
+            if (type == float.class) return 0f;
+            if (type == double.class) return 0d;
+            if (type == String.class) return "";
+            return type == java.util.List.class ? new java.util.ArrayList<>() : null;
+        }));
+        Modules.registerAll(modules);
+        for (String id : new String[]{"cps", "coordinates", "armor"}) modules.get(id).setEnabled(true);
+        icons = new Icons();
+        themes = Themes.create(icons);
+        canvas = new Canvas(icons);
+        ui = new Ui(canvas, themes);
+        screen = new MenuScreen();
+    }
+
+    @AfterEach
+    void stop() throws Exception {
+        HudModule.setEditing(false);
+        for (String field : new String[]{"eventBus", "configApi", "langApi", "launcherSettings", "moduleApi", "gameApi"}) set(field, null);
+    }
+
+    private void frame() {
+        window = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = window.createGraphics();
+        graphics.setPaint(new java.awt.GradientPaint(0, 0, new Color(0x7FA8D8), 0, height, new Color(0x4A6B35)));
+        graphics.fillRect(0, 0, width, height);
+        graphics.scale(GAME_SCALE, GAME_SCALE);
+        FakeDraw draw = new FakeDraw(graphics);
+        canvas.begin(width, height, 1);
+        ui.begin(draw, width, height, 1 / GAME_SCALE, mouse[0], mouse[1]);
+        screen.render(ui);
+        ui.end();
+        Graphics2D pixels = window.createGraphics();
+        painted = canvas.end(new Surface() {
+            @Override
+            public void upload(int tile, int[] argb) {
+                tiles.put(tile, argb.clone());
+            }
+
+            @Override
+            public void show(int tile, int x, int y) {
+                BufferedImage image = new BufferedImage(TILE, TILE, BufferedImage.TYPE_INT_ARGB);
+                image.setRGB(0, 0, TILE, TILE, tiles.get(tile), 0, TILE);
+                pixels.drawImage(image, x, y, null);
+            }
+        });
+        ui.drawOverlays();
+    }
+
+    /** Until the animations stop. */
+    private void settle() throws Exception {
+        for (int i = 0; i < 6; i++) {
+            Thread.sleep(40);
+            frame();
+        }
+    }
+
+    private void picture(String name) throws Exception {
+        settle();
+        File file = new File("build/ui/" + name + ".png");
+        file.getParentFile().mkdirs();
+        ImageIO.write(window, "png", file);
+    }
+
+    private void point(String zone) {
+        int[] center = ui.find(zone);
+        assertNotNull(center, zone + " absent");
+        mouse = new int[]{(int) (center[0] * GAME_SCALE), (int) (center[1] * GAME_SCALE)};
+    }
+
+    private void click(String zone) {
+        point(zone);
+        ui.button(MouseButtonEvent.LEFT, true);
+        frame();
+        ui.button(MouseButtonEvent.LEFT, false);
+        frame();
+    }
+
+    private void type(String text) {
+        text.codePoints().forEach(ui::typed);
+        frame();
+    }
+
+    private static Module module(String id) {
+        return CeroApi.modules().get(id);
+    }
+
+    @Test
+    void menu() throws Exception {
+        frame();
+        assertEquals("", themes.problem());
+        click("module:ping");
+        assertTrue(module("ping").isEnabled());
+        picture("menu");
+        click("settings:zoom");
+        picture("settings");
+        click("setting:enabled");
+        assertFalse(module("zoom").isEnabled());
+        click("search");
+        type("LUMINO");
+        assertNotNull(ui.find("module:brightness"));
+        assertNull(ui.find("module:fps"));
+        for (int i = 0; i < 6; i++) ui.key(Key.BACKSPACE);
+        frame();
+        click("page:game");
+        assertNull(ui.find("module:fps"));
+        assertNotNull(ui.find("module:zoom"));
+    }
+
+    @Test
+    void colors() throws Exception {
+        frame();
+        click("settings:fps");
+        click("setting:text-color");
+        picture("color");
+        click("color-text");
+        for (int i = 0; i < 9; i++) ui.key(Key.BACKSPACE);
+        type("#112233");
+        assertEquals(0xFF112233, ((HudModule) module("fps")).textColor.get());
+        click("back");
+        assertNotNull(ui.find("setting:text-color"));
+    }
+
+    @Test
+    void profiles() throws Exception {
+        frame();
+        click("new-profile");
+        type("p v/p");
+        picture("profile");
+        click("create-profile");
+        assertEquals("pvp", CeroApi.modules().profile());
+        assertTrue(module("armor").isEnabled());
+        click("profile:default");
+        assertEquals("default", CeroApi.modules().profile());
+        point("profile:pvp");
+        frame();
+        frame();
+        click("delete:pvp");
+        assertTrue(CeroApi.modules().profiles().contains("pvp"));
+        click("delete:pvp");
+        assertFalse(CeroApi.modules().profiles().contains("pvp"));
+    }
+
+    @Test
+    void narrowWindowStillReachesEverything() throws Exception {
+        width = 640;
+        height = 600;
+        frame();
+        assertNull(ui.find("new-profile"));
+        picture("narrow");
+        click("settings:fps");
+        picture("narrow-settings");
+        point("setting:key");
+        ui.scroll(-5);
+        settle();
+        assertNotNull(ui.find("setting:text-color"));
+        click("back");
+        assertNotNull(ui.find("module:fps"));
+        click("page:profiles");
+        assertNotNull(ui.find("new-profile"));
+        assertNotNull(ui.find("edit-hud"));
+    }
+
+    @Test
+    void themesOfThePlayer() throws Exception {
+        frame();
+        click("page:themes");
+        picture("themes");
+        click("theme:braise");
+        assertEquals("braise", themes.current());
+        click("page:all");
+        picture("braise");
+        click("page:themes");
+        click("copy-theme");
+        assertEquals("theme-1", themes.current());
+        Path file = dir.resolve("cero/themes/theme-1/theme.xml");
+        assertTrue(Files.isRegularFile(file));
+        assertEquals("Theme 1", themes.theme().name);
+
+        // An icon of the theme replaces the one of CeroClient.
+        click("page:all");
+        settle();
+        int[][] old = tiles.values().stream().map(int[]::clone).toArray(int[][]::new);
+        Path icon = dir.resolve("cero/themes/theme-1/icons/fill/fps.svg");
+        Files.createDirectories(icon.getParent());
+        Files.write(icon, "<svg viewBox=\"0 0 10 10\"><path d=\"M0 0H10V10H0Z\"/></svg>".getBytes(StandardCharsets.UTF_8));
+        themes.use("theme-1");
+        frame();
+        assertFalse(Arrays.deepEquals(old, tiles.values().toArray()), "icône du thème non affichée");
+
+        // A mistake never closes the menu.
+        Files.write(file, "<theme".getBytes(StandardCharsets.UTF_8));
+        Themes reopened = Themes.create(icons);
+        assertEquals("cero", reopened.current());
+        assertTrue(reopened.problem().contains("theme-1"));
+        Files.write(file, "<!DOCTYPE theme [<!ENTITY x SYSTEM \"file:///etc/passwd\">]><theme name=\"&x;\"/>".getBytes(StandardCharsets.UTF_8));
+        assertTrue(Themes.create(icons).problem().contains("DOCTYPE"));
+    }
+
+    @Test
+    void hudEditor() throws Exception {
+        screen = new HudEditorScreen();
+        frame();
+        HudModule fps = (HudModule) module("fps");
+        picture("hud");
+        click("hud:fps");
+        frame();
+        picture("hud-settings");
+        assertNotNull(ui.find("hud-remove"));
+        click("palette:3");
+        assertEquals(0xFFF87171, fps.textColor.get());
+
+        point("hud-resize");
+        ui.button(MouseButtonEvent.LEFT, true);
+        frame();
+        mouse[0] += 60;
+        frame();
+        ui.button(MouseButtonEvent.LEFT, false);
+        frame();
+        assertTrue(fps.scale.get() > 1.2, "taille " + fps.scale.get());
+
+        point("hud:fps");
+        ui.button(MouseButtonEvent.LEFT, true);
+        frame();
+        mouse = new int[]{width / 2 + 3, 300};
+        frame();
+        picture("hud-move");
+        ui.button(MouseButtonEvent.LEFT, false);
+        frame();
+        assertEquals(HudModule.Corner.TOP_CENTER, fps.corner.get());
+        frame();
+        click("hud-remove");
+        assertFalse(fps.isEnabled());
+        double scale = fps.scale.get();
+        click("hud-add");
+        picture("hud-add");
+        click("add:fps");
+        assertTrue(fps.isEnabled());
+        assertEquals(scale, fps.scale.get());
+        frame();
+        ui.key(Key.DELETE);
+        frame();
+        assertFalse(fps.isEnabled());
+    }
+
+    @Test
+    void onlyPaintsWhatChanges() throws Exception {
+        frame();
+        settle();
+        frame();
+        assertEquals(0, painted, "rien n'a changé");
+        point("module:fps");
+        frame();
+        Thread.sleep(40);
+        frame();
+        assertTrue(painted > 0 && painted <= 4, painted + " tuiles");
+    }
+
+    @Test
+    void layoutMistakesAreExplained() {
+        for (String xml : new String[]{"<panel/>", "<menu><inconnu/></menu>", "<menu><row width=\"grand\"/></menu>", "<menu><tab><brand/></tab></menu>"}) {
+            try {
+                Layout.parse(xml, MenuScreen.PARTS);
+            } catch (Exception e) {
+                assertTrue(e instanceof IllegalArgumentException, xml);
+                continue;
+            }
+            throw new AssertionError(xml);
+        }
+    }
+
+    /** Close enough to the font of the game to judge the pictures. */
+    private final class FakeDraw implements Draw {
+        private final Graphics2D graphics;
+        private final Deque<AffineTransform> saved = new ArrayDeque<>(Arrays.asList(new AffineTransform()));
+
+        FakeDraw(Graphics2D graphics) {
+            this.graphics = graphics;
+            graphics.setFont(new Font(Font.MONOSPACED, Font.BOLD, 9));
+        }
+
+        @Override
+        public int screenWidth() {
+            return (int) (width / GAME_SCALE);
+        }
+
+        @Override
+        public int screenHeight() {
+            return (int) (height / GAME_SCALE);
+        }
+
+        @Override
+        public int textWidth(String text) {
+            return graphics.getFontMetrics().stringWidth(text);
+        }
+
+        @Override
+        public int textHeight() {
+            return 9;
+        }
+
+        @Override
+        public void text(String text, int x, int y, int argb, boolean shadow) {
+            graphics.setColor(new Color(argb, true));
+            graphics.drawString(text, x, y + 7);
+        }
+
+        @Override
+        public void rect(int x, int y, int width, int height, int argb) {
+            graphics.setColor(new Color(argb, true));
+            graphics.fillRect(x, y, width, height);
+        }
+
+        @Override
+        public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {}
+
+        @Override
+        public void push() {
+            saved.push(graphics.getTransform());
+        }
+
+        @Override
+        public void pop() {
+            graphics.setTransform(saved.pop());
+        }
+
+        @Override
+        public void translate(float x, float y) {
+            graphics.translate(x, y);
+        }
+
+        @Override
+        public void scale(float factor) {
+            graphics.scale(factor, factor);
+        }
+    }
+}

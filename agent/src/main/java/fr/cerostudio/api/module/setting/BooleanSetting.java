@@ -2,8 +2,8 @@ package fr.cerostudio.api.module.setting;
 
 public final class BooleanSetting extends Setting<Boolean> {
 
-    public BooleanSetting(String id, String name, boolean defaultValue) {
-        super(id, name, defaultValue);
+    public BooleanSetting(String id, boolean defaultValue) {
+        super(id, defaultValue);
     }
 
     @Override

@@ -31,12 +31,31 @@ abstract class BaseDraw implements Draw {
 
     abstract void popMatrix();
 
+    /** Real size of the window, and pixels in a unit of the interface of the game. */
+    abstract int pixelWidth();
+
+    abstract int pixelHeight();
+
+    abstract double guiScale();
+
     /** Creates the Minecraft identifier of a texture. */
     abstract Object createTexture(String id);
 
     final Object textureId(String id) {
         return textures.computeIfAbsent(id, this::createTexture);
     }
+
+    /**
+     * Until pop(), covers what the game has already drawn. From 1.15 to 1.21.5, it puts the text with a
+     * shadow a little closer than the rest, so it would show through a background drawn later.
+     */
+    final void pushFront() {
+        push();
+        raise();
+    }
+
+    /** Moves towards the player. Nothing to do where the last one drawn is always in front. */
+    void raise() {}
 
     @Override
     public final void push() {

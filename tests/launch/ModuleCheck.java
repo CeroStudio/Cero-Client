@@ -34,9 +34,9 @@ final class ModuleCheck {
     List<String> defaults() {
         List<String> problems = new ArrayList<>();
         ModuleApi modules = CeroApi.modules();
-        if (modules.all().size() != 10) problems.add("modules : " + modules.all().size());
+        if (modules.all().size() != 11) problems.add("modules : " + modules.all().size());
         for (Module module : modules.all()) {
-            boolean expected = module.id().equals("fps") || module.id().equals("zoom");
+            boolean expected = module.id().equals("fps") || module.id().equals("zoom") || module.id().equals("title-screen");
             if (module.isActive() != expected) problems.add("au départ, " + module.id() + " actif : " + module.isActive());
         }
         if (gameFov < 30 || Math.abs(gameFov - finalFov) > 0.001) problems.add("champ de vision au repos : " + gameFov + " -> " + finalFov);
@@ -89,6 +89,7 @@ final class ModuleCheck {
         for (Module module : modules.all()) if (!module.isActive()) problems.add("éteint après redémarrage : " + module.id());
         if (!setting("fps", "scale").save().equals("1.5")) problems.add("taille après redémarrage : " + setting("fps", "scale").save());
         if (!setting("fps", "text-color").save().equals("#FFFF5555")) problems.add("couleur après redémarrage : " + setting("fps", "text-color").save());
+        if (!setting("fps", "corner").save().equals("top_center")) problems.add("position après redémarrage : " + setting("fps", "corner").save());
         return problems;
     }
 }

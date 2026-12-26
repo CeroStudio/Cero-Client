@@ -131,6 +131,11 @@ public class RemappingClassLoader extends URLClassLoader {
         }
     }
 
+    /** Adds a class generated for the running version, see ScreenFactory. */
+    public Class<?> defineGenerated(String name, byte[] bytes) {
+        return defineClass(name, bytes, 0, bytes.length);
+    }
+
     public byte[] readResourceBytes(String path) {
         try (InputStream is = this.getResourceAsStream(path)) {
             if (is == null) return null;

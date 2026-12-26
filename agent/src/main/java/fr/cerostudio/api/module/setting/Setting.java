@@ -6,24 +6,18 @@ import java.util.Objects;
 public abstract class Setting<T> {
 
     private final String id;
-    private final String name;
     private final T defaultValue;
     private volatile T value;
     private volatile Runnable changeListener;
 
-    Setting(String id, String name, T defaultValue) {
+    Setting(String id, T defaultValue) {
         this.id = id;
-        this.name = name;
         this.defaultValue = defaultValue;
         this.value = defaultValue;
     }
 
     public final String id() {
         return id;
-    }
-
-    public final String name() {
-        return name;
     }
 
     public final T defaultValue() {

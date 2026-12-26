@@ -8,7 +8,7 @@ import java.util.List;
 public final class PingModule extends TextHudModule {
 
     public PingModule() {
-        super("ping", "Ping", false, Corner.TOP_LEFT, 4, 38);
+        super("ping", false, Corner.TOP_LEFT, 4, 38);
     }
 
     @Override

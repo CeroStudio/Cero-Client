@@ -16,13 +16,13 @@ public final class KeystrokesModule extends HudModule {
     private static final int WIDTH = 3 * KEY + 2 * GAP;
     private static final int SPACE_HEIGHT = 10;
 
-    private final ColorSetting pressedColor = setting(new ColorSetting("pressed-color", "Fond d'une touche enfoncée", 0xC0FFFFFF));
-    private final ColorSetting pressedTextColor = setting(new ColorSetting("pressed-text-color", "Texte d'une touche enfoncée", 0xFF000000));
-    private final BooleanSetting mouse = setting(new BooleanSetting("mouse", "Boutons de la souris", true));
-    private final BooleanSetting jump = setting(new BooleanSetting("jump", "Touche de saut", true));
+    private final ColorSetting pressedColor = setting(new ColorSetting("pressed-color", 0xC0FFFFFF));
+    private final ColorSetting pressedTextColor = setting(new ColorSetting("pressed-text-color", 0xFF000000));
+    private final BooleanSetting mouse = setting(new BooleanSetting("mouse", true));
+    private final BooleanSetting jump = setting(new BooleanSetting("jump", true));
 
     public KeystrokesModule() {
-        super("keystrokes", "Touches", false, Corner.BOTTOM_LEFT, 4, 60);
+        super("keystrokes", false, Corner.BOTTOM_LEFT, 4, 60);
     }
 
     @Override
@@ -48,8 +48,8 @@ public final class KeystrokesModule extends HudModule {
         int y = 2 * step;
         if (mouse.get()) {
             int half = (WIDTH - GAP) / 2;
-            key(draw, GameKey.ATTACK, "CG", 0, y, half, KEY);
-            key(draw, GameKey.USE, "CD", half + GAP, y, half, KEY);
+            key(draw, GameKey.ATTACK, CeroApi.lang().get("hud.left-click"), 0, y, half, KEY);
+            key(draw, GameKey.USE, CeroApi.lang().get("hud.right-click"), half + GAP, y, half, KEY);
             y += step;
         }
         if (jump.get()) key(draw, GameKey.JUMP, "", 0, y, WIDTH, SPACE_HEIGHT);

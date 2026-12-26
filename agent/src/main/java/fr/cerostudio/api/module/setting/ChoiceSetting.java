@@ -10,8 +10,8 @@ public final class ChoiceSetting<E extends Enum<E>> extends Setting<E> {
 
     private final Class<E> type;
 
-    public ChoiceSetting(String id, String name, E defaultValue) {
-        super(id, name, defaultValue);
+    public ChoiceSetting(String id, E defaultValue) {
+        super(id, defaultValue);
         this.type = defaultValue.getDeclaringClass();
     }
 

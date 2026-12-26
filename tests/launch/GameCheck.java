@@ -24,7 +24,7 @@ final class GameCheck {
 
     static final String PLAYER = "Cerohost";
     static final String CHAT = "bonjour de test";
-    static final List<String> INPUT = Arrays.asList("RIGHT_SHIFT PRESS", "RIGHT_SHIFT RELEASE",
+    static final List<String> INPUT = Arrays.asList("K PRESS", "K RELEASE",
             "button 2 true", "button 2 false", "scroll 1.0", "scroll -1.0");
 
     private final List<String> input = new ArrayList<>();
@@ -46,7 +46,7 @@ final class GameCheck {
             }
         });
         events.register(KeyEvent.class, e -> {
-            if (e.getKey() == Key.RIGHT_SHIFT) input.add(e.getKey() + " " + e.getAction());
+            if (e.getKey() == Key.K) input.add(e.getKey() + " " + e.getAction());
         });
         events.register(MouseButtonEvent.class, e -> input.add("button " + e.getButton() + " " + e.isPressed()));
         events.register(MouseScrollEvent.class, e -> input.add("scroll " + e.getAmount()));

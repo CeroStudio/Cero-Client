@@ -7,8 +7,8 @@ public final class NumberSetting extends Setting<Double> {
     private final double max;
     private final double step;
 
-    public NumberSetting(String id, String name, double defaultValue, double min, double max, double step) {
-        super(id, name, defaultValue);
+    public NumberSetting(String id, double defaultValue, double min, double max, double step) {
+        super(id, defaultValue);
         this.min = min;
         this.max = max;
         this.step = step;

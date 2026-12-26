@@ -28,18 +28,18 @@ class SettingTest {
 
     @Test
     void everyTypeIsSavedAndSurvivesABadFile() {
-        roundTrip(new BooleanSetting("a", "", false), true, "true");
-        roundTrip(new NumberSetting("a", "", 1, 0, 4, 0.05), 1.35, "1.35");
-        roundTrip(new NumberSetting("a", "", 1, 0, 4000, 1), 250.0, "250");
-        roundTrip(new ColorSetting("a", "", 0xFFFFFFFF), 0x80FF0000, "#80FF0000");
-        roundTrip(new ChoiceSetting<>("a", "", HudModule.Corner.TOP_LEFT), HudModule.Corner.BOTTOM_RIGHT, "bottom_right");
-        roundTrip(new KeySetting("a", "", Key.C), Key.RIGHT_SHIFT, "right_shift");
-        roundTrip(new KeySetting("a", "", Key.C), Key.UNKNOWN, "none");
+        roundTrip(new BooleanSetting("a", false), true, "true");
+        roundTrip(new NumberSetting("a", 1, 0, 4, 0.05), 1.35, "1.35");
+        roundTrip(new NumberSetting("a", 1, 0, 4000, 1), 250.0, "250");
+        roundTrip(new ColorSetting("a", 0xFFFFFFFF), 0x80FF0000, "#80FF0000");
+        roundTrip(new ChoiceSetting<>("a", HudModule.Corner.TOP_LEFT), HudModule.Corner.BOTTOM_RIGHT, "bottom_right");
+        roundTrip(new KeySetting("a", Key.C), Key.RIGHT_SHIFT, "right_shift");
+        roundTrip(new KeySetting("a", Key.C), Key.UNKNOWN, "none");
     }
 
     @Test
     void numbersStayInRangeAndOnSteps() {
-        NumberSetting number = new NumberSetting("a", "", 1, 0.5, 4, 0.05);
+        NumberSetting number = new NumberSetting("a", 1, 0.5, 4, 0.05);
         number.set(9.0);
         assertEquals(4, number.get());
         number.set(-1.0);
@@ -52,7 +52,7 @@ class SettingTest {
 
     @Test
     void colorWithoutAlphaIsOpaque() {
-        ColorSetting color = new ColorSetting("a", "", 0);
+        ColorSetting color = new ColorSetting("a", 0);
         color.load("#12ab34");
         assertEquals(0xFF12AB34, color.get());
     }

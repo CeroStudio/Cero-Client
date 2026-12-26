@@ -35,10 +35,13 @@ public class Probe {
     private static String lastScreen = "";
     private static GameCheck check;
     private static ModuleCheck modules;
+    private static MenuCheck menu;
+    private static int titleStep, titleWait;
+    private static boolean quick; // only the title screen and the menu
     private static volatile boolean shooting;
 
     /** The same key for LWJGL 2, GLFW and SDL. */
-    private static final int[] RIGHT_SHIFT = {54, 344, 229};
+    private static final int[] KEY_K = {37, 75, 14};
     private static final int[] ZOOM = {46, 67, 6}; // C
 
     public static void premain(String args) {
@@ -56,6 +59,7 @@ public class Probe {
 
     private static void start(String[] args) throws Exception {
         role = args[0];
+        quick = role.equals("quick");
         shared = new File(args[1]);
         report = new PrintStream(new FileOutputStream(new File(shared, role + ".txt")), true, "UTF-8");
         ClassLoader app = ClassLoader.getSystemClassLoader();
@@ -102,6 +106,18 @@ public class Probe {
             lastScreen = name;
             report.println("SCREEN " + name + " tick=" + tick);
         }
+        if (titleStep == 3 && titleWait-- <= 0) {
+            if (!name.equals("GeneratedScreen")) report.println("PROBLEM menu : pas ouvert depuis le menu principal, écran " + name);
+            pressKey(MenuCheck.ESCAPE);
+            titleStep = 4;
+            wait = 10;
+            return;
+        }
+        if (titleStep == 3) return;
+        if (titleStep == 4) {
+            if (!name.equals("TitleScreen") && !name.equals("GuiMainMenu")) report.println("PROBLEM menu : Échap ne revient pas au menu principal");
+            titleStep = 5;
+        }
         wait = 10;
         boolean title = name.equals("TitleScreen") || name.equals("GuiMainMenu");
 
@@ -111,7 +127,7 @@ public class Probe {
             if (!title) return;
             problems(ModuleCheck.restarted());
             finish("OK");
-        } else if (role.equals("host")) {
+        } else if (role.equals("host") || quick) {
             host(screen, title);
         } else {
             join(screen, title);
@@ -122,10 +138,15 @@ public class Probe {
         if (check == null) {
             check = new GameCheck();
             modules = new ModuleCheck();
+            menu = new MenuCheck(new Hands());
         }
         switch (step) {
             case 0:
                 if (count("WorldJoin") == 0) {
+                    if (title && titleStep < 5) {
+                        checkTitle();
+                        break;
+                    }
                     click(screen, "Create New World", "Singleplayer");
                 } else {
                     next(40);
@@ -133,6 +154,13 @@ public class Probe {
                 break;
             case 1:
                 if (screen != null) break; // the loading screen stays open for a while
+                if (quick) {
+                    problems(modules.defaults());
+                    modules.enableAll();
+                    step = 9;
+                    next(20);
+                    break;
+                }
                 problems(modules.defaults());
                 check.clearInput();
                 sendInput();
@@ -183,6 +211,19 @@ public class Probe {
                 break;
             case 9:
                 problems(modules.zoomReleased());
+                next(0);
+                break;
+            case 10:
+                if (shooting) break;
+                if (!menu.next()) {
+                    wait = 4;
+                    break;
+                }
+                problems(menu.problems);
+                if (quick) {
+                    finish("OK");
+                    break;
+                }
                 Object server = first(get(mc, "singleplayerServer"), get(mc, "field_71437_Z"));
                 invoke(server, new String[]{"setUsesAuthentication", "func_71229_d"}, new Class<?>[]{boolean.class}, false);
                 Object network = invoke(server, new String[]{"getConnection", "func_147137_ag"}, new Class<?>[0]);
@@ -191,15 +232,34 @@ public class Probe {
                 flag("hosting");
                 next(0);
                 break;
-            case 10:
+            case 11:
                 if (hasFlag("joined")) next(0);
                 break;
-            case 11:
+            case 12:
                 if (screen == null) pause(); else click(screen, "Save and Quit to Title", "Respawn");
                 if (count("WorldLeave") > 0) next(20);
                 break;
             default:
                 if (title) finish("OK");
+        }
+    }
+
+    /** Our title screen, and the menu opened from it. */
+    private static void checkTitle() throws Exception {
+        if (shooting) return;
+        switch (titleStep++) {
+            case 0:
+                wait = 20;
+                break;
+            case 1:
+                screenshot("title");
+                break;
+            case 2:
+                pressKey(MenuCheck.MENU);
+                wait = 0;
+                titleWait = 10;
+                break;
+            default:
         }
     }
 
@@ -347,10 +407,10 @@ public class Probe {
         });
     }
 
-    /** Right shift, middle click, then one notch up and down (see GameCheck.INPUT). */
+    /** K, middle click, then one notch up and down (see GameCheck.INPUT). */
     private static void sendInput() throws Exception {
-        sendKey(RIGHT_SHIFT, true);
-        sendKey(RIGHT_SHIFT, false);
+        sendKey(KEY_K, true);
+        sendKey(KEY_K, false);
         sendButton(2, 2);
         if (isOld()) {
             sendMouse(-1, false, 120);
@@ -360,6 +420,152 @@ public class Probe {
         for (double scroll : new double[]{1, -1}) {
             invoke(get(mc, "mouseHandler"), new String[]{"onScroll"}, new Class<?>[]{long.class, double.class, double.class}, 0L, 0d, scroll);
         }
+    }
+
+    // --- What a player does in the menu. Here the game also receives the events. ---
+
+    private static final class Hands implements MenuCheck.Hands {
+        @Override
+        public void move(int x, int y) throws Exception {
+            moveMouse(x, y);
+        }
+
+        @Override
+        public void press(boolean down) throws Exception {
+            if (isOld()) {
+                sendMouse(0, down, 0);
+            } else {
+                Object mouse = get(mc, "mouseHandler");
+                send(mouse, has(mouse, "onButton") ? "onButton" : "onPress", isSdl() ? 1 : 0, down ? 1 : 0, window());
+            }
+        }
+
+        @Override
+        public void scroll(int notches) throws Exception {
+            for (int i = 0; i < Math.abs(notches); i++) {
+                int way = Integer.signum(notches);
+                if (isOld()) sendMouse(-1, false, 120 * way);
+                else invoke(get(mc, "mouseHandler"), new String[]{"onScroll"}, new Class<?>[]{long.class, double.class, double.class}, window(), 0d, (double) way);
+            }
+        }
+
+        @Override
+        public void type(String text) throws Exception {
+            for (char c : text.toCharArray()) typeChar(c);
+        }
+
+        @Override
+        public void key(int[] codes) throws Exception {
+            pressKey(codes);
+        }
+
+        @Override
+        public void screenshot(String name) {
+            Probe.screenshot(name);
+        }
+
+        @Override
+        public int[] find(String id) throws Exception {
+            return (int[]) Class.forName("fr.cerostudio.core.game.ScreenHost", true, gameLoader).getMethod("find", String.class).invoke(null, id);
+        }
+
+        @Override
+        public String screen() {
+            return lastScreen;
+        }
+
+        @Override
+        public Boolean canWrite() {
+            Object manager = get(mc, "textInputManager");
+            return manager == null ? null : (Boolean) get(manager, "textInputEnabled");
+        }
+    }
+
+    private static long window() throws Exception {
+        return isOld() ? 0 : (Long) invoke(get(mc, "window"), new String[]{"handle", "getWindow"}, new Class<?>[0]);
+    }
+
+    private static void pressKey(int[] codes) throws Exception {
+        for (int action = 1; action >= 0; action--) {
+            if (isOld()) sendKey(codes, action == 1);
+            else send(get(mc, "keyboardHandler"), "keyPress", isSdl() ? codes[2] : codes[1], action, window());
+        }
+    }
+
+    private static void typeChar(char c) throws Exception {
+        if (isOld()) {
+            ByteBuffer keys = lwjglEvents("org.lwjgl.input.Keyboard");
+            keys.putInt(0).put((byte) 1).putInt(c).putLong(System.nanoTime()).put((byte) 0).flip();
+            return;
+        }
+        Object keyboard = get(mc, "keyboardHandler");
+        for (Method m : keyboard.getClass().getDeclaredMethods()) {
+            if (!m.getName().equals("charTyped")) continue;
+            m.setAccessible(true);
+            Class<?>[] types = m.getParameterTypes();
+            if (types.length == 3) {
+                m.invoke(keyboard, window(), (int) c, 0);
+            } else {
+                java.lang.reflect.Constructor<?> constructor = types[1].getDeclaredConstructors()[0];
+                m.invoke(keyboard, window(), constructor.getParameterTypes().length == 1 ? constructor.newInstance((int) c) : constructor.newInstance((int) c, 0));
+            }
+            return;
+        }
+        throw new NoSuchMethodException("charTyped");
+    }
+
+    /** In interface pixels. */
+    private static void moveMouse(int x, int y) throws Exception {
+        if (isOld()) {
+            double scale = legacyScale();
+            fakeMouse((int) ((x + 0.5) * scale), (Integer) get(mc, "field_71440_d") - 1 - (int) ((y + 0.5) * scale));
+            return;
+        }
+        Object window = get(mc, "window");
+        double scale = ((Number) call(window, "getScreenWidth")).doubleValue() / ((Number) call(window, "getGuiScaledWidth")).doubleValue();
+        Object mouse = get(mc, "mouseHandler");
+        set(mouse, "xpos", (x + 0.5) * scale);
+        set(mouse, "ypos", (y + 0.5) * scale);
+    }
+
+    private static double legacyScale() throws Exception {
+        java.lang.reflect.Constructor<?> c = Class.forName("net.minecraft.client.gui.ScaledResolution", true, gameLoader).getConstructors()[0];
+        Object resolution = c.getParameterTypes().length == 1 ? c.newInstance(mc) : c.newInstance(mc, get(mc, "field_71443_c"), get(mc, "field_71440_d"));
+        return ((Integer) get(mc, "field_71443_c")).doubleValue() / ((Number) call(resolution, "func_78326_a")).doubleValue();
+    }
+
+    private static int[] fakePosition;
+
+    /** LWJGL 2 asks its implementation for the position on every frame: answers instead of it. */
+    private static void fakeMouse(int x, int y) throws Exception {
+        boolean first = fakePosition == null;
+        fakePosition = new int[]{x, y};
+        if (!first) return;
+        Field field = Class.forName("org.lwjgl.input.Mouse", true, gameLoader).getDeclaredField("implementation");
+        field.setAccessible(true);
+        Object real = field.get(null);
+        field.set(null, java.lang.reflect.Proxy.newProxyInstance(field.getType().getClassLoader(), new Class<?>[]{field.getType()}, (proxy, method, args) -> {
+            method.setAccessible(true);
+            Object result = method.invoke(real, args);
+            if (method.getName().equals("pollMouse") && !Boolean.TRUE.equals(Class.forName("org.lwjgl.input.Mouse", true, gameLoader).getMethod("isGrabbed").invoke(null))) {
+                ((java.nio.IntBuffer) args[0]).put(0, fakePosition[0]).put(1, fakePosition[1]);
+            }
+            return result;
+        }));
+    }
+
+    private static void set(Object target, String name, Object value) throws Exception {
+        for (Class<?> c = target.getClass(); c != null; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField(name);
+                f.setAccessible(true);
+                f.set(target, value);
+                return;
+            } catch (NoSuchFieldException ignored) {
+                // look in the parent class
+            }
+        }
+        throw new NoSuchFieldException(name);
     }
 
     /** One left click. */
@@ -404,12 +610,16 @@ public class Probe {
     }
 
     private static void send(Object handler, String name, int code, int action) throws Exception {
+        send(handler, name, code, action, 0L);
+    }
+
+    private static void send(Object handler, String name, int code, int action, long window) throws Exception {
         for (Method m : handler.getClass().getDeclaredMethods()) {
             if (!m.getName().equals(name)) continue;
             m.setAccessible(true);
             Class<?>[] types = m.getParameterTypes();
             Object[] args = new Object[types.length];
-            args[0] = 0L;
+            args[0] = window;
             boolean objects = false;
             for (int i = 1; i < types.length; i++) {
                 args[i] = 0;

@@ -6,8 +6,10 @@ import fr.cerostudio.api.discord.DiscordApi;
 import fr.cerostudio.api.event.EventBus;
 import fr.cerostudio.api.game.GameApi;
 import fr.cerostudio.api.http.HttpApi;
+import fr.cerostudio.api.lang.LangApi;
 import fr.cerostudio.api.launch.LaunchInfo;
 import fr.cerostudio.api.launcher.LauncherApi;
+import fr.cerostudio.api.launcher.LauncherSettings;
 import fr.cerostudio.api.logger.LoggerApi;
 import fr.cerostudio.api.mod.ModLoader;
 import fr.cerostudio.api.module.ModuleApi;
@@ -39,6 +41,8 @@ public final class CeroApi {
     private static HttpApi httpApi;
     private static ConfigApi configApi;
     private static ModuleApi moduleApi;
+    private static LangApi langApi;
+    private static LauncherSettings launcherSettings;
     private static LoggerApi loggerApi;
     private static VersionApi versionApi;
     private static volatile LaunchInfo launchInfo;
@@ -67,6 +71,8 @@ public final class CeroApi {
         discordApi = new DiscordApi(launcherApi);
         httpApi = new HttpApi();
         configApi = new ConfigApi(gameDir(), eventBus);
+        launcherSettings = LauncherSettings.read(gameDir());
+        langApi = new LangApi(launcherSettings.language());
         moduleApi = new ModuleApi(eventBus, configApi);
         loggerApi = new LoggerApi();
         versionApi = new VersionApi(capabilities.mcVersion());
@@ -155,6 +161,15 @@ public final class CeroApi {
 
     public static ConfigApi config() {
         return require(configApi, "ConfigApi");
+    }
+
+    /** Translations, in the language of the launcher. */
+    public static LangApi lang() {
+        return require(langApi, "LangApi");
+    }
+
+    public static LauncherSettings launcherSettings() {
+        return require(launcherSettings, "LauncherSettings");
     }
 
     public static ModuleApi modules() {

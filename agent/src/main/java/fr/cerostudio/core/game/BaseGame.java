@@ -42,6 +42,17 @@ abstract class BaseGame implements GameApi {
     /** The open screen, or null. */
     abstract Object screen();
 
+    /** Opens a screen of the game, or closes the current one with null. */
+    abstract void setScreen(Object screen);
+
+    /** Position of the cursor, on a screen of this size. */
+    abstract int mouseX(int screenWidth);
+
+    abstract int mouseY(int screenHeight);
+
+    /** Must be true while the player writes: from 26.1 the game turns off input methods otherwise, and from 26.3 all characters. */
+    void setTextInput(boolean enabled) {}
+
     /** True when the player hides the HUD with F1. */
     abstract boolean isHudHidden();
 

@@ -93,20 +93,39 @@ Le même code (`tests/launch/GameCheck.java`) affiche le même HUD sur les 19 ve
 
 Les dix modules fonctionnent sur les 19 versions, captures à l'appui. Le redémarrage est testé sur les deux pilotes.
 
-- Au premier lancement, seuls FPS et zoom (touche C) sont actifs. Sans menu (étape 4), le reste se règle dans les fichiers.
+- Au premier lancement, seuls FPS et zoom (touche C) sont actifs.
 - Aucune règle de serveur n'est fournie : aucun des dix modules n'est a priori concerné. Elles s'ajoutent dans `cero/config/server-rules.properties` (`module=domaine1,domaine2`).
 - Un appui de moins de 50 ms sur la touche de sprint peut passer inaperçu du sprint continu.
 - Le zoom ne réduit pas la sensibilité de la souris.
-- Les noms des modules et des réglages sont en français : à traduire à l'étape 4.
 
 ## Étape 4 — Interface en jeu
 
-- [ ] Menu des modules (Shift droit) : recherche, catégories, réglages
-- [ ] Éditeur de HUD : déplacer, redimensionner, aligner
-- [ ] Traductions, comme dans le launcher
-- [ ] Menu principal aux couleurs de CeroClient
+- [x] Menu des modules (Shift droit) : recherche, catégories, réglages, profils
+- [x] Éditeur de HUD : déplacer, redimensionner, aligner
+- [x] Traductions (français, anglais, allemand, espagnol), comme dans le launcher
+- [x] Menu principal aux couleurs de CeroClient
+- [x] Nouveau style : police, icônes Phosphor (MIT), coins arrondis, cartes, profils toujours visibles
+- [x] Disposition et thèmes en XML : adaptés à la taille de la fenêtre, modifiables par le joueur
+- [x] Éditeur de HUD complet : ajouter, retirer et configurer sur place
 
 **Terminé quand :** un joueur configure tout sans modifier de fichier.
+
+### Résultats du 26/12/2026 (Linux)
+
+Un joueur simulé ouvre le menu, cherche un module, change des réglages, crée et supprime un profil, puis déplace un module : tout passe sur les 19 versions.
+
+- Le texte de Minecraft passait par-dessus le menu principal, de la 1.15.2 à la 1.21.4. La correction est vérifiée sur 1.15.2, 1.18.2 et 1.21.4 seulement.
+- La saisie de texte est corrigée en 26.1 et 26.2. Le chinois et le japonais n'ont pas été essayés.
+- Le texte est vérifié en français seulement : les trois autres langues sont complètes, mais leur affichage n'a pas été regardé.
+
+### Nouveau style
+
+L'interface est dessinée par le client à la taille exacte de la fenêtre, puis affichée par le jeu : le rendu est le même partout.
+
+- **Thèmes :** le bouton « Créer mon thème » copie le thème actuel dans `cero/themes/`. `theme.xml` contient les couleurs et les arrondis, `menu.xml` la disposition, `icons/` des icônes SVG facultatives. Une erreur dans un fichier est affichée, et le thème d'origine prend le relais.
+- **Tests :** `run.py --quick <version>` vérifie les écrans en une minute environ. `UiTest` dessine l'interface sans lancer le jeu, dans `agent/build/ui`.
+- **Versions vérifiées :** 1.7.10, 1.8.9, 1.14.4, 1.15.2, 1.16.5, 1.18.2, 1.21.4, 1.21.11 et 26.4.1. Le nouveau style n'a pas été essayé sur les autres.
+- **Coût mesuré, menu ouvert (fenêtre 854 × 480) :** environ 0,4 ms par image au repos et 3 ms quand un contrôle change. Tout repeindre prend environ 27 ms en 1080p et 79 ms en 4K : cela arrive à l'ouverture, et en partie pendant le défilement.
 
 ## Étape 5 — Instances et performances
 

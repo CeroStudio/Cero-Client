@@ -1,6 +1,7 @@
 package fr.cerostudio.api.module;
 
 import fr.cerostudio.api.config.ConfigApi;
+import fr.cerostudio.api.draw.Draw;
 import fr.cerostudio.api.event.EventBus;
 import fr.cerostudio.api.event.client.ChatEvent;
 import fr.cerostudio.api.event.client.ClientTickEvent;
@@ -29,12 +30,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ModuleApiTest {
 
     private static final class Sample extends Module {
-        final NumberSetting size = setting(new NumberSetting("size", "Taille", 1, 0, 10, 1));
+        final NumberSetting size = setting(new NumberSetting("size", 1, 0, 10, 1));
         int received;
         int activations;
 
         Sample() {
-            super("sample", "Exemple", ModuleCategory.GAME, false);
+            super("sample", ModuleCategory.GAME, false);
             listen(ChatEvent.class, event -> received++);
         }
 
@@ -166,10 +167,36 @@ class ModuleApiTest {
 
     @Test
     void hudStaysOnTheScreen() {
-        assertEquals(4, HudModule.position(false, 4, 50, 400));
-        assertEquals(346, HudModule.position(true, 4, 50, 400));
-        assertEquals(350, HudModule.position(false, 900, 50, 400));
-        assertEquals(0, HudModule.position(true, 900, 50, 400));
-        assertEquals(0, HudModule.position(false, 4, 500, 400));
+        assertEquals(4, HudModule.position(0, 4, 50, 400));
+        assertEquals(175, HudModule.position(1, 4, 50, 400));
+        assertEquals(346, HudModule.position(2, 4, 50, 400));
+        assertEquals(350, HudModule.position(0, 900, 50, 400));
+        assertEquals(0, HudModule.position(2, 900, 50, 400));
+        assertEquals(0, HudModule.position(0, 4, 500, 400));
+    }
+
+    @Test
+    void movedHudIsAttachedToTheNearestCorner() {
+        HudModule hud = new HudModule("hud", true, HudModule.Corner.TOP_LEFT, 4, 4) {
+            @Override
+            protected int width(Draw draw) {
+                return 50;
+            }
+
+            @Override
+            protected int height(Draw draw) {
+                return 10;
+            }
+
+            @Override
+            protected void draw(Draw draw, int width, int height) {}
+        };
+        hud.moveTo(new HudModule.Bounds(340, 200, 50, 10), false, 400, 220);
+        assertEquals(HudModule.Corner.BOTTOM_RIGHT, hud.corner.get());
+        assertEquals(10, hud.x.asInt());
+        assertEquals(10, hud.y.asInt());
+        hud.moveTo(new HudModule.Bounds(175, 30, 50, 10), true, 400, 220);
+        assertEquals(HudModule.Corner.TOP_CENTER, hud.corner.get());
+        assertEquals(30, hud.y.asInt());
     }
 }

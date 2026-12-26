@@ -16,16 +16,16 @@ public final class ZoomModule extends Module {
 
     private static final double SMOOTH_MS = 60;
 
-    private final KeySetting zoomKey = setting(new KeySetting("zoom-key", "Touche de zoom", Key.C));
-    private final NumberSetting factor = setting(new NumberSetting("factor", "Grossissement", 4, 1.5, 10, 0.5));
-    private final BooleanSetting smooth = setting(new BooleanSetting("smooth", "Zoom progressif", true));
+    private final KeySetting zoomKey = setting(new KeySetting("zoom-key", Key.C));
+    private final NumberSetting factor = setting(new NumberSetting("factor", 4, 1.5, 10, 0.5));
+    private final BooleanSetting smooth = setting(new BooleanSetting("smooth", true));
 
     private boolean held;
     private double current = 1;
     private long lastFrame;
 
     public ZoomModule() {
-        super("zoom", "Zoom", ModuleCategory.GAME, true);
+        super("zoom", ModuleCategory.GAME, true);
         listen(KeyEvent.class, event -> {
             if (!zoomKey.matches(event.getKey())) return;
             if (event.getAction() == KeyEvent.Action.RELEASE) held = false;

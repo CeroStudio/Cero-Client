@@ -95,6 +95,10 @@ final class GlState {
         Reflect.call(translate, null, x, y, 0f);
     }
 
+    void raise() {
+        Reflect.call(translate, null, 0f, 0f, 1f);
+    }
+
     void scale(float factor) {
         Reflect.call(scale, null, factor, factor, 1f);
     }
