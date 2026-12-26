@@ -1,7 +1,7 @@
 //! Shapes, on a part of the window.
 
 use crate::style::Color;
-use tiny_skia::{BlendMode, FillRule, LineCap, Paint, Path, PathBuilder, Pixmap, PixmapPaint, Rect, Stroke, Transform};
+use tiny_skia::{BlendMode, FillRule, LineCap, Paint, Path, PathBuilder, Pixmap, PixmapPaint, PremultipliedColorU8, Rect, Stroke, Transform};
 
 /// Left, top, right, bottom, in real pixels.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -118,6 +118,30 @@ impl Painter {
         if let Some(path) = self.path(area, radius, width / 2.0) {
             let stroke = Stroke { width, ..Stroke::default() };
             self.pixels.stroke_path(&path, &ink(color), &stroke, Transform::identity(), None);
+        }
+    }
+
+    /// Makes everything outside of the rounded corners transparent.
+    pub fn cut_corners(&mut self, area: Area, radius: [f32; 4]) {
+        let [a, b, c, d] = radius;
+        for (radius, right, bottom) in [(a, false, false), (b, true, false), (c, true, true), (d, false, true)] {
+            let side = radius.ceil() as i32;
+            let x0 = if right { area.x1 - side } else { area.x0 };
+            let y0 = if bottom { area.y1 - side } else { area.y0 };
+            let corner = Area { x0, y0, x1: x0 + side, y1: y0 + side }.intersect(self.area);
+            let center_x = if right { area.x1 as f32 - radius } else { area.x0 as f32 + radius };
+            let center_y = if bottom { area.y1 as f32 - radius } else { area.y0 as f32 + radius };
+            for y in corner.y0..corner.y1 {
+                for x in corner.x0..corner.x1 {
+                    let distance = (x as f32 + 0.5 - center_x).hypot(y as f32 + 0.5 - center_y);
+                    let covered = (radius - distance + 0.5).clamp(0.0, 1.0);
+                    let index = (y - self.area.y0) * self.area.width() + x - self.area.x0;
+                    let pixel = &mut self.pixels.pixels_mut()[index as usize];
+                    let part = |value: u8| (value as f32 * covered) as u8;
+                    let cut = PremultipliedColorU8::from_rgba(part(pixel.red()), part(pixel.green()), part(pixel.blue()), part(pixel.alpha()));
+                    *pixel = cut.unwrap_or(PremultipliedColorU8::TRANSPARENT);
+                }
+            }
         }
     }
 

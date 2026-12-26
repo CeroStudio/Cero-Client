@@ -14,11 +14,19 @@ cosmic-text = { version = "0.19", default-features = false, features = ["std", "
 png = "0.18"
 roxmltree = "0.21"
 serde_json = "1"
-softbuffer = "0.4"
+softbuffer = { version = "0.4", default-features = false, features = ["x11", "x11-dlopen"] }
 sys-locale = "0.3"
 svgtypes = "0.16"
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd", "png-format"] }
 winit = "0.30"
+
+# Already used by winit.
+[target.'cfg(all(unix, not(target_vendor = "apple")))'.dependencies]
+memmap2 = "0.9"
+wayland-client = { version = "0.31", features = ["system"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
 
 [profile.release]
 opt-level = 3

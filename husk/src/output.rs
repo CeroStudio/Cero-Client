@@ -1,0 +1,65 @@
+//! Sends the picture to the window. Its transparent parts show what is behind the window.
+
+use std::num::NonZeroU32;
+use std::rc::Rc;
+use crate::paint::Area;
+use winit::window::Window;
+
+/// The system cuts the corners of the window itself.
+pub const SYSTEM_CORNERS: bool = cfg!(any(windows, target_os = "macos"));
+
+type Software = softbuffer::Surface<Rc<Window>, Rc<Window>>;
+
+pub enum Output {
+    Software(Software),
+    /// softbuffer has no transparency on Wayland.
+    #[cfg(all(unix, not(target_vendor = "apple")))]
+    Wayland(crate::wayland::Output),
+}
+
+impl Output {
+    pub fn new(window: &Rc<Window>) -> Result<Output, String> {
+        #[cfg(all(unix, not(target_vendor = "apple")))]
+        if let Some(output) = crate::wayland::Output::new(window)? {
+            return Ok(Output::Wayland(output));
+        }
+        let context = softbuffer::Context::new(window.clone()).map_err(|e| e.to_string())?;
+        softbuffer::Surface::new(&context, window.clone()).map(Output::Software).map_err(|e| e.to_string())
+    }
+
+    /// `draw` receives the pixels (alpha, red, green, blue) and the number of images since they were
+    /// shown, 0 if they were not. `area` is what changed since the last image.
+    pub fn present(&mut self, width: NonZeroU32, height: NonZeroU32, area: Area, draw: impl FnOnce(&mut [u32], usize)) -> Result<(), String> {
+        match self {
+            Output::Software(surface) => {
+                surface.resize(width, height).map_err(|e| e.to_string())?;
+                let mut buffer = surface.buffer_mut().map_err(|e| e.to_string())?;
+                let age = buffer.age() as usize;
+                draw(&mut buffer, age);
+                let side = |value: i32| NonZeroU32::new(value as u32).unwrap_or(NonZeroU32::MIN);
+                let damage = softbuffer::Rect { x: area.x0 as u32, y: area.y0 as u32, width: side(area.width()), height: side(area.height()) };
+                buffer.present_with_damage(&[damage]).map_err(|e| e.to_string())
+            }
+            #[cfg(all(unix, not(target_vendor = "apple")))]
+            Output::Wayland(output) => output.present(width.get() as i32, height.get() as i32, area, draw),
+        }
+    }
+}
+
+/// macOS cuts the content of the window, and its shadow follows. The radius is in points.
+#[cfg(target_os = "macos")]
+pub fn round_corners(window: &Window, radius: f32) {
+    use objc2::msg_send;
+    use objc2::runtime::{AnyObject, Bool};
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    let Ok(RawWindowHandle::AppKit(handle)) = window.window_handle().map(|handle| handle.as_raw()) else { return };
+    // The view belongs to the window, and this is the main thread: winit gives the handle only there.
+    unsafe {
+        let view: &AnyObject = handle.ns_view.cast().as_ref();
+        let layer: Option<&AnyObject> = msg_send![view, layer];
+        if let Some(layer) = layer {
+            let _: () = msg_send![layer, setCornerRadius: radius as f64];
+            let _: () = msg_send![layer, setMasksToBounds: Bool::YES];
+        }
+    }
+}

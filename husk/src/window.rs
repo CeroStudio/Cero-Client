@@ -1,9 +1,9 @@
 //! Window of the system, for all the platforms.
 
 use crate::ffi::Shared;
+use crate::output::{Output, SYSTEM_CORNERS};
 use crate::paint::Area;
 use crate::ui::Key;
-use softbuffer::{Context, Surface};
 use std::collections::VecDeque;
 use std::num::NonZeroU32;
 use std::rc::Rc;
@@ -36,8 +36,9 @@ pub struct Settings {
 }
 
 struct Screen {
+    /// Before the window: it is closed first.
+    output: Output,
     window: Rc<Window>,
-    surface: Surface<Rc<Window>, Rc<Window>>,
 }
 
 pub struct Host {
@@ -83,7 +84,8 @@ impl Host {
             .with_inner_size(size)
             .with_min_inner_size(size)
             .with_window_icon(self.icon.clone())
-            .with_decorations(false);
+            .with_decorations(false)
+            .with_transparent(!cfg!(windows));
         if let Some(monitor) = events.primary_monitor() {
             let (screen, wanted) = (monitor.size(), size.to_physical::<u32>(monitor.scale_factor()));
             let middle = |all: u32, used: u32| (all.saturating_sub(used) / 2) as i32;
@@ -99,9 +101,8 @@ impl Host {
             attributes = attributes.with_corner_preference(CornerPreference::Round).with_undecorated_shadow(true);
         }
         let window = Rc::new(events.create_window(attributes).map_err(|e| e.to_string())?);
-        let context = Context::new(window.clone()).map_err(|e| e.to_string())?;
-        let surface = Surface::new(&context, window.clone()).map_err(|e| e.to_string())?;
-        self.screen = Some(Screen { window, surface });
+        let output = Output::new(&window)?;
+        self.screen = Some(Screen { output, window });
         self.resized();
         Ok(())
     }
@@ -110,7 +111,12 @@ impl Host {
         self.damages.clear();
         let Some(screen) = &self.screen else { return };
         let size = screen.window.inner_size();
-        self.shared.ui().resize(size.width, size.height, screen.window.scale_factor() as f32);
+        let whole_screen = screen.window.is_maximized() || screen.window.fullscreen().is_some();
+        let mut ui = self.shared.ui();
+        ui.cut_corners = !SYSTEM_CORNERS && !whole_screen;
+        #[cfg(target_os = "macos")]
+        crate::output::round_corners(&screen.window, if whole_screen { 0.0 } else { ui.window_radius()[0] });
+        ui.resize(size.width, size.height, screen.window.scale_factor() as f32);
         screen.window.request_redraw();
     }
 
@@ -119,29 +125,27 @@ impl Host {
         let mut ui = self.shared.ui();
         let Some((frame, area)) = ui.frame() else { return Ok(()) };
         let (Some(width), Some(height)) = (NonZeroU32::new(frame.width()), NonZeroU32::new(frame.height())) else { return Ok(()) };
-        screen.surface.resize(width, height).map_err(|e| e.to_string())?;
-        let mut buffer = screen.surface.buffer_mut().map_err(|e| e.to_string())?;
-        // The buffers of the window are used in turn: this one also misses the previous changes.
         let whole = Area { x0: 0, y0: 0, x1: frame.width() as i32, y1: frame.height() as i32 };
         self.damages.push_front(area);
         self.damages.truncate(KEPT_DAMAGES);
-        let age = buffer.age() as usize;
-        let stale = if (1..=self.damages.len()).contains(&age) {
-            self.damages.iter().take(age).fold(area, |all, damage| all.union(*damage)).intersect(whole)
-        } else {
-            whole
-        };
-        let width = frame.width() as usize;
-        for y in stale.y0 as usize..stale.y1 as usize {
-            let line = y * width + stale.x0 as usize..y * width + stale.x1 as usize;
-            for (target, pixel) in buffer[line.clone()].iter_mut().zip(&frame.pixels()[line]) {
-                *target = (pixel.red() as u32) << 16 | (pixel.green() as u32) << 8 | pixel.blue() as u32;
-            }
-        }
+        let damages = &self.damages;
         screen.window.pre_present_notify();
-        let side = |value: i32| NonZeroU32::new(value as u32).unwrap_or(NonZeroU32::MIN);
-        let damage = softbuffer::Rect { x: area.x0 as u32, y: area.y0 as u32, width: side(area.width()), height: side(area.height()) };
-        buffer.present_with_damage(&[damage]).map_err(|e| e.to_string())
+        screen.output.present(width, height, area, |buffer, age| {
+            // The buffers of the window are used in turn: this one also misses the previous changes.
+            let stale = if (1..=damages.len()).contains(&age) {
+                damages.iter().take(age).fold(area, |all, damage| all.union(*damage)).intersect(whole)
+            } else {
+                whole
+            };
+            let width = frame.width() as usize;
+            for y in stale.y0 as usize..stale.y1 as usize {
+                let line = y * width + stale.x0 as usize..y * width + stale.x1 as usize;
+                for (target, pixel) in buffer[line.clone()].iter_mut().zip(&frame.pixels()[line]) {
+                    let alpha = if SYSTEM_CORNERS { 0 } else { pixel.alpha() as u32 };
+                    *target = alpha << 24 | (pixel.red() as u32) << 16 | (pixel.green() as u32) << 8 | pixel.blue() as u32;
+                }
+            }
+        })
     }
 
     /// Gives the events to the application, without holding the lock: it calls Husk back.

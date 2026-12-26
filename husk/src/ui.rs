@@ -177,6 +177,8 @@ pub struct Ui {
     pub root: usize,
     /// In units of the interface.
     pub size: (f32, f32),
+    /// The radius of the first element is the one of the window.
+    pub cut_corners: bool,
     pub languages: Languages,
     pub events: Vec<Event>,
     ids: HashMap<String, usize>,
@@ -216,6 +218,7 @@ impl Ui {
             nodes: vec![],
             root: 0,
             size: (0.0, 0.0),
+            cut_corners: true,
             languages: Languages::default(),
             events: vec![],
             ids: HashMap::new(),
@@ -902,10 +905,22 @@ impl Ui {
         if let Some(mut painter) = damage.and_then(Painter::new) {
             let color = self.theme.color("text").unwrap_or(Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 });
             self.paint(self.root, &mut painter, Look { color, opacity: 1.0, hover: 0.0, active: false });
+            if self.cut_corners {
+                painter.cut_corners(whole, self.window_radius().map(|radius| radius * self.scale));
+            }
             copy(&painter.pixels, painter.area, &mut frame, whole);
         }
         self.frame = Some(frame);
         Some((self.frame.as_ref()?, damage?))
+    }
+
+    pub fn window_radius(&self) -> [f32; 4] {
+        self.screen().map_or([0.0; 4], |screen| self.node(screen).style.radius)
+    }
+
+    /// First element of the first file.
+    fn screen(&self) -> Option<usize> {
+        self.node(self.root).children.first().copied()
     }
 
     fn paint(&mut self, index: usize, painter: &mut Painter, mut look: Look) {
@@ -923,7 +938,8 @@ impl Ui {
         look.active |= node.active;
         look.opacity *= style.opacity.unwrap_or(1.0) * if node.disabled { 0.45 } else { 1.0 };
         look.color = style.color.get(look.hover, look.active).unwrap_or(look.color);
-        let radius = style.radius.map(|r| r * self.scale);
+        // Everything in the window is cut, not only this background.
+        let radius = if Some(index) == self.screen() { [0.0; 4] } else { style.radius.map(|r| r * self.scale) };
         let thin = self.scale.round().max(1.0);
         if let Some(color) = style.background.get(look.hover, look.active) {
             painter.fill(area, radius, color.fade(look.opacity));
@@ -1119,6 +1135,19 @@ mod tests {
         assert_eq!(rect(&ui, "a"), (10.0, 10.0, 45.0, 80.0));
         assert_eq!(rect(&ui, "b"), (60.0, 10.0, 125.0 / 3.0, 80.0));
         assert_eq!(rect(&ui, "c").2, 250.0 / 3.0);
+    }
+
+    #[test]
+    fn cuts_the_corners_of_the_window() {
+        let mut ui = ui(r##"<stack background="#FF0000" radius="12"><stack id="veil" background="#0000FF"/></stack>"##);
+        let alpha = |x, y| ui.frame.as_ref().unwrap().pixel(x, y).unwrap().alpha();
+        assert_eq!([alpha(0, 0), alpha(199, 0), alpha(199, 99), alpha(0, 99)], [0; 4]);
+        assert_eq!([alpha(100, 0), alpha(0, 50), alpha(12, 12), alpha(100, 50)], [255; 4]);
+        assert!((1..255).contains(&alpha(3, 4)) || (1..255).contains(&alpha(4, 3)) || (1..255).contains(&alpha(3, 3)));
+        ui.cut_corners = false;
+        ui.resize(200, 100, 1.0);
+        ui.frame();
+        assert_eq!(ui.frame.as_ref().unwrap().pixel(0, 0).unwrap().alpha(), 255);
     }
 
     #[test]

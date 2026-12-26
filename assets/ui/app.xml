@@ -1,4 +1,4 @@
-<stack background="background">
+<stack background="background" radius="12">
     <column id="main" drag="true">
         <stack height="76" padding="0 24">
             <row gap="12" place="left center">
