@@ -81,8 +81,8 @@ func handleFriendRequests(w http.ResponseWriter, r *http.Request) {
 	outgoing := []reqOut{}
 	rows2, err := db.Query(`
 		SELECT
-			CASE WHEN f.requested_by = ? THEN f.user_b ELSE f.user_a END,
-			CASE WHEN f.requested_by = ? THEN ub.username ELSE ua.username END,
+			CASE WHEN f.user_a = ? THEN f.user_b ELSE f.user_a END,
+			CASE WHEN f.user_a = ? THEN ub.username ELSE ua.username END,
 			f.created_at
 		FROM friendships f
 		JOIN users ua ON ua.uuid = f.user_a
@@ -271,6 +271,12 @@ func handleFriendDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Only the one who blocked can unblock.
+	if existing.Status == "blocked" && existing.RequestedBy != me.UUID {
+		writeJSON(w, http.StatusForbidden, M{"error": "blocked"})
+		return
+	}
+
 	a, b := pair(me.UUID, other)
 	if _, err := db.Exec(`DELETE FROM friendships WHERE user_a = ? AND user_b = ?`, a, b); err != nil {
 		writeJSON(w, http.StatusInternalServerError, M{"error": "internal"})
@@ -301,6 +307,7 @@ func handleFriendBlock(w http.ResponseWriter, r *http.Request) {
 		INSERT INTO friendships (user_a, user_b, status, requested_by, created_at)
 		VALUES (?, ?, 'blocked', ?, ?)
 		ON CONFLICT(user_a, user_b) DO UPDATE SET status = 'blocked', requested_by = excluded.requested_by
+		WHERE friendships.status != 'blocked'
 	`, a, b, me.UUID, nowMillis())
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, M{"error": "internal"})

@@ -5,8 +5,9 @@
 
 namespace net {
 
-inline const std::string kApi = "http://www.arcadiafr.fr:3134";
-//inline const std::string kApi = "http://localhost:3134"; // <-- to test with a local server
+// CERO_API=http://localhost:3134 uses a local server. Any other address is refused: it would receive the token.
+std::string api_address();
+inline const std::string kApi = api_address();
 
 struct Reply {
     long status = 0; // 0: no answer

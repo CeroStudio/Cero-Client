@@ -167,7 +167,22 @@
     "offline": "Offline",
     "loading": "Wird geladen...",
     "noRequests": "Keine Anfragen",
-    "noPendingRequests": "Keine ausstehenden Anfragen"
+    "noPendingRequests": "Keine ausstehenden Anfragen",
+    "received": "Erhalten",
+    "sent": "Gesendet",
+    "username": "Minecraft-Name",
+    "send": "Senden",
+    "remove": "Entfernen",
+    "removeTitle": "Diesen Freund entfernen?",
+    "removeHint": "{name} sieht dann nicht mehr, wann du online bist.",
+    "error": {
+      "notFound": "Dieser Spieler hat sich noch nie bei CeroClient angemeldet.",
+      "self": "Du kannst dich nicht selbst hinzufügen.",
+      "already": "Ihr seid bereits Freunde.",
+      "requested": "Anfrage bereits gesendet.",
+      "blocked": "Du kannst diesen Spieler nicht hinzufügen.",
+      "name": "Ungültiger Name."
+    }
   },
   "tray": {
     "show": "CeroClient anzeigen"

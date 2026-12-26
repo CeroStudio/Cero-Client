@@ -26,14 +26,27 @@
                 <text tr="play.friends" class="label"/>
                 <text id="online" class="title"/>
             </column>
+            <stack width="32" height="32">
+                <button id="requests" class="tool"><icon name="requests" width="14"/></button>
+                <row id="requests-badge" hidden="true" place="right top" height="14" padding="0 4" radius="7" background="accent">
+                    <text id="requests-count" size="9" weight="bold" color="bright"/>
+                </row>
+            </stack>
+            <button id="add-friend" class="tool"><icon name="plus" width="14"/></button>
         </row>
         <stack height="1" background="line"/>
         <text id="friends-hint" class="hint" text-align="center" margin="28 16 0" wrap="true"/>
+        <text id="friends-message" hidden="true" margin="12 16 0" size="11" color="danger" text-align="center" wrap="true"/>
         <scroll id="friends" grow="1" padding="6">
             <template id="friend">
                 <row padding="8 10" gap="10" radius="8" hover-background="hover">
                     <image id="head" width="28" height="28" pixelated="true" background="hover" radius="6"/>
                     <text id="name" size="12" grow="1"/>
+                    <!-- The cross is visible when the mouse is on the row. -->
+                    <stack width="20" height="20">
+                        <icon name="close" width="10" place="center center" color="#00000000" hover-color="muted"/>
+                        <button id="remove" width="20" height="20" radius="5" hover-background="track"/>
+                    </stack>
                     <stack id="dot" width="7" height="7" radius="4"/>
                 </row>
             </template>

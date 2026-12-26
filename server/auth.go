@@ -84,14 +84,14 @@ func verifyMinecraftToken(ctx context.Context, accessToken string) *Profile {
 	tokenCache[accessToken] = cacheEntry{profile: profile, ts: time.Now()}
 	tokenCacheMu.Unlock()
 
+	// The status only follows the WebSocket: a request does not make a player online, nor stops a game.
 	now := nowMillis()
 	_, _ = db.Exec(`
 		INSERT INTO users (uuid, username, last_seen, status, created_at)
-		VALUES (?, ?, ?, 'online', ?)
+		VALUES (?, ?, ?, 'offline', ?)
 		ON CONFLICT(uuid) DO UPDATE SET
 			username = excluded.username,
-			last_seen = excluded.last_seen,
-			status = 'online'
+			last_seen = excluded.last_seen
 	`, profile.UUID, profile.Username, now, now)
 
 	return &profile

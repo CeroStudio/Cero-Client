@@ -5,6 +5,7 @@
 #include "net.hpp"
 
 #include <curl/curl.h>
+#include <cstdlib>
 #include <memory>
 
 extern "C" {
@@ -54,6 +55,15 @@ Reply perform(CURL* curl, const char* method, const std::string& url, const std:
 }
 
 } // namespace
+
+std::string api_address() {
+    const std::string local = getenv("CERO_API") ? getenv("CERO_API") : "";
+    for (const std::string start : {"http://localhost:", "http://127.0.0.1:"}) {
+        if (local.size() > start.size() && local.rfind(start, 0) == 0 &&
+            local.find_first_not_of("0123456789", start.size()) == std::string::npos) return local;
+    }
+    return "http://www.arcadiafr.fr:3134";
+}
 
 Reply request(const char* method, const std::string& url, const std::string& token, const std::string& json) {
     CURL* curl = handle();

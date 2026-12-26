@@ -27,14 +27,14 @@ def flags(*args):
     return shlex.split(subprocess.check_output(["pkg-config", *args], text=True))
 
 
-def build(lib, exe):
+def build(lib, exe, source="screens.cpp"):
     objects = [o for o in glob.glob(os.path.join(ROOT, "obj", "**", "*.o"), recursive=True)
                if o != os.path.join(ROOT, "obj", "main.o")]
     webkit = "webkit2gtk-4.1"
     tray = "ayatana-appindicator3-0.1"
     if subprocess.run(["pkg-config", "--exists", tray]).returncode != 0:
         tray = "appindicator3-0.1"
-    subprocess.run(["c++", "-std=c++17", "-O2", "-o", exe, os.path.join(ROOT, "tests", "native", "screens.cpp"), *objects,
+    subprocess.run(["c++", "-std=c++17", "-O2", "-o", exe, os.path.join(ROOT, "tests", "native", source), *objects,
                     *flags("--libs", "gtk+-3.0", webkit, "libcurl", tray), "-ldl"], check=True)
     shutil.copy2(lib, os.path.dirname(exe))
 

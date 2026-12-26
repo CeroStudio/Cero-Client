@@ -167,7 +167,22 @@
     "offline": "Sin conexión",
     "loading": "Cargando...",
     "noRequests": "Sin solicitudes",
-    "noPendingRequests": "Sin solicitudes pendientes"
+    "noPendingRequests": "Sin solicitudes pendientes",
+    "received": "Recibidas",
+    "sent": "Enviadas",
+    "username": "Nombre de Minecraft",
+    "send": "Enviar",
+    "remove": "Eliminar",
+    "removeTitle": "¿Eliminar a este amigo?",
+    "removeHint": "{name} ya no verá cuándo estás en línea.",
+    "error": {
+      "notFound": "Este jugador nunca se ha conectado a CeroClient.",
+      "self": "No puedes añadirte a ti mismo.",
+      "already": "Ya sois amigos.",
+      "requested": "Solicitud ya enviada.",
+      "blocked": "No puedes añadir a este jugador.",
+      "name": "Nombre no válido."
+    }
   },
   "tray": {
     "show": "Mostrar CeroClient"

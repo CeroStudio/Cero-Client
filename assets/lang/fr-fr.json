@@ -167,7 +167,22 @@
     "offline": "Hors ligne",
     "loading": "Chargement...",
     "noRequests": "Aucune demande",
-    "noPendingRequests": "Aucune demande en attente"
+    "noPendingRequests": "Aucune demande en attente",
+    "received": "Reçues",
+    "sent": "Envoyées",
+    "username": "Pseudo Minecraft",
+    "send": "Envoyer",
+    "remove": "Retirer",
+    "removeTitle": "Retirer cet ami ?",
+    "removeHint": "{name} ne verra plus quand vous êtes en ligne.",
+    "error": {
+      "notFound": "Ce joueur ne s'est jamais connecté à CeroClient.",
+      "self": "Vous ne pouvez pas vous ajouter vous-même.",
+      "already": "Vous êtes déjà amis.",
+      "requested": "Demande déjà envoyée.",
+      "blocked": "Vous ne pouvez pas ajouter ce joueur.",
+      "name": "Pseudo invalide."
+    }
   },
   "tray": {
     "show": "Afficher CeroClient"

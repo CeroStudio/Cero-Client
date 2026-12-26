@@ -7,8 +7,12 @@
 #include "../../../husk/include/husk.hpp"
 #include "storage.hpp"
 
+#include <atomic>
+#include <condition_variable>
 #include <functional>
 #include <map>
+#include <mutex>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -36,25 +40,55 @@ private:
     unsigned launch_ = 0;
 };
 
+namespace net {
+class Socket;
+}
+
+// Friends, requests and who is online.
 class Friends {
 public:
     explicit Friends(App& app) : app_(app) {}
-    void start();
+    void bind();
+    void sign_in();
+    void sign_out();
     void refresh_text();
-    // Asks the server again.
-    void update();
+    // What the friends see: "online" or "ingame". From any thread.
+    void set_status(const std::string& status);
 
 private:
     struct Friend {
         std::string name, uuid, status;
     };
+    void live();
+    void listen(net::Socket& socket, unsigned session);
+    void receive(const std::string& text, unsigned session);
+    bool update();
+    unsigned session();
+    void open_add();
+    void add();
+    void ask_remove(const std::string& uuid);
+    void change(const char* method, const std::string& path, const std::string& body, const std::string& uuid);
     void show();
+    void show_requests();
+    void show_head(const std::string& key, const std::string& uuid);
 
     App& app_;
-    std::vector<Friend> friends_;
-    std::map<std::string, bool> heads_;
+    std::vector<Friend> friends_, incoming_, outgoing_;
+    std::set<std::string> heads_;
     bool reachable_ = true;
     bool loaded_ = false;
+    bool adding_ = false;
+    bool started_ = false;
+    // Numbers of the last question to the server and of the answer that is shown.
+    std::atomic<unsigned> asked_{0};
+    unsigned shown_ = 0;
+
+    // Shared with the thread of live().
+    std::mutex mutex_;
+    std::condition_variable wake_;
+    unsigned session_ = 0; // changes with the account
+    bool signed_in_ = false;
+    std::string status_ = "online";
 };
 
 // Library of skins of the player, kept by the server.
@@ -103,6 +137,8 @@ public:
     void confirm(const std::string& title, const std::string& text, const std::string& action, std::function<void()> then);
     // Skin worn by the player, for the "Play" screen.
     void set_player_skin(const std::string& png);
+    // A game started or stopped.
+    void set_playing(bool playing) { friends_.set_status(playing ? "ingame" : "online"); }
     void show_window();
     void hide_window();
     const std::string& page() const { return page_; }

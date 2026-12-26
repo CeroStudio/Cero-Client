@@ -93,7 +93,7 @@ void App::bind() {
     });
     ui.on_click("menu-quit", [this] { ui.quit(); });
     ui.on("escape", "", [this](const std::string&) {
-        for (const char* id : {"version-veil", "close-veil", "dialog"}) ui.set_hidden(id, true);
+        for (const char* id : {"version-veil", "close-veil", "dialog", "friend-add", "requests-dialog"}) ui.set_hidden(id, true);
     });
     ui.on_click("dialog-cancel", [this] { ui.set_hidden("dialog", true); });
     ui.on_click("dialog-confirm", [this] {
@@ -127,6 +127,7 @@ void App::run() {
                                 [] { g_app->show_window(); }, [] { g_app->ui.quit(); });
     play_.start();
     skins_.start();
+    friends_.bind();
     account_ = storage::account();
     if (account_.name.empty()) {
         show_page("login");
@@ -154,9 +155,7 @@ void App::enter() {
         const net::Reply head = net::request("GET", "https://mc-heads.net/avatar/" + uuid + "/64");
         if (head.ok()) ui.set_picture("player-head", head.body);
     });
-    static bool started = false;
-    if (!started) friends_.start();
-    started = true;
+    friends_.sign_in();
 }
 
 void App::set_player_skin(const std::string& png) {
@@ -237,6 +236,7 @@ void App::sign_out() {
     remove(storage::account_path().c_str());
     remove(storage::path("skin.png").c_str());
     ui.set_picture("player", "");
+    friends_.sign_out();
     rpc_set_login();
     show_page("login");
 }

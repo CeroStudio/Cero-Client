@@ -508,7 +508,9 @@ impl Ui {
 
     /// Value of a field.
     pub fn value(&self, id: &str) -> Result<&str, String> {
-        Ok(&self.node(self.find(id)?).text)
+        let node = self.node(self.find(id)?);
+        // A text that follows the language gives what is shown.
+        Ok(node.attr("tr").map_or(&node.text, |key| self.languages.get(key)))
     }
 
     /// Without data, the picture is forgotten.

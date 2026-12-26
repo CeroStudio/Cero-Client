@@ -101,6 +101,11 @@ func initDB() *sql.DB {
 		log.Fatalf("migrate schema: %v", err)
 	}
 
+	// Nobody is connected yet, whatever the state when the server stopped.
+	if _, err := conn.Exec(`UPDATE users SET status = 'offline'`); err != nil {
+		log.Fatalf("reset status: %v", err)
+	}
+
 	db = conn
 	return conn
 }

@@ -62,6 +62,8 @@
 
     <include src="ui/launch.xml"/>
 
+    <include src="ui/friends.xml"/>
+
     <stack id="dialog" hidden="true" background="shade" block="true">
         <column place="center center" width="360" class="card" padding="22" gap="8">
             <text id="dialog-title" class="title"/>

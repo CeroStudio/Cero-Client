@@ -1,0 +1,40 @@
+<stack>
+    <stack id="friend-add" hidden="true" background="shade" block="true">
+        <column place="center center" width="360" class="card" padding="22" gap="10">
+            <text tr="play.addFriend" class="title"/>
+            <input id="friend-name" placeholder="friends.username" class="input" height="36" max="16"/>
+            <text id="friend-add-message" size="11" color="danger" wrap="true"/>
+            <row justify="end" gap="8">
+                <button id="friend-add-cancel" class="ghost"><text tr="common.cancel" class="button-text"/></button>
+                <button id="friend-add-send" class="primary"><text tr="friends.send" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+
+    <stack id="requests-dialog" hidden="true" background="shade" block="true">
+        <column place="center center" width="360" height="380" class="card">
+            <row padding="14 12 12 20" justify="between">
+                <text tr="play.requests" class="title"/>
+                <button id="requests-close" class="tool"><icon name="close" width="12"/></button>
+            </row>
+            <stack height="1" background="line"/>
+            <text id="requests-message" hidden="true" margin="12 16 0" size="11" color="danger" text-align="center" wrap="true"/>
+            <stack grow="1">
+                <scroll id="requests-list" padding="8 10">
+                    <template id="request-section">
+                        <text class="label" margin="10 10 6"/>
+                    </template>
+                    <template id="request">
+                        <row padding="8 10" gap="10">
+                            <image id="head" width="28" height="28" pixelated="true" background="hover" radius="6"/>
+                            <text id="name" size="12" grow="1"/>
+                            <button id="accept" class="tool" width="28" height="28" color="online" hover-color="online"><icon name="check" width="13"/></button>
+                            <button id="decline" class="tool" width="28" height="28" hover-color="danger"><icon name="close" width="11"/></button>
+                        </row>
+                    </template>
+                </scroll>
+                <text id="requests-empty" tr="friends.noRequests" class="hint" size="12" place="center center"/>
+            </stack>
+        </column>
+    </stack>
+</stack>
