@@ -14,6 +14,9 @@ java {
     targetCompatibility = JavaVersion.VERSION_1_8
 }
 
+// Windows would read the accents of the sources with its own encoding.
+tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
+
 // Also refuses the methods that Java 8 does not have. Java 8 itself has no such option, and does not need it.
 if (JavaVersion.current().isJava9Compatible) {
     tasks.withType<JavaCompile> { options.release.set(8) }
