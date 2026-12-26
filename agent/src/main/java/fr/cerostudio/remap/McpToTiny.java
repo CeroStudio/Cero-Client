@@ -26,39 +26,36 @@ public class McpToTiny {
             System.exit(1);
         }
 
-        String mcpDir = args[0];
-        String inputJar = args[1];
-        String outPath = args[2];
-
         try {
-            Path tsrgPath = findTsrg(Paths.get(mcpDir));
-            if (tsrgPath == null) {
-                System.err.println("[McpToTiny] Aucun fichier TSRG trouvé dans " + mcpDir);
-                System.exit(1);
-                return;
-            }
-            System.out.println("[McpToTiny] TSRG utilisé: " + tsrgPath);
-
-            Map<String, ClassEntry> classes = parseTsrg(tsrgPath);
-            System.out.println("[McpToTiny] " + classes.size() + " classes lues depuis le TSRG");
-
-            Map<String, String> methodNames = loadCsvMapping(Paths.get(mcpDir, "config", "methods.csv"));
-            Map<String, String> fieldNames = loadCsvMapping(Paths.get(mcpDir, "config", "fields.csv"));
-            System.out.println("[McpToTiny] " + methodNames.size() + " noms de méthodes, "
-                    + fieldNames.size() + " noms de champs chargés depuis les CSV");
-
-            Map<String, Map<String, String>> fieldDescs = loadFieldDescriptors(Paths.get(inputJar));
-            System.out.println("[McpToTiny] Descriptors de champs résolus pour " + fieldDescs.size() + " classes depuis " + inputJar);
-
-            writeTiny(Paths.get(outPath), classes, methodNames, fieldNames, fieldDescs);
-            System.out.println("[McpToTiny] Mapping tiny écrit: " + outPath);
+            convert(args[0], args[1], args[2]);
             System.exit(0);
-
         } catch (Exception e) {
             System.err.println("[McpToTiny] Erreur pendant la conversion:");
             e.printStackTrace();
             System.exit(1);
         }
+    }
+
+    static void convert(String mcpDir, String inputJar, String outPath) throws IOException {
+        Path tsrgPath = findTsrg(Paths.get(mcpDir));
+        if (tsrgPath == null) {
+            throw new FileNotFoundException("Aucun fichier TSRG trouvé dans " + mcpDir);
+        }
+        System.out.println("[McpToTiny] TSRG utilisé: " + tsrgPath);
+
+        Map<String, ClassEntry> classes = parseTsrg(tsrgPath);
+        System.out.println("[McpToTiny] " + classes.size() + " classes lues depuis le TSRG");
+
+        Map<String, String> methodNames = loadCsvMapping(Paths.get(mcpDir, "config", "methods.csv"));
+        Map<String, String> fieldNames = loadCsvMapping(Paths.get(mcpDir, "config", "fields.csv"));
+        System.out.println("[McpToTiny] " + methodNames.size() + " noms de méthodes, "
+                + fieldNames.size() + " noms de champs chargés depuis les CSV");
+
+        Map<String, Map<String, String>> fieldDescs = loadFieldDescriptors(Paths.get(inputJar));
+        System.out.println("[McpToTiny] Descriptors de champs résolus pour " + fieldDescs.size() + " classes depuis " + inputJar);
+
+        writeTiny(Paths.get(outPath), classes, methodNames, fieldNames, fieldDescs);
+        System.out.println("[McpToTiny] Mapping tiny écrit: " + outPath);
     }
 
     private static Map<String, Map<String, String>> loadFieldDescriptors(Path jarPath) throws IOException {

@@ -4,9 +4,10 @@
   "package": "fr.cerostudio.mixin",
   "target": "@env(DEFAULT)",
   "compatibilityLevel": "JAVA_8",
+  "injectors": {
+    "defaultRequire": 1
+  },
   "mixins": [
-    "MixinWindowTitle$Modern",
-    "MixinClientTick$Modern",
-    "MixinWorldLifecycle"
+    "MixinWindowTitle$GlfwStatic"
   ]
 }

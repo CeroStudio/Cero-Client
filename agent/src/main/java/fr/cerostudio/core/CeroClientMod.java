@@ -38,9 +38,10 @@ public final class CeroClientMod implements ClientModInitializer {
             }
         });
 
+        // The address is never shown: it may be a private server.
         CeroApi.events().register(ServerConnectEvent.class, event -> {
             try {
-                CeroApi.discord().setPresence("En jeu", "Sur " + event.getAddress(), event.getTimestampMs() / 1000);
+                CeroApi.discord().setPresence("En jeu", "Multijoueur", event.getTimestampMs() / 1000);
             } catch (Throwable t) {
                 LOGGER.warning("Discord (ServerConnectEvent) en échec : " + t);
             }

@@ -7,10 +7,12 @@ import java.util.Set;
 public final class CapabilitySet {
 
     private final String mcVersion;
+    private final GameFamily family;
     private final Set<GameCapability> capabilities;
 
-    private CapabilitySet(String mcVersion, Set<GameCapability> capabilities) {
+    private CapabilitySet(String mcVersion, GameFamily family, Set<GameCapability> capabilities) {
         this.mcVersion = mcVersion;
+        this.family = family;
         this.capabilities = Collections.unmodifiableSet(capabilities);
     }
 
@@ -22,44 +24,38 @@ public final class CapabilitySet {
         return mcVersion;
     }
 
+    public GameFamily family() {
+        return family;
+    }
+
     public Set<GameCapability> all() {
         return capabilities;
     }
 
     public static CapabilitySet resolve(String mcVersion) {
+        GameFamily family = GameFamily.resolve(mcVersion);
         EnumSet<GameCapability> caps = EnumSet.noneOf(GameCapability.class);
 
-        String majorMinor = majorMinor(mcVersion);
-
-        if (isLegacy(majorMinor)) {
-            caps.add(GameCapability.LWJGL2_DISPLAY);
-            caps.add(GameCapability.MCP_MAPPINGS);
-        } else {
-            caps.add(GameCapability.LWJGL3_GLFW);
-            caps.add(GameCapability.PROGUARD_MAPPINGS);
-        }
-
-        return new CapabilitySet(mcVersion, caps);
-    }
-
-    private static boolean isLegacy(String majorMinor) {
-        switch (majorMinor) {
-            case "1.7":
-            case "1.8":
-            case "1.9":
-            case "1.10":
-            case "1.11":
-            case "1.12":
-                return true;
+        switch (family) {
+            case A:
+                caps.add(GameCapability.LWJGL2_DISPLAY);
+                caps.add(GameCapability.MCP_MAPPINGS);
+                break;
+            case F:
+                caps.add(usesSdl(mcVersion) ? GameCapability.LWJGL3_SDL : GameCapability.LWJGL3_GLFW);
+                caps.add(GameCapability.UNOBFUSCATED);
+                break;
             default:
-                return false;
+                caps.add(GameCapability.LWJGL3_GLFW);
+                caps.add(GameCapability.PROGUARD_MAPPINGS);
         }
+
+        return new CapabilitySet(mcVersion, family, caps);
     }
 
-    private static String majorMinor(String version) {
-        int firstDot = version.indexOf('.');
-        if (firstDot == -1) return version;
-        int secondDot = version.indexOf('.', firstDot + 1);
-        return secondDot == -1 ? version : version.substring(0, secondDot);
+    // Minecraft replaced GLFW with SDL in 26.3.
+    private static boolean usesSdl(String mcVersion) {
+        int[] version = GameFamily.parse(mcVersion);
+        return version[0] > 26 || (version[0] == 26 && version[1] >= 3);
     }
 }

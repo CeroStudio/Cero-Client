@@ -6,7 +6,11 @@ public enum GameCapability {
 
     LWJGL3_GLFW,
 
+    LWJGL3_SDL,
+
     PROGUARD_MAPPINGS,
 
-    MCP_MAPPINGS
+    MCP_MAPPINGS,
+
+    UNOBFUSCATED
 }

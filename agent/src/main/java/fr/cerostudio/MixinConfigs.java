@@ -1,0 +1,29 @@
+package fr.cerostudio;
+
+import fr.cerostudio.api.capability.CapabilitySet;
+import fr.cerostudio.api.capability.GameCapability;
+import fr.cerostudio.api.capability.GameFamily;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/** Chooses the mixin configs of a version: shared by all, by family, then by window library. */
+final class MixinConfigs {
+
+    private MixinConfigs() {}
+
+    static List<String> resolve(CapabilitySet capabilities) {
+        return Arrays.asList(
+                "mixins.cero.json",
+                "mixins.cero.family_" + capabilities.family().name().toLowerCase(Locale.ROOT) + ".json",
+                "mixins.cero.window_" + window(capabilities) + ".json"
+        );
+    }
+
+    private static String window(CapabilitySet capabilities) {
+        if (capabilities.has(GameCapability.LWJGL2_DISPLAY)) return "lwjgl2";
+        if (capabilities.has(GameCapability.LWJGL3_SDL)) return "sdl";
+        return capabilities.family() == GameFamily.F ? "glfw_static" : "glfw";
+    }
+}

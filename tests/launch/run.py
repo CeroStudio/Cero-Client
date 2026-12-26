@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Launches Minecraft with the CeroClient agent and checks the events it sends (Linux only).
+
+    python3 tests/launch/run.py                  every version of the Play menu
+    python3 tests/launch/run.py 1.8.9 1.21.11    some versions
+    python3 tests/launch/run.py --menu 1.8.9     only reach the title screen
+
+Default scenario: one client creates a world and opens it, a second one joins it, leaves,
+joins again and is disconnected when the world closes. Two games run at the same time.
+
+Needs a finished build (python3 build.py), kwin_wayland and Xwayland. The games run in a virtual
+screen with an offline player. Everything stays in tests/out/versions: ~/.ceroclient is not used.
+"""
+import argparse
+import glob
+import os
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+OUT = os.path.join(ROOT, "tests", "out", "versions")
+ASSETS = os.path.join(ROOT, "bin", "assets", "assets.dat")
+ADDRESS = "127.0.0.1:25599"
+LOG_ERRORS = re.compile(r"\[(ERROR|FATAL)\] \[|MixinApplyError|InjectionError|InvalidInjection|"
+                        r"Erreur de transformation|Événements monde/serveur désactivés|a levé une exception")
+# Logged on every version because CeroMixinService starts in the DEFAULT phase, which all our configs use.
+HARMLESS = "Initialising mixin subsystem after game pre-init phase"
+EXPECTED = {
+    "menu": ["GameStart"],
+    "host": ["GameStart", "WorldJoin", "WorldLeave"],
+    "join": ["GameStart"] + [f"ServerConnect {ADDRESS}", "ServerDisconnect"] * 2,
+}
+
+
+def play_versions():
+    with open(os.path.join(ROOT, "assets", "js", "core", "config.js"), encoding="utf-8") as f:
+        block = re.search(r"playVersions\s*[:=]\s*\[(.*?)\]", f.read(), re.S)
+    return re.findall(r"['\"]([\d.]+)['\"]", block.group(1))
+
+
+def java_home():
+    for home in (os.environ.get("CERO_JAVA_HOME"), os.path.expanduser("~/.ceroclient/runtime/java21"),
+                 os.environ.get("JAVA_HOME")):
+        if home and os.path.exists(os.path.join(home, "bin", "javac")):
+            return home
+    return None
+
+
+def build_tools(work):
+    """Compiles the probe and a launcher that never reads the real account."""
+    home = java_home()
+    tool = (lambda n: os.path.join(home, "bin", n)) if home else (lambda n: n)
+    subprocess.run([tool("javac"), "-nowarn", "-Xlint:-options", "--release", "8", "-d", work,
+                    os.path.join(HERE, "Probe.java")], check=True)
+    manifest = os.path.join(work, "manifest")
+    with open(manifest, "w") as f:
+        f.write("Premain-Class: Probe\n")
+    probe = os.path.join(work, "probe.jar")
+    classes = [os.path.basename(c) for c in glob.glob(os.path.join(work, "Probe*.class"))]
+    subprocess.run([tool("jar"), "cfm", probe, manifest, *classes], cwd=work, check=True)
+
+    stub = os.path.join(work, "account_stub.o")
+    subprocess.run(["cc", "-c", "-I", os.path.join(ROOT, "include"), "-I", os.path.join(ROOT, "src"),
+                    os.path.join(HERE, "account_stub.c"), "-o", stub], check=True)
+    objects = [o for o in glob.glob(os.path.join(ROOT, "obj", "**", "*.o"), recursive=True)
+               if not o.endswith(os.path.join("launch", "account.o"))]
+    libs = []
+    for names in (("webkit2gtk-4.1", "webkit2gtk-4.0"), ("gtk+-3.0",),
+                  ("appindicator3-0.1", "ayatana-appindicator3-0.1")):
+        for name in names:
+            result = subprocess.run(["pkg-config", "--libs", name], capture_output=True, text=True)
+            if result.returncode == 0:
+                libs += result.stdout.split()
+                break
+    launcher = os.path.join(work, "launcher-test")
+    subprocess.run(["c++", "-o", launcher, *objects, stub, *libs, "-lcurl", "-lz", "-pthread"], check=True)
+    return probe, launcher
+
+
+def write_options(home, version):
+    client = os.path.join(home, ".ceroclient")
+    os.makedirs(client, exist_ok=True)
+    lang = "en_US" if version in ("1.7.10", "1.8.9") else "en_us"
+    with open(os.path.join(client, "options.txt"), "w") as f:
+        f.write(f"lang:{lang}\nlastServer:{ADDRESS}\npauseOnLostFocus:false\nonboardAccessibility:false\n"
+                "skipMultiplayerWarning:true\njoinedFirstServer:true\ntutorialStep:none\nnarrator:0\n"
+                "renderDistance:4\nmaxFps:30\nsoundCategory_master:0.0\n")
+
+
+def start_game(version, role, lane, shared, probe, launcher, runtime):
+    home = os.path.join(OUT, "home" + lane)
+    write_options(home, version)
+    # The launcher downloads files next to its own binary: one copy per lane.
+    binary = os.path.join(OUT, "bin" + lane, "launcher-test")
+    os.makedirs(os.path.dirname(binary), exist_ok=True)
+    shutil.copy2(launcher, binary)
+
+    env = {k: v for k, v in os.environ.items()
+           if k not in ("DISPLAY", "WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS", "XDG_CONFIG_HOME",
+                        "XDG_DATA_HOME", "XDG_CACHE_HOME")}
+    run_dir = os.path.join(runtime, lane)
+    os.makedirs(run_dir, mode=0o700, exist_ok=True)
+    env.update(HOME=home, XDG_RUNTIME_DIR=run_dir, ALSOFT_DRIVERS="null", CERO_TEST_NAME="Cero" + role,
+               JAVA_TOOL_OPTIONS=f"-javaagent:{probe}={role},{shared}")
+
+    log = os.path.join(OUT, "logs", f"{version}-{role}.log")
+    script = os.path.join(shared, role + ".sh")
+    with open(script, "w") as f:
+        f.write(f"#!/bin/sh\ncd {shlex.quote(home)}\nexec {shlex.quote(binary)} "
+                f"--customAssetsPath={shlex.quote(ASSETS)} --launch={version} > {shlex.quote(log)} 2>&1\n")
+    os.chmod(script, 0o755)
+    process = subprocess.Popen(
+        ["dbus-run-session", "kwin_wayland", "--virtual", "--width", "1280", "--height", "800",
+         "--no-lockscreen", "--xwayland", "--socket", "cero-" + lane, "--exit-with-session", script],
+        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return process, log
+
+
+def check(role, shared, log):
+    """Returns the list of problems found for one game."""
+    try:
+        with open(os.path.join(shared, role + ".txt"), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        lines = []
+    problems = []
+    if not any(line.startswith("RESULT OK") for line in lines):
+        problems.append("arrêté après : " + (lines[-1] if lines else "aucun signe du jeu"))
+    events = [line[6:] for line in lines if line.startswith("EVENT ")]
+    if events != EXPECTED[role]:
+        problems.append(f"événements reçus : {events}")
+    if os.path.exists(log):
+        with open(log, encoding="utf-8", errors="replace") as f:
+            errors = [line.strip()[:200] for line in f
+                      if LOG_ERRORS.search(line) and HARMLESS not in line]
+        if errors:
+            problems.append(f"{len(errors)} erreur(s) dans le journal : {errors[0]}")
+    return problems
+
+
+def run_version(version, roles, tools, timeout):
+    started = time.time()
+    with tempfile.TemporaryDirectory(prefix="cero-") as runtime:
+        shared = os.path.join(runtime, "shared")
+        os.mkdir(shared)
+        games = {role: start_game(version, role, lane, shared, *tools, runtime)
+                 for role, lane in zip(roles, "AB")}
+        try:
+            while time.time() - started < timeout and any(p.poll() is None for p, _ in games.values()):
+                time.sleep(0.5)
+        finally:
+            for process, _ in games.values():
+                for sig in (signal.SIGTERM, signal.SIGKILL):
+                    try:
+                        os.killpg(process.pid, sig)
+                    except ProcessLookupError:
+                        break
+                    time.sleep(1)
+                process.wait()
+        problems = []
+        for role, (_, log) in games.items():
+            report = os.path.join(shared, role + ".txt")
+            if os.path.exists(report):
+                shutil.copy(report, os.path.join(OUT, "logs", f"{version}-{role}.probe.txt"))
+            problems += [f"{role} : {p}" for p in check(role, shared, log)]
+    print(f"{'✗' if problems else '✓'} {version:8} {time.time() - started:4.0f} s", flush=True)
+    for problem in problems:
+        print("    " + problem, flush=True)
+    return not problems
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("versions", nargs="*", help="par défaut : toutes celles du menu Play")
+    parser.add_argument("--menu", action="store_true", help="s'arrêter au menu principal")
+    parser.add_argument("--timeout", type=int, default=300, help="secondes par version")
+    args = parser.parse_args()
+
+    if not sys.platform.startswith("linux") or not shutil.which("kwin_wayland"):
+        sys.exit("Ce test demande Linux et kwin_wayland.")
+    if not os.path.exists(ASSETS):
+        sys.exit("Lance d'abord python3 build.py.")
+    os.makedirs(os.path.join(OUT, "logs"), exist_ok=True)
+
+    roles = ["menu"] if args.menu else ["host", "join"]
+    with tempfile.TemporaryDirectory(prefix="cero-tools-") as work:
+        tools = build_tools(work)
+        failed = [v for v in args.versions or play_versions() if not run_version(v, roles, tools, args.timeout)]
+    if failed:
+        sys.exit("Échec : " + ", ".join(failed))
+    print("Toutes les versions testées sont bonnes.")
+
+
+if __name__ == "__main__":
+    main()

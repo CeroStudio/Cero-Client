@@ -41,8 +41,10 @@ public final class MixinWindowTitle {
             return CeroApi.window().resolve(originalTitle.toString());
         }
 
+        // 1.14.4 has no setTitle: the title is only set when the window is created.
         @ModifyArg(
                 method = "setTitle",
+                require = 0,
                 at = @At(
                         value = "INVOKE",
                         target = "Lorg/lwjgl/glfw/GLFW;glfwSetWindowTitle(JLjava/lang/CharSequence;)V"
@@ -51,6 +53,21 @@ public final class MixinWindowTitle {
         )
         private CharSequence cero$resolveSetTitle(CharSequence originalTitle) {
             return CeroApi.window().resolve(originalTitle.toString());
+        }
+    }
+
+    /** 26.1 and 26.2: the window is created by a static method. */
+    @Mixin(targets = "com.mojang.blaze3d.platform.Window")
+    public static class GlfwStatic {
+
+        @ModifyVariable(method = "createGlfwWindow", at = @At("HEAD"), argsOnly = true)
+        private static String cero$resolveCreateTitle(String title) {
+            return CeroApi.window().resolve(title);
+        }
+
+        @ModifyVariable(method = "setTitle", at = @At("HEAD"), argsOnly = true)
+        private String cero$resolveSetTitle(String title) {
+            return CeroApi.window().resolve(title);
         }
     }
 

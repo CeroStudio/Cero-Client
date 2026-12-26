@@ -17,6 +17,13 @@ import java.util.Collections;
 public class CeroMixinService implements IMixinService, IClassProvider, IClassBytecodeProvider,
         ITransformerProvider, IClassTracker, IMixinAuditTrail {
 
+    private static volatile RemappingClassLoader gameClassLoader;
+
+    /** Must be called before Mixin starts: classes can then be read from any thread. */
+    public static void bind(RemappingClassLoader classLoader) {
+        gameClassLoader = classLoader;
+    }
+
     private final ReEntranceLock lock = new ReEntranceLock(1);
 
     public CeroMixinService() {}
@@ -68,27 +75,7 @@ public class CeroMixinService implements IMixinService, IClassProvider, IClassBy
     @Override public MixinEnvironment.CompatibilityLevel getMaxCompatibilityLevel() { return MixinEnvironment.CompatibilityLevel.JAVA_25; }
     @Override
     public ILogger getLogger(String name) {
-        return new ILogger() {
-            @Override public String getId() { return "cero"; }
-            @Override public String getType() { return "CeroLogger"; }
-            @Override public void catching(org.spongepowered.asm.logging.Level level, Throwable t) { t.printStackTrace(); }
-            @Override public void catching(Throwable t) { t.printStackTrace(); }
-            @Override public void debug(String message, Object... params) { System.out.printf("[DEBUG] [" + name + "] " + message + "%n", params); }
-            @Override public void debug(String message, Throwable t) { System.out.println("[DEBUG] [" + name + "] " + message); t.printStackTrace(); }
-            @Override public void error(String message, Object... params) { System.err.printf("[ERROR] [" + name + "] " + message + "%n", params); }
-            @Override public void error(String message, Throwable t) { System.err.println("[ERROR] [" + name + "] " + message); t.printStackTrace(); }
-            @Override public void fatal(String message, Object... params) { System.err.printf("[FATAL] [" + name + "] " + message + "%n", params); }
-            @Override public void fatal(String message, Throwable t) { System.err.println("[FATAL] [" + name + "] " + message); t.printStackTrace(); }
-            @Override public void info(String message, Object... params) { System.out.printf("[INFO] [" + name + "] " + message + "%n", params); }
-            @Override public void info(String message, Throwable t) { System.out.println("[INFO] [" + name + "] " + message); t.printStackTrace(); }
-            @Override public void log(org.spongepowered.asm.logging.Level level, String message, Object... params) { System.out.printf("[" + level + "] [" + name + "] " + message + "%n", params); }
-            @Override public void log(org.spongepowered.asm.logging.Level level, String message, Throwable t) { System.out.println("[" + level + "] [" + name + "] " + message); t.printStackTrace(); }
-            @Override public <T extends Throwable> T throwing(T t) { return t; }
-            @Override public void trace(String message, Object... params) { System.out.printf("[TRACE] [" + name + "] " + message + "%n", params); }
-            @Override public void trace(String message, Throwable t) { System.out.println("[TRACE] [" + name + "] " + message); t.printStackTrace(); }
-            @Override public void warn(String message, Object... params) { System.out.printf("[WARN] [" + name + "] " + message + "%n", params); }
-            @Override public void warn(String message, Throwable t) { System.out.println("[WARN] [" + name + "] " + message); t.printStackTrace(); }
-        };
+        return new CeroMixinLogger(name);
     }
 
     @Override
@@ -96,10 +83,9 @@ public class CeroMixinService implements IMixinService, IClassProvider, IClassBy
         return getClassLoader().getResourceAsStream(name);
     }
 
-    private ClassLoader getClassLoader() {
-        ClassLoader cl = Thread.currentThread().getContextClassLoader();
-        System.out.println("[DEBUG] context CL = " + cl.getClass().getName());
-        return cl;
+    private static ClassLoader getClassLoader() {
+        ClassLoader bound = gameClassLoader;
+        return bound != null ? bound : CeroMixinService.class.getClassLoader();
     }
 
     @Override
@@ -124,33 +110,25 @@ public class CeroMixinService implements IMixinService, IClassProvider, IClassBy
 
     @Override
     public ClassNode getClassNode(String name) throws ClassNotFoundException, IOException {
-        ClassLoader cl = getClassLoader();
-        if (cl instanceof RemappingClassLoader) {
-            byte[] bytes = ((RemappingClassLoader) cl).readResourceBytes(name.replace('.', '/') + ".class");
-            if (bytes == null) throw new ClassNotFoundException(name);
-            ClassNode node = new ClassNode();
-            new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
-            return node;
-        }
-        throw new ClassNotFoundException("CeroMixinService cannot load outside RemappingClassLoader: " + name);
+        return getClassNode(name, true, 0);
     }
 
     @Override
     public ClassNode getClassNode(String name, boolean runTransformers) throws ClassNotFoundException, IOException {
-        return getClassNode(name);
+        return getClassNode(name, runTransformers, 0);
     }
 
     @Override
     public ClassNode getClassNode(String name, boolean runTransformers, int flags) throws ClassNotFoundException, IOException {
-        ClassLoader cl = getClassLoader();
-        if (cl instanceof RemappingClassLoader) {
-            byte[] bytes = ((RemappingClassLoader) cl).readResourceBytes(name.replace('.', '/') + ".class");
-            if (bytes == null) throw new ClassNotFoundException(name);
-            ClassNode node = new ClassNode();
-            new org.objectweb.asm.ClassReader(bytes).accept(node, flags);
-            return node;
+        RemappingClassLoader classLoader = gameClassLoader;
+        if (classLoader == null) {
+            throw new ClassNotFoundException("RemappingClassLoader non initialisé : " + name);
         }
-        throw new ClassNotFoundException("CeroMixinService cannot load outside RemappingClassLoader: " + name);
+        byte[] bytes = classLoader.readResourceBytes(name.replace('.', '/') + ".class");
+        if (bytes == null) throw new ClassNotFoundException(name);
+        ClassNode node = new ClassNode();
+        new org.objectweb.asm.ClassReader(bytes).accept(node, flags);
+        return node;
     }
 
     @Override

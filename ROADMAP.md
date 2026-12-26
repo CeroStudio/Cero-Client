@@ -42,25 +42,21 @@ Java, fenêtre et mappings ont été vérifiés dans les métadonnées Mojang le
 - [x] Lancer les 19 versions avec l'agent et noter le résultat de chacune (voir ci-dessous)
 - [x] Corriger le remapping sous Java 8 : `FileAlreadyExistsException` dans `JarRemapper.stripSignatureAndManifest`
 - [x] Ne jamais garder un `*.mapped.jar` incomplet : écrire dans un fichier temporaire, puis renommer
-- [ ] `CeroMixinService` : garder une référence au classloader du jeu au lieu de dépendre de celui du thread courant
-- [ ] `EventBus` : isoler les erreurs des listeners, trier à l'inscription plutôt qu'à chaque envoi, permettre la désinscription
-- [ ] Événements monde/serveur sur les familles A et F-SDL (absents aujourd'hui)
-- [ ] Remplacer le choix legacy/modern/SDL par une sélection de mixins par famille
-- [ ] Limiter les logs `[DEBUG]` de `CeroMixinService`
-- [ ] Tests unitaires : `EventBus`, `CapabilitySet`, conversion des mappings
-- [ ] Test automatique : chaque version atteint le menu principal sans erreur de mixin
+- [x] `CeroMixinService` : garder une référence au classloader du jeu au lieu de dépendre de celui du thread courant
+- [x] `EventBus` : isoler les erreurs des listeners, trier à l'inscription plutôt qu'à chaque envoi, permettre la désinscription
+- [x] Événements monde/serveur sur les 19 versions : `WorldTracker` suit l'état du jeu à chaque tick
+- [x] Sélection des mixins par famille (`GameFamily`, `MixinConfigs`), avec échec visible si une injection ne trouve pas sa cible
+- [x] Limiter les logs `[DEBUG]` de `CeroMixinService` (`-Dcero.debug=true` pour les retrouver)
+- [x] Tests unitaires : `EventBus`, `CapabilitySet`, conversion des mappings
+- [x] Test automatique : `python3 tests/launch/run.py` (Linux, KWin)
 
 **Terminé quand :** les 19 versions démarrent et envoient tick, connexion et déconnexion.
 
-### Résultats du 26/12/2026 (Linux)
+### Résultats du 26/12/2026 (Linux, joueur hors ligne)
 
-| Versions | Installation neuve | Ticks reçus |
-|---|---|---|
-| 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5 (Java 8) | Menu atteint, après correction du remapping | Oui |
-| 1.17.1, 1.18.2, 1.19.4, 1.20.1, 1.20.4, 1.21.1, 1.21.4, 1.21.11 | Menu atteint | Oui |
-| 26.1, 26.2, 26.3, 26.4, 26.4.1 | Menu atteint | Oui |
+Les 19 versions passent le scénario de `tests/launch/run.py` : menu principal, création d'un monde et sortie, connexion à un serveur et départ, reconnexion puis éjection à la fermeture du serveur. Les événements reçus sont exactement ceux attendus.
 
-« Menu » désigne le menu principal, ou l'écran d'accessibilité du premier lancement. Testé avec un joueur hors ligne ; connexion au compte, mondes et serveurs non testés.
+Non testé : Windows, macOS, compte Microsoft, vrai serveur distant, changement de serveur derrière un proxy (couvert seulement par un test unitaire).
 
 ## Étape 2 — Accès au jeu
 

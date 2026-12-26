@@ -2,7 +2,6 @@ package fr.cerostudio;
 
 import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.api.capability.CapabilitySet;
-import fr.cerostudio.api.capability.GameCapability;
 import fr.cerostudio.api.mod.ModContainer;
 import fr.cerostudio.api.mod.ModLoader;
 import fr.cerostudio.api.player.PlayerIdentity;
@@ -19,6 +18,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.util.List;
 
 public class RemappingClassLoader extends URLClassLoader {
 
@@ -35,12 +35,14 @@ public class RemappingClassLoader extends URLClassLoader {
         CapabilitySet capabilities = CapabilitySet.resolve(mcVersion);
         CeroApi.bootstrap(capabilities, new ModLoader(), identity);
 
+        CeroMixinService.bind(this);
         MixinBootstrap.init();
 
-        Mixins.addConfiguration("mixins.cero.json");
-
-        String mixinConfig = resolveMixinConfig(capabilities);
-        Mixins.addConfiguration(mixinConfig);
+        List<String> mixinConfigs = MixinConfigs.resolve(capabilities);
+        System.out.println("[CeroClassLoader] Famille " + capabilities.family() + ", mixins : " + mixinConfigs);
+        for (String mixinConfig : mixinConfigs) {
+            Mixins.addConfiguration(mixinConfig);
+        }
 
         Object service = MixinService.getService();
         if (service instanceof CeroMixinService) {
@@ -155,20 +157,5 @@ public class RemappingClassLoader extends URLClassLoader {
             }
         }
         return bytes;
-    }
-
-    private String resolveMixinConfig(CapabilitySet capabilities) {
-        if (capabilities.has(GameCapability.LWJGL2_DISPLAY)) {
-            System.out.println("[CeroClassLoader] Chargement des mixins Legacy (LWJGL 2)");
-            return "mixins.cero.v1_legacy.json";
-        }
-
-        if (getResource("org/lwjgl/sdl/SDLVideo.class") != null) {
-            System.out.println("[CeroClassLoader] Chargement des mixins SDL (26.3+)");
-            return "mixins.cero.v1_sdl.json";
-        }
-
-        System.out.println("[CeroClassLoader] Chargement des mixins Modern (LWJGL 3)");
-        return "mixins.cero.v1_modern.json";
     }
 }

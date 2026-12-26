@@ -26,27 +26,26 @@ public class LegacySrgToTiny {
             System.exit(1);
         }
 
-        String srgPath = args[0];
-        String inputJar = args[1];
-        String outPath = args[2];
-
         try {
-            Map<String, ClassEntry> classes = parseSrg(Paths.get(srgPath));
-            System.out.println("[LegacySrgToTiny] " + classes.size() + " classes lues depuis " + srgPath);
-
-            Map<String, Map<String, String>> fieldDescs = loadFieldDescriptors(Paths.get(inputJar));
-            System.out.println("[LegacySrgToTiny] Descriptors de champs résolus pour " + fieldDescs.size()
-                    + " classes depuis " + inputJar);
-
-            writeTiny(Paths.get(outPath), classes, fieldDescs);
-            System.out.println("[LegacySrgToTiny] Mapping tiny écrit: " + outPath);
+            convert(args[0], args[1], args[2]);
             System.exit(0);
-
         } catch (Exception e) {
             System.err.println("[LegacySrgToTiny] Erreur pendant la conversion:");
             e.printStackTrace();
             System.exit(1);
         }
+    }
+
+    static void convert(String srgPath, String inputJar, String outPath) throws IOException {
+        Map<String, ClassEntry> classes = parseSrg(Paths.get(srgPath));
+        System.out.println("[LegacySrgToTiny] " + classes.size() + " classes lues depuis " + srgPath);
+
+        Map<String, Map<String, String>> fieldDescs = loadFieldDescriptors(Paths.get(inputJar));
+        System.out.println("[LegacySrgToTiny] Descriptors de champs résolus pour " + fieldDescs.size()
+                + " classes depuis " + inputJar);
+
+        writeTiny(Paths.get(outPath), classes, fieldDescs);
+        System.out.println("[LegacySrgToTiny] Mapping tiny écrit: " + outPath);
     }
 
     private static Map<String, ClassEntry> parseSrg(Path srgPath) throws IOException {
