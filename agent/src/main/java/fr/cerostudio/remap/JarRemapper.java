@@ -21,16 +21,20 @@ public class JarRemapper {
         Path outputJar = Paths.get(args[1]);
         Path mappingFile = Paths.get(args[2]);
 
+        // The launcher reuses outputJar as soon as it exists: only create it once complete.
+        Path tempJar = outputJar.resolveSibling(outputJar.getFileName() + ".tmp.jar");
+
         System.out.println("[CeroRemapper] Début du remapping de " + inputJar.getFileName() + "...");
 
         try {
             Files.deleteIfExists(outputJar);
+            Files.deleteIfExists(tempJar);
 
             TinyRemapper remapper = TinyRemapper.newRemapper()
                     .withMappings(TinyUtils.createTinyMappingProvider(mappingFile, "official", "named"))
                     .build();
 
-            try (OutputConsumerPath outputConsumer = new OutputConsumerPath.Builder(outputJar).build()) {
+            try (OutputConsumerPath outputConsumer = new OutputConsumerPath.Builder(tempJar).build()) {
                 outputConsumer.addNonClassFiles(inputJar);
                 remapper.readInputs(inputJar);
                 remapper.apply(outputConsumer);
@@ -38,13 +42,18 @@ public class JarRemapper {
                 remapper.finish();
             }
 
-            stripSignatureAndManifest(outputJar);
-            AccessWidener.widenJar(outputJar);
+            stripSignatureAndManifest(tempJar);
+            AccessWidener.widenJar(tempJar);
+            Files.move(tempJar, outputJar, StandardCopyOption.REPLACE_EXISTING);
 
             System.out.println("[CeroRemapper] Remapping terminé avec succès !");
         } catch (IOException e) {
             System.err.println("[CeroRemapper] Erreur durant le remapping : " + e.getMessage());
             e.printStackTrace();
+            try {
+                Files.deleteIfExists(tempJar);
+            } catch (IOException ignored) {
+            }
             System.exit(1);
         }
     }
@@ -66,13 +75,16 @@ public class JarRemapper {
 
             Path manifestPath = metaInf.resolve("MANIFEST.MF");
             if (Files.exists(manifestPath)) {
+                Manifest mf;
                 try (InputStream is = Files.newInputStream(manifestPath)) {
-                    Manifest mf = new Manifest(is);
-                    mf.getEntries().clear();
+                    mf = new Manifest(is);
+                }
+                mf.getEntries().clear();
 
-                    try (OutputStream os = Files.newOutputStream(manifestPath)) {
-                        mf.write(os);
-                    }
+                // Java 8's zip filesystem cannot overwrite an existing entry.
+                Files.delete(manifestPath);
+                try (OutputStream os = Files.newOutputStream(manifestPath)) {
+                    mf.write(os);
                 }
             }
         }
