@@ -6,9 +6,10 @@
     python3 tests/launch/run.py --menu 1.8.9     only reach the title screen
 
 Default scenario: one client creates a world and opens it, a second one joins it, leaves,
-joins again and is disconnected when the world closes. Two games run at the same time.
+joins again and is disconnected when the world closes. The first one also checks the game API (HUD,
+keys, chat, player) and leaves a screenshot in tests/out/versions/logs/<version>.png. Two games run at the same time.
 
-Needs a finished build (python3 build.py), kwin_wayland and Xwayland. The games run in a virtual
+Needs a finished build (python3 build.py), kwin_wayland, Xwayland and spectacle. The games run in a virtual
 screen with an offline player. Everything stays in tests/out/versions: ~/.ceroclient is not used.
 """
 import argparse
@@ -26,10 +27,11 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "tests", "out", "versions")
+AGENT = os.path.join(ROOT, "agent", "build", "libs", "CeroClient-MC.jar")
 ASSETS = os.path.join(ROOT, "bin", "assets", "assets.dat")
 ADDRESS = "127.0.0.1:25599"
 LOG_ERRORS = re.compile(r"\[(ERROR|FATAL)\] \[|MixinApplyError|InjectionError|InvalidInjection|"
-                        r"Erreur de transformation|Événements monde/serveur désactivés|a levé une exception")
+                        r"Erreur de transformation|Événements monde/serveur désactivés|Accès au jeu désactivé|a levé une exception")
 # Logged on every version because CeroMixinService starts in the DEFAULT phase, which all our configs use.
 HARMLESS = "Initialising mixin subsystem after game pre-init phase"
 EXPECTED = {
@@ -57,13 +59,13 @@ def build_tools(work):
     """Compiles the probe and a launcher that never reads the real account."""
     home = java_home()
     tool = (lambda n: os.path.join(home, "bin", n)) if home else (lambda n: n)
-    subprocess.run([tool("javac"), "-nowarn", "-Xlint:-options", "--release", "8", "-d", work,
-                    os.path.join(HERE, "Probe.java")], check=True)
+    subprocess.run([tool("javac"), "-nowarn", "-Xlint:-options", "--release", "8", "-d", work, "-cp", AGENT,
+                    os.path.join(HERE, "Probe.java"), os.path.join(HERE, "GameCheck.java")], check=True)
     manifest = os.path.join(work, "manifest")
     with open(manifest, "w") as f:
         f.write("Premain-Class: Probe\n")
     probe = os.path.join(work, "probe.jar")
-    classes = [os.path.basename(c) for c in glob.glob(os.path.join(work, "Probe*.class"))]
+    classes = [os.path.basename(c) for c in glob.glob(os.path.join(work, "*.class"))]
     subprocess.run([tool("jar"), "cfm", probe, manifest, *classes], cwd=work, check=True)
 
     stub = os.path.join(work, "account_stub.o")
@@ -107,7 +109,8 @@ def start_game(version, role, lane, shared, probe, launcher, runtime):
                         "XDG_DATA_HOME", "XDG_CACHE_HOME")}
     run_dir = os.path.join(runtime, lane)
     os.makedirs(run_dir, mode=0o700, exist_ok=True)
-    env.update(HOME=home, XDG_RUNTIME_DIR=run_dir, ALSOFT_DRIVERS="null", CERO_TEST_NAME="Cero" + role,
+    env.update(HOME=home, XDG_RUNTIME_DIR=run_dir, ALSOFT_DRIVERS="null",
+               KWIN_SCREENSHOT_NO_PERMISSION_CHECKS="1", CERO_TEST_NAME="Cero" + role,
                JAVA_TOOL_OPTIONS=f"-javaagent:{probe}={role},{shared}")
 
     log = os.path.join(OUT, "logs", f"{version}-{role}.log")
@@ -133,6 +136,7 @@ def check(role, shared, log):
     problems = []
     if not any(line.startswith("RESULT OK") for line in lines):
         problems.append("arrêté après : " + (lines[-1] if lines else "aucun signe du jeu"))
+    problems += [line[8:] for line in lines if line.startswith("PROBLEM ")]
     events = [line[6:] for line in lines if line.startswith("EVENT ")]
     if events != EXPECTED[role]:
         problems.append(f"événements reçus : {events}")
@@ -169,6 +173,9 @@ def run_version(version, roles, tools, timeout):
             report = os.path.join(shared, role + ".txt")
             if os.path.exists(report):
                 shutil.copy(report, os.path.join(OUT, "logs", f"{version}-{role}.probe.txt"))
+            screen = os.path.join(shared, "screen.png")
+            if role == "host" and os.path.exists(screen):
+                shutil.copy(screen, os.path.join(OUT, "logs", f"{version}.png"))
             problems += [f"{role} : {p}" for p in check(role, shared, log)]
     print(f"{'✗' if problems else '✓'} {version:8} {time.time() - started:4.0f} s", flush=True)
     for problem in problems:

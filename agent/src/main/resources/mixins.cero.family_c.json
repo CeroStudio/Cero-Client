@@ -8,6 +8,11 @@
     "defaultRequire": 1
   },
   "mixins": [
-    "MixinClientTick$Modern"
+    "MixinClientTick$Modern",
+    "MixinHud$Pose",
+    "MixinInput$KeyboardCodes",
+    "MixinInput$MouseCodes",
+    "MixinInput$MouseWheel",
+    "MixinChat$Modern"
   ]
 }

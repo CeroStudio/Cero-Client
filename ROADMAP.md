@@ -21,9 +21,9 @@ Les versions sont regroupées par famille : un même adaptateur doit pouvoir ser
 | **C** | 1.16.5, 1.17.1, 1.18.2, 1.19.4 | 8 / 16 / 17 | GLFW | Mappings Mojang | `PoseStack` |
 | **D** | 1.20.1, 1.20.4, 1.21.1, 1.21.4 | 17 / 21 | GLFW | Mappings Mojang | `GuiGraphics` |
 | **E** | 1.21.11 | 21 | GLFW | Mappings Mojang | `GuiGraphics`, rendu différé |
-| **F** | 26.1, 26.2, 26.3, 26.4, 26.4.1 | 25 | GLFW, puis SDL dès 26.3 | Non obfusqué | À étudier (Vulkan présent dès 26.2) |
+| **F** | 26.1, 26.2, 26.3, 26.4, 26.4.1 | 25 | GLFW, puis SDL dès 26.3 | Non obfusqué | `GuiGraphicsExtractor`, rendu différé |
 
-Java, fenêtre et mappings ont été vérifiés dans les métadonnées Mojang le 26/12/2026. La colonne « Dessin » reste à confirmer dans le code de chaque version.
+Java, fenêtre et mappings ont été vérifiés dans les métadonnées Mojang le 26/12/2026. La colonne « Dessin » a été confirmée dans le code de chaque version.
 
 **Versions pilotes :** 1.8.9 (A) et 1.21.11 (E). Chaque fonctionnalité y est validée avant d'être portée ailleurs.
 
@@ -60,14 +60,23 @@ Non testé : Windows, macOS, compte Microsoft, vrai serveur distant, changement 
 
 ## Étape 2 — Accès au jeu
 
-- [ ] Événements : `RenderHudEvent`, `KeyEvent`, `MouseEvent`, `ScreenOpenEvent`, `ChatEvent`
-- [ ] API de dessin : texte, rectangle, texture, échelle, taille d'écran
-- [ ] API joueur et monde : position, FPS, ping, armure, effets, touches
-- [ ] Un adaptateur par famille : les modules n'appellent jamais Minecraft directement
-- [ ] Garder modules et adaptateurs indépendants du loader, pour les réutiliser dans le mod Fabric
-- [ ] Implémentation sur les pilotes, puis portage aux autres familles
+- [x] Événements : `RenderHudEvent`, `KeyEvent`, `MouseButtonEvent`, `MouseScrollEvent`, `ScreenOpenEvent`, `ScreenCloseEvent`, `ChatEvent`
+- [x] API de dessin (`Draw`) : texte, rectangle, texture, échelle, taille d'écran
+- [x] API joueur et monde (`CeroApi.game()`) : position, FPS, ping, vie, armure, objet en main, effets, touches
+- [x] Des adaptateurs par façon de dessiner, dans `core/game` : `LegacyDraw` (A), `ClassicDraw` (B, C), `GraphicsDraw` (D, E, F)
+- [x] Modules et adaptateurs indépendants du loader : tous les noms de Minecraft passent par `Reflect`, seul endroit à traduire pour Fabric
+- [x] Implémentation sur les pilotes, puis portage aux autres familles
 
 **Terminé quand :** le même code affiche les FPS en 1.8.9 et en 1.21.11.
+
+### Résultats du 26/12/2026 (Linux)
+
+Le même code (`tests/launch/GameCheck.java`) affiche le même HUD sur les 19 versions, vérifié sur une capture de chacune.
+
+- À partir de 1.14.4, clavier et souris sont testés en appelant la méthode du jeu, pas avec un vrai périphérique.
+- L'armure n'est pas testée en 1.7.10, où aucune commande ne permet de l'équiper.
+- Le coût du dessin en FPS n'est pas mesuré.
+- Les événements clavier et souris ne sont pas annulables : à prévoir pour le menu de l'étape 4.
 
 ## Étape 3 — Modules
 

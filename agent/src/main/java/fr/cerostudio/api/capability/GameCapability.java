@@ -12,5 +12,8 @@ public enum GameCapability {
 
     MCP_MAPPINGS,
 
-    UNOBFUSCATED
+    UNOBFUSCATED,
+
+    /** The HUD has its own class, separate from Gui (26.2 and later). */
+    HUD_CLASS
 }

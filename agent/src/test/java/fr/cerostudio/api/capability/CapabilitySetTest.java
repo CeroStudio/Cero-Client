@@ -35,8 +35,11 @@ class CapabilitySetTest {
     void resolvesPlayVersions(String version, GameFamily family, GameCapability window, GameCapability names) {
         CapabilitySet capabilities = CapabilitySet.resolve(version);
 
+        EnumSet<GameCapability> expected = EnumSet.of(window, names);
+        if (family == GameFamily.F && !version.equals("26.1")) expected.add(GameCapability.HUD_CLASS);
+
         assertEquals(family, capabilities.family());
-        assertEquals(EnumSet.of(window, names), capabilities.all());
+        assertEquals(expected, capabilities.all());
         assertEquals(version, capabilities.mcVersion());
     }
 

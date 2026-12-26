@@ -4,6 +4,7 @@ import java.io.PrintStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
@@ -27,6 +28,7 @@ public class Probe {
     private static Object mc;
     private static int tick, wait, step;
     private static String lastScreen = "";
+    private static GameCheck check;
 
     public static void premain(String args) {
         if (!System.getProperty("sun.java.command", "").startsWith("fr.cerostudio.Main")) return;
@@ -102,6 +104,7 @@ public class Probe {
     }
 
     private static void host(Object screen, boolean title) throws Exception {
+        if (check == null) check = new GameCheck();
         switch (step) {
             case 0:
                 if (count("WorldJoin") == 0) {
@@ -111,6 +114,18 @@ public class Probe {
                 }
                 break;
             case 1:
+                if (screen != null) break; // the loading screen stays open for a while
+                check.clearInput();
+                sendInput();
+                runCommands();
+                next(80);
+                break;
+            case 2:
+                for (String problem : check.verify()) report.println("PROBLEM " + problem);
+                screenshot();
+                next(0);
+                break;
+            case 3:
                 Object server = first(get(mc, "singleplayerServer"), get(mc, "field_71437_Z"));
                 invoke(server, new String[]{"setUsesAuthentication", "func_71229_d"}, new Class<?>[]{boolean.class}, false);
                 Object network = invoke(server, new String[]{"getConnection", "func_147137_ag"}, new Class<?>[0]);
@@ -119,10 +134,10 @@ public class Probe {
                 flag("hosting");
                 next(0);
                 break;
-            case 2:
+            case 4:
                 if (hasFlag("joined")) next(0);
                 break;
-            case 3:
+            case 5:
                 if (screen == null) pause(); else click(screen, "Save and Quit to Title");
                 if (count("WorldLeave") > 0) next(20);
                 break;
@@ -217,6 +232,137 @@ public class Probe {
         } else {
             invoke(mc, new String[]{"func_71385_j"}, new Class<?>[0]);
         }
+    }
+
+    private static boolean isOld() {
+        return System.getProperty("java.class.path").contains("lwjgl-2") || find(mc.getClass(), "func_71410_x") != null;
+    }
+
+    private static void runCommands() throws Exception {
+        String version = fr.cerostudio.api.CeroApi.minecraftVersion();
+        String p = GameCheck.PLAYER;
+        List<String> commands = new ArrayList<>();
+        commands.add("say " + GameCheck.CHAT);
+        commands.add("give " + p + " minecraft:diamond_pickaxe");
+        if (version.equals("1.7.10")) {
+            commands.add("effect " + p + " 1 600 1");
+        } else {
+            commands.add((isOld() ? "effect " : "effect give ") + p + " minecraft:speed 600 1");
+            boolean replace = version.matches("1\\.(8|12|14|15|16)\\..*");
+            for (String item : new String[]{"head minecraft:diamond_helmet", "legs minecraft:diamond_leggings"}) {
+                String[] parts = item.split(" ");
+                commands.add(replace ? "replaceitem entity " + p + " " + (isOld() ? "slot." : "") + "armor." + parts[0] + " " + parts[1]
+                        : "item replace entity " + p + " armor." + parts[0] + " with " + parts[1]);
+            }
+        }
+        Object server = first(get(mc, "singleplayerServer"), get(mc, "field_71437_Z"));
+        if (isOld()) {
+            Object manager = call(server, "func_71187_D");
+            for (Method m : manager.getClass().getMethods()) {
+                if (!m.getName().equals("func_71556_a")) continue;
+                m.setAccessible(true);
+                for (String command : commands) m.invoke(manager, server, command);
+                return;
+            }
+        }
+        ((java.util.concurrent.Executor) server).execute(() -> {
+            try {
+                Object manager = call(server, "getCommands");
+                Object source = call(server, "createCommandSourceStack");
+                for (String command : commands) {
+                    invoke(manager, new String[]{"performPrefixedCommand", "performCommand"},
+                            new Class<?>[]{source.getClass(), String.class}, source, command);
+                }
+            } catch (Exception e) {
+                e.printStackTrace(report);
+            }
+        });
+    }
+
+    /** Right shift, middle click, then one notch up and down (see GameCheck.INPUT). */
+    private static void sendInput() throws Exception {
+        if (isOld()) {
+            ByteBuffer keys = lwjglEvents("org.lwjgl.input.Keyboard");
+            for (int state = 1; state >= 0; state--) {
+                keys.putInt(54).put((byte) state).putInt(0).putLong(System.nanoTime()).put((byte) 0);
+            }
+            keys.flip();
+            ByteBuffer mouse = lwjglEvents("org.lwjgl.input.Mouse");
+            for (int[] e : new int[][]{{2, 1, 0}, {2, 0, 0}, {-1, 0, 120}, {-1, 0, -120}}) {
+                mouse.put((byte) e[0]).put((byte) e[1]).putInt(0).putInt(0).putInt(e[2]).putLong(System.nanoTime());
+            }
+            mouse.flip();
+            return;
+        }
+        // Window 0 does not exist: the game ignores the event after our hook has seen it.
+        boolean sdl = fr.cerostudio.api.CeroApi.capabilities().has(fr.cerostudio.api.capability.GameCapability.LWJGL3_SDL);
+        Object keyboard = get(mc, "keyboardHandler");
+        Object mouse = get(mc, "mouseHandler");
+        for (int action = 1; action >= 0; action--) send(keyboard, "keyPress", sdl ? 229 : 344, action);
+        for (int action = 1; action >= 0; action--) send(mouse, has(mouse, "onButton") ? "onButton" : "onPress", 2, action);
+        for (double scroll : new double[]{1, -1}) {
+            invoke(mouse, new String[]{"onScroll"}, new Class<?>[]{long.class, double.class, double.class}, 0L, 0d, scroll);
+        }
+    }
+
+    private static boolean has(Object target, String name) {
+        for (Method m : target.getClass().getDeclaredMethods()) if (m.getName().equals(name)) return true;
+        return false;
+    }
+
+    private static void send(Object handler, String name, int code, int action) throws Exception {
+        for (Method m : handler.getClass().getDeclaredMethods()) {
+            if (!m.getName().equals(name)) continue;
+            m.setAccessible(true);
+            Class<?>[] types = m.getParameterTypes();
+            Object[] args = new Object[types.length];
+            args[0] = 0L;
+            boolean objects = false;
+            for (int i = 1; i < types.length; i++) {
+                args[i] = 0;
+                if (types[i].isPrimitive()) continue;
+                objects = true;
+                java.lang.reflect.Constructor<?> c = types[i].getDeclaredConstructors()[0];
+                Object[] values = new Object[c.getParameterTypes().length];
+                for (int j = 0; j < values.length; j++) values[j] = c.getParameterTypes()[j] == boolean.class ? (Object) false : (Object) 0;
+                values[0] = code;
+                args[i] = c.newInstance(values);
+            }
+            if (objects) {
+                args[types[1] == int.class ? 1 : 2] = action;
+            } else {
+                args[1] = code;
+                args[name.equals("keyPress") ? 3 : 2] = action;
+            }
+            m.invoke(handler, args);
+            return;
+        }
+        throw new NoSuchMethodException(name);
+    }
+
+    /** Pending events of LWJGL 2, ready to receive more. */
+    private static ByteBuffer lwjglEvents(String type) throws Exception {
+        Field field = Class.forName(type, true, gameLoader).getDeclaredField("readBuffer");
+        field.setAccessible(true);
+        ByteBuffer buffer = (ByteBuffer) field.get(null);
+        buffer.compact();
+        return buffer;
+    }
+
+    private static void screenshot() {
+        Thread thread = new Thread(() -> {
+            try {
+                ProcessBuilder builder = new ProcessBuilder("spectacle", "-b", "-n", "-f", "-o", new File(shared, "screen.png").getPath());
+                builder.environment().remove("JAVA_TOOL_OPTIONS");
+                builder.environment().remove("LD_LIBRARY_PATH");
+                builder.redirectErrorStream(true).redirectOutput(new File(shared, "screenshot.log"));
+                builder.start().waitFor();
+            } catch (Exception e) {
+                e.printStackTrace(report);
+            }
+        }, "cero-screenshot");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     /** Presses the first active button whose text is one of the labels, in that order. */

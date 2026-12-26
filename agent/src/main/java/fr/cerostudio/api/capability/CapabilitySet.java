@@ -42,8 +42,10 @@ public final class CapabilitySet {
                 caps.add(GameCapability.MCP_MAPPINGS);
                 break;
             case F:
-                caps.add(usesSdl(mcVersion) ? GameCapability.LWJGL3_SDL : GameCapability.LWJGL3_GLFW);
+                // Minecraft replaced GLFW with SDL in 26.3.
+                caps.add(isAtLeast26(mcVersion, 3) ? GameCapability.LWJGL3_SDL : GameCapability.LWJGL3_GLFW);
                 caps.add(GameCapability.UNOBFUSCATED);
+                if (isAtLeast26(mcVersion, 2)) caps.add(GameCapability.HUD_CLASS);
                 break;
             default:
                 caps.add(GameCapability.LWJGL3_GLFW);
@@ -53,9 +55,8 @@ public final class CapabilitySet {
         return new CapabilitySet(mcVersion, family, caps);
     }
 
-    // Minecraft replaced GLFW with SDL in 26.3.
-    private static boolean usesSdl(String mcVersion) {
+    private static boolean isAtLeast26(String mcVersion, int minor) {
         int[] version = GameFamily.parse(mcVersion);
-        return version[0] > 26 || (version[0] == 26 && version[1] >= 3);
+        return version[0] > 26 || (version[0] == 26 && version[1] >= minor);
     }
 }

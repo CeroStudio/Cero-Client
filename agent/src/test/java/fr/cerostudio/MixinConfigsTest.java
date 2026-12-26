@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class MixinConfigsTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"1.8.9", "1.14.4", "1.16.5", "1.20.1", "1.21.11", "26.1", "26.4.1"})
+    @ValueSource(strings = {"1.8.9", "1.14.4", "1.16.5", "1.20.1", "1.21.11", "26.1", "26.2", "26.4.1"})
     void everySelectedConfigAndMixinExists(String version) throws Exception {
         ClassLoader loader = getClass().getClassLoader();
         for (String name : MixinConfigs.resolve(CapabilitySet.resolve(version))) {

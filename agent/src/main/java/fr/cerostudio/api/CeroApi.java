@@ -4,6 +4,7 @@ import fr.cerostudio.api.capability.CapabilitySet;
 import fr.cerostudio.api.config.ConfigApi;
 import fr.cerostudio.api.discord.DiscordApi;
 import fr.cerostudio.api.event.EventBus;
+import fr.cerostudio.api.game.GameApi;
 import fr.cerostudio.api.http.HttpApi;
 import fr.cerostudio.api.launch.LaunchInfo;
 import fr.cerostudio.api.launcher.LauncherApi;
@@ -39,6 +40,7 @@ public final class CeroApi {
     private static LoggerApi loggerApi;
     private static VersionApi versionApi;
     private static volatile LaunchInfo launchInfo;
+    private static volatile GameApi gameApi;
 
     private CeroApi() {}
 
@@ -152,6 +154,19 @@ public final class CeroApi {
 
     public static VersionApi version() {
         return require(versionApi, "VersionApi");
+    }
+
+    /** Available from the first {@link fr.cerostudio.api.event.client.ClientTickEvent}. */
+    public static GameApi game() {
+        return require(gameApi, "GameApi");
+    }
+
+    public static boolean isGameReady() {
+        return gameApi != null;
+    }
+
+    public static void bindGame(GameApi game) {
+        gameApi = game;
     }
 
     public static String minecraftVersion() {

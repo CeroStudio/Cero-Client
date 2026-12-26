@@ -1,0 +1,40 @@
+package fr.cerostudio.api.draw;
+
+/**
+ * Draws on the HUD, in scaled screen coordinates. Only valid during the event that provides it.
+ * Colors are ARGB: an alpha of 0 is invisible, use 0xFFRRGGBB for an opaque color.
+ */
+public interface Draw {
+
+    int screenWidth();
+
+    int screenHeight();
+
+    int textWidth(String text);
+
+    int textHeight();
+
+    void text(String text, int x, int y, int argb, boolean shadow);
+
+    void rect(int x, int y, int width, int height, int argb);
+
+    /**
+     * Draws a part of a texture at its real size (use {@link #scale} to resize it).
+     *
+     * @param id            "minecraft:textures/..." or "textures/..."
+     * @param u             left of the part, in texture pixels
+     * @param v             top of the part, in texture pixels
+     * @param textureWidth  size of the whole texture, in pixels
+     * @param textureHeight size of the whole texture, in pixels
+     */
+    void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight);
+
+    /** Saves the current position and scale. Every push needs a matching {@link #pop}. */
+    void push();
+
+    void pop();
+
+    void translate(float x, float y);
+
+    void scale(float factor);
+}

@@ -8,6 +8,10 @@
     "defaultRequire": 1
   },
   "mixins": [
-    "MixinClientTick$Legacy"
+    "MixinClientTick$Legacy",
+    "MixinHud$Legacy",
+    "MixinInput$LegacyGame",
+    "MixinInput$LegacyScreen",
+    "MixinChat$Legacy"
   ]
 }
