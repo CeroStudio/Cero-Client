@@ -5,15 +5,6 @@
 let selectedVersion = null;
 let skinViewer = null;
 let allVersions = [];
-let currentFilter = 'release';
-
-function setFilter(f) {
-    currentFilter = f; state.currentFilter = currentFilter;
-    document.querySelectorAll('.dd-tab').forEach(b => b.classList.remove('active'));
-    const btn = document.getElementById('tab-' + f);
-    if (btn) btn.classList.add('active');
-    renderDropdown();
-}
 
 function updatePlayButton() {
     const btn = document.getElementById('launchBtn');
@@ -32,13 +23,12 @@ async function loadVersions() {
     try {
         const r = await fetch('https://launchermeta.mojang.com/mc/game/version_manifest.json');
         const data = await r.json();
-        allVersions = data.versions;
+        allVersions = data.versions.filter(v => Cero.config.playVersions.includes(v.id));
 
         const saved = await window.getVersion();
 
         selectedVersion =
             (saved && allVersions.find(v => v.id === saved)) ||
-            allVersions.find(v => v.id === data.latest.release) ||
             allVersions[0];
 
         document.getElementById('selectedVersionDisplay').textContent = selectedVersion.id;
@@ -61,7 +51,6 @@ function selectVersion(id) {
 function renderDropdown() {
     const q = (document.getElementById('ddSearch').value || '').toLowerCase();
     const list = allVersions.filter(v => {
-        if (currentFilter !== 'all' && v.type !== currentFilter) return false;
         if (q && !v.id.toLowerCase().includes(q)) return false;
         return true;
     }).slice(0, 200);
@@ -180,7 +169,6 @@ async function loadAccount() {
 }
 
     Cero.modules = Cero.modules || {};
-    Cero.modules.setFilter = setFilter; window.setFilter = setFilter;
     Cero.modules.updatePlayButton = updatePlayButton; window.updatePlayButton = updatePlayButton;
     Cero.modules.persistSelection = persistSelection; window.persistSelection = persistSelection;
     Cero.modules.loadVersions = loadVersions; window.loadVersions = loadVersions;

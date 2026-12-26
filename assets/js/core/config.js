@@ -6,6 +6,13 @@
         wsUrl: 'ws://www.arcadiafr.fr:3134/ws'
         //wsUrl: 'ws://localhost:3134/ws' // <-- this url is for test it in local like for developing
     };
+    // Versions offered in the Play tab (in-house loader). Instances are not limited.
+    // Keep in sync with testVersions in agent/build.gradle.kts.
+    window.Cero.config.playVersions = [
+        '1.7.10', '1.8.9', '1.12.2', '1.14.4', '1.15.2', '1.16.5',
+        '1.17.1', '1.18.2', '1.19.4', '1.20.1', '1.20.4', '1.21.1',
+        '1.21.4', '1.21.11', '26.1', '26.2', '26.3', '26.4', '26.4.1'
+    ];
 })();
 
 document.addEventListener('contextmenu', function (e) { e.preventDefault(); });

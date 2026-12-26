@@ -1,0 +1,109 @@
+# Roadmap — CeroClient en jeu
+
+Objectif : offrir en jeu une expérience proche de Lunar Client (HUD, modules, menu, performances) sur 19 versions de Minecraft.
+
+## Périmètre
+
+| | Menu Play | Instances |
+|---|---|---|
+| Versions | Les 19 versions ci-dessous | Toutes, sans limite |
+| Loader | Loader maison | Vanilla, Fabric, Forge, NeoForge ou Quilt |
+| CeroClient | Intégré | À venir sous forme de mod Fabric (étape 5) |
+
+## Versions prises en charge
+
+Les versions sont regroupées par famille : un même adaptateur doit pouvoir servir toute une famille.
+
+| Famille | Versions | Java | Fenêtre | Noms du code | Dessin de l'interface |
+|---|---|---|---|---|---|
+| **A — Legacy** | 1.7.10, 1.8.9, 1.12.2 | 8 | LWJGL 2 | SRG / MCP | OpenGL direct |
+| **B** | 1.14.4, 1.15.2 | 8 | GLFW | Mappings Mojang | Sans `PoseStack` |
+| **C** | 1.16.5, 1.17.1, 1.18.2, 1.19.4 | 8 / 16 / 17 | GLFW | Mappings Mojang | `PoseStack` |
+| **D** | 1.20.1, 1.20.4, 1.21.1, 1.21.4 | 17 / 21 | GLFW | Mappings Mojang | `GuiGraphics` |
+| **E** | 1.21.11 | 21 | GLFW | Mappings Mojang | `GuiGraphics`, rendu différé |
+| **F** | 26.1, 26.2, 26.3, 26.4, 26.4.1 | 25 | GLFW, puis SDL dès 26.3 | Non obfusqué | À étudier (Vulkan présent dès 26.2) |
+
+Java, fenêtre et mappings ont été vérifiés dans les métadonnées Mojang le 26/12/2026. La colonne « Dessin » reste à confirmer dans le code de chaque version.
+
+**Versions pilotes :** 1.8.9 (A) et 1.21.11 (E). Chaque fonctionnalité y est validée avant d'être portée ailleurs.
+
+## Étape 0 — Cadrage
+
+- [x] Limiter le menu Play aux 19 versions (`playVersions` dans `assets/js/core/config.js`)
+- [x] Aligner `testVersions` dans `agent/build.gradle.kts`
+- [x] Laisser toutes les versions disponibles dans les instances
+- [x] Choisir le loader : maison pour Play, Fabric pour CeroClient dans les instances
+- [x] Proposer 26.4 et son correctif 26.4.1
+
+**Terminé quand :** le menu Play propose exactement les versions voulues.
+
+## Étape 1 — Fondations de l'agent
+
+- [ ] Lancer les 19 versions avec l'agent et noter le résultat de chacune
+- [ ] `EventBus` : isoler les erreurs des listeners, trier à l'inscription plutôt qu'à chaque envoi, permettre la désinscription
+- [ ] Événements monde/serveur sur les familles A et F-SDL (absents aujourd'hui)
+- [ ] Remplacer le choix legacy/modern/SDL par une sélection de mixins par famille
+- [ ] Limiter les logs `[DEBUG]` de `CeroMixinService`
+- [ ] Tests unitaires : `EventBus`, `CapabilitySet`, conversion des mappings
+- [ ] Test automatique : chaque version atteint le menu principal sans erreur de mixin
+
+**Terminé quand :** les 19 versions démarrent et envoient tick, connexion et déconnexion.
+
+## Étape 2 — Accès au jeu
+
+- [ ] Événements : `RenderHudEvent`, `KeyEvent`, `MouseEvent`, `ScreenOpenEvent`, `ChatEvent`
+- [ ] API de dessin : texte, rectangle, texture, échelle, taille d'écran
+- [ ] API joueur et monde : position, FPS, ping, armure, effets, touches
+- [ ] Un adaptateur par famille : les modules n'appellent jamais Minecraft directement
+- [ ] Garder modules et adaptateurs indépendants du loader, pour les réutiliser dans le mod Fabric
+- [ ] Implémentation sur les pilotes, puis portage aux autres familles
+
+**Terminé quand :** le même code affiche les FPS en 1.8.9 et en 1.21.11.
+
+## Étape 3 — Modules
+
+- [ ] Classe `Module` : activation à chaud, catégorie, raccourci clavier
+- [ ] Réglages typés : booléen, nombre, couleur, choix
+- [ ] Sauvegarde par `ConfigApi`, avec profils
+- [ ] Premiers modules HUD : FPS, CPS, touches, coordonnées, ping, armure, effets
+- [ ] Premiers modules de jeu : zoom, toggle sprint, luminosité
+- [ ] Respecter les règles des serveurs : désactiver un module là où il est interdit (freelook par exemple)
+
+**Terminé quand :** dix modules fonctionnent sur les deux pilotes et gardent leurs réglages après redémarrage.
+
+## Étape 4 — Interface en jeu
+
+- [ ] Menu des modules (Shift droit) : recherche, catégories, réglages
+- [ ] Éditeur de HUD : déplacer, redimensionner, aligner
+- [ ] Traductions, comme dans le launcher
+- [ ] Menu principal aux couleurs de CeroClient
+
+**Terminé quand :** un joueur configure tout sans modifier de fichier.
+
+## Étape 5 — Instances et performances
+
+- [ ] Instances Fabric (familles B à F) : fournir CeroClient sous forme de mod Fabric
+- [ ] Instances Fabric : tester la cohabitation avec Sodium et Iris
+- [ ] Menu Play : optimisations propres au loader maison, qui ne charge pas les mods Fabric
+- [ ] Décider du sort des instances Forge, NeoForge et Quilt
+- [ ] Mesurer FPS, mémoire et temps de démarrage face au jeu d'origine
+
+**Terminé quand :** CeroClient et Sodium tournent ensemble dans une instance 1.21.11.
+
+## Étape 6 — Social et cosmétiques
+
+- [ ] Amis et messages en jeu, via le launcher et le serveur existants
+- [ ] Invitation dans un monde
+- [ ] Capes, puis autres cosmétiques
+- [ ] API pour les serveurs : modules interdits, waypoints
+
+## Ordre de portage
+
+1. **Pilotes :** 1.8.9 et 1.21.11
+2. **Familles proches :** 1.7.10 et 1.12.2, puis D
+3. **Version actuelle :** famille F
+4. **Le reste :** C, puis B
+
+## Compatibilité entre loaders
+
+Les adaptateurs doivent fonctionner avec les deux loaders. Point d'attention : le loader maison utilise les noms Mojang, alors que Fabric utilise ses noms « intermediary » jusqu'à la famille E ; il faudra donc remapper le mod. Fabric existe pour les 16 versions des familles B à F, mais pas officiellement pour la famille A.
