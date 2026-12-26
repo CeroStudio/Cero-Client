@@ -1,0 +1,241 @@
+package fr.cerostudio.core.game;
+
+import fr.cerostudio.api.CeroApi;
+import fr.cerostudio.api.capability.GameCapability;
+import fr.cerostudio.api.event.client.ChatEvent;
+import fr.cerostudio.api.event.client.ClientTickEvent;
+import fr.cerostudio.api.event.client.FovEvent;
+import fr.cerostudio.api.event.client.GammaEvent;
+import fr.cerostudio.api.event.client.KeyEvent;
+import fr.cerostudio.api.event.client.MouseButtonEvent;
+import fr.cerostudio.api.event.client.MouseScrollEvent;
+import fr.cerostudio.api.event.client.RenderHudEvent;
+import fr.cerostudio.api.event.client.ScreenCloseEvent;
+import fr.cerostudio.api.event.client.ScreenOpenEvent;
+import fr.cerostudio.api.input.Key;
+import fr.cerostudio.core.world.WorldTracker;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.EnumSet;
+import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+/**
+ * Entry points of the mixins, all on the game thread. A hook that fails is turned off and logged once:
+ * an unexpected change in the game must never crash it.
+ */
+public final class GameHooks {
+
+    private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
+
+    private enum Hook {
+        GAME, HUD, KEYBOARD, MOUSE, CHAT, SCREEN
+    }
+
+    private interface Action {
+        void run() throws ReflectiveOperationException;
+    }
+
+    private static final Set<Hook> FAILED = EnumSet.noneOf(Hook.class);
+    private static final int GLFW_REPEAT = 2;
+
+    private static BaseGame game;
+    private static BaseDraw draw;
+    private static LegacyInput legacyInput;
+    private static Object lastScreen;
+    private static Field gammaField;
+
+    private GameHooks() {}
+
+    private static void guard(Hook hook, Action action) {
+        if (FAILED.contains(hook)) return;
+        try {
+            action.run();
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            FAILED.add(hook);
+            LOGGER.log(Level.SEVERE, "Accès au jeu désactivé (" + hook + ") sur cette version", e);
+        }
+    }
+
+    private static boolean isLegacy() {
+        return CeroApi.capabilities().has(GameCapability.LWJGL2_DISPLAY);
+    }
+
+    private static boolean isSdl() {
+        return CeroApi.capabilities().has(GameCapability.LWJGL3_SDL);
+    }
+
+    // --- Tick ---
+
+    public static void tickStart() {
+        CeroApi.events().post(new ClientTickEvent(ClientTickEvent.Phase.START));
+    }
+
+    public static void tickEnd(Object minecraft) {
+        if (game == null) {
+            guard(Hook.GAME, () -> {
+                game = BaseGame.create(minecraft, isLegacy());
+                CeroApi.bindGame(game);
+            });
+        }
+        CeroApi.events().post(new ClientTickEvent(ClientTickEvent.Phase.END));
+        WorldTracker.onClientTick(minecraft);
+        if (game != null) guard(Hook.SCREEN, GameHooks::checkScreen);
+    }
+
+    private static void checkScreen() {
+        Object screen = game.screen();
+        if (screen == lastScreen) return;
+        lastScreen = screen;
+        if (screen == null) {
+            CeroApi.events().post(new ScreenCloseEvent());
+        } else {
+            String name = screen.getClass().getName();
+            CeroApi.events().post(new ScreenOpenEvent(screenType(name.substring(name.lastIndexOf('.') + 1)), name));
+        }
+    }
+
+    static ScreenOpenEvent.Type screenType(String simpleName) {
+        switch (simpleName) {
+            case "TitleScreen":
+            case "GuiMainMenu":
+                return ScreenOpenEvent.Type.TITLE;
+            case "PauseScreen":
+            case "GuiIngameMenu":
+                return ScreenOpenEvent.Type.PAUSE;
+            case "ChatScreen":
+            case "GuiChat":
+                return ScreenOpenEvent.Type.CHAT;
+            case "InventoryScreen":
+            case "CreativeModeInventoryScreen":
+            case "GuiInventory":
+            case "GuiContainerCreative":
+                return ScreenOpenEvent.Type.INVENTORY;
+            default:
+                return ScreenOpenEvent.Type.OTHER;
+        }
+    }
+
+    // --- HUD ---
+
+    /** @param context the drawing object of the game, or null before 1.16 */
+    public static void hud(Object context) {
+        if (game == null) return;
+        guard(Hook.HUD, () -> {
+            if (!game.inWorld() || game.isHudHidden()) return;
+            if (draw == null) draw = BaseDraw.create(game.minecraft, isLegacy());
+            draw.begin(context);
+            try {
+                CeroApi.events().post(new RenderHudEvent(draw));
+            } finally {
+                draw.end();
+            }
+        });
+    }
+
+    // --- Camera and light ---
+
+    public static double fov(double fov) {
+        FovEvent event = new FovEvent(fov);
+        CeroApi.events().post(event);
+        return event.getFov();
+    }
+
+    public static double gamma(double gamma) {
+        GammaEvent event = new GammaEvent(gamma);
+        CeroApi.events().post(event);
+        return event.getGamma();
+    }
+
+    /** Up to 1.18.2, the option is a plain field of this object. */
+    public static double gammaOf(Object options) {
+        if (gammaField == null) gammaField = Reflect.findField(options.getClass(), "gamma", "field_74333_Y");
+        return gamma(((Number) Reflect.get(gammaField, options)).doubleValue());
+    }
+
+    // --- Keyboard and mouse ---
+
+    /** Up to 1.12.2: the event is read from LWJGL. */
+    public static void legacyKey() {
+        guard(Hook.KEYBOARD, () -> {
+            LegacyInput input = legacyInput();
+            KeyEvent.Action action = !input.keyPressed() ? KeyEvent.Action.RELEASE
+                    : input.keyRepeated() ? KeyEvent.Action.REPEAT : KeyEvent.Action.PRESS;
+            CeroApi.events().post(new KeyEvent(Key.fromLwjgl2(input.key()), action));
+        });
+    }
+
+    /** 1.13 to 1.21.8. */
+    public static void key(int code, int action) {
+        CeroApi.events().post(new KeyEvent(Key.fromGlfw(code), action == 0 ? KeyEvent.Action.RELEASE
+                : action == GLFW_REPEAT ? KeyEvent.Action.REPEAT : KeyEvent.Action.PRESS));
+    }
+
+    /** From 1.21.9, the key is in an object, which also tells the repetitions from 26.4. */
+    public static void key(Object event, int action) {
+        guard(Hook.KEYBOARD, () -> {
+            int code = Reflect.callInt(Reflect.method(event.getClass(), "key"), event);
+            if (!isSdl()) {
+                key(code, action);
+                return;
+            }
+            Method repeat = Reflect.findMethod(event.getClass(), new Class<?>[0], "repeat");
+            boolean repeated = action < 0 || (repeat != null && (Boolean) Reflect.call(repeat, event));
+            CeroApi.events().post(new KeyEvent(Key.fromSdl(code), action == 0 ? KeyEvent.Action.RELEASE
+                    : repeated ? KeyEvent.Action.REPEAT : KeyEvent.Action.PRESS));
+        });
+    }
+
+    /** Up to 1.12.2: the event is read from LWJGL. */
+    public static void legacyMouse() {
+        guard(Hook.MOUSE, () -> {
+            LegacyInput input = legacyInput();
+            if (input.button() >= 0) button(input.button(), input.buttonPressed() ? 1 : 0);
+            if (input.wheel() != 0) scroll(input.wheel() / 120.0);
+        });
+    }
+
+    public static void button(int button, int action) {
+        CeroApi.events().post(new MouseButtonEvent(button, action != 0));
+    }
+
+    /** From 1.21.9, the button is in an object. */
+    public static void button(Object info, int action) {
+        guard(Hook.MOUSE, () -> {
+            int button = Reflect.callInt(Reflect.method(info.getClass(), "button"), info);
+            button(isSdl() ? fromSdlButton(button) : button, action);
+        });
+    }
+
+    /** SDL starts at 1 and puts the middle button before the right one. */
+    static int fromSdlButton(int button) {
+        switch (button) {
+            case 2:
+                return MouseButtonEvent.MIDDLE;
+            case 3:
+                return MouseButtonEvent.RIGHT;
+            default:
+                return button - 1;
+        }
+    }
+
+    public static void scroll(double amount) {
+        if (amount != 0) CeroApi.events().post(new MouseScrollEvent(amount));
+    }
+
+    private static LegacyInput legacyInput() throws ReflectiveOperationException {
+        if (legacyInput == null) legacyInput = new LegacyInput(GameHooks.class.getClassLoader());
+        return legacyInput;
+    }
+
+    // --- Chat ---
+
+    public static void chat(Object component) {
+        guard(Hook.CHAT, () -> {
+            Method text = Reflect.method(component.getClass(), "getString", "func_150260_c");
+            CeroApi.events().post(new ChatEvent((String) Reflect.call(text, component)));
+        });
+    }
+}

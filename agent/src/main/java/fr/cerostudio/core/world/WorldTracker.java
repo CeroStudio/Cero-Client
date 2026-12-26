@@ -26,6 +26,7 @@ public final class WorldTracker {
     private final EventBus events;
     private final GameView game;
 
+    private boolean stopped;
     private boolean inSession;
     private boolean multiplayer;
     private Object connection;
@@ -33,7 +34,7 @@ public final class WorldTracker {
     WorldTracker(EventBus events, GameView game) {
         this.events = events;
         this.game = game;
-        events.register(GameStopEvent.class, EventPriority.HIGHEST, event -> leave());
+        events.register(GameStopEvent.class, EventPriority.HIGHEST, event -> stop());
     }
 
     /** Called by the tick mixins, on the game thread. */
@@ -52,7 +53,16 @@ public final class WorldTracker {
         }
     }
 
+    /** The game can still run a few ticks while it is being stopped: they must not join the world again. */
+    private synchronized void stop() {
+        stopped = true;
+        leave();
+    }
+
     synchronized void tick() {
+        if (stopped) {
+            return;
+        }
         boolean inWorld = game.inWorld();
 
         if (inSession) {

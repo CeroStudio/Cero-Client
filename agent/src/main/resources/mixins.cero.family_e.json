@@ -13,6 +13,8 @@
     "MixinInput$KeyboardObjects",
     "MixinInput$MouseObjects",
     "MixinInput$MouseWheel",
-    "MixinChat$Modern"
+    "MixinChat$Modern",
+    "MixinFov$Modern",
+    "MixinGamma$Option"
   ]
 }

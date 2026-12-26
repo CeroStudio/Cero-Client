@@ -30,12 +30,14 @@ final class GameCheck {
     private final List<String> input = new ArrayList<>();
     private final List<String> chat = new ArrayList<>();
     private final List<String> screens = new ArrayList<>();
+    private boolean drawing = true;
     private int frames;
     private String drawProblem;
 
     GameCheck() {
         EventBus events = CeroApi.events();
         events.register(RenderHudEvent.class, e -> {
+            if (!drawing) return;
             frames++;
             try {
                 draw(e.getDraw());
@@ -51,6 +53,10 @@ final class GameCheck {
         events.register(ChatEvent.class, e -> chat.add(e.getText()));
         events.register(ScreenOpenEvent.class, e -> screens.add(e.getType().name()));
         events.register(ScreenCloseEvent.class, e -> screens.add("closed"));
+    }
+
+    void stopDrawing() {
+        drawing = false;
     }
 
     void clearInput() {
@@ -91,6 +97,7 @@ final class GameCheck {
         boolean oldest = CeroApi.minecraftVersion().equals("1.7.10"); // no command to wear armor
         if (frames == 0) problems.add("RenderHudEvent jamais reçu");
         if (drawProblem != null) problems.add("dessin : " + drawProblem);
+        if (game.isScreenOpen() || game.isDebugScreenOpen()) problems.add("écran ouvert");
         if (game.fps() <= 0) problems.add("fps " + game.fps());
         if (game.ping() < 0) problems.add("ping " + game.ping());
         if (!game.inWorld() || game.y() <= -65 || (game.x() == 0 && game.z() == 0)) problems.add("position " + game.x() + " " + game.y() + " " + game.z());

@@ -80,14 +80,24 @@ Le même code (`tests/launch/GameCheck.java`) affiche le même HUD sur les 19 ve
 
 ## Étape 3 — Modules
 
-- [ ] Classe `Module` : activation à chaud, catégorie, raccourci clavier
-- [ ] Réglages typés : booléen, nombre, couleur, choix
-- [ ] Sauvegarde par `ConfigApi`, avec profils
-- [ ] Premiers modules HUD : FPS, CPS, touches, coordonnées, ping, armure, effets
-- [ ] Premiers modules de jeu : zoom, toggle sprint, luminosité
-- [ ] Respecter les règles des serveurs : désactiver un module là où il est interdit (freelook par exemple)
+- [x] Classe `Module` : activation à chaud, catégorie, raccourci clavier
+- [x] Réglages typés : booléen, nombre, couleur, choix, touche
+- [x] Sauvegarde par `ConfigApi`, avec profils (`cero/config/profile-<nom>.properties`)
+- [x] Premiers modules HUD : FPS, CPS, touches, coordonnées, ping, armure, effets
+- [x] Premiers modules de jeu : zoom, toggle sprint, luminosité
+- [x] Respecter les règles des serveurs : un module interdit s'éteint sur le serveur et revient ensuite
 
 **Terminé quand :** dix modules fonctionnent sur les deux pilotes et gardent leurs réglages après redémarrage.
+
+### Résultats du 26/12/2026 (Linux)
+
+Les dix modules fonctionnent sur les 19 versions, captures à l'appui. Le redémarrage est testé sur les deux pilotes.
+
+- Au premier lancement, seuls FPS et zoom (touche C) sont actifs. Sans menu (étape 4), le reste se règle dans les fichiers.
+- Aucune règle de serveur n'est fournie : aucun des dix modules n'est a priori concerné. Elles s'ajoutent dans `cero/config/server-rules.properties` (`module=domaine1,domaine2`).
+- Un appui de moins de 50 ms sur la touche de sprint peut passer inaperçu du sprint continu.
+- Le zoom ne réduit pas la sensibilité de la souris.
+- Les noms des modules et des réglages sont en français : à traduire à l'étape 4.
 
 ## Étape 4 — Interface en jeu
 

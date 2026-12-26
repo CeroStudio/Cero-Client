@@ -113,6 +113,7 @@ class WorldTrackerTest {
         game.enter(null);
         ticks(1);
         bus.post(new GameStopEvent(0));
+        ticks(2); // the game thread is still running
         bus.post(new GameStopEvent(0));
         assertEvents("join", "leave");
     }

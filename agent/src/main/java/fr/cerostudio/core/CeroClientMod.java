@@ -9,6 +9,7 @@ import fr.cerostudio.api.event.client.WorldLeaveEvent;
 import fr.cerostudio.api.mod.ClientModInitializer;
 import fr.cerostudio.core.launcher.LauncherArgs;
 import fr.cerostudio.core.launcher.LauncherConnection;
+import fr.cerostudio.core.module.Modules;
 
 import java.util.logging.Logger;
 
@@ -27,6 +28,7 @@ public final class CeroClientMod implements ClientModInitializer {
         connectToLauncher(version, pseudo);
         registerShutdownHook();
         registerDiscordPresence();
+        Modules.registerAll(CeroApi.modules());
     }
 
     private void registerDiscordPresence() {

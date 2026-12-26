@@ -12,6 +12,8 @@
     "MixinInput$KeyboardObjects",
     "MixinInput$MouseObjects",
     "MixinInput$MouseWheel",
-    "MixinChat$Sourced"
+    "MixinChat$Sourced",
+    "MixinFov$InCamera",
+    "MixinGamma$Extracted"
   ]
 }

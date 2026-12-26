@@ -10,6 +10,7 @@ import fr.cerostudio.api.launch.LaunchInfo;
 import fr.cerostudio.api.launcher.LauncherApi;
 import fr.cerostudio.api.logger.LoggerApi;
 import fr.cerostudio.api.mod.ModLoader;
+import fr.cerostudio.api.module.ModuleApi;
 import fr.cerostudio.api.player.PlayerIdentity;
 import fr.cerostudio.api.runtime.RuntimeApi;
 import fr.cerostudio.api.scheduler.Scheduler;
@@ -37,6 +38,7 @@ public final class CeroApi {
     private static DiscordApi discordApi;
     private static HttpApi httpApi;
     private static ConfigApi configApi;
+    private static ModuleApi moduleApi;
     private static LoggerApi loggerApi;
     private static VersionApi versionApi;
     private static volatile LaunchInfo launchInfo;
@@ -64,9 +66,16 @@ public final class CeroApi {
         utilApi = new UtilApi();
         discordApi = new DiscordApi(launcherApi);
         httpApi = new HttpApi();
-        configApi = new ConfigApi(eventBus);
+        configApi = new ConfigApi(gameDir(), eventBus);
+        moduleApi = new ModuleApi(eventBus, configApi);
         loggerApi = new LoggerApi();
         versionApi = new VersionApi(capabilities.mcVersion());
+    }
+
+    /** The launcher can start the game from another folder than its own. */
+    private static String gameDir() {
+        String current = System.getProperty("user.dir", ".");
+        return launchInfo == null ? current : launchInfo.get("gameDir", current);
     }
 
     public static void captureLaunchArguments(String[] args) {
@@ -146,6 +155,10 @@ public final class CeroApi {
 
     public static ConfigApi config() {
         return require(configApi, "ConfigApi");
+    }
+
+    public static ModuleApi modules() {
+        return require(moduleApi, "ModuleApi");
     }
 
     public static LoggerApi logger() {

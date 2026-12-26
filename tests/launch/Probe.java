@@ -1,3 +1,7 @@
+import fr.cerostudio.api.CeroApi;
+import fr.cerostudio.api.capability.GameCapability;
+import fr.cerostudio.api.game.GameKey;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
@@ -13,7 +17,8 @@ import java.util.function.Consumer;
 
 /**
  * Java agent driving the game for run.py, from the CeroClient tick event (so on the game thread).
- * Roles: "menu" stops at the title screen, "host" plays a world and opens it, "join" connects to it twice.
+ * Roles: "menu" stops at the title screen, "host" plays a world and opens it, "join" connects to it twice,
+ * "restart" checks the settings kept by "host".
  */
 public class Probe {
 
@@ -29,6 +34,12 @@ public class Probe {
     private static int tick, wait, step;
     private static String lastScreen = "";
     private static GameCheck check;
+    private static ModuleCheck modules;
+    private static volatile boolean shooting;
+
+    /** The same key for LWJGL 2, GLFW and SDL. */
+    private static final int[] RIGHT_SHIFT = {54, 344, 229};
+    private static final int[] ZOOM = {46, 67, 6}; // C
 
     public static void premain(String args) {
         if (!System.getProperty("sun.java.command", "").startsWith("fr.cerostudio.Main")) return;
@@ -96,6 +107,10 @@ public class Probe {
 
         if (role.equals("menu")) {
             if (title) finish("OK");
+        } else if (role.equals("restart")) {
+            if (!title) return;
+            problems(ModuleCheck.restarted());
+            finish("OK");
         } else if (role.equals("host")) {
             host(screen, title);
         } else {
@@ -104,7 +119,10 @@ public class Probe {
     }
 
     private static void host(Object screen, boolean title) throws Exception {
-        if (check == null) check = new GameCheck();
+        if (check == null) {
+            check = new GameCheck();
+            modules = new ModuleCheck();
+        }
         switch (step) {
             case 0:
                 if (count("WorldJoin") == 0) {
@@ -115,17 +133,56 @@ public class Probe {
                 break;
             case 1:
                 if (screen != null) break; // the loading screen stays open for a while
+                problems(modules.defaults());
                 check.clearInput();
                 sendInput();
                 runCommands();
                 next(80);
                 break;
             case 2:
-                for (String problem : check.verify()) report.println("PROBLEM " + problem);
-                screenshot();
+                problems(check.verify());
+                screenshot("screen");
                 next(0);
                 break;
             case 3:
+                if (shooting) break;
+                check.stopDrawing();
+                modules.enableAll();
+                command("time set 18000");
+                CeroApi.game().setDown(GameKey.SPRINT, true);
+                next(5);
+                break;
+            case 4:
+                CeroApi.game().setDown(GameKey.SPRINT, false);
+                next(20);
+                break;
+            case 5:
+                problems(modules.sprintStarted());
+                click();
+                screenshot("modules");
+                next(3);
+                break;
+            case 6:
+                click(); // for the clicks per second of the picture
+                wait = 3;
+                if (shooting) break;
+                CeroApi.game().setDown(GameKey.FORWARD, false);
+                CeroApi.game().setDown(GameKey.SPRINT, false);
+                sendKey(ZOOM, true);
+                next(40);
+                break;
+            case 7:
+                problems(modules.zoomed());
+                screenshot("zoom");
+                next(0);
+                break;
+            case 8:
+                if (shooting) break;
+                sendKey(ZOOM, false);
+                next(40);
+                break;
+            case 9:
+                problems(modules.zoomReleased());
                 Object server = first(get(mc, "singleplayerServer"), get(mc, "field_71437_Z"));
                 invoke(server, new String[]{"setUsesAuthentication", "func_71229_d"}, new Class<?>[]{boolean.class}, false);
                 Object network = invoke(server, new String[]{"getConnection", "func_147137_ag"}, new Class<?>[0]);
@@ -134,11 +191,11 @@ public class Probe {
                 flag("hosting");
                 next(0);
                 break;
-            case 4:
+            case 10:
                 if (hasFlag("joined")) next(0);
                 break;
-            case 5:
-                if (screen == null) pause(); else click(screen, "Save and Quit to Title");
+            case 11:
+                if (screen == null) pause(); else click(screen, "Save and Quit to Title", "Respawn");
                 if (count("WorldLeave") > 0) next(20);
                 break;
             default:
@@ -162,10 +219,12 @@ public class Probe {
                 }
                 break;
             case 2:
+                if (count("ServerDisconnect") == 0 && !CeroApi.modules().get("zoom").isBlocked()) report.println("PROBLEM zoom permis malgré la règle du serveur");
                 if (screen == null) pause(); else click(screen, "Disconnect");
                 if (count("ServerDisconnect") == 1) next(40);
                 break;
             case 3:
+                if (CeroApi.modules().get("zoom").isBlocked()) report.println("PROBLEM zoom toujours interdit hors du serveur");
                 next(0);
                 break;
             case 5:
@@ -178,6 +237,10 @@ public class Probe {
                     if (step++ > 6) finish("OK");
                 }
         }
+    }
+
+    private static void problems(List<String> found) {
+        for (String problem : found) report.println("PROBLEM " + problem);
     }
 
     private static void next(int delay) {
@@ -239,9 +302,10 @@ public class Probe {
     }
 
     private static void runCommands() throws Exception {
-        String version = fr.cerostudio.api.CeroApi.minecraftVersion();
+        String version = CeroApi.minecraftVersion();
         String p = GameCheck.PLAYER;
         List<String> commands = new ArrayList<>();
+        commands.add("difficulty peaceful"); // a creeper once ended the test
         commands.add("say " + GameCheck.CHAT);
         commands.add("give " + p + " minecraft:diamond_pickaxe");
         if (version.equals("1.7.10")) {
@@ -255,6 +319,10 @@ public class Probe {
                         : "item replace entity " + p + " armor." + parts[0] + " with " + parts[1]);
             }
         }
+        command(commands.toArray(new String[0]));
+    }
+
+    private static void command(String... commands) throws Exception {
         Object server = first(get(mc, "singleplayerServer"), get(mc, "field_71437_Z"));
         if (isOld()) {
             Object manager = call(server, "func_71187_D");
@@ -281,28 +349,53 @@ public class Probe {
 
     /** Right shift, middle click, then one notch up and down (see GameCheck.INPUT). */
     private static void sendInput() throws Exception {
+        sendKey(RIGHT_SHIFT, true);
+        sendKey(RIGHT_SHIFT, false);
+        sendButton(2, 2);
         if (isOld()) {
-            ByteBuffer keys = lwjglEvents("org.lwjgl.input.Keyboard");
-            for (int state = 1; state >= 0; state--) {
-                keys.putInt(54).put((byte) state).putInt(0).putLong(System.nanoTime()).put((byte) 0);
-            }
-            keys.flip();
-            ByteBuffer mouse = lwjglEvents("org.lwjgl.input.Mouse");
-            for (int[] e : new int[][]{{2, 1, 0}, {2, 0, 0}, {-1, 0, 120}, {-1, 0, -120}}) {
-                mouse.put((byte) e[0]).put((byte) e[1]).putInt(0).putInt(0).putInt(e[2]).putLong(System.nanoTime());
-            }
-            mouse.flip();
+            sendMouse(-1, false, 120);
+            sendMouse(-1, false, -120);
             return;
         }
-        // Window 0 does not exist: the game ignores the event after our hook has seen it.
-        boolean sdl = fr.cerostudio.api.CeroApi.capabilities().has(fr.cerostudio.api.capability.GameCapability.LWJGL3_SDL);
-        Object keyboard = get(mc, "keyboardHandler");
-        Object mouse = get(mc, "mouseHandler");
-        for (int action = 1; action >= 0; action--) send(keyboard, "keyPress", sdl ? 229 : 344, action);
-        for (int action = 1; action >= 0; action--) send(mouse, has(mouse, "onButton") ? "onButton" : "onPress", 2, action);
         for (double scroll : new double[]{1, -1}) {
-            invoke(mouse, new String[]{"onScroll"}, new Class<?>[]{long.class, double.class, double.class}, 0L, 0d, scroll);
+            invoke(get(mc, "mouseHandler"), new String[]{"onScroll"}, new Class<?>[]{long.class, double.class, double.class}, 0L, 0d, scroll);
         }
+    }
+
+    /** One left click. */
+    private static void click() throws Exception {
+        sendButton(0, 1);
+    }
+
+    // Window 0 does not exist: the game ignores the event after our hook has seen it.
+
+    private static void sendKey(int[] codes, boolean down) throws Exception {
+        if (isOld()) {
+            ByteBuffer keys = lwjglEvents("org.lwjgl.input.Keyboard");
+            keys.putInt(codes[0]).put((byte) (down ? 1 : 0)).putInt(0).putLong(System.nanoTime()).put((byte) 0).flip();
+        } else {
+            send(get(mc, "keyboardHandler"), "keyPress", isSdl() ? codes[2] : codes[1], down ? 1 : 0);
+        }
+    }
+
+    private static void sendButton(int old, int sdl) throws Exception {
+        for (int action = 1; action >= 0; action--) {
+            if (isOld()) {
+                sendMouse(old, action == 1, 0);
+            } else {
+                Object mouse = get(mc, "mouseHandler");
+                send(mouse, has(mouse, "onButton") ? "onButton" : "onPress", isSdl() ? sdl : old, action);
+            }
+        }
+    }
+
+    private static void sendMouse(int button, boolean down, int wheel) throws Exception {
+        ByteBuffer mouse = lwjglEvents("org.lwjgl.input.Mouse");
+        mouse.put((byte) button).put((byte) (down ? 1 : 0)).putInt(0).putInt(0).putInt(wheel).putLong(System.nanoTime()).flip();
+    }
+
+    private static boolean isSdl() {
+        return CeroApi.capabilities().has(GameCapability.LWJGL3_SDL);
     }
 
     private static boolean has(Object target, String name) {
@@ -349,16 +442,19 @@ public class Probe {
         return buffer;
     }
 
-    private static void screenshot() {
+    private static void screenshot(String name) {
+        shooting = true;
         Thread thread = new Thread(() -> {
             try {
-                ProcessBuilder builder = new ProcessBuilder("spectacle", "-b", "-n", "-f", "-o", new File(shared, "screen.png").getPath());
+                ProcessBuilder builder = new ProcessBuilder("spectacle", "-b", "-n", "-f", "-o", new File(shared, name + ".png").getPath());
                 builder.environment().remove("JAVA_TOOL_OPTIONS");
                 builder.environment().remove("LD_LIBRARY_PATH");
                 builder.redirectErrorStream(true).redirectOutput(new File(shared, "screenshot.log"));
                 builder.start().waitFor();
             } catch (Exception e) {
                 e.printStackTrace(report);
+            } finally {
+                shooting = false;
             }
         }, "cero-screenshot");
         thread.setDaemon(true);

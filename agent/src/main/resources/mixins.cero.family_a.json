@@ -12,6 +12,8 @@
     "MixinHud$Legacy",
     "MixinInput$LegacyGame",
     "MixinInput$LegacyScreen",
-    "MixinChat$Legacy"
+    "MixinChat$Legacy",
+    "MixinFov$Legacy",
+    "MixinGamma$Legacy"
   ]
 }

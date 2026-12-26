@@ -7,7 +7,7 @@ bootstrapper/target/
 agent/build
 agent/.gradle
 agent/gradle
-game/
+/game/
 keys/
 android/
 tests/out/

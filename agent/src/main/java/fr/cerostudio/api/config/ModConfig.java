@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
@@ -158,13 +159,16 @@ public final class ModConfig {
             if (parent != null) {
                 Files.createDirectories(parent);
             }
-            OutputStream stream = Files.newOutputStream(file);
+            // Written next to the file, then moved: a crash never leaves half a configuration.
+            Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
+            OutputStream stream = Files.newOutputStream(temporary);
             try {
                 values.store(stream, "CeroClient " + modId);
-                return true;
             } finally {
                 stream.close();
             }
+            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (Exception e) {
             return false;
         } finally {

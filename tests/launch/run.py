@@ -7,7 +7,8 @@
 
 Default scenario: one client creates a world and opens it, a second one joins it, leaves,
 joins again and is disconnected when the world closes. The first one also checks the game API (HUD,
-keys, chat, player) and leaves a screenshot in tests/out/versions/logs/<version>.png. Two games run at the same time.
+keys, chat, player) and the modules, and leaves screenshots in tests/out/versions/logs/<version>*.png.
+Two games run at the same time. The pilot versions are then started again to check the kept settings.
 
 Needs a finished build (python3 build.py), kwin_wayland, Xwayland and spectacle. The games run in a virtual
 screen with an offline player. Everything stays in tests/out/versions: ~/.ceroclient is not used.
@@ -34,8 +35,10 @@ LOG_ERRORS = re.compile(r"\[(ERROR|FATAL)\] \[|MixinApplyError|InjectionError|In
                         r"Erreur de transformation|Événements monde/serveur désactivés|Accès au jeu désactivé|a levé une exception")
 # Logged on every version because CeroMixinService starts in the DEFAULT phase, which all our configs use.
 HARMLESS = "Initialising mixin subsystem after game pre-init phase"
+PILOTS = ("1.8.9", "1.21.11")
 EXPECTED = {
     "menu": ["GameStart"],
+    "restart": ["GameStart"],
     "host": ["GameStart", "WorldJoin", "WorldLeave"],
     "join": ["GameStart"] + [f"ServerConnect {ADDRESS}", "ServerDisconnect"] * 2,
 }
@@ -60,7 +63,8 @@ def build_tools(work):
     home = java_home()
     tool = (lambda n: os.path.join(home, "bin", n)) if home else (lambda n: n)
     subprocess.run([tool("javac"), "-nowarn", "-Xlint:-options", "--release", "8", "-d", work, "-cp", AGENT,
-                    os.path.join(HERE, "Probe.java"), os.path.join(HERE, "GameCheck.java")], check=True)
+                    os.path.join(HERE, "Probe.java"), os.path.join(HERE, "GameCheck.java"),
+                    os.path.join(HERE, "ModuleCheck.java")], check=True)
     manifest = os.path.join(work, "manifest")
     with open(manifest, "w") as f:
         f.write("Premain-Class: Probe\n")
@@ -96,9 +100,21 @@ def write_options(home, version):
                 "renderDistance:4\nmaxFps:30\nsoundCategory_master:0.0\n")
 
 
+def reset_modules(home, role):
+    """Starts from the default settings, and forbids the zoom on the test server."""
+    config = os.path.join(home, ".ceroclient", "cero", "config")
+    shutil.rmtree(config, ignore_errors=True)
+    if role == "join":
+        os.makedirs(config)
+        with open(os.path.join(config, "server-rules.properties"), "w") as f:
+            f.write("zoom=" + ADDRESS.split(":")[0] + "\n")
+
+
 def start_game(version, role, lane, shared, probe, launcher, runtime):
     home = os.path.join(OUT, "home" + lane)
     write_options(home, version)
+    if role != "restart":
+        reset_modules(home, role)
     # The launcher downloads files next to its own binary: one copy per lane.
     binary = os.path.join(OUT, "bin" + lane, "launcher-test")
     os.makedirs(os.path.dirname(binary), exist_ok=True)
@@ -173,11 +189,13 @@ def run_version(version, roles, tools, timeout):
             report = os.path.join(shared, role + ".txt")
             if os.path.exists(report):
                 shutil.copy(report, os.path.join(OUT, "logs", f"{version}-{role}.probe.txt"))
-            screen = os.path.join(shared, "screen.png")
-            if role == "host" and os.path.exists(screen):
-                shutil.copy(screen, os.path.join(OUT, "logs", f"{version}.png"))
+            for name, suffix in (("screen", ""), ("modules", "-modules"), ("zoom", "-zoom")):
+                screen = os.path.join(shared, name + ".png")
+                if role == "host" and os.path.exists(screen):
+                    shutil.copy(screen, os.path.join(OUT, "logs", f"{version}{suffix}.png"))
             problems += [f"{role} : {p}" for p in check(role, shared, log)]
-    print(f"{'✗' if problems else '✓'} {version:8} {time.time() - started:4.0f} s", flush=True)
+    label = version + (" (relancé)" if roles == ["restart"] else "")
+    print(f"{'✗' if problems else '✓'} {label:8} {time.time() - started:4.0f} s", flush=True)
     for problem in problems:
         print("    " + problem, flush=True)
     return not problems
@@ -199,7 +217,13 @@ def main():
     roles = ["menu"] if args.menu else ["host", "join"]
     with tempfile.TemporaryDirectory(prefix="cero-tools-") as work:
         tools = build_tools(work)
-        failed = [v for v in args.versions or play_versions() if not run_version(v, roles, tools, args.timeout)]
+        failed = []
+        for version in args.versions or play_versions():
+            ok = run_version(version, roles, tools, args.timeout)
+            if ok and not args.menu and version in PILOTS:
+                ok = run_version(version, ["restart"], tools, args.timeout)
+            if not ok:
+                failed.append(version)
     if failed:
         sys.exit("Échec : " + ", ".join(failed))
     print("Toutes les versions testées sont bonnes.")
