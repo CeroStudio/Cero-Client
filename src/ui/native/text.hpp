@@ -3,6 +3,7 @@
 
 #include "../../../husk/include/husk.hpp"
 
+#include <cmath>
 #include <ctime>
 #include <string>
 
@@ -36,4 +37,12 @@ inline std::string written_date(const husk::Window& ui, const std::tm& time) {
     std::string date = filled(ui.tr("chat.date"), "{day}", written(time, "%d"));
     date = filled(date, "{month}", written(time, "%m"));
     return filled(date, "{year}", written(time, "%Y"));
+}
+
+inline std::string written_memory(const husk::Window& ui, long mb) {
+    if (mb < 1024) return filled(ui.tr("instances.sizeMb"), "{size}", std::to_string(mb));
+    const long tenths = std::lround(static_cast<double>(mb) * 10 / 1024);
+    std::string size = std::to_string(tenths / 10);
+    if (tenths % 10) size += ui.tr("instances.decimal") + std::to_string(tenths % 10);
+    return filled(ui.tr("instances.sizeGb"), "{size}", size);
 }

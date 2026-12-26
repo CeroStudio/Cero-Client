@@ -28,14 +28,15 @@ def flags(*args):
 
 
 def build(lib, exe, source="screens.cpp"):
-    objects = [o for o in glob.glob(os.path.join(ROOT, "obj", "**", "*.o"), recursive=True)
-               if o != os.path.join(ROOT, "obj", "main.o")]
-    webkit = "webkit2gtk-4.1"
+    # Not the objects of sources that no longer exist.
+    sources = glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)
+    objects = [os.path.join(ROOT, "obj", os.path.splitext(os.path.relpath(s, os.path.join(ROOT, "src")))[0] + ".o")
+               for s in sources if s != os.path.join(ROOT, "src", "main.c")]
     tray = "ayatana-appindicator3-0.1"
     if subprocess.run(["pkg-config", "--exists", tray]).returncode != 0:
         tray = "appindicator3-0.1"
     subprocess.run(["c++", "-std=c++17", "-O2", "-o", exe, os.path.join(ROOT, "tests", "native", source), *objects,
-                    *flags("--libs", "gtk+-3.0", webkit, "libcurl", tray), "-ldl"], check=True)
+                    *flags("--libs", "gtk+-3.0", "libcurl", tray), "-ldl"], check=True)
     shutil.copy2(lib, os.path.dirname(exe))
 
 

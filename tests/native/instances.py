@@ -137,6 +137,7 @@ def screens(exe):
     check(one.shows(key + "/name", "") and len(one.saved()) == 2 and os.path.isdir(folder), "gone, the files are kept")
 
     one.click("tab:settings")
+    one.click("section:interface")
     one.click("language:en-us")
     one.click("tab:instances")
     check(one.shows(f"instance:{first['id']}/last", "Never played"), "in English")

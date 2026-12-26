@@ -123,7 +123,7 @@ tasks.register<Exec>("runLauncher") {
     }
 }
 
-// Keep in sync with playVersions in assets/js/core/config.js.
+// Keep in sync with kVersions in src/ui/native/play.cpp.
 val testVersions = listOf(
     "1.7.10", "1.8.9", "1.12.2", "1.14.4", "1.15.2", "1.16.5",
     "1.17.1", "1.18.2", "1.19.4", "1.20.1", "1.20.4", "1.21.1",

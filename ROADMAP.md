@@ -29,7 +29,7 @@ Java, fenêtre et mappings ont été vérifiés dans les métadonnées Mojang le
 
 ## Étape 0 — Cadrage
 
-- [x] Limiter le menu Play aux 19 versions (`playVersions` dans `assets/js/core/config.js`)
+- [x] Limiter le menu Play aux 19 versions (`playVersions` dans `src/ui/native/play.cpp`)
 - [x] Aligner `testVersions` dans `agent/build.gradle.kts`
 - [x] Laisser toutes les versions disponibles dans les instances
 - [x] Choisir le loader : maison pour Play, Fabric pour CeroClient dans les instances

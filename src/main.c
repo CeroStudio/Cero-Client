@@ -9,7 +9,6 @@
 #include "../include/app/app_state.h"
 #include "../include/platform/single_instance.h"
 #include "../include/ui/native.h"
-#include "../include/ui/ui.h"
 #include "../include/net/ca_bundle.h"
 #include "../include/launch/launch_minecraft.h"
 
@@ -48,10 +47,7 @@ int main(int argc, char** argv) {
     ca_bundle_ensure();
 
     LauncherOptions opts;
-    if (!launcher_parse_args(argc, argv, &opts)) {
-        curl_global_cleanup();
-        return 1;
-    }
+    launcher_parse_args(argc, argv, &opts);
 
     if (opts.launch_version) {
         if (!launcher_init(&opts)) {
@@ -73,26 +69,11 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    if (opts.native) {
-        launcher_start_discord();
-        if (native_ui_run()) {
-            launcher_shutdown();
-            // Its requests can still be running: nothing they use must be cleaned.
-            fflush(NULL);
-            _Exit(0);
-        }
-    }
-
-    if (!launcher_create_ui())
-        goto cleanup;
-
-    launcher_bind_ui();
-    launcher_start_services();
-    ui_run(g_ui);
-
-cleanup:
+    launcher_start_discord();
+    const int shown = native_ui_run();
     launcher_shutdown();
-    curl_global_cleanup();
-    return 0;
+    // The requests of the interface can still be running: nothing they use must be cleaned.
+    fflush(NULL);
+    _Exit(shown ? 0 : 1);
 }
 #endif

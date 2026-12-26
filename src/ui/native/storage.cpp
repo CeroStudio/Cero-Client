@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <mutex>
 
 extern "C" {
@@ -50,8 +51,16 @@ bool read(const std::string& path, std::string& content, size_t limit) {
 }
 
 bool write(const std::string& path, const std::string& content) {
-    File file(fopen(path.c_str(), "wb"));
-    return file && fwrite(content.data(), 1, content.size(), file.get()) == content.size();
+    // Replaced at once: another thread can be reading it, and a stop in the middle must not lose it.
+    const std::string tmp = path + ".tmp";
+    FILE* file = fopen(tmp.c_str(), "wb");
+    if (!file) return false;
+    const bool written = fwrite(content.data(), 1, content.size(), file) == content.size();
+    std::error_code error;
+    if (fclose(file) == 0 && written) std::filesystem::rename(tmp, path, error);
+    if (written && !error) return true;
+    remove(tmp.c_str());
+    return false;
 }
 
 std::string path(const char* name) {
@@ -71,6 +80,14 @@ void set_setting(const char* key, cJSON* value) {
     const std::string text = print_json(json);
     if (!text.empty()) write(path("settings.json"), text);
 }
+
+bool enabled(const std::string& option) {
+    const Json json = settings();
+    const cJSON* value = cJSON_GetObjectItemCaseSensitive(json.get(), option.c_str());
+    return cJSON_IsBool(value) ? cJSON_IsTrue(value) : option == "reopenOnStop";
+}
+
+void reset_settings() { write(path("settings.json"), "{}"); }
 
 std::string account_path() {
     char path[MAX_PATH_SIZE + 16];

@@ -1,7 +1,9 @@
 #include "app.hpp"
 #include "desktop.hpp"
 #include "net.hpp"
+#include "text.hpp"
 
+#include <atomic>
 #include <thread>
 
 extern "C" {
@@ -9,7 +11,6 @@ extern "C" {
 #include "../../../include/app/assets_loader.h"
 #include "../../../include/core/logger.h"
 #include "../../../include/discord/rpc_helpers.h"
-#include "../../../include/ipc/window_handlers.h"
 #include "../../../include/launch/game_registry.h"
 #include "../../../include/net/ms_auth.h"
 #include "../../../include/platform/paths.h"
@@ -31,7 +32,7 @@ const char kLibrary[] = "libhusk.so";
 
 // For the functions of the C code that have no argument. Never deleted: its threads can still work when
 // the application stops.
-App* g_app = nullptr;
+std::atomic<App*> g_app{nullptr};
 
 bool read_asset(const char* path, std::string& content) {
     const uint8_t* data = nullptr;
@@ -40,6 +41,20 @@ bool read_asset(const char* path, std::string& content) {
     content.assign(reinterpret_cast<const char*>(data), size);
     assets_free_buffer(data);
     return true;
+}
+
+// When Husk cannot be loaded, its translations cannot either.
+std::string startup_text(const std::string& key) {
+    std::string content, language = text_of(storage::settings().get(), "lang");
+    if (language.empty() || !read_asset(("lang/" + language + ".json").c_str(), content)) read_asset("lang/en-us.json", content);
+    const Json json = parse_json(content);
+    const cJSON* value = json.get();
+    for (size_t begin = 0; begin != std::string::npos;) {
+        const size_t end = key.find('.', begin);
+        value = cJSON_GetObjectItemCaseSensitive(value, key.substr(begin, end - begin).c_str());
+        begin = end == std::string::npos ? end : end + 1;
+    }
+    return cJSON_IsString(value) ? value->valuestring : "{error}";
 }
 
 std::string library_path() {
@@ -70,12 +85,10 @@ bool App::open(std::string& error) {
         error = "ui/app.xml";
         return false;
     }
-    const std::string accent = text_of(settings.get(), "accentColor");
-    if (!accent.empty()) ui.set_color("accent", accent);
     for (const char* name : {"logo-tint", "logo-shade", "logo-highlight"}) {
         std::string png;
         const std::string file = std::string(name) == "logo-tint" ? "logo-tint-mask" : name;
-        if (read_asset(("style/img/" + file + ".png").c_str(), png)) ui.set_picture(name, png);
+        if (read_asset(("ui/img/" + file + ".png").c_str(), png)) ui.set_picture(name, png);
     }
     bind();
     return true;
@@ -103,30 +116,12 @@ void App::bind() {
         if (confirmed_) confirmed_();
     });
     ui.on_click("login", [this] { sign_in(); });
-    ui.on_click("logout", [this] {
-        confirm("settings.logoutModal.confirm", "settings.logoutModal.warning", "settings.account.logout.button", [this] { sign_out(); });
-    });
-    ui.on_row("click", "language", [this](const std::string& code, const std::string&) {
-        ui.set_language(code);
-        storage::set_setting("lang", cJSON_CreateString(code.c_str()));
-        refresh_text();
-        show_settings();
-    });
-    ui.on_row("click", "switch", [this](const std::string& name, const std::string&) {
-        const bool on = is_true(storage::settings().get(), name.c_str());
-        storage::set_setting(name.c_str(), cJSON_CreateBool(!on));
-        show_settings();
-    });
-    for (const auto& [code, name] : ui.languages()) {
-        ui.add("languages", "language", "language:" + code);
-        ui.set_text("language:" + code + "/name", name);
-    }
 }
 
 void App::run() {
-    window_set_native_show([] { g_app->show_window(); });
     tray_ = desktop::start_tray(ui.tr("tray.show"), ui.tr("closeMenu.quit"),
-                                [] { g_app->show_window(); }, [] { g_app->ui.quit(); });
+                                [] { native_ui_show(); }, [] { g_app.load()->ui.quit(); });
+    settings_.start();
     play_.start();
     instances_.start();
     skins_.start();
@@ -145,7 +140,7 @@ void App::run() {
         });
     }
     ui.run();
-    if (tray_) desktop::stop_tray();
+    desktop::stop_tray();
 }
 
 void App::enter() {
@@ -179,17 +174,7 @@ void App::show_page(const std::string& page) {
     if (page == "instances") instances_.open();
     if (page == "skins") skins_.open();
     if (page == "message") chat_.look();
-    if (page == "settings") show_settings();
-}
-
-void App::show_settings() {
-    Json settings = storage::settings();
-    for (const auto& [code, name] : ui.languages()) ui.set_active("language:" + code, code == ui.language());
-    for (const char* name : {"hideOnLaunch", "reopenOnStop"}) {
-        const bool on = is_true(settings.get(), name);
-        ui.set_active(std::string("switch:") + name, on);
-        ui.set(std::string("switch:") + name, "justify", on ? "end" : "start");
-    }
+    if (page == "settings") settings_.show();
 }
 
 // The texts made of several parts. The others follow the language alone.
@@ -218,9 +203,8 @@ void App::game_changed(bool running) {
     const bool playing = game_registry_running_count() > 0;
     set_playing(playing);
     ui.post([this, running, playing] {
-        const Json settings = storage::settings();
-        if (running && is_true(settings.get(), "hideOnLaunch")) hide_window();
-        if (!playing && is_true(settings.get(), "reopenOnStop")) show_window();
+        if (running && storage::enabled("hideOnLaunch")) hide_window();
+        if (!playing && storage::enabled("reopenOnStop")) show_window();
     });
 }
 
@@ -269,10 +253,15 @@ int native_ui_run(void) {
     auto* app = new App();
     std::string error;
     if (!app->open(error)) {
-        log_msg("warn", "Native interface not available: %s\n", error.c_str());
+        log_msg("error", "The interface cannot start: %s\n", error.c_str());
+        desktop::show_error(filled(startup_text("startup.failed"), "{error}", error));
         return 0;
     }
     g_app = app;
     app->run();
     return 1;
+}
+
+void native_ui_show(void) {
+    if (App* app = g_app) app->show_window();
 }

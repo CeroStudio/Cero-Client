@@ -10,7 +10,7 @@ from logger import step, ok, info, warn_, fail_, C_BOLD, C_GREEN, C_RESET
 import check_deps
 import prepare_dirs
 import build_launcher
-import build_tailwind
+import build_husk
 import package_assets
 import finalize
 import build_agent
@@ -68,8 +68,8 @@ def main():
         check_deps.run()
         prepare_dirs.run()
         build_launcher.run()
+        build_husk.run()
         build_agent.run()
-        build_tailwind.run()
         package_assets.run()
         finalize.run()
 

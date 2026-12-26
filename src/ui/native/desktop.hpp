@@ -12,6 +12,9 @@ bool start_tray(const std::string& show, const std::string& quit, void (*on_show
 // Before tray_shutdown.
 void stop_tray();
 
+// Waits until the player closes it.
+void show_error(const std::string& text);
+
 struct PickedFile {
     std::string name, content;
     bool too_big = false;

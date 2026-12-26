@@ -1,48 +1,9 @@
 import os
 import sys
 import subprocess
-import urllib.request
-import zipfile
 import shutil
 from pathlib import Path
 from logger import step, ok, info, fail_
-
-WEBVIEW2_NUGET_URL = "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2"
-WEBVIEW2_CACHE_DIR = Path("third_party") / "webview2_sdk"
-
-def ensure_webview2_sdk():
-    include_dir = os.environ.get("WEBVIEW2_INCLUDE", "")
-    lib_dir = os.environ.get("WEBVIEW2_LIB", "")
-    if include_dir and lib_dir:
-
-        return include_dir, lib_dir
-
-    include_dir = str(WEBVIEW2_CACHE_DIR / "build" / "native" / "include")
-    lib_dir = str(WEBVIEW2_CACHE_DIR / "build" / "native" / "x64")
-
-    if os.path.exists(os.path.join(lib_dir, "WebView2Loader.dll.lib")):
-        info("WebView2 SDK trouvé en cache (third_party/webview2_sdk/).")
-        return include_dir, lib_dir
-
-    info("WebView2 SDK absent localement, téléchargement (une seule fois)...")
-    WEBVIEW2_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    zip_path = WEBVIEW2_CACHE_DIR / "webview2.zip"
-
-    try:
-        urllib.request.urlretrieve(WEBVIEW2_NUGET_URL, zip_path)
-        with zipfile.ZipFile(zip_path, "r") as archive:
-            archive.extractall(WEBVIEW2_CACHE_DIR)
-    except Exception as e:
-        fail_(f"Échec du téléchargement/extraction du SDK WebView2 : {e}")
-    finally:
-        if zip_path.exists():
-            zip_path.unlink()
-
-    if not os.path.exists(os.path.join(lib_dir, "WebView2Loader.dll.lib")):
-        fail_(f"WebView2Loader.dll.lib introuvable après extraction dans {lib_dir}")
-
-    ok(f"SDK WebView2 prêt ({lib_dir})")
-    return include_dir, lib_dir
 
 def _platform_label():
     if sys.platform == "win32":
@@ -57,10 +18,7 @@ def run():
     env = os.environ.copy()
 
     src_dir = Path("src")
-    sources = sorted([str(p) for p in src_dir.rglob("*") if p.suffix in [".c", ".cpp", ".mm"]])
-
-    if sys.platform != "darwin":
-        sources = [s for s in sources if not s.endswith(".mm")]
+    sources = sorted([str(p) for p in src_dir.rglob("*") if p.suffix in [".c", ".cpp"]])
 
     if sys.platform == "win32":
         sources = [s.replace("\\", "/") for s in sources]
@@ -71,22 +29,14 @@ def run():
 
     objs = []
     for s in sources:
-        obj = s.replace("src/", "obj/").replace(".cpp", ".o").replace(".c", ".o").replace(".mm", ".o")
+        obj = s.replace("src/", "obj/").replace(".cpp", ".o").replace(".c", ".o")
         objs.append(obj)
     objs_str = " ".join(objs)
 
     if sys.platform == "win32":
         win_defs = "-D_WIN32 -DWIN32_LEAN_AND_MEAN -D_WINSOCKAPI_ -D_WIN32_WINNT=0x0601 -DNTDDI_VERSION=0x06010000"
 
-        webview2_inc, webview2_lib = ensure_webview2_sdk()
-
-        inc_flags = "-Iinclude -Ithird_party/webview/core/include"
-        if webview2_inc:
-            inc_flags += f" -I{webview2_inc}"
-
-        lib_flags = ""
-        if webview2_lib:
-            lib_flags += f" -L{webview2_lib}"
+        inc_flags = "-Iinclude"
 
         if os.path.exists("/usr/lib/libngtcp2_crypto_libressl.a") or os.path.exists("C:/msys64/mingw64/lib/libngtcp2_crypto_libressl.a"):
             curl_static_deps = "-Wl,--start-group -l:libcurl.a -l:libssh2.a -l:libnghttp2.a -l:libnghttp3.a -l:libngtcp2.a -l:libngtcp2_crypto_libressl.a -l:libssl.a -l:libcrypto.a -l:libz.a -l:libzstd.a -l:libbrotlidec.a -l:libbrotlicommon.a -l:libpsl.a -Wl,--end-group"
@@ -96,8 +46,8 @@ def run():
             curl_linked_statically = False
 
         win_libs = (
-            f"{lib_flags} -lws2_32 -lwldap32 -lcrypt32 -lnormaliz -lsecur32 -liphlpapi "
-            f"-l:WebView2Loader.dll.lib -lole32 -lshlwapi -lversion -ladvapi32 -luser32 "
+            f"-lws2_32 -lwldap32 -lcrypt32 -lnormaliz -lsecur32 -liphlpapi "
+            f"-lole32 -lshlwapi -lversion -ladvapi32 -luser32 "
             f"-lshell32 -lgdi32 -lcomdlg32 -static-libgcc -static-libstdc++ "
             f"-Wl,-Bstatic -lwinpthread -Wl,-Bdynamic "
             f"-ldwmapi -lwininet -lbcrypt -Wl,--defsym=fstat64=_fstat64 -s -Wl,-subsystem,windows"
@@ -129,17 +79,15 @@ obj/%.o: src/%.cpp
     elif sys.platform == "darwin":
         brew_prefix = "/opt/homebrew" if os.path.exists("/opt/homebrew") else "/usr/local"
 
-        inc_flags = f"-Iinclude -Ithird_party/webview/core/include -I{brew_prefix}/include"
+        inc_flags = f"-Iinclude -I{brew_prefix}/include"
         lib_flags = f"-L{brew_prefix}/lib -lcurl"
-
-        frameworks = "-framework WebKit -framework Cocoa -framework AppKit -framework Foundation"
 
         TAB = "\t"
         makefile_content = f"""CC       = clang
 CXX      = clang++
 CFLAGS   = -O2 -std=c11 -MMD -MP {inc_flags} -Wno-unused-function
 CXXFLAGS = -O2 -std=c++17 -MMD -MP {inc_flags} -Wno-unused-function
-LDFLAGS  = {lib_flags} {frameworks}
+LDFLAGS  = {lib_flags}
 
 TARGET   = CeroClient
 OBJS     = {objs_str}
@@ -155,10 +103,6 @@ obj/%.o: src/%.cpp
 {TAB}@mkdir -p $(dir $@)
 {TAB}$(CXX) $(CXXFLAGS) -c $< -o $@
 
-obj/%.o: src/%.mm
-{TAB}@mkdir -p $(dir $@)
-{TAB}$(CXX) $(CXXFLAGS) -x objective-c++ -c $< -o $@
-
 -include $(OBJS:.o=.d)
 """
     else:
@@ -167,13 +111,6 @@ obj/%.o: src/%.mm
             bsd_paths = "/usr/local/lib/pkgconfig:/usr/local/libdata/pkgconfig"
             env["PKG_CONFIG_PATH"] = bsd_paths + ":" + env.get("PKG_CONFIG_PATH", "")
             pkg_config_path_export = f"export PKG_CONFIG_PATH={bsd_paths} && "
-
-        webkit_pkg = "webkit2gtk-4.1"
-        if subprocess.run(["pkg-config", "--exists", webkit_pkg], env=env).returncode != 0:
-            webkit_pkg = "webkit2gtk-4.0"
-            info("Using webkit2gtk-4.0")
-        else:
-            info("Using webkit2gtk-4.1")
 
         tray_cflags = ""
         tray_ldflags = ""
@@ -198,9 +135,9 @@ obj/%.o: src/%.mm
         TAB = "\t"
         makefile_content = f"""CC       = cc
 CXX      = c++
-CFLAGS   = -O2 -MMD -MP -Iinclude -Ithird_party/webview/core/include {tray_define} {tray_cflags} $(shell {pkg_config_path_export}pkg-config --cflags libcurl)
-CXXFLAGS = -O2 -std=c++17 -MMD -MP -Iinclude -Ithird_party/webview/core/include $(shell {pkg_config_path_export}pkg-config --cflags gtk+-3.0 {webkit_pkg} libcurl)
-LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gtk+-3.0 {webkit_pkg} libcurl) {tray_ldflags} {dl_flag}
+CFLAGS   = -O2 -MMD -MP -Iinclude {tray_define} {tray_cflags} $(shell {pkg_config_path_export}pkg-config --cflags libcurl)
+CXXFLAGS = -O2 -std=c++17 -MMD -MP -Iinclude $(shell {pkg_config_path_export}pkg-config --cflags gtk+-3.0 libcurl)
+LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gtk+-3.0 libcurl) {tray_ldflags} {dl_flag}
 
 TARGET   = CeroClient
 OBJS     = {objs_str}
@@ -240,21 +177,14 @@ obj/%.o: src/%.cpp
         os.remove("Makefile")
 
     if sys.platform == "win32":
-        bundle_windows_dlls(webview2_lib, curl_linked_statically)
+        bundle_windows_dlls(curl_linked_statically)
 
 
-def bundle_windows_dlls(webview2_lib, curl_linked_statically):
+def bundle_windows_dlls(curl_linked_statically):
     step("Bundling required DLLs next to CeroClient.exe...")
 
     dest_dir = Path(".")
     copied = []
-
-    webview2_dll = os.path.join(webview2_lib, "WebView2Loader.dll")
-    if os.path.exists(webview2_dll):
-        shutil.copy2(webview2_dll, dest_dir / "WebView2Loader.dll")
-        copied.append("WebView2Loader.dll")
-    else:
-        fail_(f"WebView2Loader.dll introuvable dans {webview2_lib}")
 
     if not curl_linked_statically:
         # DLLs must come from the toolchain that linked the binary: in CI, MSYS2

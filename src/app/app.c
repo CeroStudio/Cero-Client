@@ -12,15 +12,8 @@
 #include "../../include/app/assets_loader.h"
 #include "../../include/discord/discord_rpc.h"
 #include "../../include/discord/rpc_helpers.h"
-#include "../../include/ui/ui.h"
-#include "../../include/ipc/window_handlers.h"
 #include "../../include/ui/tray.h"
-#include "../../include/ipc/game_handlers.h"
-#include "../../include/ipc/instance_handlers.h"
 #include "../../include/instances/instance.h"
-#include "../../include/ipc/auth_handlers.h"
-#include "../../include/ipc/settings_handlers.h"
-#include "../../include/ipc/system_handlers.h"
 #include "../../include/launch/launch_minecraft.h"
 #include "../../include/platform/paths.h"
 #include "../../include/core/logger.h"
@@ -35,20 +28,16 @@
   #include <pthread.h>
 #endif
 
-int launcher_parse_args(int argc, char** argv, LauncherOptions* opts) {
+void launcher_parse_args(int argc, char** argv, LauncherOptions* opts) {
     opts->assets_path = "assets.dat";
     opts->launch_version = NULL;
-    opts->native = 0;
     for (int i = 1; i < argc; i++) {
         if (strncmp(argv[i], "--customAssetsPath=", 19) == 0) {
             opts->assets_path = argv[i] + 19;
         } else if (strncmp(argv[i], "--launch=", 9) == 0 && argv[i][9] != '\0') {
             opts->launch_version = argv[i] + 9;
-        } else if (strcmp(argv[i], "--husk") == 0) {
-            opts->native = 1;
         }
     }
-    return 1;
 }
 
 int launcher_init(const LauncherOptions* opts) {
@@ -90,68 +79,6 @@ int launcher_init(const LauncherOptions* opts) {
     return 1;
 }
 
-int launcher_create_ui(void) {
-    char url[1024];
-    snprintf(url, sizeof(url), "cero:///app/index.html");
-
-    void* w = ui_create("CeroClient");
-    if (!w) return 0;
-
-#if defined(__linux__) || defined(__BSD__)
-    ui_watch_system_theme(w);
-#endif
-
-    ui_set_frameless(w);
-
-    const char* icon_path = NULL;
-    ui_set_icon(w, icon_path);
-
-    g_ui = w;
-    ui_navigate(w, url);
-    return 1;
-}
-
-void launcher_bind_ui(void) {
-    void* w = g_ui;
-
-    ui_bind(w, "launch_mc",     on_launch,        w);
-    ui_bind(w, "drag_start",    on_drag_start,    w);
-    ui_bind(w, "checkAccount",  on_check_account, w);
-    ui_bind(w, "checkInternet", on_check_internet,w);
-    ui_bind(w, "loginMicrosoft", on_login_microsoft, w);
-    ui_bind(w, "logout_account", on_logout_account, w);
-    ui_bind(w, "getAccount", on_get_account, w);
-    ui_bind(w, "getMcToken", on_get_mc_token, w);
-    ui_bind(w, "getVersion", on_get_version, w);
-    ui_bind(w, "setVersion", on_set_version, w);
-    ui_bind(w, "shell_open", on_shell_open, w);
-    ui_bind(w, "get_settings",  on_get_settings,  w);
-    ui_bind(w, "save_settings", on_save_settings, w);
-    ui_bind(w, "minimize_window", on_minimize,      w);
-    ui_bind(w, "show_window", on_show_window, w);
-    ui_bind(w, "close_to_tray",   on_close_to_tray, w);
-    ui_bind(w, "kill_game", on_kill_game, w);
-    ui_bind(w, "quit_app", on_quit_app, w);
-    ui_bind(w, "get_system_ram", on_get_system_ram, w);
-
-    ui_bind(w, "list_instances", on_list_instances, w);
-    ui_bind(w, "create_instance", on_create_instance, w);
-    ui_bind(w, "delete_instance", on_delete_instance, w);
-    ui_bind(w, "rename_instance", on_rename_instance, w);
-    ui_bind(w, "set_instance_ram", on_set_instance_ram, w);
-    ui_bind(w, "launch_instance", on_launch_instance, w);
-    ui_bind(w, "kill_instance", on_kill_instance, w);
-    ui_bind(w, "running_games", on_running_games, w);
-    ui_bind(w, "get_mc_versions", on_get_mc_versions, w);
-    ui_bind(w, "get_forge_versions", on_get_forge_versions, w);
-    ui_bind(w, "get_fabric_versions", on_get_fabric_versions, w);
-    ui_bind(w, "get_neoforge_versions", on_get_neoforge_versions, w);
-    ui_bind(w, "get_quilt_versions", on_get_quilt_versions, w);
-
-    ui_enable_js_console(w);
-    ui_lockdown(w);
-}
-
 static void discord_rpc_start(void) {
     if (discord_rpc_init("1376179097113333881") == 0) {
         log_msg("info", "Discord RPC connected\n");
@@ -186,11 +113,6 @@ void launcher_start_discord(void) {
     pthread_create(&tid, NULL, discord_rpc_thread, NULL);
     pthread_detach(tid);
 #endif
-}
-
-void launcher_start_services(void) {
-    window_platform_init(g_ui, NULL);
-    launcher_start_discord();
 }
 
 void launcher_shutdown(void) {

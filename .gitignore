@@ -32,17 +32,12 @@ __pycache__/
 
 CeroClient
 
-WebKitWebProcess.core
-
 Makefile
 
 *.dll
 *.jar
 
-webview2_sdk/
-
 *.log
 
 launch_msys2.bat
 
-assets/style/tailwind.css

@@ -140,6 +140,7 @@ def conversation(server, start):
     server.ask("Alice", "DELETE", f"/api/friends/{dashed('Bruno')}")
     check(bruno.shows(f"chat-with:{dashed('Alice')}/name", "") and not bruno.click("chat-send"), "not friends anymore: the conversation is closed")
     bruno.click("tab:settings")
+    bruno.click("section:account")
     bruno.click("logout")
     bruno.click("dialog-confirm")
     check(bruno.shows(f"chat-with:{dashed('Chloe')}/name", "") and bruno.do("value", "message:1/text") == "", "nothing is left after signing out")

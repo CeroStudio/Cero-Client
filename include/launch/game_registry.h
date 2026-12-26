@@ -12,6 +12,4 @@ int      game_registry_kill(const char* key);
 int      game_registry_is_running(const char* key);
 int      game_registry_running_count(void);
 
-void     game_registry_running_json(char* out, size_t cap);
-
 #endif

@@ -47,9 +47,9 @@ EXPECTED = {
 
 
 def play_versions():
-    with open(os.path.join(ROOT, "assets", "js", "core", "config.js"), encoding="utf-8") as f:
-        block = re.search(r"playVersions\s*[:=]\s*\[(.*?)\]", f.read(), re.S)
-    return re.findall(r"['\"]([\d.]+)['\"]", block.group(1))
+    with open(os.path.join(ROOT, "src", "ui", "native", "play.cpp"), encoding="utf-8") as f:
+        block = re.search(r"kVersions\[\] = \{(.*?)\}", f.read(), re.S)
+    return re.findall(r'"([\d.]+)"', block.group(1))[::-1]
 
 
 def java_home():
@@ -77,18 +77,19 @@ def build_tools(work):
     stub = os.path.join(work, "account_stub.o")
     subprocess.run(["cc", "-c", "-I", os.path.join(ROOT, "include"), "-I", os.path.join(ROOT, "src"),
                     os.path.join(HERE, "account_stub.c"), "-o", stub], check=True)
-    objects = [o for o in glob.glob(os.path.join(ROOT, "obj", "**", "*.o"), recursive=True)
-               if not o.endswith(os.path.join("launch", "account.o"))]
+    # Not the objects of sources that no longer exist.
+    sources = glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)
+    objects = [os.path.join(ROOT, "obj", os.path.splitext(os.path.relpath(s, os.path.join(ROOT, "src")))[0] + ".o")
+               for s in sources if not s.endswith(os.path.join("launch", "account.c"))]
     libs = []
-    for names in (("webkit2gtk-4.1", "webkit2gtk-4.0"), ("gtk+-3.0",),
-                  ("appindicator3-0.1", "ayatana-appindicator3-0.1")):
+    for names in (("gtk+-3.0",), ("appindicator3-0.1", "ayatana-appindicator3-0.1")):
         for name in names:
             result = subprocess.run(["pkg-config", "--libs", name], capture_output=True, text=True)
             if result.returncode == 0:
                 libs += result.stdout.split()
                 break
     launcher = os.path.join(work, "launcher-test")
-    subprocess.run(["c++", "-o", launcher, *objects, stub, *libs, "-lcurl", "-lz", "-pthread"], check=True)
+    subprocess.run(["c++", "-o", launcher, *objects, stub, *libs, "-lcurl", "-lz", "-ldl", "-pthread"], check=True)
     return probe, launcher
 
 

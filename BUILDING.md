@@ -8,18 +8,19 @@ CeroClient is made up of several distinct pieces:
 
 | Component | Language | Role |
 |---|---|---|
-| `src/`, `include/` | C / C++ (+ Obj-C++ on macOS) | Native launcher, webview, IPC, AES-GCM encryption |
+| `src/`, `include/` | C / C++ | Native launcher, IPC, AES-GCM encryption |
+| `husk/` | Rust | Husk UI, the graphics library of the launcher (`libhusk`, loaded at startup) |
 | `agent/` | Java (Gradle) | Mixins, MCP/ProGuard-to-Tiny remapping, custom classloader |
 | `bootstrapper/` | Rust (edition 2021) | Installation and auto-update |
 | `server/` | Go | Auth, friends, WebSocket messaging — built/deployed via Docker, independent of everything else |
-| `assets/` | HTML / CSS / JS | User interface, packaged into a `.dat` bundle |
+| `assets/` | XML / JSON | Interface (screens, theme, languages), packaged into a `.dat` bundle |
 | `tools/`, `build.py`, `run.py` | Python (≥ 3.9) | Build orchestration, asset packaging |
 | `installer/unix/` | Nim | Linux/BSD/macOS installer (uses **GTK4**, distinct from the client's GTK3) |
 | `installer/winnt/` | NSIS | Windows installer |
 
 The full pipeline (`python3 build.py`) runs, in order: dependency check →
-directory setup → Java agent build → Rust bootstrapper build → asset
-packaging → native launcher build → finalization. `run.py` does the same
+directory setup → Java agent build → Rust bootstrapper build → Husk UI build →
+asset packaging → native launcher build → finalization. `run.py` does the same
 (minus the bootstrapper) and then launches the built client directly.
 
 ---
@@ -36,9 +37,7 @@ packaging → native launcher build → finalization. `run.py` does the same
 - **pkg-config**
 - A C/C++ compiler (`cc`/`c++` on Unix, `gcc`/`g++` under MinGW)
 
-`build.py` checks for these tools at startup (`check_deps.py`) and
-**automatically clones** the [`webview/webview`](https://github.com/webview/webview)
-library into `third_party/webview/` if it isn't already present.
+`build.py` checks for these tools at startup (`check_deps.py`).
 
 **Java (JDK)**: `build_agent.py` looks for `JAVA_HOME`, then falls back to
 scanning standard install locations (JDK 8, 17, 21, or other — in that order
@@ -46,31 +45,9 @@ of preference). The official CI uses **JDK 17 (Temurin)** on every platform;
 that's the version to prefer even though the compiled bytecode targets
 Java 8.
 
-**Node.js / npm (optional but recommended)**: asset packaging
-(`package.json`: `terser`, `tailwindcss`, `clean-css-cli`,
-`html-minifier-terser`) minifies and obfuscates the JS/CSS, and
-`tools/build/build_tailwind.py` compiles `assets/tailwind.config.js` into
-`assets/style/tailwind.css` (replacing the old `cdn.tailwindcss.com`
-`<script>` tag, which was blocking page load on every launch). If Node.js
-isn't installed, **neither step fails the build** — both print a warning
-and fall back to what's already committed in the repo (unminified JS, and
-a baseline `tailwind.css` that may be missing recently-added utility
-classes). Install Node.js if you're touching `assets/` at all:
-
-- **Linux**: `sudo apt-get install -y nodejs npm` (or use
-  [nvm](https://github.com/nvm-sh/nvm) for a specific version)
-- **macOS**: `brew install node`
-- **Windows (MSYS2 MINGW64 shell)**: install Node.js **natively** from
-  [nodejs.org](https://nodejs.org/) (not via `pacman`, same reasoning as
-  Python below — `pacman -S nodejs` puts it under the MSYS layer, which
-  can behave inconsistently with `npx`/`npm` invoked via `subprocess.run`
-  from Python). After installing, restart the MINGW64 shell so `PATH`
-  picks it up, and confirm with `node -v` / `npm -v`.
-
 ```sh
 git clone https://github.com/CeroWorks/Cero-Client.git
 cd Cero-Client
-npm install   # optional, for JS minification/obfuscation + Tailwind CSS build
 ```
 
 ---
@@ -81,13 +58,11 @@ npm install   # optional, for JS minification/obfuscation + Tailwind CSS build
 sudo apt-get update
 sudo apt-get install -y \
     build-essential pkg-config git \
-    libwebkit2gtk-4.1-dev libcurl4-openssl-dev
+    libgtk-3-dev libcurl4-openssl-dev
 ```
 
-> `libwebkit2gtk-4.1-dev` pulls in `libgtk-3-dev` as a dependency: it's this
-> GTK **3** (`gtk+-3.0`) that's used to compile the native launcher. If
-> `webkit2gtk-4.1` isn't found by `pkg-config`, the build automatically
-> falls back to `webkit2gtk-4.0`.
+> GTK **3** is only used for the tray icon and the file picker: the interface
+> itself is drawn by Husk UI.
 
 System tray support is optional — the launcher builds fine without it, just
 without a tray icon:
@@ -102,7 +77,6 @@ Install Rust (see above), then build:
 
 ```sh
 pip install -r requirements.txt
-npm install        # optional
 python3 build.py
 ```
 
@@ -110,6 +84,7 @@ Produced artifacts:
 
 ```
 bin/linux/client/CeroClient
+bin/linux/client/libhusk.so
 bin/linux/bootstrapper/ceroclient-bootstrapper
 bin/assets/assets.dat
 ```
@@ -165,23 +140,10 @@ Install **Python** (natively, "Add python.exe to PATH"), **JDK 17
 visible from the MINGW64 shell (start MSYS2 with `MSYS2_PATH_TYPE=inherit`
 if needed).
 
-Download the WebView2 SDK:
-
-```bat
-setup_webview.bat
-```
-
-> This script does not check whether the download succeeded. If
-> `nuget.org` was unreachable, `webview2_sdk/` can stay empty despite the
-> "WebView2 SDK ready." message. Verify
-> `webview2_sdk/build/native/include`.
-
 Build, from the MINGW64 shell:
 
 ```sh
 export PYTHONUTF8=1
-export WEBVIEW2_INCLUDE="$(pwd)/webview2_sdk/build/native/include"
-export WEBVIEW2_LIB="$(pwd)/webview2_sdk/build/native/x64"
 pip install -r requirements.txt
 python build.py
 ```
@@ -208,32 +170,21 @@ Windows doesn't use `installer/unix/build_installer.py` — it uses NSIS:
 ## macOS
 
 The macOS client **is genuinely built and released in CI** (Apple Silicon
-only, no Intel/x86_64 release), via `src/ui/ui_macos.mm`, which links
-`WebKit`/`Cocoa`/`AppKit`/`Foundation` natively — **no GTK on the macOS
-client side**.
+only, no Intel/x86_64 release) — **no GTK on the macOS client side**.
 
 > That said, the project notes macOS is "largely untested, due to a lack of
 > testers": the build works in CI, but quality support isn't guaranteed.
 
 ### macOS implementation notes
 
-- **UI assets**: WKWebView only accepts a custom scheme handler on the
-  configuration used to create the view, and `webview` builds that internally.
-  `ui_macos.mm` therefore hooks `-[WKWebView initWithFrame:configuration:]`
-  (`ui_macos_prepare()`, called before `webview_create()`) to register
-  `cero://` and serve files from `assets.dat`.
-- **Menu bar**: `webview` creates no menu, so `ui_macos.mm` installs one
-  (Cmd+Q, Cmd+W hide, Cmd+M, Cut/Copy/Paste/Select All, ...).
-- **Tray**: an `NSStatusItem` in the menu bar (Show / Quit). The red window
-  button hides the window (like WM_CLOSE on Windows); clicking the Dock icon
-  shows it again.
+- **Tray**: not available on macOS. Closing the window minimizes it to the Dock.
 - **Java**: Adoptium's macOS archives extract to `Contents/Home/bin/java`;
   on Apple Silicon the arm64 JRE is downloaded (x64/Rosetta only as a
   fallback when no arm64 build exists for that Java major).
 - **`-XstartOnFirstThread`** is added for Minecraft 1.13+ (LWJGL 3 / GLFW).
 - Browser opening uses `open` instead of `xdg-open`.
 - The `macOS check` workflow builds on `macos-15`, starts the launcher for
-  20 seconds and uploads the log and a screenshot (`macos-smoke-test`
+  15 seconds and uploads the log and a screenshot (`macos-smoke-test`
   artifact). Run it from the Actions tab when no Mac is at hand.
 
 ### Known limitations (macOS)
@@ -263,7 +214,7 @@ Supported and built in CI on FreeBSD 14.2:
 
 ```sh
 env IGNORE_OSVERSION=yes pkg install -y \
-    python3 pkgconf webkit2-gtk_41 curl git openjdk17 \
+    python3 pkgconf gtk3 curl git openjdk17 \
     gmake bzip2 rust gtk4 nim zip
 
 printf "Name: bzip2\nDescription: bzip2\nVersion: 1.0.8\nLibs: -lbz2\n" \
@@ -309,7 +260,7 @@ pip install -r requirements.txt
 python3 run.py
 ```
 
-`run.py` builds the launcher, the agent and the assets (skipping the
+`run.py` builds the launcher, Husk UI, the agent and the assets (skipping the
 bootstrapper), then launches the produced binary directly.
 
 ---
@@ -325,25 +276,12 @@ client/installer pipeline described above.
 
 ## Troubleshooting
 
-- **`pkg-config` can't find `webkit2gtk-4.1`**: the build automatically
-  falls back to `webkit2gtk-4.0` — no action needed, just a
-  `Using webkit2gtk-4.0` message.
 - **No tray icon**: `ayatana-appindicator3-0.1` /
   `appindicator3-0.1` are missing — the build still succeeds, the tray is
-  simply disabled (`Tray: NOT detected - disabled`).
-- **`terser not found in local node_modules`**: run `npm install` at the
-  repo root; without it, the packaged JS is neither minified nor obfuscated
-  (the build still works).
-- **`✗ npx introuvable` during "Building Tailwind CSS..."** *(confirmed in
-  real testing, Windows/MSYS2)* — Node.js isn't installed, or was installed
-  via `pacman` instead of natively. This step now **warns and continues**
-  rather than failing the whole build, falling back to the `tailwind.css`
-  already committed in the repo — but that fallback can be stale if you've
-  added new utility classes since it was last generated. Install Node.js
-  natively (see Prerequisites above) and re-run `npm install`, then rebuild
-  to regenerate it. On Windows, `where node` / `where npm` in the MINGW64
-  shell should resolve to a native Windows install, not something under
-  `/mingw64` or MSYS.
+  simply disabled (`Tray: NOT detected - disabled`), and closing the window
+  minimizes it.
+- **"CeroClient cannot show its interface"**: `libhusk` must be next to the
+  launcher. Build it again with `python3 build.py`.
 - **`JAVA_HOME not found`**: Gradle will fall back to the system `PATH`
   Java; set `JAVA_HOME` to a JDK 17 install if the agent build fails.
 - **Windows: `[WinError 2] The system cannot find the file specified`
@@ -358,9 +296,6 @@ client/installer pipeline described above.
   Also confirm you're in the **MSYS2 MINGW64** shell, not UCRT64/MSYS —
   `mingw-w64-x86_64-*` packages install into `/mingw64`, which isn't on a
   UCRT64 shell's `PATH`.
-- **Windows: WebView2 not found**: verify that
-  `webview2_sdk/build/native/include` actually exists — `setup_webview.bat`
-  doesn't detect failed downloads.
 - **Windows: `makensis` fails on a missing plugin**: the ZipDLL plugin must
   be copied manually, NSIS doesn't bundle it by default.
 

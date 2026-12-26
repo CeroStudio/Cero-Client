@@ -5,9 +5,10 @@
 extern "C" {
 #endif
 
-/* Shows the native interface until the player quits.
- * Returns 0 if it cannot start: the web interface is then used. */
+/* Shows the interface until the player quits. Returns 0 if it cannot start, after telling the player. */
 int native_ui_run(void);
+/* Brings the window back, from any thread. */
+void native_ui_show(void);
 
 #ifdef __cplusplus
 }

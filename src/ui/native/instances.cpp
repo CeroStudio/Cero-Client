@@ -3,14 +3,13 @@
 #include "text.hpp"
 
 #include <algorithm>
-#include <cmath>
 
 extern "C" {
 #include "../../../include/instances/instance.h"
 #include "../../../include/launch/forge.h"
 #include "../../../include/launch/game_registry.h"
 #include "../../../include/launch/launch_minecraft.h"
-#include "../../../include/utils/sysmem.h"
+#include "../../../include/config/ram.h"
 }
 
 namespace {
@@ -43,12 +42,6 @@ std::string versions_url(const std::string& loader, const std::string& game) {
 long number(const cJSON* object, const char* key) {
     const cJSON* item = cJSON_GetObjectItemCaseSensitive(object, key);
     return cJSON_IsNumber(item) ? static_cast<long>(item->valuedouble) : 0;
-}
-
-// What is left for the system: 2 GB.
-long max_ram() {
-    const long total = sysmem_total_mb();
-    return total > 0 ? std::max(2048L, total - 2048) / kRamStep * kRamStep : 16384;
 }
 
 std::string shortened(std::string name) {
@@ -145,14 +138,6 @@ const Instances::Instance* Instances::find(const std::string& id) const {
     return found == instances_.end() ? nullptr : &*found;
 }
 
-std::string Instances::memory(long mb) const {
-    if (mb < 1024) return filled(app_.ui.tr("instances.sizeMb"), "{size}", std::to_string(mb));
-    const long tenths = std::lround(static_cast<double>(mb) * 10 / 1024);
-    std::string size = std::to_string(tenths / 10);
-    if (tenths % 10) size += app_.ui.tr("instances.decimal") + std::to_string(tenths % 10);
-    return filled(app_.ui.tr("instances.sizeGb"), "{size}", size);
-}
-
 void Instances::show() {
     husk::Window& ui = app_.ui;
     ui.clear("instances");
@@ -165,7 +150,7 @@ void Instances::show() {
         ui.set_text(key + "/loader", loader_name(one.loader) + (one.build.empty() ? "" : " " + one.build));
         if (one.loader != "vanilla") ui.set(key + "/loader", "color", one.loader);
         ui.set_hidden(key + "/ram", one.ram <= 0);
-        ui.set_text(key + "/ram-text", memory(one.ram));
+        ui.set_text(key + "/ram-text", written_memory(ui, one.ram));
         show_state(one.id);
     }
 }
@@ -424,7 +409,7 @@ void Instances::open_edit(const std::string& id) {
     husk::Window& ui = app_.ui;
     edited_ = id;
     own_ram_ = one->ram > 0;
-    const long max = max_ram();
+    const long max = std::max(max_ram_mb() / kRamStep, 2L) * kRamStep;
     ram_ = std::min(own_ram_ ? one->ram : 4096, max);
     ui.set("instance-ram", "max", std::to_string(max));
     ui.set("instance-ram", "value", std::to_string(ram_));
@@ -440,7 +425,7 @@ void Instances::show_ram() {
     ui.set_disabled("instance-ram", !own_ram_);
     ui.set_active("instance-ram-default", !own_ram_);
     ui.set("instance-ram-default", "justify", own_ram_ ? "start" : "end");
-    ui.set_text("instance-ram-value", own_ram_ ? memory(ram_) : ui.tr("instances.ramDefault"));
+    ui.set_text("instance-ram-value", own_ram_ ? written_memory(ui, ram_) : ui.tr("instances.ramDefault"));
 }
 
 void Instances::save() {

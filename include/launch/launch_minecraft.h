@@ -7,10 +7,9 @@ typedef void (*launch_progress_cb)(const char* step, int percent, void* userdata
 
 typedef struct {
     void*       ui;
-    int*        game_running;
     const char* key;
     unsigned    gen;
-    // Native interface: called instead of the scripts of the web page when the game starts or stops.
+    // Called when the game starts, then when it stops.
     void      (*on_game)(void* ui, const char* key, int running);
 } LaunchUserdata;
 

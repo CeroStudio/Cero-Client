@@ -7,10 +7,6 @@
     "settings": "Settings",
     "skins": "Skins"
   },
-  "a11y": {
-    "minimize": "Minimize",
-    "close": "Close"
-  },
   "closeMenu": {
     "hide": "Hide launcher",
     "quit": "Quit launcher"
@@ -25,7 +21,6 @@
       "game": "Game",
       "interface": "Interface",
       "account": "Account",
-      "library": "Library",
       "about": "About"
     },
     "performance": {
@@ -33,7 +28,8 @@
     },
     "ram": {
       "label": "Allocated RAM",
-      "desc": "Maximum memory for Minecraft"
+      "desc": "Maximum memory for Minecraft",
+      "detected": "{size} detected on this computer"
     },
     "launch": {
       "title": "Launch",
@@ -60,7 +56,6 @@
     "account": {
       "active": "Active account",
       "connected": "Connected",
-      "actions": "Actions",
       "logout": {
         "label": "Log out",
         "desc": "Removes the account from this launcher",
@@ -72,28 +67,17 @@
       "reset": {
         "label": "Reset settings",
         "desc": "Restores all settings to their defaults",
-        "button": "Reset"
+        "button": "Reset",
+        "title": "Reset the settings?",
+        "confirm": "The language, color, RAM and launch options go back to their original values. Your account, instances and skins do not change."
       }
-    },
-    "library": {
-      "skins": "Skins",
-      "currentSkin": "Current skin",
-      "currentSkinDesc": "Skin currently applied to your Minecraft account",
-      "uploadTitle": "Drop a PNG skin here",
-      "uploadSub": "or click to browse — 64×32 or 64×64",
-      "empty": "No skins in your library. Import one!"
     },
     "about": {
       "version": "Launcher version",
-      "licenses": "Licenses"
-    },
-    "unsaved": {
-      "title": "Unsaved changes",
-      "body": "You have unsaved changes.",
-      "discard": "Discard changes"
+      "licenses": "Licenses",
+      "uses": "CeroClient uses these projects:"
     },
     "logoutModal": {
-      "title": "Log out",
       "confirm": "Log out of this account?",
       "warning": "You'll need to sign in with Microsoft again to play."
     }
@@ -102,22 +86,13 @@
     "version": "Version",
     "launch": "Play",
     "close": "Close",
-    "chooseVersion": "Choose version",
     "search": "Search...",
     "friends": "Friends",
     "online": "online",
     "requests": "Requests",
-    "addFriend": "Add a friend",
-    "filters": {
-      "all": "All",
-      "release": "Release",
-      "snapshot": "Snap",
-      "beta": "Beta",
-      "alpha": "Alpha"
-    }
+    "addFriend": "Add a friend"
   },
   "instances": {
-    "soon": "Instances coming soon...",
     "title": "My instances",
     "subtitle": "Each instance has its own version, loader, mods and worlds.",
     "new": "New instance",
@@ -128,14 +103,12 @@
     "running": "In game",
     "never": "Never played",
     "lastPlayed": "Last played: {date}",
-    "edit": "Edit",
     "delete": "Delete",
     "createTitle": "New instance",
     "editTitle": "Edit instance",
     "deleteTitle": "Delete instance",
     "name": "Name",
     "namePlaceholder": "My instance",
-    "loader": "Loader",
     "gameVersion": "Game version",
     "loaderVersion": "Loader version",
     "showSnapshots": "Show snapshots and older versions",
@@ -149,10 +122,8 @@
     "ram": "Memory (RAM)",
     "ramUseDefault": "Use the default value",
     "ramDefault": "Default",
-    "unitGb": "GB",
     "deleteConfirm": "Remove \"{name}\" from the list? Its files (worlds, mods) stay on disk.",
     "errName": "Give the instance a name.",
-    "errVersion": "Choose a game version.",
     "errGeneric": "Something went wrong.",
     "sizeMb": "{size} MB",
     "sizeGb": "{size} GB",
@@ -161,9 +132,7 @@
     "decimal": "."
   },
   "maintenance": {
-    "title": "Maintenance",
-    "desc": "Server unreachable, retrying automatically...",
-    "chatDisabled": "Chat is unavailable during maintenance"
+    "desc": "Server unreachable, retrying automatically..."
   },
   "friends": {
     "empty": "No friends yet",
@@ -172,7 +141,6 @@
     "offline": "Offline",
     "loading": "Loading...",
     "noRequests": "No requests",
-    "noPendingRequests": "No pending requests",
     "received": "Received",
     "sent": "Sent",
     "username": "Minecraft username",
@@ -192,9 +160,6 @@
   "tray": {
     "show": "Show CeroClient"
   },
-  "native": {
-    "missing": "This screen is not available in the native version yet."
-  },
   "login": {
     "title": "Welcome",
     "hint": "Sign in to your Minecraft account.",
@@ -204,7 +169,6 @@
   },
   "launch": {
     "title": "Launching",
-    "busy": "Launching...",
     "init": "Preparing...",
     "phase": {
       "account": "Account",
@@ -244,8 +208,6 @@
     },
     "error": {
       "account": "Invalid account, sign in again.",
-      "no_version": "No version selected.",
-      "running": "The game is already running.",
       "version": "Version not found.",
       "client": "Could not download the game.",
       "client_hash": "The game file is corrupted or altered.",
@@ -261,7 +223,6 @@
     }
   },
   "skins": {
-    "title": "Skin library",
     "import": "Import",
     "importing": "Uploading...",
     "choose": "Choose a skin",
@@ -310,5 +271,8 @@
       "quota": "File limit reached for today.",
       "type": "Only images, sounds and videos are accepted."
     }
+  },
+  "startup": {
+    "failed": "CeroClient cannot show its interface. Run the installer again to repair the files.\n\n{error}"
   }
 }

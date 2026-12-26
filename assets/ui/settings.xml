@@ -1,35 +1,137 @@
-<column id="page:settings" hidden="true" class="card" padding="24" gap="28" drag="true">
-    <column gap="12">
-        <text tr="settings.appearance.lang.label" class="label"/>
-        <grid id="languages" cell="180" gap="8">
-            <template id="language">
-                <row height="40" padding="0 14" radius="8" border="line" justify="between" click="true"
-                     color="muted" hover-color="text" active-color="text" hover-background="hover" active-border="accent">
-                    <text id="name" size="12" grow="1"/>
-                </row>
-            </template>
-        </grid>
+<!-- On the left, the sections. On the right, the one that is open. A change is saved at once. -->
+<row id="page:settings" hidden="true" gap="16" align="stretch">
+    <column width="208" class="card" padding="14 8 8" gap="2">
+        <text tr="settings.title" class="label" margin="0 8 10"/>
+        <button id="section:game" class="section"><icon name="monitor" width="14"/><text tr="settings.nav.game" size="12"/></button>
+        <button id="section:interface" class="section"><icon name="palette" width="14"/><text tr="settings.nav.interface" size="12"/></button>
+        <button id="section:account" class="section"><icon name="user" width="14"/><text tr="settings.nav.account" size="12"/></button>
+        <button id="section:about" class="section"><icon name="info" width="14"/><text tr="settings.nav.about" size="12"/></button>
     </column>
-    <column gap="16">
-        <text tr="settings.launch.title" class="label"/>
-        <row justify="between">
-            <column gap="1" grow="1">
-                <text tr="settings.launch.hide.label" size="13"/>
-                <text tr="settings.launch.hide.desc" class="hint"/>
+
+    <stack grow="1" class="card">
+        <scroll id="settings-scroll" padding="20">
+            <column id="settings:game" gap="20">
+                <column class="group">
+                    <text tr="settings.performance.title" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.ram.label" size="12"/>
+                            <text tr="settings.ram.desc" class="hint"/>
+                            <text id="ram-total" class="hint"/>
+                        </column>
+                        <slider id="ram" width="240" min="512" step="512" color="accent"/>
+                        <text id="ram-value" size="12" weight="bold" width="60" text-align="right"/>
+                    </row>
+                </column>
+                <column class="group">
+                    <text tr="settings.launch.title" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.launch.hide.label" size="12"/>
+                            <text tr="settings.launch.hide.desc" class="hint"/>
+                        </column>
+                        <button id="switch:hideOnLaunch" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    </row>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.launch.reopen.label" size="12"/>
+                            <text tr="settings.launch.reopen.desc" class="hint"/>
+                        </column>
+                        <button id="switch:reopenOnStop" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    </row>
+                </column>
             </column>
-            <button id="switch:hideOnLaunch" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
-        </row>
-        <row justify="between">
-            <column gap="1" grow="1">
-                <text tr="settings.launch.reopen.label" size="13"/>
-                <text tr="settings.launch.reopen.desc" class="hint"/>
+
+            <column id="settings:interface" hidden="true" gap="20">
+                <column class="group">
+                    <text tr="settings.appearance.title" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.appearance.theme.label" size="12"/>
+                            <text tr="settings.appearance.theme.desc" class="hint"/>
+                        </column>
+                        <row id="accents" gap="4">
+                            <template id="accent-color">
+                                <stack width="26" height="26" radius="13" border="#00000000" hover-border="track" active-border="bright" click="true">
+                                    <stack id="dot" place="center center" width="18" height="18" radius="9"/>
+                                </stack>
+                            </template>
+                        </row>
+                    </row>
+                    <stack class="separator"/>
+                    <column padding="12 16 16" gap="12">
+                        <column gap="2">
+                            <text tr="settings.appearance.lang.label" size="12"/>
+                            <text tr="settings.appearance.lang.desc" class="hint"/>
+                        </column>
+                        <grid id="languages" cell="180" gap="8">
+                            <template id="language">
+                                <row height="40" padding="0 14" radius="8" border="line" justify="between" click="true"
+                                     color="muted" hover-color="text" active-color="text" hover-background="hover" active-border="accent">
+                                    <text id="name" size="12" grow="1"/>
+                                </row>
+                            </template>
+                        </grid>
+                    </column>
+                </column>
             </column>
-            <button id="switch:reopenOnStop" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
-        </row>
-    </column>
-    <spacer grow="1"/>
-    <row justify="between">
-        <text tr="native.missing" class="hint" hidden="true"/>
-        <button id="logout" class="ghost" hover-color="danger"><text tr="settings.account.logout.button" class="button-text"/></button>
-    </row>
-</column>
+
+            <column id="settings:account" hidden="true" gap="20">
+                <column class="group">
+                    <text tr="settings.account.active" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <image src="player-head" width="40" height="40" pixelated="true" background="hover" radius="8"/>
+                        <column gap="2" grow="1">
+                            <text id="account-name" class="title" size="13"/>
+                            <text id="account-uuid" class="hint" size="10"/>
+                        </column>
+                        <row class="tag"><text tr="settings.account.connected" size="10" weight="bold" color="online"/></row>
+                    </row>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.account.logout.label" size="12"/>
+                            <text tr="settings.account.logout.desc" class="hint"/>
+                        </column>
+                        <button id="logout" class="ghost" color="danger" hover-color="danger"><text tr="settings.account.logout.button" class="button-text"/></button>
+                    </row>
+                </column>
+                <column class="group">
+                    <text tr="settings.data.title" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.data.reset.label" size="12"/>
+                            <text tr="settings.data.reset.desc" class="hint"/>
+                        </column>
+                        <button id="settings-reset" class="ghost" color="danger" hover-color="danger"><text tr="settings.data.reset.button" class="button-text"/></button>
+                    </row>
+                </column>
+            </column>
+
+            <column id="settings:about" hidden="true" gap="20">
+                <column class="group">
+                    <text text="CeroClient" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <text tr="settings.about.version" size="12" grow="1"/>
+                        <text text="<% version %>" size="12" weight="bold" color="muted"/>
+                    </row>
+                </column>
+                <column class="group">
+                    <text tr="settings.about.licenses" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <column padding="12 16" gap="8">
+                        <text tr="settings.about.uses" size="12"/>
+                        <text class="hint" wrap="true" text="winit, tiny-skia, cosmic-text, image, softbuffer, smithay-clipboard, arboard, GTK 3, libayatana-appindicator, libcurl, zlib, cJSON, Miniz, tiny-remapper, Plus Jakarta Sans"/>
+                    </column>
+                </column>
+            </column>
+        </scroll>
+    </stack>
+</row>

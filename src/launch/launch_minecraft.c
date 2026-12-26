@@ -14,7 +14,7 @@
 #include "../../include/launch/jvm_args.h"
 #include "../../include/launch/process_step.h"
 #include "../../include/config/config.h"
-#include "../../include/ipc/settings_handlers.h"
+#include "../../include/config/ram.h"
 #include "../../include/utils/version_manifest.h"
 #include "../../include/utils/libraries.h"
 #include "../../include/utils/assets.h"

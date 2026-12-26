@@ -97,6 +97,7 @@ int main(int, char** argv) {
 
         check(click("tab:settings"), "opens the settings");
         check(click("switch:hideOnLaunch"), "changes a setting");
+        check(click("section:interface"), "opens a section");
         for (const auto& [code, name] : ui.languages()) {
             click("tab:settings");
             check(click("language:" + code), name.c_str());

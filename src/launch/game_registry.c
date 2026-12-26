@@ -109,29 +109,3 @@ int game_registry_running_count(void) {
     REG_UNLOCK();
     return n;
 }
-
-void game_registry_running_json(char* out, size_t cap) {
-    if (!out || cap < 3) return;
-    size_t len = 0;
-    out[len++] = '[';
-
-    REG_LOCK();
-    int first = 1;
-    for (int i = 0; i < MAX_GAMES; i++) {
-        if (g_slots[i].state != SLOT_RUNNING) continue;
-        const char* k = g_slots[i].key;
-        int safe = 1;
-        for (const char* p = k; *p; p++)
-            if (*p == '"' || *p == '\\' || (unsigned char)*p < 0x20) { safe = 0; break; }
-        if (!safe) continue;
-
-        int n = snprintf(out + len, cap - len, "%s\"%s\"", first ? "" : ",", k);
-        if (n < 0 || (size_t)n >= cap - len - 1) break;
-        len += (size_t)n;
-        first = 0;
-    }
-    REG_UNLOCK();
-
-    out[len++] = ']';
-    out[len] = '\0';
-}

@@ -6,23 +6,27 @@ on:
     paths:
       - '.github/workflows/release.yml'
       - 'src/**'
+      - 'husk/**'
       - 'include/**'
       - 'assets/**'
       - 'installer/**'
       - 'bootstrapper/**'
       - 'agent/**'
-      - 'tools/'
+      - 'tools/**'
+      - 'build.py'
   pull_request:
     branches: [ "main" ]
     paths:
       - '.github/workflows/release.yml'
       - 'src/**'
+      - 'husk/**'
       - 'include/**'
       - 'assets/**'
       - 'installer/**'
       - 'bootstrapper/**'
       - 'agent/**'
-      - 'tools/'
+      - 'tools/**'
+      - 'build.py'
 
 permissions:
   contents: write
@@ -39,7 +43,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libwebkit2gtk-4.1-dev libcurl4-openssl-dev git libgtk-4-dev xz-utils
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libcurl4-openssl-dev git libgtk-4-dev xz-utils
 
       - uses: actions/setup-python@v5
         with:
@@ -71,6 +75,7 @@ jobs:
           cp bin/linux/client/libhusk.so stage/
           cp bin/linux/bootstrapper/ceroclient-bootstrapper stage/
           cp bin/assets/assets.dat stage/
+          cp LICENSE THIRD_PARTY_LICENSES.txt stage/
           cp installer/unix/cero-installer stage/
 
       - uses: actions/upload-artifact@v4
@@ -86,7 +91,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libwebkit2gtk-4.1-dev libcurl4-openssl-dev git libgtk-4-dev nim
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libcurl4-openssl-dev git libgtk-4-dev nim
 
       - uses: actions/setup-python@v5
         with:
@@ -112,6 +117,7 @@ jobs:
           cp bin/linux/client/libhusk.so stage/
           cp bin/linux/bootstrapper/ceroclient-bootstrapper stage/
           cp bin/assets/assets.dat stage/
+          cp LICENSE THIRD_PARTY_LICENSES.txt stage/
           cp installer/unix/cero-installer stage/
 
       - uses: actions/upload-artifact@v4
@@ -158,6 +164,7 @@ jobs:
           cp bin/macos/client/libhusk.dylib stage/
           cp bin/macos/bootstrapper/ceroclient-bootstrapper stage/
           cp bin/assets/assets.dat stage/
+          cp LICENSE THIRD_PARTY_LICENSES.txt stage/
           cp installer/unix/cero-installer stage/
 
       - uses: actions/upload-artifact@v4
@@ -199,20 +206,12 @@ jobs:
           java-version: '8'
           distribution: 'temurin'
 
-      - name: Download WebView2 SDK
-        shell: pwsh
-        run: |
-          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2" -OutFile webview2.zip
-          Expand-Archive -Path webview2.zip -DestinationPath webview2_sdk
-
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Run CeroClient Build Pipeline
         shell: msys2 {0}
         env:
           PYTHONUTF8: "1"
-          WEBVIEW2_INCLUDE: ${{ github.workspace }}\webview2_sdk\build\native\include
-          WEBVIEW2_LIB: ${{ github.workspace }}\webview2_sdk\build\native\x64
         run: python build.py
 
       - name: Install NSIS
@@ -283,6 +282,7 @@ jobs:
           Copy-Item bin\windows\client\*.dll stage\ -ErrorAction SilentlyContinue
           Copy-Item bin\windows\bootstrapper\ceroclient-bootstrapper.exe stage\
           Copy-Item bin\assets\assets.dat stage\
+          Copy-Item LICENSE, THIRD_PARTY_LICENSES.txt stage\
 
           $installer = Get-ChildItem -Path . -Filter "CeroClient-Setup-*.exe" -File | Select-Object -First 1
 
@@ -317,8 +317,8 @@ jobs:
             set -e
             env IGNORE_OSVERSION=yes pkg update -f
             env IGNORE_OSVERSION=yes pkg install -y \
-              python3 pkgconf webkit2-gtk_41 curl git openjdk8 \
-              gmake bzip2 rust gtk4 nim zip node22 npm-node22
+              python3 pkgconf gtk3 curl git openjdk8 \
+              gmake bzip2 rust gtk4 nim zip
             printf "Name: bzip2\nDescription: bzip2\nVersion: 1.0.8\nLibs: -lbz2\n" \
               > /usr/local/libdata/pkgconfig/bzip2.pc
             ln -sf /usr/local/bin/pkg-config /usr/bin/pkg-config
@@ -343,8 +343,6 @@ jobs:
 
             nim --version || { echo "nim invocation failed"; exit 1; }
 
-            node --version || { echo "node invocation failed"; exit 1; }
-            npm --version || { echo "npm invocation failed"; exit 1; }
           run: |
             set -e
             export PATH="/usr/local/bin:/usr/bin:$PATH"
@@ -361,6 +359,7 @@ jobs:
             cp bin/freebsd/client/libhusk.so stage/
             cp bin/freebsd/bootstrapper/ceroclient-bootstrapper stage/
             cp bin/assets/assets.dat stage/
+            cp LICENSE THIRD_PARTY_LICENSES.txt stage/
             cp installer/unix/cero-installer stage/
 
       - uses: actions/upload-artifact@v4

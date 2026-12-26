@@ -5,7 +5,6 @@
 #include <thread>
 
 extern "C" {
-#include "../../../include/app/app_state.h"
 #include "../../../include/launch/game_registry.h"
 #include "../../../include/launch/launch_minecraft.h"
 #include "../../../include/utils/process.h"
@@ -14,7 +13,7 @@ extern "C" {
 namespace {
 
 // Versions of the in-house loader, the newest first. Instances are not limited.
-// Keep in sync with testVersions in agent/build.gradle.kts and with assets/js/core/config.js.
+// Keep in sync with testVersions in agent/build.gradle.kts.
 const char* const kVersions[] = {
     "26.4.1", "26.4", "26.3", "26.2", "26.1", "1.21.11", "1.21.4", "1.21.1", "1.20.4", "1.20.1",
     "1.19.4", "1.18.2", "1.17.1", "1.16.5", "1.15.2", "1.14.4", "1.12.2", "1.8.9", "1.7.10",
@@ -113,7 +112,6 @@ void Play::launch() {
     app_.work([this, version = version_, game] {
         LaunchUserdata data = {};
         data.ui = this;
-        data.game_running = const_cast<int*>(&game_running);
         data.key = "play";
         data.gen = game;
         data.on_game = [](void* play, const char*, int running) { static_cast<Play*>(play)->game(running); };

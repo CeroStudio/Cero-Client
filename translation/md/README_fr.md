@@ -18,15 +18,11 @@
 <p align="center">
   <img src="https://img.shields.io/badge/C-A8B9CC?style=flat&logo=c&logoColor=black" alt="C">
   <img src="https://img.shields.io/badge/C++-00599C?style=flat&logo=cplusplus&logoColor=white" alt="C++">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white" alt="HTML">
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white" alt="CSS">
   <img src="https://img.shields.io/badge/Go-00ADD8?style=flat&logo=go&logoColor=white" alt="Go">
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/Java-ED8B00?style=flat&logo=openjdk&logoColor=white" alt="Java">
   <img src="https://img.shields.io/badge/Rust-000000?style=flat&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/Nim-FFE953?style=flat&logo=nim&logoColor=black" alt="Nim">
-  <img src="https://img.shields.io/badge/Objective--C++-438EFF?style=flat" alt="Objective-C++">
   <img src="https://img.shields.io/badge/Lua-2C2D72?style=flat&logo=lua&logoColor=white" alt="Lua">
 </p>
 
@@ -78,13 +74,14 @@ Tous les téléchargements et instructions pour CeroClient sont disponibles sur 
 
 | Composant | Langage | Rôle |
 |---|---|---|
-| `src/`, `include/` | C / C++ | Lanceur natif, interface webview, IPC, chiffrement AES-GCM |
+| `src/`, `include/` | C / C++ | Lanceur natif, IPC, chiffrement AES-GCM |
+| `husk/` | Rust | Husk UI, la bibliothèque graphique du lanceur |
 | `agent/` | Java | Service de mixin, remappeur MCP/ProGuard vers Tiny, classloader personnalisé |
 | `bootstrapper/` | Rust | Installation et mise à jour automatique |
 | `server/` | Go | Authentification, amis, messagerie WebSocket |
 | `server/commands/lua/` | Lua | Commandes serveur extensibles (kick, status, friends...) |
-| `assets/` | HTML/CSS/JS | Interface utilisateur |
-| `tools/`, `build.py` | Python | Pipeline de build, empaquetage d'assets, obfuscation JS |
+| `assets/` | XML / JSON | Interface (écrans, thème, langues) |
+| `tools/`, `build.py` | Python | Pipeline de build, empaquetage d'assets |
 | `installer/` | Nim / NSIS | Installateurs de plateformes (type Unix / WinNT) |
 
 ## Compilation depuis les sources
@@ -98,7 +95,7 @@ Si vous souhaitez compiler CeroClient vous-même, vous pouvez utiliser les scrip
 * **Python** ≥ `3.9` (Testé : 3.13)
 * **Rust / Cargo** (Dernière version stable)
 * **pkg-config**
-* **Dépendances :** `gtk+-3.0`, `webkit2gtk-4.1`, `libcurl` (et `ayatana-appindicator3-0.1` ou `appindicator3-0.1` pour le support de la zone de notification / system tray)
+* **Dépendances :** `gtk+-3.0`, `libcurl` (et `ayatana-appindicator3-0.1` ou `appindicator3-0.1` pour le support de la zone de notification / system tray)
 
 **Prérequis (Windows) :**
 * **MinGW-w64** (GCC / G++)
@@ -111,16 +108,12 @@ Si vous souhaitez compiler CeroClient vous-même, vous pouvez utiliser les scrip
 2. Installez toutes les dépendances Python : `pip install -r requirements.txt`
 3. Exécutez le script de build : `python3 build.py`
 
-*Note : Sous Windows, WebView2 nécessite une configuration supplémentaire — exécutez `setup_webview.bat` avant de compiler.*
-
 ### Développement
 
 Vous pouvez l'exécuter facilement pour le débogage ou pour tester une modification.
 
 1. Installez toutes les dépendances Python : `pip install -r requirements.txt`
 2. Exécutez le script d'exécution : `python3 run.py`
-
-*Note : Sous Windows, WebView2 nécessite une configuration supplémentaire — exécutez `setup_webview.bat` avant de compiler.*
 
 ---
 ## Licence

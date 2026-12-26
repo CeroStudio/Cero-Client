@@ -7,10 +7,6 @@
     "settings": "Paramètre",
     "skins": "Skins"
   },
-  "a11y": {
-    "minimize": "Réduire",
-    "close": "Fermer"
-  },
   "closeMenu": {
     "hide": "Masquer le launcher",
     "quit": "Fermer le launcher"
@@ -25,7 +21,6 @@
       "game": "Jeu",
       "interface": "Interface",
       "account": "Compte",
-      "library": "Bibliothèque",
       "about": "À propos"
     },
     "performance": {
@@ -33,7 +28,8 @@
     },
     "ram": {
       "label": "RAM allouée",
-      "desc": "Mémoire maximale pour Minecraft"
+      "desc": "Mémoire maximale pour Minecraft",
+      "detected": "{size} détectés sur cet ordinateur"
     },
     "launch": {
       "title": "Lancement",
@@ -60,40 +56,28 @@
     "account": {
       "active": "Compte actif",
       "connected": "Connecté",
-      "actions": "Actions",
       "logout": {
         "label": "Se déconnecter",
         "desc": "Supprime le compte de ce launcher",
         "button": "Déconnexion"
       }
     },
-    "library": {
-      "skins": "Skins",
-      "currentSkin": "Skin actuel",
-      "currentSkinDesc": "Skin actuellement appliqué sur votre compte Minecraft",
-      "uploadTitle": "Glisse un skin PNG ici",
-      "uploadSub": "ou clique pour parcourir — 64×32 ou 64×64",
-      "empty": "Aucun skin dans ta bibliothèque. Importe-en un !"
-    },
     "data": {
       "title": "Données",
       "reset": {
         "label": "Réinitialiser les paramètres",
         "desc": "Remet tous les paramètres par défaut",
-        "button": "Réinitialiser"
+        "button": "Réinitialiser",
+        "title": "Réinitialiser les paramètres ?",
+        "confirm": "La langue, la couleur, la RAM et les options de lancement reviennent à leur valeur d'origine. Le compte, les instances et les skins ne changent pas."
       }
     },
     "about": {
       "version": "Version du launcher",
-      "licenses": "Licences"
-    },
-    "unsaved": {
-      "title": "Modifications non sauvegardées",
-      "body": "Il vous reste des modifications non sauvegardées.",
-      "discard": "Ignorer les changements"
+      "licenses": "Licences",
+      "uses": "CeroClient utilise ces projets :"
     },
     "logoutModal": {
-      "title": "Se déconnecter",
       "confirm": "Se déconnecter de ce compte ?",
       "warning": "Vous devrez vous reconnecter avec Microsoft pour rejouer."
     }
@@ -102,22 +86,13 @@
     "version": "Version",
     "launch": "Jouer",
     "close": "Fermer",
-    "chooseVersion": "Choisir la version",
     "search": "Rechercher...",
     "friends": "Amis",
     "online": "en ligne",
     "requests": "Demandes",
-    "addFriend": "Ajouter un ami",
-    "filters": {
-      "all": "Tout",
-      "release": "Release",
-      "snapshot": "Snap",
-      "beta": "Beta",
-      "alpha": "Alpha"
-    }
+    "addFriend": "Ajouter un ami"
   },
   "instances": {
-    "soon": "Instances à venir...",
     "title": "Mes instances",
     "subtitle": "Chaque instance a sa propre version, son loader, ses mods et ses mondes.",
     "new": "Nouvelle instance",
@@ -128,14 +103,12 @@
     "running": "En jeu",
     "never": "Jamais lancée",
     "lastPlayed": "Dernière partie : {date}",
-    "edit": "Modifier",
     "delete": "Supprimer",
     "createTitle": "Nouvelle instance",
     "editTitle": "Modifier l'instance",
     "deleteTitle": "Supprimer l'instance",
     "name": "Nom",
     "namePlaceholder": "Mon instance",
-    "loader": "Loader",
     "gameVersion": "Version du jeu",
     "loaderVersion": "Version du loader",
     "showSnapshots": "Afficher snapshots et anciennes versions",
@@ -149,10 +122,8 @@
     "ram": "Mémoire (RAM)",
     "ramUseDefault": "Utiliser la valeur par défaut",
     "ramDefault": "Par défaut",
-    "unitGb": "Go",
     "deleteConfirm": "Supprimer « {name} » de la liste ? Les fichiers (mondes, mods) restent sur le disque.",
     "errName": "Donne un nom à l'instance.",
-    "errVersion": "Choisis une version du jeu.",
     "errGeneric": "Une erreur est survenue.",
     "sizeMb": "{size} Mo",
     "sizeGb": "{size} Go",
@@ -161,9 +132,7 @@
     "decimal": ","
   },
   "maintenance": {
-    "title": "Maintenance",
-    "desc": "Serveur indisponible, nouvelle tentative automatique...",
-    "chatDisabled": "Le chat est indisponible pendant la maintenance"
+    "desc": "Serveur indisponible, nouvelle tentative automatique..."
   },
   "friends": {
     "empty": "Aucun ami pour le moment",
@@ -172,7 +141,6 @@
     "offline": "Hors ligne",
     "loading": "Chargement...",
     "noRequests": "Aucune demande",
-    "noPendingRequests": "Aucune demande en attente",
     "received": "Reçues",
     "sent": "Envoyées",
     "username": "Pseudo Minecraft",
@@ -192,9 +160,6 @@
   "tray": {
     "show": "Afficher CeroClient"
   },
-  "native": {
-    "missing": "Cet écran n'est pas encore disponible dans la version native."
-  },
   "login": {
     "title": "Bienvenue",
     "hint": "Connectez-vous à votre compte Minecraft.",
@@ -204,7 +169,6 @@
   },
   "launch": {
     "title": "Lancement",
-    "busy": "Lancement...",
     "init": "Initialisation...",
     "phase": {
       "account": "Compte",
@@ -244,8 +208,6 @@
     },
     "error": {
       "account": "Compte invalide, reconnectez-vous.",
-      "no_version": "Aucune version choisie.",
-      "running": "Le jeu est déjà lancé.",
       "version": "Version introuvable.",
       "client": "Impossible de télécharger le jeu.",
       "client_hash": "Le fichier du jeu est corrompu ou falsifié.",
@@ -261,7 +223,6 @@
     }
   },
   "skins": {
-    "title": "Bibliothèque de skins",
     "import": "Importer",
     "importing": "Envoi en cours...",
     "choose": "Choisir un skin",
@@ -310,5 +271,8 @@
       "quota": "Limite d'envoi de fichiers atteinte pour aujourd'hui.",
       "type": "Seules les images, les sons et les vidéos sont acceptés."
     }
+  },
+  "startup": {
+    "failed": "CeroClient ne peut pas afficher son interface. Relance l'installateur pour réparer les fichiers.\n\n{error}"
   }
 }

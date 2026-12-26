@@ -332,6 +332,7 @@ def scenario(server, start):
 
     # Signs out.
     bruno.click("tab:settings")
+    bruno.click("section:account")
     bruno.click("logout")
     bruno.click("dialog-confirm")
     check(wait(lambda: bruno.friend("Chloe", False)), "nothing is left after signing out")

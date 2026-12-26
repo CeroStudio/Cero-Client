@@ -28,6 +28,9 @@ std::string path(const char* name);
 
 Json settings();
 void set_setting(const char* key, cJSON* value);
+// An option that is on or off, with its default value.
+bool enabled(const std::string& option);
+void reset_settings();
 
 struct Account {
     std::string name, uuid;

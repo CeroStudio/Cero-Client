@@ -68,7 +68,6 @@ private:
 
     void load();
     const Instance* find(const std::string& id) const;
-    std::string memory(long mb) const;
     void show();
     void show_state(const std::string& id);
 
@@ -287,6 +286,21 @@ private:
     bool loaded_ = false;
 };
 
+// Every change is saved at once.
+class Settings {
+public:
+    explicit Settings(App& app) : app_(app) {}
+    void start();
+    void show();
+
+private:
+    void open(const std::string& section);
+    void show_ram();
+    void reset();
+
+    App& app_;
+};
+
 class App {
 public:
     husk::Window ui;
@@ -307,21 +321,23 @@ public:
     void hide_window();
     // The player can see this page.
     bool sees(const std::string& page) const { return page_ == page && !hidden_; }
+    const storage::Account& account() const { return account_; }
+    void sign_out();
+    // After a change of language.
+    void refresh_text();
     Friends& friends() { return friends_; }
     Chat& chat() { return chat_; }
 
 private:
     void bind();
-    void show_settings();
     void enter();
     void sign_in();
-    void sign_out();
-    void refresh_text();
 
     std::string page_;
     storage::Account account_;
     std::function<void()> confirmed_;
     bool tray_ = false, hidden_ = false;
+    Settings settings_{*this};
     Play play_{*this};
     Instances instances_{*this};
     Friends friends_{*this};

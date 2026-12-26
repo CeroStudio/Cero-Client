@@ -1,6 +1,6 @@
 #include "bridge_internal.h"
 #include "../../../include/core/logger.h"
-#include "../../../include/ipc/window_handlers.h"
+#include "../../../include/ui/native.h"
 #include "../../../include/discord/discord_rpc.h"
 #include <string.h>
 
@@ -10,7 +10,7 @@ void bridge_handle_line(const char* line) {
     log_msg("info", "[Bridge] <- jeu : %s\n", line);
 
     if (strncmp(line, "SHOW", 4) == 0 && (line[4] == '\0' || line[4] == ';')) {
-        show_main_window();
+        native_ui_show();
     } else if (strncmp(line, "DISCORD_CLEAR", 13) == 0 && line[13] == '\0') {
         discord_rpc_clear();
     } else if (strncmp(line, "DISCORD;", 8) == 0) {

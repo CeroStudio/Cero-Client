@@ -10,6 +10,7 @@
 
 #include <clocale>
 #include <cstdio>
+#include <future>
 #include <memory>
 #include <thread>
 
@@ -149,10 +150,13 @@ bool start_tray(const std::string& show, const std::string& quit, void (*on_show
     setlocale(LC_NUMERIC, "C");
     if (!ready) return false;
     // GTK only lives on this thread.
-    g_gtk = std::thread([on_show, on_quit] {
-        tray_init(nullptr, nullptr, on_show, on_quit);
+    std::promise<bool> shown;
+    std::future<bool> icon = shown.get_future();
+    g_gtk = std::thread([on_show, on_quit, &shown] {
+        shown.set_value(tray_init(nullptr, nullptr, on_show, on_quit) == 0);
         gtk_main();
     });
+    return icon.get();
 #endif
     return true;
 #endif
@@ -160,11 +164,31 @@ bool start_tray(const std::string& show, const std::string& quit, void (*on_show
 
 void stop_tray() {
 #if defined(__linux__) || defined(__BSD__)
+    if (!g_gtk.joinable()) return;
     g_idle_add([](gpointer) -> gboolean {
         gtk_main_quit();
         return G_SOURCE_REMOVE;
     }, nullptr);
     g_gtk.join();
+#endif
+}
+
+void show_error(const std::string& text) {
+#ifdef _WIN32
+    MessageBoxW(nullptr, wide(text).c_str(), L"CeroClient", MB_OK | MB_ICONERROR);
+#elif defined(__APPLE__)
+    // The text is an argument of the script, not a part of it.
+    std::string program = "/usr/bin/osascript", option = "-e", content = text;
+    std::string lines[] = {"on run argv", "display alert \"CeroClient\" message (item 1 of argv) as critical", "end run"};
+    char* const command[] = {&program[0], &option[0], &lines[0][0], &option[0], &lines[1][0], &option[0], &lines[2][0], &content[0], nullptr};
+    pid_t child;
+    if (posix_spawn(&child, command[0], nullptr, nullptr, command, environ) == 0) waitpid(child, nullptr, 0);
+#else
+    if (!gtk_init_check(nullptr, nullptr)) return;
+    GtkWidget* dialog = gtk_message_dialog_new(nullptr, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", text.c_str());
+    gtk_window_set_title(GTK_WINDOW(dialog), "CeroClient");
+    gtk_dialog_run(GTK_DIALOG(dialog));
+    gtk_widget_destroy(dialog);
 #endif
 }
 

@@ -1,4 +1,4 @@
-// The native launcher of one player, driven by friends.py, chat.py and instances.py through a socket: one command per line, one answer per line.
+// The native launcher of one player, driven by friends.py, chat.py, instances.py and settings.py through a socket: one command per line, one answer per line.
 #include "../../src/ui/native/app.hpp"
 
 #include <curl/curl.h>
@@ -36,6 +36,7 @@ std::string answer(App& app, const std::string& command, const std::string& id, 
         if (!storage::read(id, content, 64 * 1024 * 1024)) return "no";
         ui.post([&app, name = id.substr(id.rfind('/') + 1), content] { app.chat().attach(name, content); });
     }
+    if (command == "sees") return app.sees(id) ? "yes" : "no";
     if (command == "playing") app.set_playing(id == "yes");
     if (command == "quit") ui.quit();
     return "ok";

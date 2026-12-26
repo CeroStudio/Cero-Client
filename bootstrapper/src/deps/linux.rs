@@ -110,34 +110,6 @@ fn detect_pm() -> Pm {
 fn pkg_for(lib: &str) -> Option<(&'static str, [&'static str; 6])> {
     let table: &[(&str, (&str, [&str; 6]))] = &[
         (
-            "libwebkit2gtk-4.1.so",
-            (
-                "WebKit2GTK 4.1",
-                [
-                    "libwebkit2gtk-4.1-0",
-                    "webkit2gtk4.1",
-                    "webkit2gtk-4.1",
-                    "webkit2gtk3-soup2",
-                    "net-libs/webkit-gtk:4.1",
-                    "webkit2-gtk3",
-                ],
-            ),
-        ),
-        (
-            "libwebkit2gtk-4.0.so",
-            (
-                "WebKit2GTK 4.0",
-                [
-                    "libwebkit2gtk-4.0-37",
-                    "webkit2gtk3",
-                    "webkit2gtk",
-                    "webkit2gtk3",
-                    "net-libs/webkit-gtk:4",
-                    "webkit2-gtk3",
-                ],
-            ),
-        ),
-        (
             "libgtk-3.so",
             (
                 "GTK 3",
@@ -176,34 +148,6 @@ fn pkg_for(lib: &str) -> Option<(&'static str, [&'static str; 6])> {
                     "glib2",
                     "dev-libs/glib",
                     "glib",
-                ],
-            ),
-        ),
-        (
-            "libsoup-3.0.so",
-            (
-                "libsoup 3",
-                [
-                    "libsoup-3.0-0",
-                    "libsoup3",
-                    "libsoup3",
-                    "libsoup-3_0-0",
-                    "net-libs/libsoup:3.0",
-                    "libsoup3",
-                ],
-            ),
-        ),
-        (
-            "libsoup-2.4.so",
-            (
-                "libsoup 2",
-                [
-                    "libsoup2.4-1",
-                    "libsoup",
-                    "libsoup",
-                    "libsoup-2_4-1",
-                    "net-libs/libsoup:2.4",
-                    "libsoup",
                 ],
             ),
         ),
