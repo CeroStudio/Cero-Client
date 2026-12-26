@@ -1,11 +1,10 @@
 #include "app.hpp"
 #include "desktop.hpp"
 #include "net.hpp"
+#include "text.hpp"
 
 #include <algorithm>
-#include <chrono>
 #include <cmath>
-#include <ctime>
 #include <filesystem>
 
 namespace {
@@ -49,32 +48,6 @@ double number_of(const cJSON* object, const char* key) {
 }
 
 std::string id_text(double id) { return std::to_string(static_cast<long long>(id)); }
-
-std::string trimmed(const std::string& text) {
-    const size_t begin = text.find_first_not_of(" \t\r\n");
-    return begin == std::string::npos ? "" : text.substr(begin, text.find_last_not_of(" \t\r\n") - begin + 1);
-}
-
-std::string filled(std::string text, const std::string& name, const std::string& value) {
-    const size_t place = text.find(name);
-    return place == std::string::npos ? text : text.replace(place, name.size(), value);
-}
-
-std::tm local_time(double ms) {
-    const auto time = static_cast<std::time_t>(ms / 1000);
-    std::tm out = {};
-#ifdef _WIN32
-    localtime_s(&out, &time);
-#else
-    localtime_r(&time, &out);
-#endif
-    return out;
-}
-
-std::string written(const std::tm& time, const char* format) {
-    char out[32];
-    return std::string(out, std::strftime(out, sizeof(out), format, &time));
-}
 
 std::string error_of(const net::Reply& reply) {
     if (reply.status == 0) return "skins.error.offline";
@@ -683,19 +656,15 @@ void Chat::show_messages() {
 
 void Chat::show_message(const Message& message) {
     husk::Window& ui = app_.ui;
-    const std::tm time = local_time(message.sent);
+    const std::tm time = local_time(static_cast<std::time_t>(message.sent / 1000));
     const std::string day = written(time, "%Y%m%d");
     if (day != last_day_) {
         last_day_ = day;
         ui.add("chat-messages", "chat-day", "day:" + day);
-        const double now = std::chrono::duration<double, std::milli>(std::chrono::system_clock::now().time_since_epoch()).count();
-        if (day == written(local_time(now), "%Y%m%d")) {
+        if (day == written(local_time(std::time(nullptr)), "%Y%m%d")) {
             ui.set_tr("day:" + day, "chat.today");
         } else {
-            std::string date = ui.tr("chat.date");
-            date = filled(date, "{day}", written(time, "%d"));
-            date = filled(date, "{month}", written(time, "%m"));
-            ui.set_text("day:" + day, filled(date, "{year}", written(time, "%Y")));
+            ui.set_text("day:" + day, written_date(ui, time));
         }
     }
     const std::string key = "message:" + id_text(message.id);

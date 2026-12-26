@@ -30,12 +30,10 @@
 
         <stack grow="1" padding="0 24">
             <include src="ui/play.xml"/>
+            <include src="ui/instances.xml"/>
             <include src="ui/skins.xml"/>
             <include src="ui/chat.xml"/>
             <include src="ui/settings.xml"/>
-            <stack id="page:missing" hidden="true" class="card">
-                <text tr="native.missing" class="hint" place="center center"/>
-            </stack>
             <include src="ui/login.xml"/>
         </stack>
 
@@ -66,6 +64,8 @@
     <include src="ui/launch.xml"/>
 
     <include src="ui/friends.xml"/>
+
+    <include src="ui/instance-dialogs.xml"/>
 
     <stack id="chat-view" hidden="true" background="veil" padding="32" click="true">
         <image id="chat-view-image" place="center center"/>

@@ -21,12 +21,12 @@ void launch_prep_lock(launch_progress_cb cb, void* userdata) {
 
 #ifdef _WIN32
     if (!TryAcquireSRWLockExclusive(&g_prep_lock)) {
-        if (cb) cb("En attente d'un autre lancement...", 0, userdata);
+        if (cb) cb("launch.step.waiting", 0, userdata);
         AcquireSRWLockExclusive(&g_prep_lock);
     }
 #else
     if (pthread_mutex_trylock(&g_prep_lock) != 0) {
-        if (cb) cb("En attente d'un autre lancement...", 0, userdata);
+        if (cb) cb("launch.step.waiting", 0, userdata);
         pthread_mutex_lock(&g_prep_lock);
     }
 #endif

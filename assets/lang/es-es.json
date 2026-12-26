@@ -153,7 +153,12 @@
     "deleteConfirm": "¿Quitar «{name}» de la lista? Los archivos (mundos, mods) permanecen en el disco.",
     "errName": "Ponle un nombre a la instancia.",
     "errVersion": "Elige una versión del juego.",
-    "errGeneric": "Ha ocurrido un error."
+    "errGeneric": "Ha ocurrido un error.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Cerrando...",
+    "noMatch": "Ninguna versión encontrada",
+    "decimal": ","
   },
   "maintenance": {
     "title": "Mantenimiento",
@@ -234,7 +239,8 @@
       "neoforge_find": "Buscando la versión de NeoForge...",
       "neoforge_installer": "Descargando el instalador de NeoForge...",
       "neoforge_libraries": "Descargando las bibliotecas de NeoForge...",
-      "neoforge_install": "Instalando NeoForge..."
+      "neoforge_install": "Instalando NeoForge...",
+      "waiting": "Esperando al otro inicio..."
     },
     "error": {
       "account": "Cuenta no válida, inicia sesión de nuevo.",

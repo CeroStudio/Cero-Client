@@ -147,9 +147,10 @@ class Server:
 
 
 class Player:
-    def __init__(self, name, server, exe):
+    def __init__(self, name, server, exe, out=None, online=False, files=None):
+        """online: can reach the Internet. files: put in the folder of the launcher before the start."""
         self.name = name
-        folder = os.path.join(OUT, name)
+        folder = os.path.join(out or OUT, name)
         home, runtime = os.path.join(folder, "home"), os.path.join(folder, "run")
         os.makedirs(os.path.join(home, ".ceroclient"))
         os.makedirs(runtime, mode=0o700)
@@ -157,6 +158,11 @@ class Player:
             json.dump({"name": name, "uuid": PLAYERS[name], "mc_token": token(name), "ms_refresh": "none", "saved_at": time.time()}, f)
         with open(os.path.join(home, ".ceroclient", "settings.json"), "w") as f:
             json.dump({"lang": "fr"}, f)
+        for path, content in (files or {}).items():
+            path = os.path.join(home, ".ceroclient", path)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(content)
         # Nothing answers at the address of the proxy: only the local server can be reached.
         # What the launcher opens with another application is only noted.
         tools = os.path.join(folder, "tools")
@@ -166,15 +172,16 @@ class Player:
         os.chmod(os.path.join(tools, "xdg-open"), 0o755)
         env = {**os.environ, "PATH": tools + ":" + os.environ["PATH"], "HOME": home, "XDG_RUNTIME_DIR": runtime, "CERO_API": server.url,
                "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", "no_proxy": "127.0.0.1"}
-        for key in ("WAYLAND_DISPLAY", "DISPLAY"):
+        for key in ("WAYLAND_DISPLAY", "DISPLAY", *(("http_proxy", "https_proxy") if online else ())):
             env.pop(key, None)
+        env["ALSOFT_DRIVERS"] = "null"
         # The address of such a socket must be short.
         self.path = os.path.relpath(os.path.join(folder, "command"))
         script = os.path.join(folder, "start.sh")
         with open(script, "w") as f:
             f.write(f'#!/bin/sh\nexec "{exe}" "{run.ROOT}/bin/assets/assets.dat" "{self.path}" > "{folder}/log.txt" 2>&1\n')
         os.chmod(script, 0o755)
-        self.process = subprocess.Popen(["dbus-run-session", "kwin_wayland", "--virtual", "--no-lockscreen", "--exit-with-session", script],
+        self.process = subprocess.Popen(["dbus-run-session", "kwin_wayland", "--virtual", "--no-lockscreen", "--xwayland", "--exit-with-session", script],
                                         env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.socket = socket.socket(socket.AF_UNIX)
         if not wait(self.connect, 15):

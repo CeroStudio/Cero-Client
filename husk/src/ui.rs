@@ -15,6 +15,8 @@ use tiny_skia::{Pixmap, PremultipliedColorU8};
 const DEFAULT_SIZE: f32 = 13.0;
 const HOVER_SECONDS: f32 = 0.12;
 const SCROLL_STEP: f32 = 60.0;
+/// Size of the round part of a slider.
+const KNOB: f32 = 14.0;
 const SCROLL_SECONDS: f32 = 0.08;
 const SKIN_SECONDS: f32 = 1.0 / 30.0;
 const CARET_SECONDS: f32 = 0.5;
@@ -47,6 +49,7 @@ pub enum Tag {
     Image,
     Input,
     Progress,
+    Slider,
     Skin,
     Spinner,
 }
@@ -66,6 +69,7 @@ impl Tag {
             "image" => Tag::Image,
             "input" => Tag::Input,
             "progress" => Tag::Progress,
+            "slider" => Tag::Slider,
             "skin" => Tag::Skin,
             "spinner" => Tag::Spinner,
             _ => return None,
@@ -154,6 +158,15 @@ impl Node {
         self.text.replace_range(selected, text);
     }
 
+    fn number(&self, name: &str, default: f32) -> f32 {
+        self.attr(name).and_then(|value| value.parse().ok()).unwrap_or(default)
+    }
+
+    /// Smallest and biggest values of a slider.
+    fn limits(&self) -> (f32, f32) {
+        (self.number("min", 0.0), self.number("max", 1.0))
+    }
+
     fn turns(&self) -> bool {
         self.tag == Tag::Skin && !self.is("still")
     }
@@ -221,6 +234,7 @@ pub struct Ui {
     turning: Option<(usize, f32, f32)>,
     /// Field where the mouse selects.
     selecting: Option<usize>,
+    sliding: Option<usize>,
     focus: Option<usize>,
     caret_time: f32,
     skin_time: f32,
@@ -262,6 +276,7 @@ impl Ui {
             pressed: None,
             turning: None,
             selecting: None,
+            sliding: None,
             focus: None,
             caret_time: 0.0,
             skin_time: 0.0,
@@ -413,6 +428,7 @@ impl Ui {
         node.text = match blueprint.tag {
             Tag::Text => node.attr("text").unwrap_or("").into(),
             Tag::Image | Tag::Skin => node.attr("src").unwrap_or("").into(),
+            Tag::Slider => node.attr("value").or(node.attr("min")).unwrap_or("0").into(),
             _ => String::new(),
         };
         let id = node.attr("id").unwrap_or("").to_string();
@@ -476,7 +492,7 @@ impl Ui {
             self.delete(child);
         }
         // Their number can be given to another element.
-        for used in [&mut self.pressed, &mut self.focus, &mut self.selecting] {
+        for used in [&mut self.pressed, &mut self.focus, &mut self.selecting, &mut self.sliding] {
             if *used == Some(node) {
                 *used = None;
             }
@@ -514,6 +530,11 @@ impl Ui {
                 node.text = value.into();
                 node.caret = value.len();
                 node.mark = node.caret;
+            }
+            ("value", Tag::Slider) => {
+                value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("nombre invalide")?;
+                node.text = value.into();
+                return self.repaint(index);
             }
             ("value", Tag::Progress) => {
                 node.progress.1 = value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("nombre invalide")?.clamp(0.0, 1.0);
@@ -667,7 +688,7 @@ impl Ui {
             }
         }
         // An empty layer lets the mouse reach what is under it.
-        let solid = shown.clickable || shown.reveals || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
+        let solid = shown.clickable || shown.reveals || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Slider | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
             || shown.style.background.normal.is_some();
         if solid || node == self.root {
             path.push(node);
@@ -678,7 +699,7 @@ impl Ui {
     fn clickable_at(&self, point: (f32, f32)) -> Option<usize> {
         for node in self.path_at(point) {
             let shown = self.node(node);
-            if shown.clickable || shown.tag == Tag::Input {
+            if shown.clickable || matches!(shown.tag, Tag::Input | Tag::Slider) {
                 return Some(node).filter(|_| !shown.disabled);
             }
             if shown.is("block") {
@@ -717,7 +738,24 @@ impl Ui {
             self.caret_time = 0.0;
             let _ = self.repaint(field);
         }
+        if let (Some(slider), Some(mouse)) = (self.sliding, self.mouse) {
+            self.slide(slider, mouse.0);
+        }
         self.update_hover();
+    }
+
+    /// Moves the knob of a slider under the mouse, on the nearest step.
+    fn slide(&mut self, slider: usize, x: f32) {
+        let node = self.node(slider);
+        let (min, max) = node.limits();
+        let step = node.number("step", 1.0).max(f32::MIN_POSITIVE);
+        let ratio = ((x - node.rect.x - KNOB / 2.0) / (node.rect.w - KNOB).max(1.0)).clamp(0.0, 1.0);
+        let value = (min + ((max - min) * ratio / step).round() * step).min(max).to_string();
+        if value != node.text {
+            self.node_mut(slider).text = value.clone();
+            let _ = self.repaint(slider);
+            self.emit("change", slider, value);
+        }
     }
 
     /// Place in the text of a field.
@@ -751,6 +789,10 @@ impl Ui {
             (node.caret, node.mark) = (caret, caret);
         }
         self.selecting = field;
+        self.sliding = self.pressed.filter(|node| self.node(*node).tag == Tag::Slider);
+        if let Some(slider) = self.sliding {
+            self.slide(slider, mouse.0);
+        }
         if self.pressed.is_none() {
             let top = self.path_at(mouse).first().copied();
             self.turning = top.filter(|node| self.node(*node).turns()).map(|node| (node, mouse.0, mouse.1));
@@ -760,6 +802,7 @@ impl Ui {
     pub fn mouse_released(&mut self) {
         self.turning = None;
         self.selecting = None;
+        self.sliding = None;
         let Some(pressed) = self.pressed.take() else { return };
         if self.mouse.and_then(|mouse| self.clickable_at(mouse)) == Some(pressed) && self.node(pressed).clickable {
             self.emit("click", pressed, String::new());
@@ -1086,6 +1129,19 @@ impl Ui {
                 let width = (area.width() as f32 * node.progress.0) as i32;
                 painter.fill(Area { x1: area.x0 + width, ..area }, radius, look.color.fade(look.opacity));
             }
+            Tag::Slider => {
+                let (min, max) = node.limits();
+                let value = node.text.parse().unwrap_or(min);
+                let ratio = ((value - min) / (max - min).max(f32::MIN_POSITIVE)).clamp(0.0, 1.0);
+                let Rect { x, y, w, h } = node.rect;
+                let (knob, middle) = (x + (w - KNOB) * ratio, y + h / 2.0);
+                let line = |x: f32, w: f32| Rect { x, y: middle - 2.0, w, h: 4.0 };
+                let round = [2.0 * self.scale; 4];
+                painter.fill(self.area(line(x, w)), round, look.color.fade(0.14 * look.opacity));
+                painter.fill(self.area(line(x, knob - x + KNOB / 2.0)), round, look.color.fade(look.opacity));
+                let knob = self.area(Rect { x: knob, y: middle - KNOB / 2.0, w: KNOB, h: KNOB });
+                painter.fill(knob, [KNOB / 2.0 * self.scale; 4], look.color.fade(look.opacity));
+            }
             Tag::Skin => self.paint_skin(index, painter, area, look.opacity),
             Tag::Spinner => painter.spinner(area, node.view.time * 0.5, look.color.fade(look.opacity)),
             Tag::Scroll => {
@@ -1339,6 +1395,25 @@ mod tests {
         assert_eq!(ui.value("name").unwrap(), "é l");
         ui.key(Key::Enter, false);
         assert_eq!(ui.events.pop().map(|e| (e.kind, e.value)), Some(("submit", "é l".into())));
+    }
+
+    #[test]
+    fn a_slider_follows_the_mouse() {
+        let mut ui = ui(r#"<row><slider id="s" width="114" min="1000" max="2000" step="250"/></row>"#);
+        assert_eq!(ui.value("s").unwrap(), "1000");
+        ui.mouse_moved(Some((57.0, 50.0)));
+        ui.mouse_pressed();
+        assert_eq!(ui.events.pop().map(|e| (e.kind, e.value)), Some(("change", "1500".into())));
+        ui.mouse_moved(Some((80.0, 90.0)));
+        assert_eq!(ui.value("s").unwrap(), "1750");
+        ui.mouse_moved(Some((500.0, 50.0)));
+        ui.mouse_released();
+        assert_eq!(ui.value("s").unwrap(), "2000");
+        ui.mouse_moved(Some((0.0, 50.0)));
+        assert_eq!(ui.value("s").unwrap(), "2000");
+        ui.set("s", "disabled", "true").unwrap();
+        ui.mouse_pressed();
+        assert_eq!(ui.value("s").unwrap(), "2000");
     }
 
     #[test]

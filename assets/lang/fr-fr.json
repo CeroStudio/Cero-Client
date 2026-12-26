@@ -153,7 +153,12 @@
     "deleteConfirm": "Supprimer « {name} » de la liste ? Les fichiers (mondes, mods) restent sur le disque.",
     "errName": "Donne un nom à l'instance.",
     "errVersion": "Choisis une version du jeu.",
-    "errGeneric": "Une erreur est survenue."
+    "errGeneric": "Une erreur est survenue.",
+    "sizeMb": "{size} Mo",
+    "sizeGb": "{size} Go",
+    "stopping": "Fermeture...",
+    "noMatch": "Aucune version trouvée",
+    "decimal": ","
   },
   "maintenance": {
     "title": "Maintenance",
@@ -234,7 +239,8 @@
       "neoforge_find": "Recherche de la version de NeoForge...",
       "neoforge_installer": "Téléchargement de l'installateur de NeoForge...",
       "neoforge_libraries": "Téléchargement des bibliothèques de NeoForge...",
-      "neoforge_install": "Installation de NeoForge..."
+      "neoforge_install": "Installation de NeoForge...",
+      "waiting": "En attente de l'autre lancement..."
     },
     "error": {
       "account": "Compte invalide, reconnectez-vous.",

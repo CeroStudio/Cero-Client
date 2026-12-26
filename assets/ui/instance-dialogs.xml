@@ -1,0 +1,77 @@
+<stack>
+    <stack id="instance-new" hidden="true" background="shade" block="true">
+        <column place="center center" width="520" class="card" padding="22" gap="14">
+            <text tr="instances.createTitle" class="title"/>
+            <input id="instance-new-name" placeholder="instances.namePlaceholder" class="input" height="36" max="60"/>
+            <row gap="4" padding="4" background="field" border="line" radius="10">
+                <button id="loader:vanilla" class="tab" grow="1" justify="center" active-background="track"><text text="Vanilla" class="tab-text"/></button>
+                <button id="loader:fabric" class="tab" grow="1" justify="center" active-background="track"><text text="Fabric" class="tab-text"/></button>
+                <button id="loader:forge" class="tab" grow="1" justify="center" active-background="track"><text text="Forge" class="tab-text"/></button>
+                <button id="loader:neoforge" class="tab" grow="1" justify="center" active-background="track"><text text="NeoForge" class="tab-text"/></button>
+                <button id="loader:quilt" class="tab" grow="1" justify="center" active-background="track"><text text="Quilt" class="tab-text"/></button>
+            </row>
+            <row gap="14" height="230" align="stretch">
+                <column grow="1" gap="8">
+                    <text tr="instances.gameVersion" class="label"/>
+                    <column grow="1" background="field" border="line" radius="8" padding="4" gap="4">
+                        <input id="instance-search" placeholder="play.search" class="input" height="32" max="30"/>
+                        <stack grow="1">
+                            <scroll id="games">
+                                <template id="game">
+                                    <row class="item" padding="7 10" click="true" color="muted" hover-color="text" active-color="text"><text id="name" size="12"/></row>
+                                </template>
+                            </scroll>
+                            <text id="games-empty" class="hint" place="center center"/>
+                        </stack>
+                    </column>
+                </column>
+                <column id="builds-side" grow="1" gap="8" hidden="true">
+                    <text tr="instances.loaderVersion" class="label"/>
+                    <stack grow="1" background="field" border="line" radius="8" padding="4">
+                        <scroll id="builds">
+                            <template id="build">
+                                <row class="item" padding="7 10" click="true" color="muted" hover-color="text" active-color="text"><text id="name" size="12" grow="1"/><text id="tag" size="10" color="muted"/></row>
+                            </template>
+                        </scroll>
+                        <spinner id="builds-loading" hidden="true" place="center center" width="18" height="18" color="muted"/>
+                    </stack>
+                </column>
+            </row>
+            <row gap="10">
+                <button id="instance-snapshots" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                <text tr="instances.showSnapshots" size="12" grow="1"/>
+            </row>
+            <text id="instance-new-error" hidden="true" size="11" color="danger" wrap="true"/>
+            <row justify="end" gap="8">
+                <button id="instance-new-cancel" class="ghost"><text tr="common.cancel" class="button-text"/></button>
+                <button id="instance-new-create" class="primary"><text tr="instances.create" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+
+    <stack id="instance-edit" hidden="true" background="shade" block="true">
+        <column place="center center" width="400" class="card" padding="22" gap="14">
+            <text tr="instances.editTitle" class="title"/>
+            <column gap="8">
+                <text tr="instances.name" class="label"/>
+                <input id="instance-edit-name" class="input" height="36" max="60"/>
+            </column>
+            <column gap="10">
+                <row>
+                    <text tr="instances.ram" class="label" grow="1"/>
+                    <text id="instance-ram-value" size="12" weight="bold"/>
+                </row>
+                <slider id="instance-ram" min="1024" max="8192" step="512" color="bright"/>
+                <row gap="10">
+                    <button id="instance-ram-default" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    <text tr="instances.ramUseDefault" size="12" grow="1"/>
+                </row>
+            </column>
+            <text id="instance-edit-error" hidden="true" size="11" color="danger"/>
+            <row justify="end" gap="8">
+                <button id="instance-edit-cancel" class="ghost"><text tr="common.cancel" class="button-text"/></button>
+                <button id="instance-edit-save" class="primary"><text tr="common.save" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+</stack>

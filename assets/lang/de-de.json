@@ -153,7 +153,12 @@
     "deleteConfirm": "„{name}“ aus der Liste entfernen? Die Dateien (Welten, Mods) bleiben auf der Festplatte.",
     "errName": "Gib der Instanz einen Namen.",
     "errVersion": "Wähle eine Spielversion.",
-    "errGeneric": "Es ist ein Fehler aufgetreten."
+    "errGeneric": "Es ist ein Fehler aufgetreten.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Wird geschlossen...",
+    "noMatch": "Keine Version gefunden",
+    "decimal": ","
   },
   "maintenance": {
     "title": "Wartung",
@@ -234,7 +239,8 @@
       "neoforge_find": "NeoForge-Version wird gesucht...",
       "neoforge_installer": "NeoForge-Installer wird geladen...",
       "neoforge_libraries": "NeoForge-Bibliotheken werden geladen...",
-      "neoforge_install": "NeoForge wird installiert..."
+      "neoforge_install": "NeoForge wird installiert...",
+      "waiting": "Warten auf den anderen Start..."
     },
     "error": {
       "account": "Ungültiges Konto, melde dich erneut an.",

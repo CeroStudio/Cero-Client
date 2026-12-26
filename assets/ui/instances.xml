@@ -1,0 +1,47 @@
+<column id="page:instances" hidden="true" gap="16" drag="true">
+    <row justify="between" gap="16">
+        <column gap="2" grow="1">
+            <text tr="instances.title" class="title" size="18"/>
+            <text tr="instances.subtitle" class="hint"/>
+        </column>
+        <button id="instance-create" class="primary" height="38"><icon name="plus" width="13"/><text tr="instances.new" class="button-text"/></button>
+    </row>
+    <stack grow="1">
+        <scroll>
+            <grid id="instances" cell="250" gap="12">
+                <template id="instance">
+                    <stack radius="14" background="card" border="line" hover-border="track">
+                        <column padding="16" gap="10">
+                            <column gap="1" margin="0 56 0 0">
+                                <text id="name" class="title" size="13"/>
+                                <text id="game" class="hint"/>
+                            </column>
+                            <row gap="6" height="20">
+                                <row class="tag"><text id="loader" size="10" weight="bold"/></row>
+                                <row id="ram" class="tag"><text id="ram-text" size="10" weight="bold"/></row>
+                                <row id="live" class="tag" hidden="true"><text tr="instances.running" size="10" weight="bold" color="online"/></row>
+                            </row>
+                            <text id="last" class="hint"/>
+                            <stack height="36">
+                                <button id="play" class="primary" height="36"><icon name="play-full" width="9"/><text tr="instances.play" class="button-text"/></button>
+                                <column id="progress" hidden="true" justify="center" gap="8">
+                                    <text id="step" size="11" color="muted"/>
+                                    <progress id="bar" height="3" radius="2" background="track" color="bright"/>
+                                </column>
+                                <button id="stop" hidden="true" class="primary" height="36" background="stop" hover-background="stop-hover" color="bright"><text id="stop-text" class="button-text"/></button>
+                            </stack>
+                        </column>
+                        <row reveal="true" place="right top" margin="10 10 0 0" gap="2">
+                            <button id="edit" class="tool" width="28" height="28"><icon name="pencil" width="13"/></button>
+                            <button id="remove" class="tool" width="28" height="28" hover-color="danger"><icon name="trash" width="13"/></button>
+                        </row>
+                    </stack>
+                </template>
+            </grid>
+        </scroll>
+        <column id="instances-empty" hidden="true" place="center center" gap="4">
+            <text tr="instances.empty" class="title" text-align="center"/>
+            <text tr="instances.emptyHint" class="hint" text-align="center"/>
+        </column>
+    </stack>
+</column>

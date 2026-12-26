@@ -10,6 +10,7 @@ extern "C" {
 #include "../../../include/core/logger.h"
 #include "../../../include/discord/rpc_helpers.h"
 #include "../../../include/ipc/window_handlers.h"
+#include "../../../include/launch/game_registry.h"
 #include "../../../include/net/ms_auth.h"
 #include "../../../include/platform/paths.h"
 #include "../../../include/platform/platform_defines.h"
@@ -93,7 +94,7 @@ void App::bind() {
     });
     ui.on_click("menu-quit", [this] { ui.quit(); });
     ui.on("escape", "", [this](const std::string&) {
-        for (const char* id : {"version-veil", "close-veil", "dialog", "friend-add", "requests-dialog"}) ui.set_hidden(id, true);
+        for (const char* id : {"version-veil", "close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit"}) ui.set_hidden(id, true);
         chat_.cancel();
     });
     ui.on_click("dialog-cancel", [this] { ui.set_hidden("dialog", true); });
@@ -127,6 +128,7 @@ void App::run() {
     tray_ = desktop::start_tray(ui.tr("tray.show"), ui.tr("closeMenu.quit"),
                                 [] { g_app->show_window(); }, [] { g_app->ui.quit(); });
     play_.start();
+    instances_.start();
     skins_.start();
     chat_.bind();
     friends_.bind();
@@ -171,10 +173,10 @@ void App::show_page(const std::string& page) {
     page_ = page;
     ui.set_hidden("tabs", login);
     if (login) ui.set_text("player", "");
-    for (const char* name : {"play", "skins", "message", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
-    ui.set_hidden("page:missing", page != "instances");
+    for (const char* name : {"play", "instances", "skins", "message", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
     for (const char* name : {"play", "instances", "skins", "message", "settings"})
         ui.set_active(std::string("tab:") + name, page == name);
+    if (page == "instances") instances_.open();
     if (page == "skins") skins_.open();
     if (page == "message") chat_.look();
     if (page == "settings") show_settings();
@@ -193,6 +195,7 @@ void App::show_settings() {
 // The texts made of several parts. The others follow the language alone.
 void App::refresh_text() {
     play_.refresh_text();
+    instances_.refresh_text();
     friends_.refresh_text();
     chat_.refresh_text();
     skins_.refresh_text();
@@ -208,6 +211,17 @@ void App::confirm(const std::string& title, const std::string& text, const std::
     ui.set_tr("dialog-text", text);
     ui.set_tr("dialog-action", action);
     ui.set_hidden("dialog", false);
+}
+
+void App::game_changed(bool running) {
+    // Several can run at the same time.
+    const bool playing = game_registry_running_count() > 0;
+    set_playing(playing);
+    ui.post([this, running, playing] {
+        const Json settings = storage::settings();
+        if (running && is_true(settings.get(), "hideOnLaunch")) hide_window();
+        if (!playing && is_true(settings.get(), "reopenOnStop")) show_window();
+    });
 }
 
 void App::show_window() {

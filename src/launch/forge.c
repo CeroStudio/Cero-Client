@@ -606,29 +606,45 @@ int parse_neoforge_spec(const char* spec, char* mc, size_t mcsz,
     return 1;
 }
 
-/* "1.20.4" -> "20.4", "1.21" -> "21.0" (NeoForge's version scheme mirrors
- * Minecraft's <major>.<minor>, always with a minor component). */
-static void mc_to_neoforge_prefix(const char* mc_version, char* out, size_t outsz) {
-    const char* p = mc_version;
-    if (strncmp(p, "1.", 2) == 0) p += 2;
-    if (strchr(p, '.')) {
-        snprintf(out, outsz, "%s", p);
-    } else {
-        snprintf(out, outsz, "%s.0", p);
-    }
+/* Versions are "<minecraft>.<build>" without the leading "1.": 1.21.4 -> 21.4.x, 1.21 -> 21.0.x.
+ * Since Minecraft 26, the three numbers are always there: 26.4 -> 26.4.0.x, 26.4.1 -> 26.4.1.x. */
+int neoforge_matches(const char* mc_version, const char* neoforge_version) {
+    char prefix[80];
+    int old = strncmp(mc_version, "1.", 2) == 0;
+    const char* base = old ? mc_version + 2 : mc_version;
+    int dots = 0;
+    for (const char* p = base; *p; p++) dots += *p == '.';
+    snprintf(prefix, sizeof(prefix), dots < (old ? 1 : 2) ? "%s.0." : "%s.", base);
+    return strncmp(neoforge_version, prefix, strlen(prefix)) == 0;
 }
 
-/* Compares two dotted numeric version strings; returns >0 if a > b. */
-static int cmp_dotted_version(const char* a, const char* b) {
-    while (*a || *b) {
-        long va = 0, vb = 0;
-        while (*a && *a != '.') { va = va * 10 + (*a - '0'); a++; }
-        while (*b && *b != '.') { vb = vb * 10 + (*b - '0'); b++; }
-        if (va != vb) return (va > vb) ? 1 : -1;
-        if (*a == '.') a++;
-        if (*b == '.') b++;
+/* Compares two loader versions; returns > 0 if a is newer. "21.4.30" is newer than "21.4.30-beta". */
+int loader_version_cmp(const char* a, const char* b) {
+    while (*a && *b) {
+        if (*a >= '0' && *a <= '9' && *b >= '0' && *b <= '9') {
+            char *end_a, *end_b;
+            long va = strtol(a, &end_a, 10), vb = strtol(b, &end_b, 10);
+            if (va != vb) return va > vb ? 1 : -1;
+            a = end_a;
+            b = end_b;
+        } else {
+            if (*a != *b) break;
+            a++;
+            b++;
+        }
     }
-    return 0;
+    if (*a == *b) return 0;
+    /* One goes on with "-beta": it came before. */
+    if (*a == '-') return -1;
+    if (*b == '-') return 1;
+    return *a > *b ? 1 : -1;
+}
+
+/* For "automatic": the newest one, a finished version before any beta. `best` can be empty. */
+int loader_version_better(const char* version, const char* best) {
+    if (!best[0]) return 1;
+    int beta = strchr(version, '-') != NULL, best_beta = strchr(best, '-') != NULL;
+    return beta != best_beta ? best_beta : loader_version_cmp(version, best) > 0;
 }
 
 int fetch_neoforge_profile(const LaunchCtx* ctx, const char* client_dir,
@@ -659,24 +675,19 @@ int fetch_neoforge_profile(const LaunchCtx* ctx, const char* client_dir,
         if (!root) return 0;
 
         cJSON* versions = cJSON_GetObjectItem(root, "versions");
-        char prefix[32];
-        mc_to_neoforge_prefix(mc_version, prefix, sizeof(prefix));
-        char match_prefix[40];
-        snprintf(match_prefix, sizeof(match_prefix), "%s.", prefix);
-
         char best[64] = "";
         cJSON* v;
         cJSON_ArrayForEach(v, versions) {
             if (!cJSON_IsString(v)) continue;
-            if (strncmp(v->valuestring, match_prefix, strlen(match_prefix)) != 0) continue;
-            if (!best[0] || cmp_dotted_version(v->valuestring, best) > 0) {
+            if (!neoforge_matches(mc_version, v->valuestring)) continue;
+            if (loader_version_better(v->valuestring, best)) {
                 snprintf(best, sizeof(best), "%s", v->valuestring);
             }
         }
         cJSON_Delete(root);
 
         if (!best[0]) {
-            log_msg("error", "No NeoForge build found for Minecraft %s (prefix %s)\n", mc_version, prefix);
+            log_msg("error", "No NeoForge build found for Minecraft %s\n", mc_version);
             return 0;
         }
         snprintf(neoforge_version, sizeof(neoforge_version), "%s", best);

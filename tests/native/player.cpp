@@ -1,4 +1,4 @@
-// The native launcher of one player, driven by friends.py and chat.py through a socket: one command per line, one answer per line.
+// The native launcher of one player, driven by friends.py, chat.py and instances.py through a socket: one command per line, one answer per line.
 #include "../../src/ui/native/app.hpp"
 
 #include <curl/curl.h>

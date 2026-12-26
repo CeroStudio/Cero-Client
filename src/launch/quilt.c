@@ -1,4 +1,6 @@
 #include "../../include/launch/quilt.h"
+#include "../../include/launch/forge.h"
+#include "../../include/vendor/cJSON.h"
 #include "../../include/launch/mc_json.h"
 #include "../../include/config/config.h"
 #include "../../include/net/download.h"
@@ -53,18 +55,17 @@ int fetch_quilt_profile(const char* client_dir,
         char* txt = read_file(list_path);
         if (!txt) return 0;
 
-        const char* p = strstr(txt, "\"loader\"");
-        if (p) p = strstr(p, "\"version\"");
-        if (!p) { free(txt); log_msg("error", "No Quilt loader found in list\n"); return 0; }
-        p += strlen("\"version\"");
-        while (*p == ' ' || *p == ':' || *p == '\t') p++;
-        if (*p != '"') { free(txt); return 0; }
-        p++;
-        size_t i = 0;
-        while (*p && *p != '"' && i + 1 < sizeof(loader_version))
-            loader_version[i++] = *p++;
-        loader_version[i] = '\0';
+        /* The list has no order. */
+        cJSON* list = cJSON_Parse(txt);
         free(txt);
+        cJSON* item;
+        cJSON_ArrayForEach(item, list) {
+            cJSON* v = cJSON_GetObjectItem(cJSON_GetObjectItem(item, "loader"), "version");
+            if (cJSON_IsString(v) && loader_version_better(v->valuestring, loader_version))
+                snprintf(loader_version, sizeof(loader_version), "%s", v->valuestring);
+        }
+        cJSON_Delete(list);
+        if (!loader_version[0]) { log_msg("error", "No Quilt loader found in list\n"); return 0; }
 
         log_msg("info", "Using latest Quilt loader: %s\n", loader_version);
     }

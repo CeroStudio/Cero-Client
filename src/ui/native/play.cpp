@@ -165,12 +165,9 @@ void Play::close_progress() {
 }
 
 void Play::game(bool running) {
-    app_.set_playing(running);
     app_.ui.post([this, running] {
         app_.ui.set_hidden("play-group", running);
         app_.ui.set_hidden("stop", !running);
-        Json settings = storage::settings();
-        if (running && is_true(settings.get(), "hideOnLaunch")) app_.hide_window();
-        if (!running && is_true(settings.get(), "reopenOnStop")) app_.show_window();
     });
+    app_.game_changed(running);
 }

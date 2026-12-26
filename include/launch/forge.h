@@ -51,6 +51,10 @@ int parse_forge_spec(const char* spec, char* mc, size_t mcsz,
 int parse_neoforge_spec(const char* spec, char* mc, size_t mcsz,
                         char* loader, size_t loadersz);
 
+int neoforge_matches(const char* mc_version, const char* neoforge_version);
+int loader_version_cmp(const char* a, const char* b);
+int loader_version_better(const char* version, const char* best);
+
 int fetch_neoforge_profile(const LaunchCtx* ctx, const char* client_dir,
                           const char* mc_version, const char* neoforge_version_in,
                           const char* java_exe,

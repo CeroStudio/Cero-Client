@@ -153,7 +153,12 @@
     "deleteConfirm": "Remove \"{name}\" from the list? Its files (worlds, mods) stay on disk.",
     "errName": "Give the instance a name.",
     "errVersion": "Choose a game version.",
-    "errGeneric": "Something went wrong."
+    "errGeneric": "Something went wrong.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Closing...",
+    "noMatch": "No version found",
+    "decimal": "."
   },
   "maintenance": {
     "title": "Maintenance",
@@ -234,7 +239,8 @@
       "neoforge_find": "Finding the NeoForge version...",
       "neoforge_installer": "Downloading the NeoForge installer...",
       "neoforge_libraries": "Downloading the NeoForge libraries...",
-      "neoforge_install": "Installing NeoForge..."
+      "neoforge_install": "Installing NeoForge...",
+      "waiting": "Waiting for the other launch..."
     },
     "error": {
       "account": "Invalid account, sign in again.",

@@ -10,6 +10,7 @@
 #include "../../include/instances/instance.h"
 #include "../../include/launch/launch_minecraft.h"
 #include "../../include/launch/game_registry.h"
+#include "../../include/launch/forge.h"
 #include "../../include/launch/manifest.h"
 #include "../../include/app/app_state.h"
 #include "../../include/config/config.h"
@@ -357,28 +358,6 @@ void on_get_fabric_versions(const char* id, const char* req, void* arg) {
 
 /* ---- NeoForge (own maven, own version list — no "recommended" promos) ---- */
 
-static void mc_to_neoforge_prefix_ih(const char* mc_version, char* out, size_t outsz) {
-    const char* p = mc_version;
-    if (strncmp(p, "1.", 2) == 0) p += 2;
-    if (strchr(p, '.')) {
-        snprintf(out, outsz, "%s", p);
-    } else {
-        snprintf(out, outsz, "%s.0", p);
-    }
-}
-
-static int cmp_dotted_version_ih(const char* a, const char* b) {
-    while (*a || *b) {
-        long va = 0, vb = 0;
-        while (*a && *a != '.') { va = va * 10 + (*a - '0'); a++; }
-        while (*b && *b != '.') { vb = vb * 10 + (*b - '0'); b++; }
-        if (va != vb) return (va > vb) ? 1 : -1;
-        if (*a == '.') a++;
-        if (*b == '.') b++;
-    }
-    return 0;
-}
-
 void on_get_neoforge_versions(const char* id, const char* req, void* arg) {
     cJSON* args = cJSON_Parse(req);
     char mc_version[64];
@@ -401,11 +380,6 @@ void on_get_neoforge_versions(const char* id, const char* req, void* arg) {
     free(txt);
     if (!root) { ui_return(arg, id, 1, "\"parse_failed\""); return; }
 
-    char prefix[32];
-    mc_to_neoforge_prefix_ih(mc_version, prefix, sizeof(prefix));
-    char match_prefix[40];
-    snprintf(match_prefix, sizeof(match_prefix), "%s.", prefix);
-
     cJSON* versions = cJSON_GetObjectItem(root, "versions");
     cJSON* out = cJSON_CreateArray();
     char latest[64] = "";
@@ -413,9 +387,9 @@ void on_get_neoforge_versions(const char* id, const char* req, void* arg) {
     cJSON* v;
     cJSON_ArrayForEach(v, versions) {
         if (!cJSON_IsString(v)) continue;
-        if (strncmp(v->valuestring, match_prefix, strlen(match_prefix)) != 0) continue;
+        if (!neoforge_matches(mc_version, v->valuestring)) continue;
         cJSON_AddItemToArray(out, cJSON_CreateString(v->valuestring));
-        if (!latest[0] || cmp_dotted_version_ih(v->valuestring, latest) > 0) {
+        if (!latest[0] || loader_version_cmp(v->valuestring, latest) > 0) {
             snprintf(latest, sizeof(latest), "%s", v->valuestring);
         }
     }

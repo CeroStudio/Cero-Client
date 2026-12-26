@@ -57,6 +57,10 @@ int gav_to_relpath(const char* gav, char* out, size_t outsz) {
 }
 
 void cp_add(CpLib* arr, int* count, int cap, const CpLib* lib) {
+    /* The loader and the game can ask for the same file. NeoForge refuses to start with it twice. */
+    for (int i = 0; i < *count; i++)
+        if (strcmp(arr[i].path, lib->path) == 0) return;
+
     for (int i = 0; i < *count; i++) {
         if (strcmp(arr[i].group, lib->group) == 0 &&
             strcmp(arr[i].artifact, lib->artifact) == 0) {
@@ -154,13 +158,15 @@ void collect_forge_libs(const char* client_dir, VmJVal* forge_json,
         const char* base = explicit_url ? NULL : vm_gets(lib, "url");
         if (!explicit_url && !base) base = "https://libraries.minecraft.net/";
 
-        if (explicit_url && explicit_url[0]) {
+        c.needs_download = 1;
+        if (explicit_url) {
             snprintf(c.url, sizeof(c.url), "%s", explicit_url);
+            /* No address: this file was made by the installer. */
+            if (!explicit_url[0]) c.needs_download = 0;
         } else {
-            const char* sep = (base[strlen(base) - 1] == '/') ? "" : "/";
+            const char* sep = (base[0] && base[strlen(base) - 1] == '/') ? "" : "/";
             snprintf(c.url, sizeof(c.url), "%s%s%s", base, sep, relpath);
         }
-        c.needs_download = 1;
 
         cp_add(arr, count, cap, &c);
     }

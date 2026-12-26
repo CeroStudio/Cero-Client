@@ -9,9 +9,18 @@
 #include <time.h>
 
 #ifdef _WIN32
+  #include <windows.h>
   #define PATH_SEP "\\"
+  static SRWLOCK g_index_lock = SRWLOCK_INIT;
+  #define INDEX_LOCK()   AcquireSRWLockExclusive(&g_index_lock)
+  #define INDEX_UNLOCK() ReleaseSRWLockExclusive(&g_index_lock)
 #else
+  #include <pthread.h>
   #define PATH_SEP "/"
+  /* A game that starts writes its date while the player can edit the list. */
+  static pthread_mutex_t g_index_lock = PTHREAD_MUTEX_INITIALIZER;
+  #define INDEX_LOCK()   pthread_mutex_lock(&g_index_lock)
+  #define INDEX_UNLOCK() pthread_mutex_unlock(&g_index_lock)
 #endif
 
 const char* loader_type_to_str(LoaderType t) {
@@ -58,12 +67,21 @@ static char* read_whole_file(const char* path) {
     return buf;
 }
 
+/* The file is replaced at once: a stop in the middle must not lose the list. */
 static int write_whole_file(const char* path, const char* data) {
-    FILE* f = fopen(path, "wb");
+    char tmp[MAX_PATH_SIZE + 8];
+    snprintf(tmp, sizeof(tmp), "%s.tmp", path);
+    FILE* f = fopen(tmp, "wb");
     if (!f) return 0;
-    fputs(data, f);
-    fclose(f);
-    return 1;
+    int ok = fputs(data, f) >= 0;
+    ok = fclose(f) == 0 && ok;
+#ifdef _WIN32
+    ok = ok && MoveFileExA(tmp, path, MOVEFILE_REPLACE_EXISTING);
+#else
+    ok = ok && rename(tmp, path) == 0;
+#endif
+    if (!ok) remove(tmp);
+    return ok;
 }
 
 static cJSON* load_index(void) {
@@ -149,7 +167,9 @@ int instances_init(void) {
 }
 
 int instances_list_json(char* out, size_t out_sz) {
+    INDEX_LOCK();
     cJSON* root = load_index();
+    INDEX_UNLOCK();
     char* txt = cJSON_PrintUnformatted(root);
     if (!txt) { cJSON_Delete(root); return 0; }
     snprintf(out, out_sz, "%s", txt);
@@ -175,9 +195,11 @@ int instance_create(const char* name, const char* mc_version,
     inst.last_played = 0;
     inst.ram_mb = 0;
 
+    INDEX_LOCK();
     cJSON* root = load_index();
     cJSON_AddItemToArray(root, instance_to_json(&inst));
     int ok = save_index(root);
+    INDEX_UNLOCK();
     cJSON_Delete(root);
 
     if (ok) {
@@ -190,6 +212,7 @@ int instance_create(const char* name, const char* mc_version,
 }
 
 int instance_delete(const char* id) {
+    INDEX_LOCK();
     cJSON* root = load_index();
     int idx = -1, i = 0;
     cJSON* item = NULL;
@@ -198,9 +221,10 @@ int instance_delete(const char* id) {
         if (cJSON_IsString(jid) && strcmp(jid->valuestring, id) == 0) { idx = i; break; }
         i++;
     }
-    if (idx < 0) { cJSON_Delete(root); return 0; }
+    if (idx < 0) { INDEX_UNLOCK(); cJSON_Delete(root); return 0; }
     cJSON_DeleteItemFromArray(root, idx);
     int ok = save_index(root);
+    INDEX_UNLOCK();
     cJSON_Delete(root);
 
     /* Note: the instance's on-disk directory (versions/mods/saves) is
@@ -211,6 +235,7 @@ int instance_delete(const char* id) {
 
 int instance_rename(const char* id, const char* new_name) {
     if (!new_name || !new_name[0]) return 0;
+    INDEX_LOCK();
     cJSON* root = load_index();
     int found = 0;
     cJSON* item = NULL;
@@ -224,11 +249,13 @@ int instance_rename(const char* id, const char* new_name) {
         }
     }
     int ok = found && save_index(root);
+    INDEX_UNLOCK();
     cJSON_Delete(root);
     return ok;
 }
 
 int instance_set_ram(const char* id, long ram_mb) {
+    INDEX_LOCK();
     cJSON* root = load_index();
     int found = 0;
     cJSON* item = NULL;
@@ -242,11 +269,13 @@ int instance_set_ram(const char* id, long ram_mb) {
         }
     }
     int ok = found && save_index(root);
+    INDEX_UNLOCK();
     cJSON_Delete(root);
     return ok;
 }
 
 int instance_touch_last_played(const char* id) {
+    INDEX_LOCK();
     cJSON* root = load_index();
     int found = 0;
     cJSON* item = NULL;
@@ -260,12 +289,15 @@ int instance_touch_last_played(const char* id) {
         }
     }
     int ok = found && save_index(root);
+    INDEX_UNLOCK();
     cJSON_Delete(root);
     return ok;
 }
 
 int instance_get(const char* id, Instance* out) {
+    INDEX_LOCK();
     cJSON* root = load_index();
+    INDEX_UNLOCK();
     int found = 0;
     cJSON* item = NULL;
     cJSON_ArrayForEach(item, root) {

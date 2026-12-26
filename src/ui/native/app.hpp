@@ -41,6 +41,73 @@ private:
     unsigned launch_ = 0;
 };
 
+// Separate installs of the game, each with its version, its loader and its files.
+class Instances {
+public:
+    explicit Instances(App& app) : app_(app) {}
+    void start();
+    void open();
+    void refresh_text();
+
+private:
+    struct Instance {
+        std::string id, name, game, loader, build; // no build: the latest
+        long ram = 0, created = 0, played = 0;     // no ram: the one of the settings
+    };
+    struct Game {
+        std::string id;
+        bool release = false;
+    };
+    enum class State { idle, preparing, running, closing };
+    struct Launch {
+        State state = State::idle;
+        std::string step, error;
+        int percent = 0;
+        unsigned game = 0; // number of the registry
+    };
+
+    void load();
+    const Instance* find(const std::string& id) const;
+    std::string memory(long mb) const;
+    void show();
+    void show_state(const std::string& id);
+
+    void launch(const std::string& id);
+    void progress(const std::string& id, const std::string& step, int percent);
+    void game(const std::string& id, bool running);
+    void stop(const std::string& id);
+
+    void open_new();
+    void fail_new(const std::string& text);
+    void find_games();
+    void list_games();
+    void find_loaders();
+    void list_loaders(const std::string& answer);
+    void create();
+
+    void open_edit(const std::string& id);
+    void show_ram();
+    void save();
+    void ask_remove(const std::string& id);
+
+    App& app_;
+    std::vector<Instance> instances_;
+    std::map<std::string, Launch> launches_;
+
+    // Window "new instance".
+    std::vector<Game> games_;
+    std::string latest_, game_, loader_ = "vanilla", build_;
+    std::string marked_; // the row of the chosen game, if the search shows it
+    std::map<std::string, std::string> answers_; // of the sites of the loaders
+    unsigned question_ = 0;
+    bool snapshots_ = false, ready_ = false;
+
+    // Window "edit".
+    std::string edited_;
+    long ram_ = 0;
+    bool own_ram_ = false;
+};
+
 namespace net {
 class Socket;
 struct Reply;
@@ -233,7 +300,8 @@ public:
     void confirm(const std::string& title, const std::string& text, const std::string& action, std::function<void()> then);
     // Skin worn by the player, for the "Play" screen.
     void set_player_skin(const std::string& png);
-    // A game started or stopped.
+    // A game started or stopped. From any thread.
+    void game_changed(bool running);
     void set_playing(bool playing) { friends_.set_status(playing ? "ingame" : "online"); }
     void show_window();
     void hide_window();
@@ -255,6 +323,7 @@ private:
     std::function<void()> confirmed_;
     bool tray_ = false, hidden_ = false;
     Play play_{*this};
+    Instances instances_{*this};
     Friends friends_{*this};
     Chat chat_{*this};
     Skins skins_{*this};

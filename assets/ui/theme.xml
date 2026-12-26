@@ -21,6 +21,10 @@
     <color name="online" value="#4ADE80"/>
     <color name="ingame" value="#60A5FA"/>
     <color name="offline" value="#52525B"/>
+    <color name="fabric" value="#E6DCBC"/>
+    <color name="forge" value="#F0A95A"/>
+    <color name="neoforge" value="#F5A862"/>
+    <color name="quilt" value="#BDA0FB"/>
     <!-- Replaced by the color chosen in the settings. -->
     <color name="accent" value="#8B5CF6"/>
 
@@ -45,5 +49,6 @@
            padding="0 16" height="34" gap="8" justify="center"/>
     <style name="button-text" size="12" weight="bold"/>
     <style name="badge" height="14" padding="0 4" radius="7" background="accent" color="bright"/>
+    <style name="tag" height="20" padding="0 8" radius="10" background="hover" border="line" color="muted"/>
     <style name="switch" width="36" height="20" radius="10" padding="3" background="track" active-background="accent"/>
 </theme>
