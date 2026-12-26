@@ -1,0 +1,35 @@
+<column id="page:settings" hidden="true" class="card" padding="24" gap="28" drag="true">
+    <column gap="12">
+        <text tr="settings.appearance.lang.label" class="label"/>
+        <grid id="languages" cell="180" gap="8">
+            <template id="language">
+                <row height="40" padding="0 14" radius="8" border="line" justify="between" click="true"
+                     color="muted" hover-color="text" active-color="text" hover-background="hover" active-border="accent">
+                    <text id="name" size="12" grow="1"/>
+                </row>
+            </template>
+        </grid>
+    </column>
+    <column gap="16">
+        <text tr="settings.launch.title" class="label"/>
+        <row justify="between">
+            <column gap="1" grow="1">
+                <text tr="settings.launch.hide.label" size="13"/>
+                <text tr="settings.launch.hide.desc" class="hint"/>
+            </column>
+            <button id="switch:hideOnLaunch" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+        </row>
+        <row justify="between">
+            <column gap="1" grow="1">
+                <text tr="settings.launch.reopen.label" size="13"/>
+                <text tr="settings.launch.reopen.desc" class="hint"/>
+            </column>
+            <button id="switch:reopenOnStop" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+        </row>
+    </column>
+    <spacer grow="1"/>
+    <row justify="between">
+        <text tr="native.missing" class="hint" hidden="true"/>
+        <button id="logout" class="ghost" hover-color="danger"><text tr="settings.account.logout.button" class="button-text"/></button>
+    </row>
+</column>

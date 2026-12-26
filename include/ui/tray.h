@@ -4,6 +4,9 @@
 typedef void (*tray_show_cb)(void);
 typedef void (*tray_quit_cb)(void);
 
+// UTF-8 texts of the menu, before tray_init.
+void tray_set_labels(const char* show, const char* quit);
+
 #ifdef _WIN32
 #include <windows.h>
 

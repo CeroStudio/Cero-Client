@@ -8,12 +8,15 @@
 #include "../include/app/app.h"
 #include "../include/app/app_state.h"
 #include "../include/platform/single_instance.h"
+#include "../include/ui/native.h"
 #include "../include/ui/ui.h"
 #include "../include/net/ca_bundle.h"
 #include "../include/launch/launch_minecraft.h"
 
 #include <curl/curl.h>
 #include <locale.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #ifdef _WIN32
   #include <windows.h>
@@ -68,6 +71,16 @@ int main(int argc, char** argv) {
     if (!launcher_init(&opts)) {
         curl_global_cleanup();
         return 1;
+    }
+
+    if (opts.native) {
+        launcher_start_discord();
+        if (native_ui_run()) {
+            launcher_shutdown();
+            // Its requests can still be running: nothing they use must be cleaned.
+            fflush(NULL);
+            _Exit(0);
+        }
     }
 
     if (!launcher_create_ui())

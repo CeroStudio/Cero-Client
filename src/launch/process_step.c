@@ -7,8 +7,13 @@
 #include "../../include/core/logger.h"
 #include <stdio.h>
 
-static void emit_game_event(void* ui, const char* fn, const char* key) {
-    if (!ui) return;
+static void emit_game_event(const LaunchUserdata* ud, const char* key, int running) {
+    void* ui = ud->ui;
+    const char* fn = running ? "_onGameStart" : "_onGameStop";
+    if (ud->on_game) {
+        ud->on_game(ui, key, running);
+        return;
+    }
 
     char safe[64];
     size_t n = 0;
@@ -28,7 +33,7 @@ static void emit_game_event(void* ui, const char* fn, const char* key) {
 void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
                       const char* java_exe, const char** argv,
                       const char* version, const char* username, int is_fabric) {
-    launch_report(ctx, "Lancement !", 100);
+    launch_report(ctx, "launch.step.start", 100);
     log_msg("info", "Launching Minecraft %s as %s%s\n",
             version, username, is_fabric ? " (Fabric)" : "");
 
@@ -38,7 +43,7 @@ void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
     process_handle_t proc = PROCESS_HANDLE_INVALID;
     if (process_spawn(java_exe, argv, &proc) != 0) {
         launch_prep_unlock();
-        launch_report(ctx, "Impossible de lancer le jeu", -1);
+        launch_report(ctx, "launch.error.start", -1);
         log_msg("error", "Could not start the game process\n");
         return;
     }
@@ -49,7 +54,7 @@ void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
 
     if (ud && ud->ui) {
         if (ud->game_running) *ud->game_running = 1;
-        emit_game_event(ud->ui, "_onGameStart", key);
+        emit_game_event(ud, key, 1);
     }
 
     int rc = process_wait(proc);
@@ -59,7 +64,7 @@ void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
 
     if (ud && ud->ui) {
         if (ud->game_running) *ud->game_running = 0;
-        emit_game_event(ud->ui, "_onGameStop", key);
+        emit_game_event(ud, key, 0);
     }
 
     if (game_registry_running_count() == 0) rpc_set_idle();

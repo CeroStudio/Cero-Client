@@ -1,0 +1,3 @@
+# The library must not need the Visual C++ runtime on the computer of the player.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -9,7 +9,7 @@ let allVersions = [];
 function updatePlayButton() {
     const btn = document.getElementById('launchBtn');
     if (!selectedVersion) return;
-    btn.innerHTML = `▶ Jouer ${selectedVersion.id}`;
+    btn.innerHTML = `▶ ${t('play.launch')} ${selectedVersion.id}`;
     btn.disabled = false;
     btn.style.opacity = '';
 }

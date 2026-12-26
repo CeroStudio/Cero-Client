@@ -1,40 +1,31 @@
 (function(window) {
     "use strict";
     const Cero = window.Cero = window.Cero || {};
-const STEPS = [
-    { key: 'account',   label: 'Compte' },
-    { key: 'manifest',  label: 'Manifest' },
-    { key: 'client',    label: 'Client JAR' },
-    { key: 'libraries', label: 'Librairies' },
-    { key: 'natives',   label: 'Natives' },
-    { key: 'assets',    label: 'Assets' },
-    { key: 'java',      label: 'Java' },
-    { key: 'launch',    label: 'Lancement' },
-];
+const STEPS = ['account', 'manifest', 'client', 'libraries', 'natives', 'assets', 'java', 'start'];
 
 function buildStepsList() {
     document.getElementById('stepsList').innerHTML = STEPS.map(s =>
-        `<div class="step-item pending" id="step-${s.key}"><div class="step-dot"></div><span class="text-xs font-medium">${s.label}</span></div>`
+        `<div class="step-item pending" id="step-${s}"><div class="step-dot"></div><span class="text-xs font-medium">${t('launch.phase.' + s)}</span></div>`
     ).join('');
 }
 
 function overlayShow(version) {
     buildStepsList();
     document.getElementById('overlayVersion').textContent = 'Minecraft ' + version;
-    setOverlayProgress('Initialisation...', 0);
+    setOverlayProgress('launch.init', 0);
     document.getElementById('launchOverlay').classList.add('active');
 }
 
 function overlayHide() { document.getElementById('launchOverlay').classList.remove('active'); }
 
 function setOverlayProgress(step, pct) {
-    document.getElementById('currentStepLabel').textContent = step;
+    document.getElementById('currentStepLabel').textContent = t(step);
     document.getElementById('progressBar').style.width = pct + '%';
     document.getElementById('progressPct').textContent  = pct + '%';
 }
 
 function overlayError(msg) {
-    document.getElementById('currentStepLabel').textContent = 'Error : ' + msg;
+    document.getElementById('currentStepLabel').textContent = t(msg);
     document.getElementById('progressBar').style.background = '#f87171';
     setTimeout(() => overlayHide(), 3000);
 }
@@ -86,10 +77,10 @@ window._onGameStop = function() {
 
 async function launchGame() {
     const selectedVersion = Cero.state && Cero.state.selectedVersion;
-    if (!selectedVersion) { document.getElementById('launchStatus').textContent = 'Pas de version'; return; }
+    if (!selectedVersion) { document.getElementById('launchStatus').textContent = t('launch.error.no_version'); return; }
     const btn = document.getElementById('launchBtn');
     btn.disabled = true;
-    btn.innerHTML = 'Lancement...';
+    btn.innerHTML = t('launch.busy');
     overlayShow(Cero.state && Cero.state.selectedVersion ? Cero.state.selectedVersion.id : null);
     try {
         await window.launch_mc(selectedVersion.id);

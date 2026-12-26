@@ -11,16 +11,16 @@ int resolve_account(const LaunchCtx* ctx, const char* client_dir,
                     char* username, size_t username_sz,
                     char* uuid, size_t uuid_sz,
                     char* token, size_t token_sz) {
-    launch_report(ctx, "Chargement du compte...", 5);
+    launch_report(ctx, "launch.step.account", 5);
 
     char account_path[MAX_PATH_SIZE];
     snprintf(account_path, sizeof(account_path),
              "%s/account.json", client_dir);
 
     if (ms_auth_validate(account_path) != 0) {
-        launch_report(ctx, "Rafraîchissement du token...", 8);
+        launch_report(ctx, "launch.step.token", 8);
         if (ms_auth_refresh(account_path) != 0) {
-            launch_report(ctx, "Erreur : compte invalide !", -1);
+            launch_report(ctx, "launch.error.account", -1);
             log_msg("error", "Account invalid / refresh failed\n");
             return 0;
         }

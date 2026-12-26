@@ -98,7 +98,7 @@ def run():
         win_libs = (
             f"{lib_flags} -lws2_32 -lwldap32 -lcrypt32 -lnormaliz -lsecur32 -liphlpapi "
             f"-l:WebView2Loader.dll.lib -lole32 -lshlwapi -lversion -ladvapi32 -luser32 "
-            f"-lshell32 -lgdi32 -static-libgcc -static-libstdc++ "
+            f"-lshell32 -lgdi32 -lcomdlg32 -static-libgcc -static-libstdc++ "
             f"-Wl,-Bstatic -lwinpthread -Wl,-Bdynamic "
             f"-ldwmapi -lwininet -lbcrypt -Wl,--defsym=fstat64=_fstat64 -s -Wl,-subsystem,windows"
         )
@@ -192,12 +192,15 @@ obj/%.o: src/%.mm
         else:
             info("Tray: NOT detected - disabled")
 
+        # The native interface is loaded while the launcher runs.
+        dl_flag = "-ldl" if sys.platform.startswith("linux") else ""
+
         TAB = "\t"
         makefile_content = f"""CC       = cc
 CXX      = c++
 CFLAGS   = -O2 -MMD -MP -Iinclude -Ithird_party/webview/core/include {tray_define} {tray_cflags} $(shell {pkg_config_path_export}pkg-config --cflags libcurl)
 CXXFLAGS = -O2 -std=c++17 -MMD -MP -Iinclude -Ithird_party/webview/core/include $(shell {pkg_config_path_export}pkg-config --cflags gtk+-3.0 {webkit_pkg} libcurl)
-LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gtk+-3.0 {webkit_pkg} libcurl) {tray_ldflags}
+LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gtk+-3.0 {webkit_pkg} libcurl) {tray_ldflags} {dl_flag}
 
 TARGET   = CeroClient
 OBJS     = {objs_str}

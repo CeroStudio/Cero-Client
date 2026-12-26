@@ -5,6 +5,8 @@
 #include <windows.h>
 
 #define CERO_MSG_SHOW (WM_APP + 100)
+// Hidden window of the native interface.
+#define CERO_TRAY_CLASS "CeroClientTray"
 #endif
 
 int single_instance_check(void);

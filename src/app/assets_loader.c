@@ -70,6 +70,17 @@ int assets_load(const char *dat_path, const char *exe_path) {
     return 1;
 }
 
+void assets_list(const char *prefix, void (*found)(const char *name, void *user), void *user) {
+    if (!g_state.zip_open) return;
+    mz_uint count = mz_zip_reader_get_num_files(&g_state.zip);
+    for (mz_uint i = 0; i < count; i++) {
+        char name[512];
+        if (mz_zip_reader_get_filename(&g_state.zip, i, name, sizeof(name)) &&
+            strncmp(name, prefix, strlen(prefix)) == 0)
+            found(name, user);
+    }
+}
+
 int assets_get_file(const char *name, const uint8_t **out_data, size_t *out_size) {
     if (!g_state.zip_open || !name || !out_data || !out_size) return 0;
 

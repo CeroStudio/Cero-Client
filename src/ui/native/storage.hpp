@@ -1,0 +1,42 @@
+// Files of the launcher: account, settings and pictures.
+#pragma once
+
+#include <memory>
+#include <string>
+
+extern "C" {
+#include "../../../include/vendor/cJSON.h"
+}
+
+struct JsonDelete {
+    void operator()(cJSON* json) const { cJSON_Delete(json); }
+};
+using Json = std::unique_ptr<cJSON, JsonDelete>;
+
+inline Json parse_json(const std::string& text) { return Json(cJSON_Parse(text.c_str())); }
+std::string text_of(const cJSON* object, const char* key);
+bool is_true(const cJSON* object, const char* key);
+
+namespace storage {
+
+// False if the file is absent or bigger than the limit.
+bool read(const std::string& path, std::string& content, size_t limit = 1024 * 1024);
+bool write(const std::string& path, const std::string& content);
+// In the folder of the launcher.
+std::string path(const char* name);
+
+Json settings();
+void set_setting(const char* key, cJSON* value);
+
+struct Account {
+    std::string name, uuid;
+};
+Account account();
+std::string account_path();
+// Token of the Minecraft account, renewed if needed. Can take time. Empty if the player must sign in again.
+std::string token();
+
+std::string last_version();
+void set_last_version(const std::string& version);
+
+} // namespace storage

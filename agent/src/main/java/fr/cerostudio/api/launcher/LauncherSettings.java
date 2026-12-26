@@ -25,7 +25,7 @@ public final class LauncherSettings {
     }
 
     public static LauncherSettings read(String gameDir) {
-        Path file = Paths.get(gameDir, "config.json");
+        Path file = Paths.get(gameDir, "settings.json");
         JsonObject json = new JsonObject();
         if (Files.exists(file)) {
             try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
@@ -35,7 +35,9 @@ public final class LauncherSettings {
             }
         }
         // Until the player chooses, the launcher also follows the language of the system.
-        return new LauncherSettings(text(json, "lang", Locale.getDefault().getLanguage()),
+        String language = text(json, "lang", Locale.getDefault().getLanguage());
+        // The launcher also names the region: "fr-fr".
+        return new LauncherSettings(language.split("-")[0],
                 color(text(json, "accentColor", "")));
     }
 

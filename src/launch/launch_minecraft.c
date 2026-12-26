@@ -62,13 +62,13 @@ static void launch_minecraft_impl(const char* version,
         return;
     }
 
-    launch_report(&ctx, "Téléchargement des librairies...", 42);
+    launch_report(&ctx, "launch.step.libraries", 42);
     download_libraries(client_dir, vanilla_version);
 
-    launch_report(&ctx, "Extraction des natives...", 55);
+    launch_report(&ctx, "launch.step.natives", 55);
     extract_all_natives(client_dir, vanilla_version);
 
-    launch_report(&ctx, "Téléchargement des assets...", 68);
+    launch_report(&ctx, "launch.step.assets", 68);
     download_assets(client_dir, vanilla_version);
 
     char java_exe[MAX_PATH_SIZE];
@@ -76,10 +76,10 @@ static void launch_minecraft_impl(const char* version,
         return;
     }
 
-    launch_report(&ctx, "Préparation du lancement...", 90);
+    launch_report(&ctx, "launch.step.prepare", 90);
     VmJVal* root = vm_load_json(json_dest);
     if (!root) {
-        launch_report(&ctx, "Erreur : lecture version JSON !", -1);
+        launch_report(&ctx, "launch.error.version_file", -1);
         log_msg("error", "Cannot read version json for launch\n");
         return;
     }
@@ -89,19 +89,19 @@ static void launch_minecraft_impl(const char* version,
     char fabric_main[128] = "";
 
     if (is_fabric) {
-        launch_report(&ctx, "Téléchargement du profil Fabric...", 92);
+        launch_report(&ctx, "launch.step.fabric_profile", 92);
         char fabric_json_path[MAX_PATH_SIZE];
         if (!fetch_fabric_profile(client_dir, mc_version, fabric_loader,
                                   fabric_id, sizeof(fabric_id),
                                   fabric_json_path, sizeof(fabric_json_path))) {
-            launch_report(&ctx, "Erreur : profil Fabric introuvable !", -1);
+            launch_report(&ctx, "launch.error.fabric", -1);
             log_msg("error", "Cannot fetch Fabric profile for %s\n", mc_version);
             vm_free(root);
             return;
         }
         fabric_root = vm_load_json(fabric_json_path);
         if (!fabric_root) {
-            launch_report(&ctx, "Erreur : lecture profil Fabric !", -1);
+            launch_report(&ctx, "launch.error.fabric", -1);
             vm_free(root);
             return;
         }
@@ -118,7 +118,7 @@ static void launch_minecraft_impl(const char* version,
     if (!asset_index) asset_index = "legacy";
 
     if (!game_main_class) {
-        launch_report(&ctx, "Erreur : mainClass manquant !", -1);
+        launch_report(&ctx, "launch.error.version_file", -1);
         log_msg("error", "No mainClass in version json\n");
         if (fabric_root) vm_free(fabric_root);
         vm_free(root);
@@ -129,7 +129,7 @@ static void launch_minecraft_impl(const char* version,
     int libs_count = 0;
 
     if (fabric_root) {
-        launch_report(&ctx, "Téléchargement des librairies Fabric...", 95);
+        launch_report(&ctx, "launch.step.fabric_libraries", 95);
         collect_fabric_libs(client_dir, fabric_root, libs_arr, &libs_count, 512);
     }
     collect_vanilla_libs(client_dir, root, libs_arr, &libs_count, 512);
@@ -189,7 +189,7 @@ static int launch_instance_impl(const char* instance_id,
 
     Instance inst;
     if (!instance_get(instance_id, &inst)) {
-        launch_report(&ctx, "Erreur : instance introuvable !", -1);
+        launch_report(&ctx, "launch.error.instance", -1);
         log_msg("error", "launch_instance: unknown instance '%s'\n", instance_id);
         return 0;
     }
@@ -235,7 +235,7 @@ static int launch_instance_impl(const char* instance_id,
 
     VmJVal* root = vm_load_json(json_dest);
     if (!root) {
-        launch_report(&ctx, "Erreur : lecture version JSON !", -1);
+        launch_report(&ctx, "launch.error.version_file", -1);
         log_msg("error", "Cannot read version json for instance launch\n");
         return 0;
     }
@@ -245,74 +245,74 @@ static int launch_instance_impl(const char* instance_id,
     char loader_main[160] = "";
 
     if (is_fabric) {
-        launch_report(&ctx, "Téléchargement du profil Fabric...", 92);
+        launch_report(&ctx, "launch.step.fabric_profile", 92);
         char fabric_json_path[MAX_PATH_SIZE];
         if (!fetch_fabric_profile(instance_dir, mc_version, inst.loader_version,
                                   loader_id, sizeof(loader_id),
                                   fabric_json_path, sizeof(fabric_json_path))) {
-            launch_report(&ctx, "Erreur : profil Fabric introuvable !", -1);
+            launch_report(&ctx, "launch.error.fabric", -1);
             vm_free(root);
             return 0;
         }
         loader_root = vm_load_json(fabric_json_path);
         if (!loader_root) {
-            launch_report(&ctx, "Erreur : lecture profil Fabric !", -1);
+            launch_report(&ctx, "launch.error.fabric", -1);
             vm_free(root);
             return 0;
         }
         const char* mc_class = vm_gets(loader_root, "mainClass");
         if (mc_class) snprintf(loader_main, sizeof(loader_main), "%s", mc_class);
     } else if (is_forge) {
-        launch_report(&ctx, "Installation de Forge...", 91);
+        launch_report(&ctx, "launch.step.forge_install", 91);
         char forge_json_path[MAX_PATH_SIZE];
         if (!fetch_forge_profile(&ctx, instance_dir, mc_version, inst.loader_version,
                                  java_exe, jar_dest, json_dest,
                                  loader_id, sizeof(loader_id),
                                  forge_json_path, sizeof(forge_json_path))) {
-            launch_report(&ctx, "Erreur : installation Forge échouée !", -1);
+            launch_report(&ctx, "launch.error.forge", -1);
             vm_free(root);
             return 0;
         }
         loader_root = vm_load_json(forge_json_path);
         if (!loader_root) {
-            launch_report(&ctx, "Erreur : lecture profil Forge !", -1);
+            launch_report(&ctx, "launch.error.forge", -1);
             vm_free(root);
             return 0;
         }
         const char* mc_class = vm_gets(loader_root, "mainClass");
         if (mc_class) snprintf(loader_main, sizeof(loader_main), "%s", mc_class);
     } else if (is_quilt) {
-        launch_report(&ctx, "Téléchargement du profil Quilt...", 92);
+        launch_report(&ctx, "launch.step.quilt_profile", 92);
         char quilt_json_path[MAX_PATH_SIZE];
         if (!fetch_quilt_profile(instance_dir, mc_version, inst.loader_version,
                                  loader_id, sizeof(loader_id),
                                  quilt_json_path, sizeof(quilt_json_path))) {
-            launch_report(&ctx, "Erreur : profil Quilt introuvable !", -1);
+            launch_report(&ctx, "launch.error.quilt", -1);
             vm_free(root);
             return 0;
         }
         loader_root = vm_load_json(quilt_json_path);
         if (!loader_root) {
-            launch_report(&ctx, "Erreur : lecture profil Quilt !", -1);
+            launch_report(&ctx, "launch.error.quilt", -1);
             vm_free(root);
             return 0;
         }
         const char* mc_class = vm_gets(loader_root, "mainClass");
         if (mc_class) snprintf(loader_main, sizeof(loader_main), "%s", mc_class);
     } else if (is_neoforge) {
-        launch_report(&ctx, "Installation de NeoForge...", 91);
+        launch_report(&ctx, "launch.step.neoforge_install", 91);
         char neoforge_json_path[MAX_PATH_SIZE];
         if (!fetch_neoforge_profile(&ctx, instance_dir, mc_version, inst.loader_version,
                                     java_exe, jar_dest, json_dest,
                                     loader_id, sizeof(loader_id),
                                     neoforge_json_path, sizeof(neoforge_json_path))) {
-            launch_report(&ctx, "Erreur : installation NeoForge échouée !", -1);
+            launch_report(&ctx, "launch.error.neoforge", -1);
             vm_free(root);
             return 0;
         }
         loader_root = vm_load_json(neoforge_json_path);
         if (!loader_root) {
-            launch_report(&ctx, "Erreur : lecture profil NeoForge !", -1);
+            launch_report(&ctx, "launch.error.neoforge", -1);
             vm_free(root);
             return 0;
         }
@@ -328,19 +328,19 @@ static int launch_instance_impl(const char* instance_id,
     if (!asset_index) asset_index = "legacy";
 
     if (!game_main_class) {
-        launch_report(&ctx, "Erreur : mainClass manquant !", -1);
+        launch_report(&ctx, "launch.error.version_file", -1);
         if (loader_root) vm_free(loader_root);
         vm_free(root);
         return 0;
     }
 
-    launch_report(&ctx, "Téléchargement des librairies...", 94);
+    launch_report(&ctx, "launch.step.libraries", 94);
     download_libraries(instance_dir, mc_version);
 
-    launch_report(&ctx, "Extraction des natives...", 96);
+    launch_report(&ctx, "launch.step.natives", 96);
     extract_all_natives(instance_dir, mc_version);
 
-    launch_report(&ctx, "Téléchargement des assets...", 98);
+    launch_report(&ctx, "launch.step.assets", 98);
     download_assets(instance_dir, mc_version);
 
     static CpLib libs_arr[512];

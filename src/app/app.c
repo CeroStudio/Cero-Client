@@ -38,11 +38,14 @@
 int launcher_parse_args(int argc, char** argv, LauncherOptions* opts) {
     opts->assets_path = "assets.dat";
     opts->launch_version = NULL;
+    opts->native = 0;
     for (int i = 1; i < argc; i++) {
         if (strncmp(argv[i], "--customAssetsPath=", 19) == 0) {
             opts->assets_path = argv[i] + 19;
         } else if (strncmp(argv[i], "--launch=", 9) == 0 && argv[i][9] != '\0') {
             opts->launch_version = argv[i] + 9;
+        } else if (strcmp(argv[i], "--husk") == 0) {
+            opts->native = 1;
         }
     }
     return 1;
@@ -172,9 +175,10 @@ static void* discord_rpc_thread(void* arg) {
 }
 #endif
 
-void launcher_start_services(void) {
-    window_platform_init(g_ui, NULL);
-    
+void launcher_start_discord(void) {
+    static int started = 0;
+    if (started) return;
+    started = 1;
 #ifdef _WIN32
     CreateThread(NULL, 0, discord_rpc_thread, NULL, 0, NULL);
 #else
@@ -182,6 +186,11 @@ void launcher_start_services(void) {
     pthread_create(&tid, NULL, discord_rpc_thread, NULL);
     pthread_detach(tid);
 #endif
+}
+
+void launcher_start_services(void) {
+    window_platform_init(g_ui, NULL);
+    launcher_start_discord();
 }
 
 void launcher_shutdown(void) {

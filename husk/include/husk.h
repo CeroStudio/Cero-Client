@@ -1,0 +1,77 @@
+/* Husk UI: native interface library. The screens are XML files.
+ *
+ * Every function can be called from any thread, except husk_run which keeps the main thread.
+ * Texts are UTF-8. Functions returning an int give 1, or 0 with the reason in the log. */
+#ifndef HUSK_H
+#define HUSK_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* The library and the application must agree on it: see husk_abi. */
+#define HUSK_ABI 1
+
+typedef struct Husk Husk;
+
+/* Husk copies the data during the call. */
+typedef void (*HuskGive)(void* target, const uint8_t* data, size_t size);
+
+typedef struct {
+    void* user;
+    /* Gives the content of a file of the application. Returns 0 if it does not exist.
+     * Must not call Husk back. */
+    int (*read)(void* user, const char* path, HuskGive give, void* target);
+    /* "click", "menu" (right click), "change", "submit", "escape" or "close". Main thread. */
+    void (*event)(void* user, const char* kind, const char* id, const char* value);
+    void (*log)(void* user, const char* message);
+} HuskHost;
+
+uint32_t husk_abi(void);
+Husk* husk_create(const HuskHost* host, const char* title, int width, int height);
+void husk_destroy(Husk* husk);
+
+/* Shows the window until husk_quit. */
+int husk_run(const Husk* husk);
+void husk_quit(const Husk* husk);
+void husk_show(const Husk* husk);
+void husk_hide(const Husk* husk);
+void husk_minimize(const Husk* husk);
+/* Calls the function on the main thread. */
+void husk_post(const Husk* husk, void (*call)(void* user), void* user);
+
+int husk_load_theme(const Husk* husk, const char* path);
+int husk_set_color(const Husk* husk, const char* name, const char* value);
+int husk_load(const Husk* husk, const char* path);
+
+/* Adds a copy of a template. Its elements are named "key/id". */
+int husk_add(const Husk* husk, const char* parent, const char* template_id, const char* key);
+int husk_remove(const Husk* husk, const char* id);
+int husk_clear(const Husk* husk, const char* id);
+/* "text", "hidden", "active", "disabled", "value", "src", "focus", or any attribute of the XML. */
+int husk_set(const Husk* husk, const char* id, const char* name, const char* value);
+int husk_value(const Husk* husk, const char* id, HuskGive give, void* target);
+/* PNG. Without data, the picture is forgotten. */
+int husk_set_picture(const Husk* husk, const char* name, const uint8_t* data, size_t size);
+
+int husk_add_language(const Husk* husk, const char* code, const char* path);
+/* An empty code follows the system. */
+int husk_set_language(const Husk* husk, const char* code);
+int husk_language(const Husk* husk, HuskGive give, void* target);
+/* One call per language: "fr-fr\nFrançais (France)". */
+int husk_languages(const Husk* husk, HuskGive give, void* target);
+int husk_translate(const Husk* husk, const char* key, HuskGive give, void* target);
+
+/* Clicks in the middle of an element. Returns 0 if it cannot be clicked: for the tests. */
+int husk_click(const Husk* husk, const char* id);
+/* Draws the interface in a PNG file, without window: for the tests. */
+int husk_snapshot(const Husk* husk, const char* path, int width, int height, float scale);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

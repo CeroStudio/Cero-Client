@@ -9,7 +9,8 @@ static HANDLE g_mutex = NULL;
 int single_instance_check(void) {
     g_mutex = CreateMutexA(NULL, TRUE, "Global\\CeroClient_SingleInstance_Mutex");
     if (g_mutex && GetLastError() == ERROR_ALREADY_EXISTS) {
-        HWND other = FindWindowA(NULL, "CeroClient");
+        HWND other = FindWindowA(CERO_TRAY_CLASS, NULL);
+        if (!other) other = FindWindowA(NULL, "CeroClient");
         if (other) {
             PostMessageA(other, CERO_MSG_SHOW, 0, 0);
         }

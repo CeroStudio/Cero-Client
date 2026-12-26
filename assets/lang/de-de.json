@@ -1,0 +1,269 @@
+{
+  "name": "Deutsch (Deutschland)",
+  "nav": {
+    "play": "Spielen",
+    "instances": "Instanzen",
+    "message": "Chat",
+    "settings": "Einstellungen",
+    "skins": "Skins"
+  },
+  "a11y": {
+    "minimize": "Minimieren",
+    "close": "Schließen"
+  },
+  "closeMenu": {
+    "hide": "Launcher ausblenden",
+    "quit": "Launcher schließen"
+  },
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "nav": {
+      "game": "Spiel",
+      "interface": "Oberfläche",
+      "account": "Konto",
+      "library": "Bibliothek",
+      "about": "Über"
+    },
+    "performance": {
+      "title": "Leistung"
+    },
+    "ram": {
+      "label": "Zugewiesener RAM",
+      "desc": "Maximaler Speicher für Minecraft"
+    },
+    "launch": {
+      "title": "Start",
+      "hide": {
+        "label": "Launcher beim Start schließen",
+        "desc": "Blendet das Fenster aus, wenn Minecraft startet"
+      },
+      "reopen": {
+        "label": "Beim Beenden erneut öffnen",
+        "desc": "Zeigt den Launcher wieder an, wenn Minecraft geschlossen wird"
+      }
+    },
+    "appearance": {
+      "title": "Erscheinungsbild",
+      "theme": {
+        "label": "Design",
+        "desc": "Hauptfarbe der Oberfläche"
+      },
+      "lang": {
+        "label": "Sprache",
+        "desc": "Sprache der Oberfläche"
+      }
+    },
+    "account": {
+      "active": "Aktives Konto",
+      "connected": "Verbunden",
+      "actions": "Aktionen",
+      "logout": {
+        "label": "Abmelden",
+        "desc": "Entfernt das Konto von diesem Launcher",
+        "button": "Abmelden"
+      }
+    },
+    "data": {
+      "title": "Daten",
+      "reset": {
+        "label": "Einstellungen zurücksetzen",
+        "desc": "Setzt alle Einstellungen auf Standard zurück",
+        "button": "Zurücksetzen"
+      }
+    },
+    "library": {
+      "skins": "Skins",
+      "currentSkin": "Aktueller Skin",
+      "currentSkinDesc": "Skin, der aktuell auf deinem Minecraft-Konto angewendet ist",
+      "uploadTitle": "Ziehe einen PNG-Skin hierher",
+      "uploadSub": "oder klicke zum Durchsuchen — 64×32 oder 64×64",
+      "empty": "Keine Skins in deiner Bibliothek. Importiere einen!"
+    },
+    "about": {
+      "version": "Launcher-Version",
+      "licenses": "Lizenzen"
+    },
+    "unsaved": {
+      "title": "Nicht gespeicherte Änderungen",
+      "body": "Es gibt nicht gespeicherte Änderungen.",
+      "discard": "Änderungen verwerfen"
+    },
+    "logoutModal": {
+      "title": "Abmelden",
+      "confirm": "Von diesem Konto abmelden?",
+      "warning": "Du musst dich erneut mit Microsoft anmelden, um zu spielen."
+    }
+  },
+  "play": {
+    "version": "Version",
+    "launch": "Spielen",
+    "close": "Schließen",
+    "chooseVersion": "Version wählen",
+    "search": "Suchen...",
+    "friends": "Freunde",
+    "online": "online",
+    "requests": "Anfragen",
+    "addFriend": "Freund hinzufügen",
+    "filters": {
+      "all": "Alle",
+      "release": "Release",
+      "snapshot": "Snap",
+      "beta": "Beta",
+      "alpha": "Alpha"
+    }
+  },
+  "instances": {
+    "soon": "Instanzen folgen in Kürze...",
+    "title": "Meine Instanzen",
+    "subtitle": "Jede Instanz hat ihre eigene Version, ihren Loader, Mods und Welten.",
+    "new": "Neue Instanz",
+    "empty": "Noch keine Instanzen",
+    "emptyHint": "Erstelle deine erste Instanz, um mit einem Loader zu spielen.",
+    "play": "Spielen",
+    "launching": "Startet...",
+    "running": "Im Spiel",
+    "never": "Noch nie gespielt",
+    "lastPlayed": "Zuletzt gespielt: {date}",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "createTitle": "Neue Instanz",
+    "editTitle": "Instanz bearbeiten",
+    "deleteTitle": "Instanz löschen",
+    "name": "Name",
+    "namePlaceholder": "Meine Instanz",
+    "loader": "Loader",
+    "gameVersion": "Spielversion",
+    "loaderVersion": "Loader-Version",
+    "showSnapshots": "Snapshots und ältere Versionen anzeigen",
+    "loaderAuto": "Automatisch (neueste)",
+    "loadingVersions": "Lädt...",
+    "stable": "stabil",
+    "recommended": "empfohlen",
+    "fetchError": "Versionen konnten nicht geladen werden.",
+    "noLoaderVersion": "{loader} ist für Minecraft {version} nicht verfügbar.",
+    "create": "Erstellen",
+    "ram": "Arbeitsspeicher (RAM)",
+    "ramUseDefault": "Standardwert verwenden",
+    "ramDefault": "Standard",
+    "unitGb": "GB",
+    "deleteConfirm": "„{name}“ aus der Liste entfernen? Die Dateien (Welten, Mods) bleiben auf der Festplatte.",
+    "errName": "Gib der Instanz einen Namen.",
+    "errVersion": "Wähle eine Spielversion.",
+    "errGeneric": "Es ist ein Fehler aufgetreten."
+  },
+  "maintenance": {
+    "title": "Wartung",
+    "desc": "Server nicht erreichbar, automatischer erneuter Versuch...",
+    "chatDisabled": "Der Chat ist während der Wartung nicht verfügbar"
+  },
+  "friends": {
+    "empty": "Noch keine Freunde",
+    "ingame": "Im Spiel",
+    "online": "Online",
+    "offline": "Offline",
+    "loading": "Wird geladen...",
+    "noRequests": "Keine Anfragen",
+    "noPendingRequests": "Keine ausstehenden Anfragen"
+  },
+  "tray": {
+    "show": "CeroClient anzeigen"
+  },
+  "native": {
+    "missing": "Dieser Bereich ist in der nativen Version noch nicht verfügbar."
+  },
+  "login": {
+    "title": "Willkommen",
+    "hint": "Melde dich mit deinem Minecraft-Konto an.",
+    "button": "Mit Microsoft anmelden",
+    "progress": "Anmeldung läuft...",
+    "failed": "Anmeldung fehlgeschlagen, versuche es erneut."
+  },
+  "launch": {
+    "title": "Start",
+    "busy": "Startet...",
+    "init": "Vorbereitung...",
+    "phase": {
+      "account": "Konto",
+      "manifest": "Version",
+      "client": "Spiel",
+      "libraries": "Bibliotheken",
+      "natives": "Systemdateien",
+      "assets": "Ressourcen",
+      "java": "Java",
+      "start": "Start"
+    },
+    "step": {
+      "account": "Konto wird geladen...",
+      "token": "Sitzung wird erneuert...",
+      "manifest": "Versionsliste wird geladen...",
+      "metadata": "Metadaten werden geladen...",
+      "client": "Spiel wird geladen...",
+      "remap": "Spiel wird vorbereitet...",
+      "libraries": "Bibliotheken werden geladen...",
+      "natives": "Systemdateien werden entpackt...",
+      "assets": "Ressourcen werden geladen...",
+      "java": "Java wird geprüft...",
+      "prepare": "Start wird vorbereitet...",
+      "start": "Los geht’s!",
+      "fabric_profile": "Fabric-Profil wird geladen...",
+      "fabric_libraries": "Fabric-Bibliotheken werden geladen...",
+      "quilt_profile": "Quilt-Profil wird geladen...",
+      "forge_find": "Forge-Version wird gesucht...",
+      "forge_installer": "Forge-Installer wird geladen...",
+      "forge_libraries": "Forge-Bibliotheken werden geladen...",
+      "forge_install": "Forge wird installiert...",
+      "neoforge_find": "NeoForge-Version wird gesucht...",
+      "neoforge_installer": "NeoForge-Installer wird geladen...",
+      "neoforge_libraries": "NeoForge-Bibliotheken werden geladen...",
+      "neoforge_install": "NeoForge wird installiert..."
+    },
+    "error": {
+      "account": "Ungültiges Konto, melde dich erneut an.",
+      "no_version": "Keine Version gewählt.",
+      "running": "Das Spiel läuft bereits.",
+      "version": "Version nicht gefunden.",
+      "client": "Das Spiel konnte nicht geladen werden.",
+      "client_hash": "Die Spieldatei ist beschädigt oder verändert.",
+      "java": "Java wurde nicht gefunden.",
+      "remap": "Die Vorbereitung des Spiels ist fehlgeschlagen.",
+      "version_file": "Die Versionsdatei ist nicht lesbar.",
+      "instance": "Instanz nicht gefunden.",
+      "start": "Das Spiel konnte nicht gestartet werden.",
+      "fabric": "Die Installation von Fabric ist fehlgeschlagen.",
+      "quilt": "Die Installation von Quilt ist fehlgeschlagen.",
+      "forge": "Die Installation von Forge ist fehlgeschlagen.",
+      "neoforge": "Die Installation von NeoForge ist fehlgeschlagen."
+    }
+  },
+  "skins": {
+    "title": "Skin-Bibliothek",
+    "import": "Importieren",
+    "importing": "Wird hochgeladen...",
+    "choose": "Skin auswählen",
+    "all": "Alle",
+    "favorites": "Favoriten",
+    "current": "Aktueller Skin",
+    "worn": "Getragen",
+    "wear": "Skin anziehen",
+    "wearing": "Wird geändert...",
+    "delete": "Löschen",
+    "deleteTitle": "Diesen Skin löschen?",
+    "deleteHint": "Er wird aus deiner Bibliothek entfernt. Dein Minecraft-Skin ändert sich nicht.",
+    "slim": "Schmale Arme",
+    "classic": "Klassische Arme",
+    "empty": "Noch keine Skins. Importiere eine PNG-Datei mit 64 × 64 Pixeln.",
+    "noFavorite": "Noch keine Favoriten.",
+    "error": {
+      "offline": "Der Server ist nicht erreichbar. Versuche es später erneut.",
+      "session": "Sitzung abgelaufen, melde dich erneut an.",
+      "file": "Diese Datei ist kein gültiger Minecraft-Skin.",
+      "size": "Diese Datei ist größer als 1 MB.",
+      "quota": "Upload-Limit für heute erreicht.",
+      "generic": "Etwas ist schiefgelaufen."
+    }
+  }
+}

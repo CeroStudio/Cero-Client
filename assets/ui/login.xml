@@ -1,0 +1,20 @@
+<stack id="page:login" hidden="true">
+    <column place="center center" width="340" align="center">
+        <stack width="96" height="96" margin="0 0 28 0">
+            <image src="logo-tint" mask="true" color="accent"/>
+            <image src="logo-shade" blend="multiply"/>
+            <image src="logo-highlight"/>
+        </stack>
+        <text tr="login.title" size="24" weight="bold" margin="0 0 6 0"/>
+        <text tr="login.hint" color="muted" margin="0 0 28 0"/>
+        <button id="login" class="ghost" width="100%" height="48" gap="12" radius="12" color="text">
+            <grid width="20" cell="9" gap="2">
+                <stack height="9" background="#F25022"/>
+                <stack height="9" background="#7FBA00"/>
+                <stack height="9" background="#00A4EF"/>
+                <stack height="9" background="#FFB900"/>
+            </grid>
+            <text id="login-text" tr="login.button" size="13.5"/>
+        </button>
+    </column>
+</stack>

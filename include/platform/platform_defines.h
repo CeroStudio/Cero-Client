@@ -1,7 +1,9 @@
 #ifndef CERO_PLATFORM_DEFINES_H
 #define CERO_PLATFORM_DEFINES_H
 
-#define _POSIX_C_SOURCE 200112L
+#ifndef __cplusplus // already set by the C++ library
+  #define _POSIX_C_SOURCE 200112L
+#endif
 
 #if defined(__FreeBSD__) || defined(__OpenBSD__) || \
       defined(__NetBSD__)   || defined(__DragonFly__)

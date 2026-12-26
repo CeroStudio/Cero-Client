@@ -1,0 +1,48 @@
+<theme>
+    <font file="ui/fonts/PlusJakartaSans-SemiBold.ttf"/>
+    <font file="ui/fonts/PlusJakartaSans-ExtraBold.ttf"/>
+
+    <color name="background" value="#050505"/>
+    <color name="veil" value="#050505F7"/>
+    <color name="shade" value="#00000099"/>
+    <color name="card" value="#0F0F0F"/>
+    <color name="line" value="#FFFFFF0D"/>
+    <color name="hover" value="#FFFFFF0D"/>
+    <color name="field" value="#FFFFFF08"/>
+    <color name="track" value="#FFFFFF1A"/>
+    <color name="text" value="#FFFFFF"/>
+    <color name="muted" value="#A1A1AA"/>
+    <color name="dark" value="#000000"/>
+    <color name="bright" value="#FFFFFF"/>
+    <color name="bright-hover" value="#E5E5E5"/>
+    <color name="stop" value="#E74C3C"/>
+    <color name="stop-hover" value="#C0392B"/>
+    <color name="danger" value="#F87171"/>
+    <color name="online" value="#4ADE80"/>
+    <color name="ingame" value="#60A5FA"/>
+    <color name="offline" value="#52525B"/>
+    <!-- Replaced by the color chosen in the settings. -->
+    <color name="accent" value="#8B5CF6"/>
+
+    <style name="card" background="card" border="line" radius="16"/>
+    <style name="label" size="10" weight="bold" spacing="0.2" upper="true" color="muted" opacity="0.6"/>
+    <style name="title" size="14" weight="bold"/>
+    <style name="hint" size="11" color="muted"/>
+
+    <style name="tab" padding="0 14" height="30" gap="6" radius="9" color="muted" hover-color="text"
+           hover-background="hover" active-color="text" active-background="card"/>
+    <style name="tab-text" size="11.5"/>
+    <style name="tool" width="32" height="32" radius="6" justify="center" color="muted"
+           hover-color="text" hover-background="hover"/>
+
+    <style name="menu" background="card" border="line" radius="10" padding="4" block="true"/>
+    <style name="item" padding="8 12" radius="6" gap="8" justify="between" hover-background="hover" active-background="hover"/>
+    <style name="input" background="field" border="line" radius="6" padding="0 10" size="12"/>
+
+    <style name="primary" background="bright" hover-background="bright-hover" color="dark" radius="8" padding="0 16"
+           height="34" gap="8" justify="center"/>
+    <style name="ghost" border="line" color="muted" hover-color="text" hover-background="hover" radius="8"
+           padding="0 16" height="34" gap="8" justify="center"/>
+    <style name="button-text" size="12" weight="bold"/>
+    <style name="switch" width="36" height="20" radius="10" padding="3" background="track" active-background="accent"/>
+</theme>

@@ -1,0 +1,27 @@
+<stack id="launch" hidden="true" background="veil" block="true" drag="true">
+    <column place="center center" width="320">
+        <stack place="center top" height="64">
+            <stack place="center center" width="64" height="64">
+                <spinner/>
+                <image src="player-head" place="center center" width="36" height="36" pixelated="true"/>
+            </stack>
+        </stack>
+        <text tr="launch.title" class="label" text-align="center" margin="28 0 4 0"/>
+        <text id="launch-version" size="18" weight="bold" text-align="center"/>
+        <stack height="2" margin="24 0 10 0" radius="1" background="track">
+            <progress id="launch-bar" radius="1" color="bright"/>
+        </stack>
+        <row justify="between" gap="12">
+            <text id="launch-step" size="12" grow="1" color="muted"/>
+            <text id="launch-percent" size="12" weight="bold" color="muted" opacity="0.7"/>
+        </row>
+        <column id="launch-phases" margin="28 0 0 0">
+            <template id="phase">
+                <row height="28" gap="10" opacity="0.25">
+                    <stack id="dot" width="6" height="6" radius="3" background="bright"/>
+                    <text id="name" size="12"/>
+                </row>
+            </template>
+        </column>
+    </column>
+</stack>

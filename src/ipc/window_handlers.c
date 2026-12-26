@@ -10,12 +10,23 @@
 #include "../../include/ui/tray.h"
 #include "../../include/ui/ui.h"
 #include "../../include/core/logger.h"
+#include <stddef.h>
 
 #ifdef _WIN32
 static WNDPROC g_orig_wndproc = NULL;
 #endif
 
+static void (*g_native_show)(void) = NULL;
+
+void window_set_native_show(void (*show)(void)) {
+    g_native_show = show;
+}
+
 void show_main_window(void) {
+    if (g_native_show) {
+        g_native_show();
+        return;
+    }
 #ifdef _WIN32
     HWND hwnd = (HWND)ui_get_window(g_ui);
     if (!hwnd) return;

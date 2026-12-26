@@ -442,7 +442,7 @@
             window.onInstanceProgress = function (key, step, pct) {
                 if (state.running.has(key)) return;
                 const cur = state.busy.get(key) || {};
-                cur.step = step;
+                cur.step = tr(step, step);
                 cur.pct = pct;
                 state.busy.set(key, cur);
                 paintProgress(key);
@@ -450,7 +450,7 @@
 
             window.onInstanceError = function (key, step) {
                 state.busy.delete(key);
-                setError(key, step || tr('instances.errGeneric', 'Une erreur est survenue.'));
+                setError(key, step ? tr(step, step) : tr('instances.errGeneric', 'Une erreur est survenue.'));
                 render();
             };
 

@@ -16,7 +16,7 @@ int resolve_deobfuscated_jar(const LaunchCtx* ctx, const char* client_dir,
         return 1;
     }
 
-    launch_report(ctx, "Déobfuscation du client...", 34);
+    launch_report(ctx, "launch.step.remap", 34);
     snprintf(mapped_jar_out, mapped_jar_sz,
              "%s/versions/%s/%s.mapped.jar", client_dir, vanilla_version, vanilla_version);
 
@@ -26,13 +26,13 @@ int resolve_deobfuscated_jar(const LaunchCtx* ctx, const char* client_dir,
     }
 
     if (!java_ensure(client_dir, vanilla_version)) {
-        launch_report(ctx, "Erreur : Java introuvable pour la déobfuscation !", -1);
+        launch_report(ctx, "launch.error.java", -1);
         return 0;
     }
     int dmajor = java_get_required_version(client_dir, vanilla_version);
     char djava_exe[MAX_PATH_SIZE];
     if (!java_resolve_executable(client_dir, dmajor, djava_exe, sizeof(djava_exe))) {
-        launch_report(ctx, "Erreur : exécutable Java introuvable !", -1);
+        launch_report(ctx, "launch.error.java", -1);
         return 0;
     }
 
@@ -44,7 +44,7 @@ int resolve_deobfuscated_jar(const LaunchCtx* ctx, const char* client_dir,
     if (!deobfuscate_client_jar(client_dir, vanilla_version,
                                  jar_dest, mapped_jar_out, json_dest,
                                  djava_exe, cero_jar_for_remap)) {
-        launch_report(ctx, "Erreur : échec de la déobfuscation !", -1);
+        launch_report(ctx, "launch.error.remap", -1);
         mapped_jar_out[0] = '\0';
         return 0;
     }

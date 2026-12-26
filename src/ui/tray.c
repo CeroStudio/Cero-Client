@@ -1,6 +1,17 @@
 #include "../../include/ui/tray.h"
 #include "../../include/core/logger.h"
+#include <stdio.h>
 #include <string.h>
+
+#ifndef __APPLE__
+static char g_label_show[128] = "Show CeroClient";
+static char g_label_quit[128] = "Quit App";
+
+void tray_set_labels(const char* show, const char* quit) {
+    snprintf(g_label_show, sizeof(g_label_show), "%s", show);
+    snprintf(g_label_quit, sizeof(g_label_quit), "%s", quit);
+}
+#endif
 
 #ifdef _WIN32
 
@@ -15,6 +26,12 @@ static HMENU           g_menu = NULL;
 static tray_show_cb    g_on_show = NULL;
 static tray_quit_cb    g_on_quit = NULL;
 static int             g_added = 0;
+
+static void append_item(UINT id, const char* label) {
+    wchar_t wide[128];
+    if (MultiByteToWideChar(CP_UTF8, 0, label, -1, wide, 128) > 0)
+        AppendMenuW(g_menu, MF_STRING, id, wide);
+}
 
 int tray_init(HWND main_hwnd, const char* icon_path,
               tray_show_cb on_show, tray_quit_cb on_quit) {
@@ -58,9 +75,9 @@ int tray_init(HWND main_hwnd, const char* icon_path,
     if (!g_menu) {
         log_msg("error", "[TRAY] CreatePopupMenu failed!\n");
     } else {
-        AppendMenuA(g_menu, MF_STRING, ID_TRAY_SHOW, "Show CeroClient");
+        append_item(ID_TRAY_SHOW, g_label_show);
         AppendMenuA(g_menu, MF_SEPARATOR, 0, NULL);
-        AppendMenuA(g_menu, MF_STRING, ID_TRAY_QUIT, "Quit App");
+        append_item(ID_TRAY_QUIT, g_label_quit);
         log_msg("info", "[TRAY] Menu created (3 items)\n");
     }
 
@@ -247,7 +264,7 @@ int tray_init(void* main_window, const char* icon_path,
     g_menu = gtk_menu_new();
     log_msg("info", "[TRAY] GTK menu created: %p\n", (void*)g_menu);
 
-    GtkWidget* item_show = gtk_menu_item_new_with_label("Show CeroClient");
+    GtkWidget* item_show = gtk_menu_item_new_with_label(g_label_show);
     g_signal_connect(item_show, "activate", G_CALLBACK(on_show_clicked), NULL);
     gtk_menu_shell_append(GTK_MENU_SHELL(g_menu), item_show);
     log_msg("info", "[TRAY] 'Show' item added: %p\n", (void*)item_show);
@@ -255,7 +272,7 @@ int tray_init(void* main_window, const char* icon_path,
     GtkWidget* sep = gtk_separator_menu_item_new();
     gtk_menu_shell_append(GTK_MENU_SHELL(g_menu), sep);
 
-    GtkWidget* item_quit = gtk_menu_item_new_with_label("Quit App");
+    GtkWidget* item_quit = gtk_menu_item_new_with_label(g_label_quit);
     g_signal_connect(item_quit, "activate", G_CALLBACK(on_quit_clicked), NULL);
     gtk_menu_shell_append(GTK_MENU_SHELL(g_menu), item_quit);
     log_msg("info", "[TRAY] 'Quit' item added: %p\n", (void*)item_quit);

@@ -10,6 +10,7 @@ import check_deps
 import prepare_dirs
 import build_agent
 import build_bootstrapper
+import build_husk
 import build_tailwind
 import package_assets
 #from dependencies import ensure_webview2_sdk
@@ -26,6 +27,7 @@ def main():
         prepare_dirs.run()
         build_agent.run()
         build_bootstrapper.run()
+        build_husk.run()
         build_tailwind.run()
         package_assets.run()
         build_launcher.run()

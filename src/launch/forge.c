@@ -348,7 +348,7 @@ int fetch_forge_profile(const LaunchCtx* ctx, const char* client_dir,
     snprintf(forge_version, sizeof(forge_version), "%s", forge_version_in ? forge_version_in : "");
 
     if (!forge_version[0]) {
-        launch_report(ctx, "Recherche de la version Forge recommandée...", 90);
+        launch_report(ctx, "launch.step.forge_find", 90);
         char promos_path[MAX_PATH_SIZE];
         snprintf(promos_path, sizeof(promos_path), "%s/cache/forge_promotions.json", client_dir);
         ensure_parent_dirs(promos_path);
@@ -393,7 +393,7 @@ int fetch_forge_profile(const LaunchCtx* ctx, const char* client_dir,
             "%s/forge/installers/forge-%s-installer.jar", client_dir, full_version);
 
     if (!file_exists(installer_path)) {
-        launch_report(ctx, "Téléchargement de l'installateur Forge...", 91);
+        launch_report(ctx, "launch.step.forge_installer", 91);
         ensure_parent_dirs(installer_path);
         if (!download_file(installer_url, installer_path)) {
             log_msg("error", "Cannot download Forge installer from %s\n", installer_url);
@@ -436,7 +436,7 @@ int fetch_forge_profile(const LaunchCtx* ctx, const char* client_dir,
         if (vf) { fputs(version_txt, vf); fclose(vf); }
         free(version_txt);
 
-        launch_report(ctx, "Téléchargement des librairies Forge...", 93);
+        launch_report(ctx, "launch.step.forge_libraries", 93);
         download_cjson_libraries(client_dir, installer_path, cJSON_GetObjectItem(version_info, "libraries"));
 
         /* Some very old installers store the Forge universal jar only at
@@ -484,13 +484,13 @@ int fetch_forge_profile(const LaunchCtx* ctx, const char* client_dir,
         return 0;
     }
 
-    launch_report(ctx, "Téléchargement des librairies Forge...", 93);
+    launch_report(ctx, "launch.step.forge_libraries", 93);
     download_cjson_libraries(client_dir, installer_path, cJSON_GetObjectItem(profile, "libraries"));
 
     cJSON* processors = cJSON_GetObjectItem(profile, "processors");
     cJSON* data = cJSON_GetObjectItem(profile, "data");
     if (cJSON_IsArray(processors) && cJSON_GetArraySize(processors) > 0) {
-        launch_report(ctx, "Installation de Forge (patchs)...", 96);
+        launch_report(ctx, "launch.step.forge_install", 96);
         int idx = 0, total = cJSON_GetArraySize(processors);
         cJSON* proc;
         cJSON_ArrayForEach(proc, processors) {
@@ -643,7 +643,7 @@ int fetch_neoforge_profile(const LaunchCtx* ctx, const char* client_dir,
     snprintf(neoforge_version, sizeof(neoforge_version), "%s", neoforge_version_in ? neoforge_version_in : "");
 
     if (!neoforge_version[0]) {
-        launch_report(ctx, "Recherche de la dernière version NeoForge...", 90);
+        launch_report(ctx, "launch.step.neoforge_find", 90);
 
         char versions_path[MAX_PATH_SIZE];
         snprintf(versions_path, sizeof(versions_path), "%s/cache/neoforge_versions.json", client_dir);
@@ -693,7 +693,7 @@ int fetch_neoforge_profile(const LaunchCtx* ctx, const char* client_dir,
             "%s/neoforge/installers/neoforge-%s-installer.jar", client_dir, neoforge_version);
 
     if (!file_exists(installer_path)) {
-        launch_report(ctx, "Téléchargement de l'installateur NeoForge...", 91);
+        launch_report(ctx, "launch.step.neoforge_installer", 91);
         ensure_parent_dirs(installer_path);
         if (!download_file(installer_url, installer_path)) {
             log_msg("error", "Cannot download NeoForge installer from %s\n", installer_url);
@@ -731,13 +731,13 @@ int fetch_neoforge_profile(const LaunchCtx* ctx, const char* client_dir,
         return 0;
     }
 
-    launch_report(ctx, "Téléchargement des librairies NeoForge...", 93);
+    launch_report(ctx, "launch.step.neoforge_libraries", 93);
     download_cjson_libraries(client_dir, installer_path, cJSON_GetObjectItem(profile, "libraries"));
 
     cJSON* processors = cJSON_GetObjectItem(profile, "processors");
     cJSON* data = cJSON_GetObjectItem(profile, "data");
     if (cJSON_IsArray(processors) && cJSON_GetArraySize(processors) > 0) {
-        launch_report(ctx, "Installation de NeoForge (patchs)...", 96);
+        launch_report(ctx, "launch.step.neoforge_install", 96);
         int idx = 0, total = cJSON_GetArraySize(processors);
         cJSON* proc;
         cJSON_ArrayForEach(proc, processors) {

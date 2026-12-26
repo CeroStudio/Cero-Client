@@ -1,0 +1,42 @@
+<row id="page:play" gap="16" align="stretch">
+    <stack grow="1" class="card">
+        <skin src="player"/>
+        <column place="left bottom" margin="0 0 16 16" gap="2">
+            <text tr="play.version" class="label"/>
+            <text id="version" class="title" text="—"/>
+        </column>
+        <row id="play-group" place="right bottom" margin="0 16 16 0" height="49" align="stretch">
+            <button id="play" background="bright" hover-background="bright-hover" color="dark" radius="14 0 0 14" padding="0 24 0 28" gap="8">
+                <icon name="play-full" width="11"/>
+                <text id="play-text" size="14.5" weight="bold" spacing="0.03"/>
+            </button>
+            <stack width="1" background="bright-hover"/>
+            <button id="choose-version" background="bright" hover-background="bright-hover" color="dark" radius="0 14 14 0" width="40" justify="center">
+                <icon name="down" width="12" stroke="3"/>
+            </button>
+        </row>
+        <button id="stop" hidden="true" place="right bottom" margin="0 16 16 0" height="49" padding="0 40" radius="14" background="stop" hover-background="stop-hover" color="bright">
+            <text tr="play.close" size="14" weight="bold" spacing="0.15" upper="true"/>
+        </button>
+    </stack>
+
+    <column width="256" class="card">
+        <row padding="14 16 12" justify="between">
+            <column gap="2" grow="1">
+                <text tr="play.friends" class="label"/>
+                <text id="online" class="title"/>
+            </column>
+        </row>
+        <stack height="1" background="line"/>
+        <text id="friends-hint" class="hint" text-align="center" margin="28 16 0" wrap="true"/>
+        <scroll id="friends" grow="1" padding="6">
+            <template id="friend">
+                <row padding="8 10" gap="10" radius="8" hover-background="hover">
+                    <image id="head" width="28" height="28" pixelated="true" background="hover" radius="6"/>
+                    <text id="name" size="12" grow="1"/>
+                    <stack id="dot" width="7" height="7" radius="4"/>
+                </row>
+            </template>
+        </scroll>
+    </column>
+</row>

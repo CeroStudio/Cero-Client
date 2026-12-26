@@ -1,0 +1,132 @@
+// Goes through the screens of the native interface like a player, with a picture of each of them.
+// Started by run.py, with a fake account and a fake server.
+#include "../../src/ui/native/app.hpp"
+
+#include <curl/curl.h>
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <thread>
+
+extern "C" {
+#include "../../include/app/assets_loader.h"
+#include "../../include/config/config.h"
+}
+
+namespace {
+
+int failures = 0;
+
+void check(bool ok, const char* what) {
+    printf("%s %s\n", ok ? "ok    " : "ECHEC ", what);
+    fflush(stdout);
+    if (!ok) ++failures;
+}
+
+bool wait(const std::function<bool()>& ready) {
+    for (int i = 0; i < 40; ++i) {
+        if (ready()) return true;
+        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    }
+    return false;
+}
+
+void pause(int ms) { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); }
+
+} // namespace
+
+int main(int, char** argv) {
+    const std::string out = argv[2];
+    curl_global_init(CURL_GLOBAL_DEFAULT);
+    init_config();
+    if (!assets_load(argv[1], argv[0])) return 2;
+
+    const auto begin = std::chrono::steady_clock::now();
+    auto* app = new App();
+    std::string error;
+    if (!app->open(error)) {
+        printf("%s\n", error.c_str());
+        return 2;
+    }
+    const auto end = std::chrono::steady_clock::now();
+    printf("window, languages, theme and XML: %.1f ms\n", std::chrono::duration<double, std::milli>(end - begin).count());
+
+    std::thread([app, out] {
+        husk::Window& ui = app->ui;
+        auto shot = [&](const char* name, int width = 1100, int height = 600, float scale = 1) {
+            check(ui.snapshot((out + "/" + name + ".png").c_str(), width, height, scale), name);
+        };
+        auto text = [&](const std::string& id, const std::string& wanted) {
+            return wait([&] { return ui.value(id) == wanted; });
+        };
+        auto click = [&](const std::string& id) {
+            const bool ok = ui.click(id);
+            pause(60); // the main thread answers
+            return ok;
+        };
+        pause(800);
+        check(text("friend:a2/name", "Malo_with_a_very_long_name_here"), "friends of the server");
+        shot("play");
+        shot("play-2x", 2200, 1200, 2);
+
+        check(click("choose-version"), "opens the versions");
+        shot("versions");
+        check(!click("play"), "the versions are in front of the button");
+        check(click("version:26.3"), "chooses a version");
+        check(text("version", "26.3") && text("play-text", "Jouer 26.3"), "version chosen");
+        check(storage::last_version() == "26.3", "version saved");
+
+        check(click("tab:skins"), "opens the skins");
+        check(text("skin:5/name", "kai"), "skins of the server");
+        pause(700);
+        shot("skins");
+        shot("skins-large", 1600, 900);
+        check(!click("wear"), "the worn skin cannot be worn again");
+        check(click("skin:3") && text("preview-name", "ari"), "looks at a skin");
+        check(click("wear"), "wears it");
+        pause(400);
+        check(click("preview-star"), "adds a favorite");
+        check(click("filter:favorites") && text("count-favorites", "2"), "favorites");
+        pause(300);
+        shot("skins-favorites");
+        check(click("delete"), "asks before deleting");
+        shot("skins-delete");
+        check(!click("tab:play"), "the question is in front");
+        check(click("dialog-confirm") && text("count-all", "7"), "deletes");
+
+        check(click("tab:settings"), "opens the settings");
+        check(click("switch:hideOnLaunch"), "changes a setting");
+        for (const auto& [code, name] : ui.languages()) {
+            click("tab:settings");
+            check(click("language:" + code), name.c_str());
+            pause(150);
+            shot(("settings-" + code).c_str());
+            click("tab:skins");
+            pause(400);
+            shot(("skins-" + code).c_str());
+        }
+        click("tab:play");
+        ui.set_language("fr-fr");
+        ui.set_hidden("launch", false);
+        app->show_page("play");
+        pause(100);
+        shot("launch");
+        ui.set_hidden("launch", true);
+        app->ui.post([app] { app->show_page("login"); });
+        pause(200);
+        shot("login");
+        Json settings = storage::settings();
+        check(is_true(settings.get(), "hideOnLaunch") && !text_of(settings.get(), "lang").empty(), "settings saved");
+        ui.hide();
+        pause(500);
+        ui.show();
+        pause(500);
+        printf("window hidden, then shown again\n");
+        printf("%d failure(s)\n", failures);
+        ui.quit();
+    }).detach();
+    app->run();
+    fflush(stdout);
+    _Exit(failures ? 1 : 0);
+}

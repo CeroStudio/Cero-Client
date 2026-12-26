@@ -18,6 +18,8 @@ ASSETS_ROOT_ABS = os.path.abspath(ASSETS_ROOT)
 
 FORCE_INCLUDE_PREFIXES = (
     "agent/",
+    "lang/",
+    "ui/",
 )
 
 NOTE_INTERDITE = (
@@ -31,7 +33,7 @@ ALLOWED_EXTENSIONS = {
     ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
     ".woff", ".woff2", ".ttf", ".eot",
     ".mp3", ".ogg", ".wav", ".mp4", ".webm",
-    ".jar",
+    ".jar", ".xml",
 }
 
 RESERVED_NAMES = [
@@ -49,6 +51,7 @@ RESERVED_NAMES = [
 ]
 
 VERSION_TAG_REGEX = re.compile(r'<%\s*version\s*%>', re.IGNORECASE)
+LANGUAGES_TAG     = "'<% languages %>'"
 IMPORT_REGEX      = re.compile(r'<%\s*import\s+[\'"]([^\'"]+)[\'"]\s*%>')
 REF_REGEX         = re.compile(
     r'''(?:(?:src|href|data-src|data-href|poster|srcset|action|formaction|background)\s*=\s*['"]([^'"]+)['"])

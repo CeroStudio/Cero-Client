@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import os, sys, shutil, hashlib, zipfile
+import os, sys, json, shutil, hashlib, zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "packaging"))
 
@@ -79,6 +79,14 @@ def main():
             rel = os.path.relpath(os.path.join(root, f), config.ASSETS_ROOT).replace("\\", "/")
             all_assets.add(rel)
 
+    # The web interface does not read files: it gets all the languages in its script.
+    languages = {}
+    lang_dir = os.path.join(config.ASSETS_ROOT, "lang")
+    for file in sorted(os.listdir(lang_dir)):
+        with open(os.path.join(lang_dir, file), encoding="utf-8") as f:
+            languages[os.path.splitext(file)[0]] = json.load(f)
+    languages = json.dumps(languages, ensure_ascii=False)
+
     skipped, written = [], 0
     for arcname in sorted(all_assets):
         src_path = safe_join(config.ASSETS_ROOT_ABS, arcname)
@@ -99,10 +107,11 @@ def main():
             written += 1
         elif arcname in used_assets or is_forced:
             ext = os.path.splitext(arcname)[1].lower()
-            if ext in (".css", ".js", ".json", ".svg"):
+            if ext in (".css", ".js", ".json", ".svg", ".xml"):
                 try:
                     with open(src_path, "r", encoding="utf-8") as f:
                         content = f.read()
+                    content = content.replace(config.LANGUAGES_TAG, languages)
                     with open(dst_path, "w", encoding="utf-8") as f:
                         f.write(inject_version(content) if config.VERSION_TAG_REGEX.search(content) else content)
                 except (OSError, UnicodeDecodeError):

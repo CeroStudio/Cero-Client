@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Tests the native interface (Husk) on Linux, after build.py.
+
+    python3 tests/native/run.py [--x11]
+
+The window opens in a virtual screen (kwin_wayland), with a fake account and a fake server.
+The pictures of the screens go to tests/out/native.
+"""
+import glob
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, "tests", "out", "native")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import server
+
+
+def flags(*args):
+    return shlex.split(subprocess.check_output(["pkg-config", *args], text=True))
+
+
+def build(lib, exe):
+    objects = [o for o in glob.glob(os.path.join(ROOT, "obj", "**", "*.o"), recursive=True)
+               if o != os.path.join(ROOT, "obj", "main.o")]
+    webkit = "webkit2gtk-4.1"
+    tray = "ayatana-appindicator3-0.1"
+    if subprocess.run(["pkg-config", "--exists", tray]).returncode != 0:
+        tray = "appindicator3-0.1"
+    subprocess.run(["c++", "-std=c++17", "-O2", "-o", exe, os.path.join(ROOT, "tests", "native", "screens.cpp"), *objects,
+                    *flags("--libs", "gtk+-3.0", webkit, "libcurl", tray), "-ldl"], check=True)
+    shutil.copy2(lib, os.path.dirname(exe))
+
+
+def skins():
+    """The default skins of the game, if a test of the agent already downloaded it."""
+    jars = glob.glob(os.path.join(ROOT, "tests", "out", "versions", "*", ".ceroclient", "versions", "1.21.*", "1.21.*.jar"))
+    if not jars:
+        sys.exit("Aucun Minecraft 1.21 dans tests/out/versions : lancer d'abord tests/launch/run.py")
+    found = []
+    with zipfile.ZipFile(jars[0]) as jar:
+        for i, name in enumerate(["steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny"]):
+            variant = "slim" if name in ("alex", "efe", "makena", "noor") else "wide"
+            png = jar.read(f"assets/minecraft/textures/entity/player/{variant}/{name}.png")
+            found.append({"id": i + 1, "name": name + ".png", "png": png, "favorite": i == 1, "worn": i == 4,
+                          "variant": "slim" if variant == "slim" else "classic"})
+    return found
+
+
+def main():
+    x11 = "--x11" in sys.argv
+    shutil.rmtree(OUT, ignore_errors=True)
+    home = os.path.join(OUT, "home")
+    runtime = os.path.join(OUT, "run")
+    os.makedirs(os.path.join(home, ".ceroclient"))
+    os.makedirs(runtime, mode=0o700)
+    exe = os.path.join(OUT, "screens")
+    build(os.path.join(ROOT, "bin", "linux", "client", "libhusk.so"), exe)
+
+    data = skins()
+    with open(os.path.join(home, ".ceroclient", "account.json"), "w") as f:
+        json.dump({"name": "Testeur", "uuid": "0" * 32, "mc_token": server.TOKEN, "ms_refresh": "none",
+                   "saved_at": time.time()}, f)
+    with open(os.path.join(home, ".ceroclient", "settings.json"), "w") as f:
+        json.dump({"lang": "fr"}, f)
+    with open(os.path.join(home, ".ceroclient", "skin.png"), "wb") as f:
+        f.write(data[4]["png"])
+
+    api = server.start(data)
+    threading.Thread(target=api.serve_forever, daemon=True).start()
+    proxy = f"http://127.0.0.1:{api.server_port}"
+    env = {**os.environ, "HOME": home, "XDG_RUNTIME_DIR": runtime, "http_proxy": proxy, "https_proxy": proxy, "no_proxy": ""}
+    for name in ("WAYLAND_DISPLAY", "DISPLAY"):
+        env.pop(name, None)
+    assets = os.path.join(ROOT, "bin", "assets", "assets.dat")
+    result = os.path.join(OUT, "result")
+    command = f"{shlex.join([exe, assets, OUT])} > {shlex.quote(OUT)}/log.txt 2>&1; echo $? > {shlex.quote(result)}"
+    script = os.path.join(OUT, "start.sh")
+    with open(script, "w") as f:
+        # Xwayland is the only one left with --x11.
+        f.write("#!/bin/sh\n" + ("unset WAYLAND_DISPLAY\n" if x11 else "") + command + "\n")
+    os.chmod(script, 0o755)
+    subprocess.run(["dbus-run-session", "kwin_wayland", "--virtual", "--no-lockscreen", *(["--xwayland"] if x11 else []), "--width", "1920", "--height", "1080",
+                    "--exit-with-session", script], env=env, timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    with open(os.path.join(OUT, "log.txt"), encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    print("\n".join(line for line in lines if not any(word in line for word in ("[TRAY]", "Assets", "introuvable"))))
+    code = int(open(result).read()) if os.path.exists(result) else 1
+    sys.exit(code)
+
+
+if __name__ == "__main__":
+    main()

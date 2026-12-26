@@ -65,7 +65,7 @@ static void* launch_thread(void* arg) {
 void on_launch(const char* id, const char* req, void* arg) {
     unsigned gen = game_registry_begin("play");
     if (!gen) {
-        ui_return(arg, id, 1, "\"already_running\"");
+        ui_return(arg, id, 1, "\"launch.error.running\"");
         return;
     }
 
@@ -82,7 +82,7 @@ void on_launch(const char* id, const char* req, void* arg) {
 
     if (version[0] == '\0') {
         game_registry_finish("play", gen);
-        ui_return(arg, id, 1, "\"no_version\"");
+        ui_return(arg, id, 1, "\"launch.error.no_version\"");
         return;
     }
 
@@ -91,7 +91,7 @@ void on_launch(const char* id, const char* req, void* arg) {
     LaunchArgs* la = malloc(sizeof(LaunchArgs));
     if (!la) {
         game_registry_finish("play", gen);
-        ui_return(arg, id, 1, "\"alloc_error\"");
+        ui_return(arg, id, 1, "\"launch.error.start\"");
         return;
     }
     la->gen = gen;

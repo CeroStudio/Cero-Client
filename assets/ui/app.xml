@@ -1,0 +1,75 @@
+<stack background="background">
+    <column id="main" drag="true">
+        <stack height="76" padding="0 24">
+            <row gap="12" place="left center">
+                <stack width="32" height="32">
+                    <image src="logo-tint" mask="true" color="accent"/>
+                    <image src="logo-shade" blend="multiply"/>
+                    <image src="logo-highlight"/>
+                </stack>
+                <row>
+                    <text text="CERO" class="title"/>
+                    <text text="CLIENT" size="14" color="muted"/>
+                </row>
+            </row>
+            <row id="tabs" place="center center" gap="4" padding="4" background="field" border="line" radius="12">
+                <button id="tab:play" class="tab"><icon name="play" width="14"/><text tr="nav.play" class="tab-text"/></button>
+                <button id="tab:instances" class="tab"><icon name="grid" width="14"/><text tr="nav.instances" class="tab-text"/></button>
+                <button id="tab:skins" class="tab"><icon name="shirt" width="14"/><text tr="nav.skins" class="tab-text"/></button>
+                <button id="tab:message" class="tab"><icon name="message" width="14"/><text tr="nav.message" class="tab-text"/></button>
+                <button id="tab:settings" class="tab"><icon name="settings" width="14"/><text tr="nav.settings" class="tab-text"/></button>
+            </row>
+            <row gap="8" place="right center">
+                <text id="player" size="12" color="muted" margin="0 8 0 0"/>
+                <button id="minimize" class="tool"><icon name="minus" width="12"/></button>
+                <button id="close" class="tool" hover-background="stop"><icon name="close" width="12"/></button>
+            </row>
+        </stack>
+
+        <stack grow="1" padding="0 24">
+            <include src="ui/play.xml"/>
+            <include src="ui/skins.xml"/>
+            <include src="ui/settings.xml"/>
+            <stack id="page:missing" hidden="true" class="card">
+                <text tr="native.missing" class="hint" place="center center"/>
+            </stack>
+            <include src="ui/login.xml"/>
+        </stack>
+
+        <row height="87" padding="48 24 0" align="top" justify="between">
+            <text text="© 2026 Cero Studio" class="label"/>
+            <text text="<% version %>" class="label"/>
+        </row>
+    </column>
+
+    <stack id="version-veil" hidden="true" click="true">
+        <column id="version-menu" place="right bottom" margin="0 313 157 0" width="280" height="300" class="menu" block="true" gap="4">
+            <input id="version-search" placeholder="play.search" class="input" height="32" margin="2" max="20"/>
+            <scroll id="versions" grow="1">
+                <template id="version-row">
+                    <row class="item" click="true"><text id="name" size="12"/></row>
+                </template>
+            </scroll>
+        </column>
+    </stack>
+
+    <stack id="close-veil" hidden="true" click="true">
+        <column place="right top" margin="58 24 0 0" width="200" class="menu" block="true">
+            <button id="menu-hide" class="item"><text tr="closeMenu.hide" size="12"/></button>
+            <button id="menu-quit" class="item" color="danger"><text tr="closeMenu.quit" size="12"/></button>
+        </column>
+    </stack>
+
+    <include src="ui/launch.xml"/>
+
+    <stack id="dialog" hidden="true" background="shade" block="true">
+        <column place="center center" width="360" class="card" padding="22" gap="8">
+            <text id="dialog-title" class="title"/>
+            <text id="dialog-text" class="hint" size="12" wrap="true"/>
+            <row justify="end" gap="8" margin="14 0 0 0">
+                <button id="dialog-cancel" class="ghost"><text tr="common.cancel" class="button-text"/></button>
+                <button id="dialog-confirm" class="primary" background="stop" hover-background="stop-hover" color="bright"><text id="dialog-action" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+</stack>

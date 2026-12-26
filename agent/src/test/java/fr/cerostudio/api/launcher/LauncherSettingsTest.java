@@ -14,13 +14,13 @@ class LauncherSettingsTest {
     Path dir;
 
     private LauncherSettings read(String json) throws Exception {
-        Files.write(dir.resolve("config.json"), json.getBytes("UTF-8"));
+        Files.write(dir.resolve("settings.json"), json.getBytes("UTF-8"));
         return LauncherSettings.read(dir.toString());
     }
 
     @Test
     void readsTheChoicesOfThePlayer() throws Exception {
-        LauncherSettings settings = read("{\"lang\":\"de\",\"accentColor\":\"#12ab34\",\"ram\":4}");
+        LauncherSettings settings = read("{\"lang\":\"de-de\",\"accentColor\":\"#12ab34\",\"ram\":4}");
         assertEquals("de", settings.language());
         assertEquals(0xFF12AB34, settings.accentColor());
     }

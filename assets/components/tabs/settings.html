@@ -105,12 +105,7 @@
                             <p data-i18n="settings.appearance.lang.label">Langue</p>
                             <p class="settings-desc" data-i18n="settings.appearance.lang.desc">Langue de l'interface</p>
                         </div>
-                        <select id="langSelect" class="settings-select">
-                            <option value="en">English</option>
-                            <option value="fr">Français</option>
-                            <option value="de">Deutsch</option>
-                            <option value="es">Español</option>
-                        </select>
+                        <select id="langSelect" class="settings-select"></select>
                     </div>
                 </div>
                 <div class="settings-footer">
@@ -942,7 +937,7 @@ window.confirmLogout = function() {
         }
         if (s.hideOnLaunch != null) document.getElementById('hideOnLaunch').checked = s.hideOnLaunch;
         if (s.reopenOnStop != null) document.getElementById('reopenOnStop').checked = s.reopenOnStop;
-        if (s.lang) document.getElementById('langSelect').value = s.lang;
+        document.getElementById('langSelect').value = window.Cero.i18n.getLang();
 
         if (s.accentColor) {
             savedAccentColor = s.accentColor;
