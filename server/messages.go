@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 type message struct {
@@ -46,7 +47,7 @@ func handleMessagesGet(w http.ResponseWriter, r *http.Request) {
 	if v, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil {
 		limit = v
 	}
-	if limit > 100 {
+	if limit < 1 || limit > 100 {
 		limit = 100
 	}
 	before := time.Now().UnixMilli() + 1
@@ -136,7 +137,7 @@ func handleMessagesSend(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, M{"error": "missing_fields"})
 		return
 	}
-	if len(clean) > 1000 {
+	if utf8.RuneCountInString(clean) > 1000 {
 		writeJSON(w, http.StatusBadRequest, M{"error": "content_length", "max": 1000})
 		return
 	}
@@ -193,7 +194,7 @@ func handleMessagesEdit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	clean := strings.TrimSpace(body.Content)
-	if len(clean) == 0 || len(clean) > 1000 {
+	if len(clean) == 0 || utf8.RuneCountInString(clean) > 1000 {
 		writeJSON(w, http.StatusBadRequest, M{"error": "content_length", "max": 1000})
 		return
 	}

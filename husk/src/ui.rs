@@ -1,6 +1,6 @@
 //! The elements on the screen, and what the player does with them.
 
-use crate::image::{decode_png, resize, Icon};
+use crate::image::{resize, Icon};
 use crate::lang::Languages;
 use crate::paint::{copy, ink, Area, Painter};
 use crate::skin::{self, Skin};
@@ -8,6 +8,7 @@ use crate::style::{Align, Attrs, Color, Style, Theme};
 use crate::text::{Font, Shaped, Texts};
 use std::borrow::Cow;
 use std::collections::HashMap;
+use std::ops::Range;
 use std::rc::Rc;
 use tiny_skia::{Pixmap, PremultipliedColorU8};
 
@@ -85,6 +86,8 @@ pub struct Scroll {
     pub shown: f32,
     pub target: f32,
     pub hidden: f32,
+    /// With follow="end": first element that is seen, and its place.
+    pub anchor: Option<(String, f32)>,
 }
 
 struct View {
@@ -111,6 +114,12 @@ pub struct Node {
     /// Text already translated, value of a field, or name of a picture.
     text: String,
     caret: usize,
+    /// Other end of what is selected.
+    mark: usize,
+    /// Part of a long text that is hidden on the left, in real pixels.
+    shift: f32,
+    /// Has elements that are only visible with the mouse.
+    reveals: bool,
     progress: (f32, f32), // shown, target
     view: View,
 }
@@ -127,6 +136,22 @@ impl Node {
     /// Something that always moves. A still character neither walks nor turns with the mouse.
     fn moves(&self) -> bool {
         self.tag == Tag::Spinner || self.turns() && !self.text.is_empty()
+    }
+
+    pub fn follows_end(&self) -> bool {
+        self.attr("follow") == Some("end")
+    }
+
+    fn selected(&self) -> Range<usize> {
+        self.caret.min(self.mark)..self.caret.max(self.mark)
+    }
+
+    /// Replaces what is selected.
+    fn write(&mut self, text: &str) {
+        let selected = self.selected();
+        self.caret = selected.start + text.len();
+        self.mark = self.caret;
+        self.text.replace_range(selected, text);
     }
 
     fn turns(&self) -> bool {
@@ -194,6 +219,8 @@ pub struct Ui {
     mouse: Option<(f32, f32)>,
     pressed: Option<usize>,
     turning: Option<(usize, f32, f32)>,
+    /// Field where the mouse selects.
+    selecting: Option<usize>,
     focus: Option<usize>,
     caret_time: f32,
     skin_time: f32,
@@ -234,6 +261,7 @@ impl Ui {
             mouse: None,
             pressed: None,
             turning: None,
+            selecting: None,
             focus: None,
             caret_time: 0.0,
             skin_time: 0.0,
@@ -372,6 +400,9 @@ impl Ui {
             hover: 0.0,
             text: String::new(),
             caret: 0,
+            mark: 0,
+            shift: 0.0,
+            reveals: false,
             progress: (0.0, 0.0),
             view: View { yaw: 0.45, pitch: 0.12, time: 0.0 },
         };
@@ -385,6 +416,9 @@ impl Ui {
             _ => String::new(),
         };
         let id = node.attr("id").unwrap_or("").to_string();
+        if node.style.reveal {
+            self.node_mut(parent).reveals = true;
+        }
         node.id = if key.is_empty() || id.is_empty() { id } else { format!("{key}/{id}") };
         let index = self.nodes.iter().position(Option::is_none).unwrap_or(self.nodes.len());
         if index == self.nodes.len() {
@@ -442,7 +476,7 @@ impl Ui {
             self.delete(child);
         }
         // Their number can be given to another element.
-        for used in [&mut self.pressed, &mut self.focus] {
+        for used in [&mut self.pressed, &mut self.focus, &mut self.selecting] {
             if *used == Some(node) {
                 *used = None;
             }
@@ -479,6 +513,7 @@ impl Ui {
             ("value", Tag::Input) if node.text != value => {
                 node.text = value.into();
                 node.caret = value.len();
+                node.mark = node.caret;
             }
             ("value", Tag::Progress) => {
                 node.progress.1 = value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("nombre invalide")?.clamp(0.0, 1.0);
@@ -488,11 +523,23 @@ impl Ui {
             }
             ("src", Tag::Image | Tag::Skin) => {
                 node.text = value.into();
-                return self.repaint(index);
             }
             ("focus", Tag::Input) => {
-                self.focus = Some(index);
-                return self.repaint(index);
+                self.set_focus(Some(index));
+                return Ok(());
+            }
+            // Like the Enter key.
+            ("submit", Tag::Input) => {
+                let value = node.text.clone();
+                self.emit("submit", index, value);
+                return Ok(());
+            }
+            ("scroll", Tag::Scroll) => {
+                let place = if value == "end" { node.scroll.hidden } else { 0.0 };
+                (node.scroll.shown, node.scroll.target) = (place, place);
+                if value == "start" {
+                    self.emit("top", index, String::new());
+                }
             }
             ("hidden" | "active" | "disabled" | "text" | "value", _) => return Ok(()),
             _ => {
@@ -513,17 +560,25 @@ impl Ui {
         Ok(node.attr("tr").map_or(&node.text, |key| self.languages.get(key)))
     }
 
-    /// Without data, the picture is forgotten.
-    pub fn set_picture(&mut self, name: &str, data: &[u8]) -> Result<(), String> {
-        if data.is_empty() {
-            self.pictures.remove(name);
-        } else {
-            let pixels = decode_png(data)?;
+    /// Without pixels, the picture is forgotten.
+    pub fn set_picture(&mut self, name: &str, pixels: Option<Pixmap>) {
+        self.pictures.remove(name);
+        if let Some(pixels) = pixels {
             let skin = Skin::new(pixels.clone()).ok();
             self.pictures.insert(name.into(), Picture { pixels: Rc::new(pixels), resized: HashMap::new(), characters: HashMap::new(), skin });
         }
-        self.repaint_all();
-        Ok(())
+        // The size of an element can depend on it.
+        self.moved = true;
+    }
+
+    /// Size of a picture that has none in its style: the one of the file, in the limits of the style.
+    pub fn picture_size(&self, node: usize) -> (f32, f32) {
+        let node = self.node(node);
+        let Some(picture) = self.pictures.get(&node.text) else { return (0.0, 0.0) };
+        let (w, h) = (picture.pixels.width() as f32, picture.pixels.height() as f32);
+        let fit = |max: Option<f32>, side: f32| max.map_or(1.0, |max| max / side);
+        let ratio = fit(node.style.max_width, w).min(fit(node.style.max_height, h)).min(1.0);
+        (w * ratio, h * ratio)
     }
 
     pub fn set_language(&mut self, code: &str) {
@@ -612,7 +667,7 @@ impl Ui {
             }
         }
         // An empty layer lets the mouse reach what is under it.
-        let solid = shown.clickable || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
+        let solid = shown.clickable || shown.reveals || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
             || shown.style.background.normal.is_some();
         if solid || node == self.root {
             path.push(node);
@@ -657,7 +712,21 @@ impl Ui {
             self.turning = Some((node, mouse.0, mouse.1));
             let _ = self.repaint(node);
         }
+        if let (Some(field), Some(mouse)) = (self.selecting, self.mouse) {
+            self.node_mut(field).caret = self.caret_at(field, mouse.0);
+            self.caret_time = 0.0;
+            let _ = self.repaint(field);
+        }
         self.update_hover();
+    }
+
+    /// Place in the text of a field.
+    fn caret_at(&mut self, field: usize, x: f32) -> usize {
+        let font = self.font(field);
+        let node = self.node(field);
+        let x = (x - node.rect.x - node.style.padding[3]) * self.scale + node.shift;
+        let text = node.text.clone();
+        self.texts.shape(&text, font, None).index_at(x)
     }
 
     fn update_hover(&mut self) {
@@ -676,6 +745,12 @@ impl Ui {
         self.pressed = self.clickable_at(mouse);
         let field = self.pressed.filter(|node| self.node(*node).tag == Tag::Input);
         self.set_focus(field);
+        if let Some(field) = field {
+            let caret = self.caret_at(field, mouse.0);
+            let node = self.node_mut(field);
+            (node.caret, node.mark) = (caret, caret);
+        }
+        self.selecting = field;
         if self.pressed.is_none() {
             let top = self.path_at(mouse).first().copied();
             self.turning = top.filter(|node| self.node(*node).turns()).map(|node| (node, mouse.0, mouse.1));
@@ -684,6 +759,7 @@ impl Ui {
 
     pub fn mouse_released(&mut self) {
         self.turning = None;
+        self.selecting = None;
         let Some(pressed) = self.pressed.take() else { return };
         if self.mouse.and_then(|mouse| self.clickable_at(mouse)) == Some(pressed) && self.node(pressed).clickable {
             self.emit("click", pressed, String::new());
@@ -716,6 +792,9 @@ impl Ui {
         if let Some(node) = scrolled {
             let scroll = &mut self.node_mut(node).scroll;
             scroll.target = (scroll.target - notches * SCROLL_STEP).clamp(0.0, scroll.hidden);
+            if notches > 0.0 && scroll.target == 0.0 {
+                self.emit("top", node, String::new());
+            }
         }
     }
 
@@ -728,6 +807,7 @@ impl Ui {
         if let Some(field) = field {
             let node = self.node_mut(field);
             node.caret = node.text.len();
+            node.mark = node.caret;
         }
     }
 
@@ -742,14 +822,15 @@ impl Ui {
     pub fn typed(&mut self, text: &str) {
         let Some(field) = self.focus else { return };
         let node = self.node_mut(field);
-        let max = node.attr("max").and_then(|max| max.parse().ok()).unwrap_or(1000);
-        for c in text.chars().filter(|c| !c.is_control()) {
-            if node.text.chars().count() < max {
-                node.text.insert(node.caret, c);
-                node.caret += c.len_utf8();
-            }
+        let max: usize = node.attr("max").and_then(|max| max.parse().ok()).unwrap_or(1000);
+        let kept = node.text.chars().count() - node.text[node.selected()].chars().count();
+        // A field has one line.
+        let text = text.replace("\r\n", " ").replace(['\n', '\t'], " ");
+        let text: String = text.chars().filter(|c| !c.is_control()).take(max.saturating_sub(kept)).collect();
+        if !text.is_empty() {
+            node.write(&text);
+            self.changed(field);
         }
-        self.changed(field);
     }
 
     fn changed(&mut self, field: usize) {
@@ -758,7 +839,27 @@ impl Ui {
         self.emit("change", field, self.node(field).text.clone());
     }
 
-    pub fn key(&mut self, key: Key) {
+    /// What is selected in the field, removed from it if it is cut.
+    pub fn copied(&mut self, cut: bool) -> Option<String> {
+        let field = self.focus?;
+        let node = self.node_mut(field);
+        let text = node.text[node.selected()].to_string();
+        if cut && !text.is_empty() {
+            node.write("");
+            self.changed(field);
+        }
+        Some(text).filter(|text| !text.is_empty())
+    }
+
+    pub fn select_all(&mut self) {
+        let Some(field) = self.focus else { return };
+        let node = self.node_mut(field);
+        (node.mark, node.caret) = (0, node.text.len());
+        let _ = self.repaint(field);
+    }
+
+    /// With `select`, moving the caret changes what is selected.
+    pub fn key(&mut self, key: Key, select: bool) {
         let Some(field) = self.focus else {
             if key == Key::Escape {
                 self.emit("escape", self.root, String::new());
@@ -768,6 +869,7 @@ impl Ui {
         let node = self.node_mut(field);
         let before = node.text[..node.caret].chars().next_back().map_or(0, char::len_utf8);
         let after = node.text[node.caret..].chars().next().map_or(0, char::len_utf8);
+        let selected = node.selected();
         match key {
             Key::Enter => {
                 let value = node.text.clone();
@@ -777,20 +879,24 @@ impl Ui {
                 self.set_focus(None);
                 return self.emit("escape", self.root, String::new());
             }
-            Key::Backspace if before > 0 => {
-                node.caret -= before;
-                node.text.remove(node.caret);
-                return self.changed(field);
+            Key::Backspace | Key::Delete => {
+                if selected.is_empty() {
+                    node.mark = if key == Key::Delete { node.caret + after } else { node.caret - before };
+                }
+                if !node.selected().is_empty() {
+                    node.write("");
+                    return self.changed(field);
+                }
             }
-            Key::Delete if after > 0 => {
-                node.text.remove(node.caret);
-                return self.changed(field);
-            }
+            Key::Left if !select && !selected.is_empty() => node.caret = selected.start,
+            Key::Right if !select && !selected.is_empty() => node.caret = selected.end,
             Key::Left => node.caret -= before,
             Key::Right => node.caret += after,
             Key::Home => node.caret = 0,
             Key::End => node.caret = node.text.len(),
-            _ => {}
+        }
+        if !select {
+            node.mark = node.caret;
         }
         self.caret_time = 0.0;
         let _ = self.repaint(field);
@@ -824,7 +930,7 @@ impl Ui {
             if node.hover != target {
                 let step = seconds / HOVER_SECONDS;
                 node.hover = if target > node.hover { (node.hover + step).min(1.0) } else { (node.hover - step).max(0.0) };
-                repaint = node.clickable || node.style.background.hover.is_some() || node.style.border.hover.is_some();
+                repaint = node.clickable || node.style.background.hover.is_some() || node.style.border.hover.is_some() || node.reveals;
                 moving |= repaint && node.hover != target;
             }
             if node.progress.0 != node.progress.1 {
@@ -938,6 +1044,9 @@ impl Ui {
             look.active = node.active;
         }
         look.active |= node.active;
+        if style.reveal {
+            look.opacity *= self.node(node.parent).hover;
+        }
         look.opacity *= style.opacity.unwrap_or(1.0) * if node.disabled { 0.45 } else { 1.0 };
         look.color = style.color.get(look.hover, look.active).unwrap_or(look.color);
         // Everything in the window is cut, not only this background.
@@ -1031,6 +1140,7 @@ impl Ui {
     fn paint_image(&mut self, index: usize, painter: &mut Painter, area: Area, look: Look) {
         let style = &self.node(index).style;
         let (pixelated, mask, multiply) = (style.pixelated, style.mask, style.multiply);
+        let radius = style.radius.map(|r| r * self.scale);
         let name = self.node(index).text.clone();
         let Some(picture) = self.pictures.get_mut(&name) else { return };
         // Keeps the proportions.
@@ -1042,7 +1152,13 @@ impl Ui {
             if picture.resized.len() > 4 {
                 picture.resized.clear();
             }
-            let Some(resized) = resize(&picture.pixels, size.0, size.1, pixelated) else { return };
+            let Some(mut resized) = resize(&picture.pixels, size.0, size.1, pixelated) else { return };
+            if radius != [0.0; 4] {
+                let whole = Area { x0: 0, y0: 0, x1: size.0 as i32, y1: size.1 as i32 };
+                let mut painter = Painter { pixels: resized, area: whole };
+                painter.cut_corners(whole, radius);
+                resized = painter.pixels;
+            }
             picture.resized.insert(size, Rc::new(resized));
         }
         let x = area.x0 + (area.width() - size.0 as i32) / 2;
@@ -1071,11 +1187,14 @@ impl Ui {
             Some(key) if empty => self.languages.get(key).to_string().into(),
             _ => node.text.clone().into(),
         };
-        let before = node.text[..node.caret].to_string();
+        let (before, marked, shift) = (node.text[..node.caret].to_string(), node.text[..node.mark].to_string(), node.shift);
         let caret = self.texts.shape(&before, font, None).width;
+        let mark = self.texts.shape(&marked, font, None).width;
         let shaped = self.texts.shape(&content, font, None);
         // Follows the caret in a long text.
-        let shift = (caret - inner.width() as f32 + 4.0).max(0.0);
+        let width = inner.width() as f32 - 4.0;
+        let shift = shift.min(caret).max(caret - width).min((shaped.width - width).max(0.0));
+        self.node_mut(index).shift = shift;
         let color = look.color.fade(look.opacity * if empty { 0.5 } else { 1.0 });
         let shown = focused && self.caret_shown();
         let texts = &mut self.texts;
@@ -1083,11 +1202,16 @@ impl Ui {
         painter.clipped(inner, |painter| {
             let x = (inner.x0 - painter.area.x0) as f32 - shift;
             let y = (inner.y0 - painter.area.y0) as f32 + ((inner.height() as f32 - shaped.height) / 2.0).round();
+            let place = |x: f32| inner.x0 + (x - shift) as i32;
+            let half = (font.size * 0.62) as i32;
+            let middle = (inner.y0 + inner.y1) / 2;
+            if focused && caret != mark {
+                let selected = Area { x0: place(caret.min(mark)), x1: place(caret.max(mark)), y0: middle - half, y1: middle + half };
+                painter.fill(selected, [0.0; 4], look.color.fade(0.25 * look.opacity));
+            }
             texts.draw(&mut painter.pixels, &shaped, x, y, 0.0, Align::Start, color);
             if shown {
-                let x = inner.x0 + (caret - shift) as i32;
-                let half = (font.size * 0.62) as i32;
-                let middle = (inner.y0 + inner.y1) / 2;
+                let x = place(caret);
                 painter.fill(Area { x0: x, x1: x + thin, y0: middle - half, y1: middle + half }, [0.0; 4], look.color);
             }
         });
@@ -1208,13 +1332,76 @@ mod tests {
         let mut ui = ui(r#"<input id="name" max="5"/>"#);
         click(&mut ui, 5.0, 5.0);
         ui.typed("héé\nllo");
-        assert_eq!(ui.value("name").unwrap(), "hééll");
+        assert_eq!(ui.value("name").unwrap(), "héé l");
         for key in [Key::Left, Key::Left, Key::Backspace, Key::Home, Key::Delete] {
-            ui.key(key);
+            ui.key(key, false);
         }
-        assert_eq!(ui.value("name").unwrap(), "éll");
-        ui.key(Key::Enter);
-        assert_eq!(ui.events.pop().map(|e| (e.kind, e.value)), Some(("submit", "éll".into())));
+        assert_eq!(ui.value("name").unwrap(), "é l");
+        ui.key(Key::Enter, false);
+        assert_eq!(ui.events.pop().map(|e| (e.kind, e.value)), Some(("submit", "é l".into())));
+    }
+
+    #[test]
+    fn selects_and_replaces() {
+        let mut ui = ui(r#"<input id="name" max="6"/>"#);
+        click(&mut ui, 5.0, 5.0);
+        ui.typed("été");
+        ui.key(Key::Left, true);
+        ui.key(Key::Left, true);
+        assert_eq!(ui.copied(false).as_deref(), Some("té"));
+        ui.typed("a\nb");
+        assert_eq!(ui.value("name").unwrap(), "éa b");
+        ui.key(Key::Home, true);
+        assert_eq!(ui.copied(true).as_deref(), Some("éa b"));
+        assert_eq!(ui.copied(true), None);
+        ui.typed("abcdefgh");
+        ui.select_all();
+        ui.typed("123456789");
+        assert_eq!(ui.value("name").unwrap(), "123456");
+        ui.select_all();
+        ui.key(Key::Right, false);
+        ui.key(Key::Backspace, false);
+        assert_eq!(ui.value("name").unwrap(), "12345");
+    }
+
+    #[test]
+    fn a_list_keeps_what_is_seen() {
+        let mut ui = ui(r##"<scroll id="list" follow="end" background="#000000"><template id="item"><stack height="30"/></template></scroll>"##);
+        let fill = |ui: &mut Ui, numbers: Range<i32>| {
+            ui.clear("list").unwrap();
+            numbers.for_each(|n| ui.add("list", "item", &format!("n{n}")).unwrap());
+            ui.frame();
+        };
+        // The end stays visible.
+        fill(&mut ui, 10..20);
+        assert_eq!(rect(&ui, "n19").1, 70.0);
+        ui.add("list", "item", "n20").unwrap();
+        ui.frame();
+        assert_eq!(rect(&ui, "n20").1, 70.0);
+        // Away from the end, new elements move nothing, before or after.
+        ui.mouse_moved(Some((5.0, 5.0)));
+        ui.wheel(1.0);
+        while ui.tick(0.05, true).is_some() {
+            ui.frame();
+        }
+        assert_eq!(rect(&ui, "n19").1, 100.0);
+        fill(&mut ui, 0..30);
+        assert_eq!(rect(&ui, "n19").1, 100.0);
+        assert!(ui.events.is_empty());
+        ui.wheel(100.0);
+        assert_eq!(ui.events.pop().map(|e| (e.kind, e.id)), Some(("top", "list".into())));
+        ui.set("list", "scroll", "end").unwrap();
+        ui.frame();
+        assert_eq!(rect(&ui, "n29").1, 70.0);
+    }
+
+    #[test]
+    fn a_picture_gives_its_size() {
+        let mut ui = ui(r#"<column align="start"><image id="a" src="photo" max-width="50" max-height="50"/></column>"#);
+        assert_eq!(rect(&ui, "a").3, 0.0);
+        ui.set_picture("photo", Pixmap::new(200, 100));
+        ui.frame();
+        assert_eq!(rect(&ui, "a"), (0.0, 0.0, 50.0, 25.0));
     }
 
     #[test]

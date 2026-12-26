@@ -1,36 +1,44 @@
-//! Pictures: PNG for photos and skins, a small part of SVG for icons.
+//! Pictures: photos and skins, a small part of SVG for icons.
 
+use image::ImageDecoder;
+use std::io::Cursor;
 use std::str::FromStr;
 use svgtypes::{SimplePathSegment, SimplifyingPathParser};
 use tiny_skia::{FillRule, LineCap, LineJoin, Paint, Path, PathBuilder, Pixmap, PremultipliedColorU8, Stroke, Transform};
 
 /// Pictures come from other players too: refuse those made to fill the memory.
-const MAX_SIDE: u32 = 4096;
+const MAX_SIDE: u32 = 10_000;
+const MAX_BYTES: u64 = 100 * 1024 * 1024;
 
-pub fn decode_png(data: &[u8]) -> Result<Pixmap, String> {
-    let error = |e: png::DecodingError| format!("image illisible : {e}");
-    let mut decoder = png::Decoder::new_with_limits(std::io::Cursor::new(data), png::Limits { bytes: 80 * 1024 * 1024 });
-    decoder.set_transformations(png::Transformations::normalize_to_color8() | png::Transformations::ALPHA);
-    let mut reader = decoder.read_info().map_err(error)?;
-    let (width, height) = (reader.info().width, reader.info().height);
-    if width > MAX_SIDE || height > MAX_SIDE {
-        return Err(format!("image trop grande : {width} x {height}"));
+/// PNG, JPEG, GIF (first image), WebP or BMP. Reduced if a side is longer than `max`, unless it is 0.
+pub fn decode(data: &[u8], max: u32) -> Result<Pixmap, String> {
+    let error = |e: image::ImageError| format!("image illisible : {e}");
+    let mut reader = image::ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())?;
+    let mut limits = image::Limits::default();
+    (limits.max_image_width, limits.max_image_height) = (Some(MAX_SIDE), Some(MAX_SIDE));
+    limits.max_alloc = Some(MAX_BYTES);
+    reader.limits(limits);
+    let mut decoder = reader.into_decoder().map_err(error)?;
+    if decoder.total_bytes() > MAX_BYTES {
+        return Err("image trop grande".into());
     }
-    let mut buffer = vec![0; reader.output_buffer_size().ok_or("image trop grande")?];
-    let info = reader.next_frame(&mut buffer).map_err(error)?;
+    // Phones turn the photos with a note in the file.
+    let turned = decoder.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
+    let mut read = image::DynamicImage::from_decoder(decoder).map_err(error)?;
+    read.apply_orientation(turned);
+    let read = read.into_rgba8();
+    let (width, height) = read.dimensions();
     let mut picture = Pixmap::new(width, height).ok_or("image vide")?;
-    let channels = info.color_type.samples();
-    for (pixel, source) in picture.pixels_mut().iter_mut().zip(buffer[..info.buffer_size()].chunks_exact(channels)) {
-        let [r, g, b, a] = match *source {
-            [r, g, b, a] => [r, g, b, a],
-            [r, g, b] => [r, g, b, 255],
-            [gray, a] => [gray, gray, gray, a],
-            [gray] => [gray, gray, gray, 255],
-            _ => return Err("couleurs non prises en charge".into()),
-        };
+    for (pixel, source) in picture.pixels_mut().iter_mut().zip(read.pixels()) {
+        let [r, g, b, a] = source.0;
         *pixel = tiny_skia::ColorU8::from_rgba(r, g, b, a).premultiply();
     }
-    Ok(picture)
+    let longest = width.max(height);
+    if max == 0 || longest <= max {
+        return Ok(picture);
+    }
+    let side = |pixels: u32| ((pixels as f32 * max as f32 / longest as f32).round() as u32).max(1);
+    resize(&picture, side(width), side(height), false).ok_or_else(|| "image vide".into())
 }
 
 /// Resizes with the average of the covered pixels: a reduced logo stays smooth.
@@ -161,14 +169,38 @@ mod tests {
         assert_eq!(resize(&source, 8, 8, false).unwrap().width(), 8);
     }
 
+    fn encoded(width: u32, height: u32, format: image::ImageFormat) -> Vec<u8> {
+        let mut data = Cursor::new(vec![]);
+        image::RgbImage::from_pixel(width, height, image::Rgb([200, 40, 40])).write_to(&mut data, format).unwrap();
+        data.into_inner()
+    }
+
+    #[test]
+    fn reads_and_reduces_pictures() {
+        use image::ImageFormat::{Bmp, Gif, Jpeg, Png, WebP};
+        for format in [Png, Jpeg, Gif, WebP, Bmp] {
+            let picture = decode(&encoded(40, 20, format), 10).unwrap();
+            assert_eq!((picture.width(), picture.height()), (10, 5), "{format:?}");
+            let red = picture.pixels()[0];
+            assert!(red.red() > 180 && red.green() < 60 && red.alpha() == 255, "{format:?}");
+        }
+        assert_eq!(decode(&encoded(40, 20, Png), 0).unwrap().width(), 40);
+        // The same photo, taken with the phone on its side.
+        let mut photo = encoded(40, 20, Jpeg);
+        let note = b"\xff\xe1\x00\x22Exif\0\0II\x2a\0\x08\0\0\0\x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0";
+        photo.splice(2..2, note.iter().copied());
+        assert_eq!(decode(&photo, 0).unwrap().width(), 20);
+    }
+
     #[test]
     fn refuses_bad_pictures() {
-        assert!(decode_png(b"not a picture").is_err());
-        let mut huge = Vec::new();
-        let mut encoder = png::Encoder::new(&mut huge, 100_000, 1);
-        encoder.set_color(png::ColorType::Grayscale);
-        encoder.write_header().unwrap().write_image_data(&vec![0; 100_000]).unwrap();
-        assert!(decode_png(&huge).unwrap_err().contains("trop grande"));
+        assert!(decode(b"not a picture", 0).is_err());
+        assert!(decode(&encoded(MAX_SIDE + 1, 1, image::ImageFormat::Png), 0).is_err());
+        // The header is enough to know that this one would fill the memory.
+        let mut huge = b"BM\0\0\0\0\0\0\0\0\x36\0\0\0\x28\0\0\0".to_vec();
+        huge.extend([9000u32.to_le_bytes(), 9000u32.to_le_bytes(), [1, 0, 24, 0]].concat());
+        huge.extend([0; 24]);
+        assert!(decode(&huge, 0).unwrap_err().contains("trop grande"));
     }
 
     #[test]

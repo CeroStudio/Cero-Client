@@ -17,11 +17,27 @@ namespace {
 
 constexpr size_t kMaxBody = 8 * 1024 * 1024;
 
+struct Body {
+    std::string& content;
+    size_t limit;
+};
+
 size_t receive(char* data, size_t size, size_t count, void* target) {
-    auto* body = static_cast<std::string*>(target);
-    if (body->size() + size * count > kMaxBody) return 0;
-    body->append(data, size * count);
+    auto* body = static_cast<Body*>(target);
+    if (body->content.size() + size * count > body->limit) return 0;
+    body->content.append(data, size * count);
     return size * count;
+}
+
+int uploaded(void* user, curl_off_t, curl_off_t, curl_off_t total, curl_off_t sent) {
+    const auto& progress = *static_cast<const std::function<bool(double)>*>(user);
+    return progress(total > 0 ? static_cast<double>(sent) / static_cast<double>(total) : 0) ? 0 : 1;
+}
+
+void wait_for_big_file(CURL* curl) {
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 0L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
+    curl_easy_setopt(curl, CURLOPT_LOW_SPEED_TIME, 30L);
 }
 
 // One per thread, to use the same connection again.
@@ -30,12 +46,17 @@ CURL* handle() {
         void operator()(CURL* curl) const { curl_easy_cleanup(curl); }
     };
     thread_local std::unique_ptr<CURL, Close> curl(curl_easy_init());
-    if (curl) curl_easy_reset(curl.get());
+    if (curl) {
+        curl_easy_reset(curl.get());
+        curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, 30L);
+    }
     return curl.get();
 }
 
-Reply perform(CURL* curl, const char* method, const std::string& url, const std::string& token, curl_slist* headers) {
+Reply perform(CURL* curl, const char* method, const std::string& url, const std::string& token, curl_slist* headers,
+              size_t limit = kMaxBody) {
     Reply reply;
+    Body body{reply.body, limit};
     if (!token.empty()) headers = curl_slist_append(headers, ("Authorization: Bearer " + token).c_str());
     if (const char* ca = ca_bundle_path()) curl_easy_setopt(curl, CURLOPT_CAINFO, ca);
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
@@ -44,11 +65,11 @@ Reply perform(CURL* curl, const char* method, const std::string& url, const std:
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "CeroClient");
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 5L);
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 30L);
+
     // A redirection must not take the token somewhere else.
     curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, token.empty() ? 1L : 0L);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, receive);
-    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &reply.body);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &body);
     if (curl_easy_perform(curl) == CURLE_OK) curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &reply.status);
     curl_slist_free_all(headers);
     return reply;
@@ -76,15 +97,40 @@ Reply request(const char* method, const std::string& url, const std::string& tok
     return perform(curl, method, url, token, headers);
 }
 
-Reply upload(const std::string& url, const std::string& token, const std::string& name, const std::string& png) {
+Reply download(const std::string& url, const std::string& token, size_t limit) {
+    CURL* curl = handle();
+    if (!curl) return {};
+    wait_for_big_file(curl);
+    return perform(curl, "GET", url, token, nullptr, limit);
+}
+
+std::string escaped(const std::string& text) {
+    static const char* const digits = "0123456789ABCDEF";
+    std::string out;
+    for (const unsigned char c : text) {
+        const bool plain = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '-' || c == '_' || c == '.';
+        if (plain) out += static_cast<char>(c);
+        else out.append({'%', digits[c >> 4], digits[c & 15]});
+    }
+    return out;
+}
+
+Reply upload(const std::string& url, const std::string& token, const std::string& name, const std::string& content,
+             const std::string& mime, const std::function<bool(double)>& progress) {
     CURL* curl = handle();
     if (!curl) return {};
     curl_mime* form = curl_mime_init(curl);
     curl_mimepart* part = curl_mime_addpart(form);
     curl_mime_name(part, "file");
     curl_mime_filename(part, name.c_str());
-    curl_mime_type(part, "image/png");
-    curl_mime_data(part, png.data(), png.size());
+    curl_mime_type(part, mime.c_str());
+    curl_mime_data(part, content.data(), content.size());
+    wait_for_big_file(curl);
+    if (progress) {
+        curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+        curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, uploaded);
+        curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &progress);
+    }
     curl_easy_setopt(curl, CURLOPT_MIMEPOST, form);
     Reply reply = perform(curl, "POST", url, token, nullptr);
     curl_mime_free(form);

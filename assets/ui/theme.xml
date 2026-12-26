@@ -44,5 +44,6 @@
     <style name="ghost" border="line" color="muted" hover-color="text" hover-background="hover" radius="8"
            padding="0 16" height="34" gap="8" justify="center"/>
     <style name="button-text" size="12" weight="bold"/>
+    <style name="badge" height="14" padding="0 4" radius="7" background="accent" color="bright"/>
     <style name="switch" width="36" height="20" radius="10" padding="3" background="track" active-background="accent"/>
 </theme>

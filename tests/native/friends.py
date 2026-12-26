@@ -30,6 +30,8 @@ PLAYERS = {
     "Bruno": "11111111111141111111111111111111",
     "Diane": "22222222222242222222222222222222",
     "Chloe": "88888888888848888888888888888888",
+    "Elise": "33333333333343333333333333333333",
+    "Farid": "44444444444444444444444444444444",
 }
 failures = 0
 
@@ -156,7 +158,13 @@ class Player:
         with open(os.path.join(home, ".ceroclient", "settings.json"), "w") as f:
             json.dump({"lang": "fr"}, f)
         # Nothing answers at the address of the proxy: only the local server can be reached.
-        env = {**os.environ, "HOME": home, "XDG_RUNTIME_DIR": runtime, "CERO_API": server.url,
+        # What the launcher opens with another application is only noted.
+        tools = os.path.join(folder, "tools")
+        os.makedirs(tools)
+        with open(os.path.join(tools, "xdg-open"), "w") as f:
+            f.write(f'#!/bin/sh\necho "$1" >> "{folder}/opened.txt"\n')
+        os.chmod(os.path.join(tools, "xdg-open"), 0o755)
+        env = {**os.environ, "PATH": tools + ":" + os.environ["PATH"], "HOME": home, "XDG_RUNTIME_DIR": runtime, "CERO_API": server.url,
                "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", "no_proxy": "127.0.0.1"}
         for key in ("WAYLAND_DISPLAY", "DISPLAY"):
             env.pop(key, None)
@@ -339,7 +347,8 @@ def long_game(server, start):
     check(status_of(server, "Chloe", "Diane") == "ingame", "still in game after one minute")
 
 
-def main():
+def main(stories):
+    """Each story has its own server, and they run at the same time."""
     image = sys.argv[sys.argv.index("--image") + 1] if "--image" in sys.argv else None
     shutil.rmtree(OUT, ignore_errors=True)
     folder = os.path.join(OUT, "server")
@@ -369,10 +378,11 @@ def main():
             check(False, f"{name}: {error!r}")
 
     try:
-        other = threading.Thread(target=play, args=(long_game, "presence"), daemon=True)
-        other.start()
-        play(scenario, "friends")
-        other.join()
+        threads = [threading.Thread(target=play, args=story, daemon=True) for story in stories]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
     finally:
         for player in players:
             if player.process.poll() is None:
@@ -384,4 +394,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main([(scenario, "friends"), (long_game, "presence")])

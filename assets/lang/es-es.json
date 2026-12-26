@@ -280,5 +280,29 @@
       "quota": "Límite de subida alcanzado por hoy.",
       "generic": "Ha ocurrido un error."
     }
+  },
+  "chat": {
+    "title": "Conversaciones",
+    "choose": "Elige un amigo para chatear",
+    "nothing": "Aún no hay mensajes",
+    "write": "Escribe un mensaje...",
+    "send": "Enviar",
+    "me": "Yo",
+    "edited": "editado",
+    "today": "Hoy",
+    "date": "{day}/{month}/{year}",
+    "attach": "Adjuntar un archivo",
+    "size": "{size} MB",
+    "quota": "{used} MB enviados de {limit} MB al día",
+    "deleteTitle": "¿Eliminar este mensaje?",
+    "deleteHint": "También desaparecerá para tu amigo.",
+    "error": {
+      "friends": "Ya no sois amigos.",
+      "long": "Este mensaje es demasiado largo.",
+      "fast": "Demasiados mensajes a la vez. Inténtalo de nuevo en unos segundos.",
+      "size": "Este archivo supera los 25 MB.",
+      "quota": "Límite de archivos alcanzado por hoy.",
+      "type": "Solo se aceptan imágenes, sonidos y vídeos."
+    }
   }
 }

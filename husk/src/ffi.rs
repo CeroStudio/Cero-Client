@@ -2,6 +2,7 @@
 //!
 //! A panic never crosses the border: it is caught and logged.
 
+use crate::image::decode;
 use crate::ui::Ui;
 use crate::window::{Host, Message, Settings};
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
@@ -10,7 +11,7 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use winit::event_loop::{EventLoop, EventLoopProxy};
 
 /// Changes when a function of this file changes: the application refuses another version.
-const ABI: u32 = 1;
+const ABI: u32 = 2;
 
 type Give = unsafe extern "C" fn(*mut c_void, *const u8, usize);
 
@@ -249,9 +250,20 @@ pub unsafe extern "C" fn husk_value(husk: *const Husk, id: *const c_char, give: 
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn husk_set_picture(husk: *const Husk, name: *const c_char, data: *const u8, size: usize) -> c_int {
+pub unsafe extern "C" fn husk_set_picture(husk: *const Husk, name: *const c_char, data: *const u8, size: usize, max_side: u32) -> c_int {
     let data = if data.is_null() { &[] } else { std::slice::from_raw_parts(data, size) };
-    change(husk, |_, ui| ui.set_picture(text(name), data))
+    run(husk, |husk| {
+        // A big picture takes time: the interface does not wait for it.
+        let pixels = if data.is_empty() { None } else { Some(decode(data, max_side)?) };
+        husk.shared.ui().set_picture(text(name), pixels);
+        husk.proxy.send_event(Message::Wake).map_err(|e| e.to_string())
+    })
+}
+
+/// Puts the text in the clipboard.
+#[no_mangle]
+pub unsafe extern "C" fn husk_copy(husk: *const Husk, content: *const c_char) {
+    send(husk, Message::Copy(text(content).into()));
 }
 
 #[no_mangle]

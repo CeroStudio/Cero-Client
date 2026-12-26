@@ -280,5 +280,29 @@
       "quota": "Limite d'envoi atteinte pour aujourd'hui.",
       "generic": "Une erreur est survenue."
     }
+  },
+  "chat": {
+    "title": "Discussions",
+    "choose": "Choisissez un ami pour discuter",
+    "nothing": "Aucun message pour le moment",
+    "write": "Écrire un message...",
+    "send": "Envoyer",
+    "me": "Moi",
+    "edited": "modifié",
+    "today": "Aujourd'hui",
+    "date": "{day}/{month}/{year}",
+    "attach": "Joindre un fichier",
+    "size": "{size} Mo",
+    "quota": "{used} Mo envoyés sur {limit} Mo par jour",
+    "deleteTitle": "Supprimer ce message ?",
+    "deleteHint": "Il disparaîtra aussi pour votre ami.",
+    "error": {
+      "friends": "Vous n'êtes plus amis.",
+      "long": "Ce message est trop long.",
+      "fast": "Trop de messages d'un coup. Réessayez dans quelques secondes.",
+      "size": "Ce fichier dépasse 25 Mo.",
+      "quota": "Limite d'envoi de fichiers atteinte pour aujourd'hui.",
+      "type": "Seules les images, les sons et les vidéos sont acceptés."
+    }
   }
 }

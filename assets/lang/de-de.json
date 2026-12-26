@@ -280,5 +280,29 @@
       "quota": "Upload-Limit für heute erreicht.",
       "generic": "Etwas ist schiefgelaufen."
     }
+  },
+  "chat": {
+    "title": "Unterhaltungen",
+    "choose": "Wähle einen Freund zum Chatten",
+    "nothing": "Noch keine Nachrichten",
+    "write": "Nachricht schreiben...",
+    "send": "Senden",
+    "me": "Ich",
+    "edited": "bearbeitet",
+    "today": "Heute",
+    "date": "{day}.{month}.{year}",
+    "attach": "Datei anhängen",
+    "size": "{size} MB",
+    "quota": "{used} MB von {limit} MB pro Tag gesendet",
+    "deleteTitle": "Diese Nachricht löschen?",
+    "deleteHint": "Sie verschwindet auch bei deinem Freund.",
+    "error": {
+      "friends": "Ihr seid keine Freunde mehr.",
+      "long": "Diese Nachricht ist zu lang.",
+      "fast": "Zu viele Nachrichten auf einmal. Versuche es in ein paar Sekunden erneut.",
+      "size": "Diese Datei ist größer als 25 MB.",
+      "quota": "Dateilimit für heute erreicht.",
+      "type": "Nur Bilder, Töne und Videos sind erlaubt."
+    }
   }
 }

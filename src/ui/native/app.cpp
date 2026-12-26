@@ -94,6 +94,7 @@ void App::bind() {
     ui.on_click("menu-quit", [this] { ui.quit(); });
     ui.on("escape", "", [this](const std::string&) {
         for (const char* id : {"version-veil", "close-veil", "dialog", "friend-add", "requests-dialog"}) ui.set_hidden(id, true);
+        chat_.cancel();
     });
     ui.on_click("dialog-cancel", [this] { ui.set_hidden("dialog", true); });
     ui.on_click("dialog-confirm", [this] {
@@ -127,6 +128,7 @@ void App::run() {
                                 [] { g_app->show_window(); }, [] { g_app->ui.quit(); });
     play_.start();
     skins_.start();
+    chat_.bind();
     friends_.bind();
     account_ = storage::account();
     if (account_.name.empty()) {
@@ -165,15 +167,16 @@ void App::set_player_skin(const std::string& png) {
 
 void App::show_page(const std::string& page) {
     const bool login = page == "login";
-    const bool missing = page == "instances" || page == "message";
+
     page_ = page;
     ui.set_hidden("tabs", login);
     if (login) ui.set_text("player", "");
-    for (const char* name : {"play", "skins", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
-    ui.set_hidden("page:missing", !missing);
+    for (const char* name : {"play", "skins", "message", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
+    ui.set_hidden("page:missing", page != "instances");
     for (const char* name : {"play", "instances", "skins", "message", "settings"})
         ui.set_active(std::string("tab:") + name, page == name);
     if (page == "skins") skins_.open();
+    if (page == "message") chat_.look();
     if (page == "settings") show_settings();
 }
 
@@ -191,6 +194,7 @@ void App::show_settings() {
 void App::refresh_text() {
     play_.refresh_text();
     friends_.refresh_text();
+    chat_.refresh_text();
     skins_.refresh_text();
 }
 
@@ -208,10 +212,15 @@ void App::confirm(const std::string& title, const std::string& text, const std::
 
 void App::show_window() {
     ui.show();
+    ui.post([this] {
+        hidden_ = false;
+        if (sees("message")) chat_.look();
+    });
 }
 
 // Without an icon near the clock, a hidden window could not come back.
 void App::hide_window() {
+    hidden_ = tray_;
     if (tray_) ui.hide();
     else ui.minimize();
 }
@@ -236,6 +245,7 @@ void App::sign_out() {
     remove(storage::account_path().c_str());
     remove(storage::path("skin.png").c_str());
     ui.set_picture("player", "");
+    chat_.sign_out();
     friends_.sign_out();
     rpc_set_login();
     show_page("login");

@@ -124,6 +124,8 @@ pub struct Style {
     pub width: Option<Length>,
     pub height: Option<Length>,
     pub max_width: Option<f32>,
+    /// Only for a picture.
+    pub max_height: Option<f32>,
     pub grow: f32,
     /// Top, right, bottom, left.
     pub padding: [f32; 4],
@@ -153,6 +155,8 @@ pub struct Style {
     pub mask: bool,
     /// A picture that darkens what is under it.
     pub multiply: bool,
+    /// Only visible when the mouse is over the parent.
+    pub reveal: bool,
 }
 
 /// One to four numbers, in the same order as CSS.
@@ -195,6 +199,7 @@ impl Style {
             "width" => self.width = Some(Length::parse(value)?),
             "height" => self.height = Some(Length::parse(value)?),
             "max-width" => self.max_width = Some(number()?),
+            "max-height" => self.max_height = Some(number()?),
             "grow" => self.grow = number()?,
             "padding" => self.padding = sides(value)?,
             "margin" => self.margin = sides(value)?,
@@ -227,6 +232,7 @@ impl Style {
             "pixelated" => self.pixelated = value == "true",
             "mask" => self.mask = value == "true",
             "blend" => self.multiply = value == "multiply",
+            "reveal" => self.reveal = value == "true",
             "stroke" => self.stroke = Some(number()?),
             _ => {} // read by the element itself
         }

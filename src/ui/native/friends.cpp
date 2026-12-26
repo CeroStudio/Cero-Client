@@ -7,6 +7,7 @@
 #include <thread>
 
 using Clock = std::chrono::steady_clock;
+using net::escaped;
 
 namespace {
 
@@ -24,24 +25,11 @@ std::string known_status(const std::string& status) {
     return status == "ingame" || status == "online" ? status : "offline";
 }
 
-std::string escaped(const std::string& text) {
-    static const char* const digits = "0123456789ABCDEF";
-    std::string out;
-    for (const unsigned char c : text) {
-        const bool plain = (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '-' || c == '_' || c == '.';
-        if (plain) out += static_cast<char>(c);
-        else out.append({'%', digits[c >> 4], digits[c & 15]});
-    }
-    return out;
-}
 
 std::string object_with(const char* key, const std::string& value) {
     Json json(cJSON_CreateObject());
     cJSON_AddStringToObject(json.get(), key, value.c_str());
-    char* text = cJSON_PrintUnformatted(json.get());
-    const std::string out = text ? text : "";
-    cJSON_free(text);
-    return out;
+    return print_json(json);
 }
 
 // Text to show for a refusal of the server.
@@ -156,6 +144,9 @@ void Friends::listen(net::Socket& socket, unsigned session) {
     std::string sent, text;
     auto last = Clock::now();
     update();
+    app_.ui.post([this, session] {
+        if (session == this->session()) app_.chat().refresh();
+    });
     for (;;) {
         std::string status;
         {
@@ -200,6 +191,10 @@ void Friends::receive(const std::string& text, unsigned session) {
         });
     } else if (type.rfind("friend_", 0) == 0) {
         update();
+    } else if (type.rfind("message", 0) == 0) {
+        app_.ui.post([this, session, text] {
+            if (session == this->session()) app_.chat().receive(text);
+        });
     }
 }
 
@@ -345,6 +340,7 @@ void Friends::show() {
         ui.set(key + "/dot", "background", one.status);
         show_head(key, one.uuid);
     }
+    app_.chat().show_people();
 }
 
 void Friends::show_requests() {

@@ -7,7 +7,8 @@ use std::rc::Rc;
 use tiny_skia::{Pixmap, PremultipliedColorU8};
 
 const LINE_HEIGHT: f32 = 1.4;
-const MAX_CACHED: usize = 1500;
+/// More than the texts of a very long list, which is measured again for each frame while it scrolls.
+const MAX_CACHED: usize = 6000;
 const NORMAL: Weight = Weight(600);
 const BOLD: Weight = Weight(800);
 
@@ -30,6 +31,15 @@ pub struct Shaped {
     pub width: f32,
     pub height: f32,
     lines: Vec<Line>,
+}
+
+impl Shaped {
+    /// Place in the text of the first line that is the nearest to x.
+    pub fn index_at(&self, x: f32) -> usize {
+        let Some(line) = self.lines.first() else { return 0 };
+        let after = line.glyphs.iter().find(|glyph| x < glyph.x + glyph.w / 2.0);
+        after.map(|glyph| glyph.start).or(line.glyphs.last().map(|glyph| glyph.end)).unwrap_or(0)
+    }
 }
 
 type Key = (String, u32, bool, u32, Option<u32>);

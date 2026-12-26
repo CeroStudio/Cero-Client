@@ -1,5 +1,6 @@
 //! Husk UI: a small interface library. The screens are XML files, the behavior is in the application.
 
+mod clipboard;
 mod ffi;
 mod image;
 mod lang;

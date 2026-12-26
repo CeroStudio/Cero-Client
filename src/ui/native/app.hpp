@@ -11,6 +11,7 @@
 #include <condition_variable>
 #include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <string>
@@ -42,6 +43,7 @@ private:
 
 namespace net {
 class Socket;
+struct Reply;
 }
 
 // Friends, requests and who is online.
@@ -55,10 +57,17 @@ public:
     // What the friends see: "online" or "ingame". From any thread.
     void set_status(const std::string& status);
 
-private:
     struct Friend {
         std::string name, uuid, status;
     };
+    // Those in game first, then online.
+    const std::vector<Friend>& list() const { return friends_; }
+    bool reachable() const { return reachable_; }
+    bool loaded() const { return loaded_; }
+    // Picture of a player in the element "key/head".
+    void show_head(const std::string& key, const std::string& uuid);
+
+private:
     void live();
     void listen(net::Socket& socket, unsigned session);
     void receive(const std::string& text, unsigned session);
@@ -70,7 +79,6 @@ private:
     void change(const char* method, const std::string& path, const std::string& body, const std::string& uuid);
     void show();
     void show_requests();
-    void show_head(const std::string& key, const std::string& uuid);
 
     App& app_;
     std::vector<Friend> friends_, incoming_, outgoing_;
@@ -89,6 +97,94 @@ private:
     unsigned session_ = 0; // changes with the account
     bool signed_in_ = false;
     std::string status_ = "online";
+};
+
+// Messages between friends, with files. The events of the server come from Friends.
+class Chat {
+public:
+    explicit Chat(App& app) : app_(app) {}
+    void bind();
+    void sign_out();
+    // The connection to the server is new: something may have been missed.
+    void refresh();
+    // "message", "message_edited" or "message_deleted".
+    void receive(const std::string& event);
+    // The friends changed.
+    void show_people();
+    // The player comes to the page.
+    void look();
+    // Adds a file to the message that is being written.
+    void attach(const std::string& name, const std::string& content);
+    void cancel();
+    void refresh_text();
+
+private:
+    struct File {
+        std::string id, name, mime, kind;
+        double size = 0;
+    };
+    struct Message {
+        double id = 0, sent = 0;
+        bool mine = false, edited = false;
+        std::string text;
+        std::vector<File> files;
+    };
+    struct Upload {
+        int number = 0;
+        double id = 0; // given by the server at the end
+        std::string name, kind;
+        double progress = 0;
+        std::shared_ptr<std::atomic<bool>> wanted;
+    };
+    struct Conversation {
+        std::vector<Message> messages; // the oldest first
+        std::vector<Upload> uploads;
+        std::string draft;
+        int unread = 0;
+        bool loaded = false, loading = false, complete = false, sending = false;
+    };
+    using Answer = std::function<void(const net::Reply&)>;
+
+    // Asks the server, then comes back to the main thread if the player is still the same.
+    void ask(std::function<net::Reply(const std::string& token)> question, Answer then);
+    void ask(const char* method, const std::string& path, const std::string& body, Answer then);
+    Conversation* opened();
+    bool looking() const;
+    static Message read(const cJSON* json, const std::string& other);
+    // Returns true if it is the last one of the conversation.
+    static bool put(Conversation& conversation, Message message);
+
+    void open(const std::string& uuid);
+    void load(const std::string& uuid, bool older);
+    void send();
+    void edit(const std::string& id);
+    void save(const std::string& text);
+    void stop_editing();
+    void remove(double id);
+    void forget(double id);
+
+    void pick();
+    void upload(const std::string& uuid, const std::string& name, const std::string& content);
+    void next_picture();
+    void view(const File& file);
+    void open_file(const File& file);
+    void show_quota(const cJSON* quota);
+
+    void show_header();
+    void show_messages();
+    void show_message(const Message& message);
+    void show_uploads();
+    void show_state();
+    void show_unread();
+    void fail(const std::string& error);
+
+    App& app_;
+    unsigned session_ = 0; // changes with the account
+    std::map<std::string, Conversation> conversations_;
+    std::string open_, editing_, viewing_, last_day_;
+    std::map<std::string, bool> pictures_; // false: cannot be shown
+    bool loading_picture_ = false;
+    int uploads_ = 0;
 };
 
 // Library of skins of the player, kept by the server.
@@ -141,7 +237,10 @@ public:
     void set_playing(bool playing) { friends_.set_status(playing ? "ingame" : "online"); }
     void show_window();
     void hide_window();
-    const std::string& page() const { return page_; }
+    // The player can see this page.
+    bool sees(const std::string& page) const { return page_ == page && !hidden_; }
+    Friends& friends() { return friends_; }
+    Chat& chat() { return chat_; }
 
 private:
     void bind();
@@ -154,8 +253,9 @@ private:
     std::string page_;
     storage::Account account_;
     std::function<void()> confirmed_;
-    bool tray_ = false;
+    bool tray_ = false, hidden_ = false;
     Play play_{*this};
     Friends friends_{*this};
+    Chat chat_{*this};
     Skins skins_{*this};
 };

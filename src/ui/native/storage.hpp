@@ -16,6 +16,7 @@ using Json = std::unique_ptr<cJSON, JsonDelete>;
 inline Json parse_json(const std::string& text) { return Json(cJSON_Parse(text.c_str())); }
 std::string text_of(const cJSON* object, const char* key);
 bool is_true(const cJSON* object, const char* key);
+std::string print_json(const Json& json);
 
 namespace storage {
 

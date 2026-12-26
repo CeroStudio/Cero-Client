@@ -13,7 +13,7 @@ extern "C" {
 #endif
 
 /* The library and the application must agree on it: see husk_abi. */
-#define HUSK_ABI 1
+#define HUSK_ABI 2
 
 typedef struct Husk Husk;
 
@@ -25,7 +25,8 @@ typedef struct {
     /* Gives the content of a file of the application. Returns 0 if it does not exist.
      * Must not call Husk back. */
     int (*read)(void* user, const char* path, HuskGive give, void* target);
-    /* "click", "menu" (right click), "change", "submit", "escape" or "close". Main thread. */
+    /* "click", "menu" (right click), "change", "submit", "escape", "close" or "top" (the player scrolled
+     * a list to its start). Main thread. */
     void (*event)(void* user, const char* kind, const char* id, const char* value);
     void (*log)(void* user, const char* message);
 } HuskHost;
@@ -51,11 +52,15 @@ int husk_load(const Husk* husk, const char* path);
 int husk_add(const Husk* husk, const char* parent, const char* template_id, const char* key);
 int husk_remove(const Husk* husk, const char* id);
 int husk_clear(const Husk* husk, const char* id);
-/* "text", "hidden", "active", "disabled", "value", "src", "focus", or any attribute of the XML. */
+/* "text", "hidden", "active", "disabled", "value", "src", "focus", "scroll" ("start" or "end"),
+ * "submit" (like the Enter key), or any attribute of the XML. */
 int husk_set(const Husk* husk, const char* id, const char* name, const char* value);
 int husk_value(const Husk* husk, const char* id, HuskGive give, void* target);
-/* PNG. Without data, the picture is forgotten. */
-int husk_set_picture(const Husk* husk, const char* name, const uint8_t* data, size_t size);
+/* PNG, JPEG, GIF, WebP or BMP. Without data, the picture is forgotten. If its longest side has more pixels
+ * than max_side, it is reduced, except if max_side is 0. */
+int husk_set_picture(const Husk* husk, const char* name, const uint8_t* data, size_t size, uint32_t max_side);
+/* Puts a text in the clipboard. */
+void husk_copy(const Husk* husk, const char* text);
 
 int husk_add_language(const Husk* husk, const char* code, const char* path);
 /* An empty code follows the system. */

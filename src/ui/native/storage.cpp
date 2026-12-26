@@ -20,6 +20,13 @@ bool is_true(const cJSON* object, const char* key) {
     return cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(object, key));
 }
 
+std::string print_json(const Json& json) {
+    char* text = cJSON_PrintUnformatted(json.get());
+    const std::string out = text ? text : "";
+    cJSON_free(text);
+    return out;
+}
+
 namespace storage {
 namespace {
 
@@ -61,10 +68,8 @@ void set_setting(const char* key, cJSON* value) {
     Json json = settings();
     cJSON_DeleteItemFromObjectCaseSensitive(json.get(), key);
     cJSON_AddItemToObject(json.get(), key, value);
-    if (char* text = cJSON_PrintUnformatted(json.get())) {
-        write(path("settings.json"), text);
-        free(text);
-    }
+    const std::string text = print_json(json);
+    if (!text.empty()) write(path("settings.json"), text);
 }
 
 std::string account_path() {

@@ -29,7 +29,8 @@ impl Ui {
                 sum + gap * children.len().saturating_sub(1) as f32
             }
             Tag::Grid => cell,
-            Tag::Spacer | Tag::Image | Tag::Skin | Tag::Progress | Tag::Input => 0.0,
+            Tag::Image => self.picture_size(node).0,
+            Tag::Spacer | Tag::Skin | Tag::Progress | Tag::Input => 0.0,
             Tag::Column | Tag::Stack | Tag::Scroll => children.iter().map(|child| self.outer_width(*child)).fold(0.0, f32::max),
         };
         (inner + padding).min(max.unwrap_or(f32::INFINITY))
@@ -55,7 +56,11 @@ impl Ui {
             Tag::Icon | Tag::Spinner => inner,
             Tag::Input => 34.0,
             Tag::Progress => 4.0,
-            Tag::Spacer | Tag::Image | Tag::Skin => 0.0,
+            Tag::Image => {
+                let (w, h) = self.picture_size(node);
+                if w > inner { h * inner / w } else { h }
+            }
+            Tag::Spacer | Tag::Skin => 0.0,
             Tag::Row => {
                 let widths = self.row_widths(node, &children, inner);
                 children.iter().zip(widths).map(|(child, w)| self.outer_height(*child, w)).fold(0.0, f32::max)
@@ -222,11 +227,15 @@ impl Ui {
                     sizes.push((w, h));
                 }
                 let hidden = (total - inner.h).max(0.0);
+                let moved = if self.node(node).follows_end() { self.follow(node, &children, &sizes, gap, hidden) } else { 0.0 };
                 let scroll = &mut self.node_mut(node).scroll;
                 scroll.hidden = hidden;
-                scroll.target = scroll.target.min(hidden);
-                scroll.shown = scroll.shown.min(hidden);
+                scroll.target = (scroll.target + moved).clamp(0.0, hidden);
+                scroll.shown = (scroll.shown + moved).clamp(0.0, hidden);
                 let mut y = inner.y - scroll.shown;
+                if self.node(node).follows_end() {
+                    self.remember(node, &children, &sizes, gap);
+                }
                 for (child, (w, h)) in children.into_iter().zip(sizes) {
                     self.place(child, Rect { x: inner.x, y, w, h });
                     y += h + gap;
@@ -256,6 +265,38 @@ impl Ui {
             }
             _ => {}
         }
+    }
+
+    /// How far to scroll for the player to keep seeing the same thing: the end, or the same elements.
+    fn follow(&mut self, node: usize, children: &[usize], sizes: &[(f32, f32)], gap: f32, hidden: f32) -> f32 {
+        let scroll = &self.node(node).scroll;
+        if scroll.target >= scroll.hidden - 1.0 {
+            return hidden - scroll.target.min(scroll.hidden);
+        }
+        let Some((id, before)) = &scroll.anchor else { return 0.0 };
+        let mut y = 0.0;
+        for (child, (_, h)) in children.iter().zip(sizes) {
+            if self.node(*child).id == *id {
+                return y - before;
+            }
+            y += h + gap;
+        }
+        0.0
+    }
+
+    /// The first element that is seen. The list can be made again: only its name stays.
+    fn remember(&mut self, node: usize, children: &[usize], sizes: &[(f32, f32)], gap: f32) {
+        let shown = self.node(node).scroll.shown;
+        let mut y = 0.0;
+        let mut anchor = None;
+        for (child, (_, h)) in children.iter().zip(sizes) {
+            if y + h > shown && !self.node(*child).id.is_empty() {
+                anchor = Some((self.node(*child).id.clone(), y));
+                break;
+            }
+            y += h + gap;
+        }
+        self.node_mut(node).scroll.anchor = anchor;
     }
 
     fn fixed_height(&mut self, node: usize, width: f32, parent: f32) -> f32 {

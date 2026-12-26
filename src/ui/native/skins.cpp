@@ -222,7 +222,7 @@ void Skins::remove() {
 
 void Skins::import() {
     fail("");
-    desktop::pick_png(app_.ui.tr("skins.choose"), kMaxFile, [this](desktop::PickedFile file) {
+    desktop::pick_file(app_.ui.tr("skins.choose"), {{"png"}, "\"public.png\""}, kMaxFile, [this](desktop::PickedFile file) {
         if (file.too_big) {
             app_.ui.post([this] { fail("skins.error.size"); });
             return;

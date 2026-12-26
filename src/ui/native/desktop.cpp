@@ -10,7 +10,14 @@
 
 #include <clocale>
 #include <cstdio>
+#include <memory>
 #include <thread>
+
+#ifndef _WIN32
+#include <spawn.h>
+#include <sys/wait.h>
+extern char** environ;
+#endif
 
 extern "C" {
 #include "../../../include/platform/platform_defines.h"
@@ -74,6 +81,7 @@ std::thread g_gtk;
 
 struct Pick {
     std::string title;
+    std::vector<std::string> extensions;
     size_t limit;
     std::function<void(PickedFile)> done;
 };
@@ -94,8 +102,15 @@ gboolean open_picker(gpointer data) {
     GtkFileChooserNative* dialog =
         gtk_file_chooser_native_new(pick->title.c_str(), nullptr, GTK_FILE_CHOOSER_ACTION_OPEN, nullptr, nullptr);
     GtkFileFilter* filter = gtk_file_filter_new();
-    gtk_file_filter_set_name(filter, "PNG");
-    gtk_file_filter_add_mime_type(filter, "image/png");
+    std::string name;
+    for (const std::string& extension : pick->extensions) {
+        name += (name.empty() ? "*." : ", *.") + extension;
+        // In capitals or not.
+        std::string pattern = "*.";
+        for (const char c : extension) pattern += {'[', c, static_cast<char>(g_ascii_toupper(c)), ']'};
+        gtk_file_filter_add_pattern(filter, pattern.c_str());
+    }
+    gtk_file_filter_set_name(filter, name.c_str());
     gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
     g_signal_connect(dialog, "response", G_CALLBACK(picked), pick);
     gtk_native_dialog_show(GTK_NATIVE_DIALOG(dialog));
@@ -153,13 +168,34 @@ void stop_tray() {
 #endif
 }
 
-void pick_png(const std::string& title, size_t limit, std::function<void(PickedFile)> done) {
+void open_file(const std::string& path) {
 #ifdef _WIN32
-    std::thread([title = wide(title), limit, done = std::move(done)] {
+    ShellExecuteA(nullptr, "open", path.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+#else
+#ifdef __APPLE__
+    std::string program = "/usr/bin/open";
+#else
+    std::string program = "xdg-open";
+#endif
+    std::string file = path;
+    char* const command[] = {&program[0], &file[0], nullptr};
+    pid_t child;
+    if (posix_spawnp(&child, command[0], nullptr, nullptr, command, environ) != 0) return;
+    std::thread([child] { waitpid(child, nullptr, 0); }).detach();
+#endif
+}
+
+void pick_file(const std::string& title, const Kinds& kinds, size_t limit, std::function<void(PickedFile)> done) {
+#ifdef _WIN32
+    std::string patterns;
+    for (const std::string& extension : kinds.extensions) patterns += (patterns.empty() ? "*." : ";*.") + extension;
+    // Name, then patterns. Each one ends with a zero, and the list with another one.
+    const std::wstring filter = wide(patterns) + wide(patterns);
+    std::thread([title = wide(title), filter, limit, done = std::move(done)] {
         wchar_t path[4096] = L"";
         OPENFILENAMEW options = {};
         options.lStructSize = sizeof(options);
-        options.lpstrFilter = L"PNG\0*.png\0";
+        options.lpstrFilter = filter.c_str();
         options.lpstrFile = path;
         options.nMaxFile = 4096;
         options.lpstrTitle = title.c_str();
@@ -177,8 +213,8 @@ void pick_png(const std::string& title, size_t limit, std::function<void(PickedF
     }).detach();
 #elif defined(__APPLE__)
     (void)title;
-    std::thread([limit, done = std::move(done)] {
-        FILE* answer = popen("osascript -e 'POSIX path of (choose file of type {\"public.png\"})' 2>/dev/null", "r");
+    std::thread([kinds, limit, done = std::move(done)] {
+        FILE* answer = popen(("osascript -e 'POSIX path of (choose file of type {" + kinds.mac + "})' 2>/dev/null").c_str(), "r");
         if (!answer) return;
         char path[4096] = "";
         const bool chosen = fgets(path, sizeof(path), answer) != nullptr;
@@ -188,7 +224,7 @@ void pick_png(const std::string& title, size_t limit, std::function<void(PickedF
         if (chosen && !file.empty()) finish(file, limit, done);
     }).detach();
 #else
-    g_idle_add(open_picker, new Pick{title, limit, std::move(done)});
+    g_idle_add(open_picker, new Pick{title, kinds.extensions, limit, std::move(done)});
 #endif
 }
 

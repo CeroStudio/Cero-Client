@@ -11,7 +11,7 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 [dependencies]
 # No fontconfig: the fonts of the system are found by reading its folders.
 cosmic-text = { version = "0.19", default-features = false, features = ["std", "swash"] }
-png = "0.18"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 roxmltree = "0.21"
 serde_json = "1"
 softbuffer = { version = "0.4", default-features = false, features = ["x11", "x11-dlopen"] }
@@ -19,9 +19,11 @@ sys-locale = "0.3"
 svgtypes = "0.16"
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd", "png-format"] }
 winit = "0.30"
+arboard = { version = "3", default-features = false }
 
-# Already used by winit.
+# Already used by winit, except the clipboard.
 [target.'cfg(all(unix, not(target_vendor = "apple")))'.dependencies]
+smithay-clipboard = "0.7"
 memmap2 = "0.9"
 wayland-client = { version = "0.31", features = ["system"] }
 

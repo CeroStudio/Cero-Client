@@ -16,7 +16,9 @@
                 <button id="tab:play" class="tab"><icon name="play" width="14"/><text tr="nav.play" class="tab-text"/></button>
                 <button id="tab:instances" class="tab"><icon name="grid" width="14"/><text tr="nav.instances" class="tab-text"/></button>
                 <button id="tab:skins" class="tab"><icon name="shirt" width="14"/><text tr="nav.skins" class="tab-text"/></button>
-                <button id="tab:message" class="tab"><icon name="message" width="14"/><text tr="nav.message" class="tab-text"/></button>
+                <button id="tab:message" class="tab"><icon name="message" width="14"/><text tr="nav.message" class="tab-text"/>
+                    <row id="unread" hidden="true" class="badge"><text id="unread-count" size="9" weight="bold"/></row>
+                </button>
                 <button id="tab:settings" class="tab"><icon name="settings" width="14"/><text tr="nav.settings" class="tab-text"/></button>
             </row>
             <row gap="8" place="right center">
@@ -29,6 +31,7 @@
         <stack grow="1" padding="0 24">
             <include src="ui/play.xml"/>
             <include src="ui/skins.xml"/>
+            <include src="ui/chat.xml"/>
             <include src="ui/settings.xml"/>
             <stack id="page:missing" hidden="true" class="card">
                 <text tr="native.missing" class="hint" place="center center"/>
@@ -63,6 +66,11 @@
     <include src="ui/launch.xml"/>
 
     <include src="ui/friends.xml"/>
+
+    <stack id="chat-view" hidden="true" background="veil" padding="32" click="true">
+        <image id="chat-view-image" place="center center"/>
+        <button place="right top" class="tool" id="chat-view-close"><icon name="close" width="14"/></button>
+    </stack>
 
     <stack id="dialog" hidden="true" background="shade" block="true">
         <column place="center center" width="360" class="card" padding="22" gap="8">

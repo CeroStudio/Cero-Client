@@ -1,5 +1,6 @@
 //! Window of the system, for all the platforms.
 
+use crate::clipboard::Clipboard;
 use crate::ffi::Shared;
 use crate::output::{Output, SYSTEM_CORNERS};
 use crate::paint::Area;
@@ -13,7 +14,7 @@ use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
-use winit::keyboard::{Key as Pressed, NamedKey};
+use winit::keyboard::{Key as Pressed, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Icon, ResizeDirection, Window, WindowId};
 
 const EDGE: f64 = 5.0; // to resize a window without border
@@ -26,6 +27,7 @@ pub enum Message {
     Hide,
     Minimize,
     Quit,
+    Copy(String),
     Call(Box<dyn FnOnce() + Send>),
 }
 
@@ -52,6 +54,8 @@ pub struct Host {
     hidden: bool,
     mouse: (f64, f64),
     writing: bool,
+    modifiers: ModifiersState,
+    clipboard: Option<Clipboard>,
     /// Last areas painted, the newest first.
     damages: VecDeque<Area>,
 }
@@ -69,6 +73,8 @@ impl Host {
             hidden: false,
             mouse: (0.0, 0.0),
             writing: false,
+            modifiers: ModifiersState::empty(),
+            clipboard: None,
             damages: VecDeque::new(),
         }
     }
@@ -191,6 +197,35 @@ impl Host {
         }
     }
 
+    fn clipboard(&mut self, events: &ActiveEventLoop) -> &mut Clipboard {
+        self.clipboard.get_or_insert_with(|| Clipboard::new(events))
+    }
+
+    /// Copy, cut, paste and select everything. Returns false for another key.
+    fn shortcut(&mut self, events: &ActiveEventLoop, key: &Pressed) -> bool {
+        // AltGr is Ctrl + Alt on Windows, and writes letters.
+        let command = if cfg!(target_os = "macos") { self.modifiers.super_key() } else { self.modifiers.control_key() && !self.modifiers.alt_key() };
+        let Pressed::Character(letter) = key else { return false };
+        if !command || !self.shared.ui().is_writing() {
+            return false;
+        }
+        match letter.to_lowercase().as_str() {
+            "a" => self.shared.ui().select_all(),
+            letter @ ("c" | "x") => {
+                let text = self.shared.ui().copied(letter == "x");
+                if let Some(text) = text {
+                    self.clipboard(events).write(text);
+                }
+            }
+            "v" => {
+                let text = self.clipboard(events).read();
+                self.shared.ui().typed(&text);
+            }
+            _ => {}
+        }
+        true
+    }
+
     fn is_wayland(&self) -> bool {
         use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
         let handle = self.screen.as_ref().and_then(|screen| screen.window.window_handle().ok().map(|handle| handle.as_raw()));
@@ -273,12 +308,13 @@ impl ApplicationHandler<Message> for Host {
                 }
             }
             Message::Quit => events.exit(),
+            Message::Copy(text) => self.clipboard(events).write(text),
             Message::Call(call) => call(),
         }
         self.dispatch();
     }
 
-    fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
+    fn window_event(&mut self, events: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
         match event {
             WindowEvent::CloseRequested => self.shared.emit("close", "", ""),
             WindowEvent::RedrawRequested => {
@@ -304,6 +340,7 @@ impl ApplicationHandler<Message> for Host {
                 self.shared.ui().wheel(notches);
             }
             WindowEvent::Ime(Ime::Commit(text)) => self.shared.ui().typed(&text),
+            WindowEvent::ModifiersChanged(modifiers) => self.modifiers = modifiers.state(),
             WindowEvent::KeyboardInput { event, .. } if event.state == ElementState::Pressed => {
                 let key = match event.logical_key {
                     Pressed::Named(NamedKey::Enter) => Some(Key::Enter),
@@ -317,7 +354,8 @@ impl ApplicationHandler<Message> for Host {
                     _ => None,
                 };
                 match (key, event.text) {
-                    (Some(key), _) => self.shared.ui().key(key),
+                    (Some(key), _) => self.shared.ui().key(key, self.modifiers.shift_key()),
+                    (None, _) if self.shortcut(events, &event.logical_key) => {}
                     (None, Some(text)) => self.shared.ui().typed(&text),
                     _ => {}
                 }
@@ -325,6 +363,10 @@ impl ApplicationHandler<Message> for Host {
             _ => {}
         }
         self.dispatch();
+    }
+
+    fn exiting(&mut self, _: &ActiveEventLoop) {
+        self.clipboard = None;
     }
 
     fn about_to_wait(&mut self, events: &ActiveEventLoop) {

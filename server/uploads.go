@@ -187,7 +187,7 @@ func linkAttachmentsToMessage(messageID int64, ownerUUID string, attachmentIDs [
 		return nil, err
 	}
 	defer rows.Close()
-	var linked []attachmentRow
+	var found []attachmentRow
 	for rows.Next() {
 		var a attachmentRow
 		var msgID sql.NullInt64
@@ -195,8 +195,14 @@ func linkAttachmentsToMessage(messageID int64, ownerUUID string, attachmentIDs [
 			&a.MimeType, &a.Kind, &a.Size, &a.CreatedAt); err != nil {
 			continue
 		}
-		_, err := db.Exec(`UPDATE attachments SET message_id = ? WHERE id = ?`, messageID, a.ID)
-		if err != nil {
+		found = append(found, a)
+	}
+	// There is only one connection: it must be free before the next request, or the server waits forever.
+	rows.Close()
+
+	var linked []attachmentRow
+	for _, a := range found {
+		if _, err := db.Exec(`UPDATE attachments SET message_id = ? WHERE id = ?`, messageID, a.ID); err != nil {
 			log.Printf("[uploads] link att %d → msg %d: %v", a.ID, messageID, err)
 			continue
 		}
