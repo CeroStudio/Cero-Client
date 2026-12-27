@@ -235,6 +235,9 @@ pub unsafe extern "C" fn husk_set(husk: *const Husk, id: *const c_char, name: *c
         if text(name) == "name" {
             ui.load_icon(text(value), &|path| shared.read(path))?;
         }
+        if text(name) == "src" && ui.is_model(text(id)) {
+            ui.load_model(text(value), &|path| shared.read(path))?;
+        }
         ui.set(text(id), text(name), text(value))
     })
 }
@@ -256,6 +259,16 @@ pub unsafe extern "C" fn husk_set_picture(husk: *const Husk, name: *const c_char
         // A big picture takes time: the interface does not wait for it.
         let pixels = if data.is_empty() { None } else { Some(decode(data, max_side)?) };
         husk.shared.ui().set_picture(text(name), pixels);
+        husk.proxy.send_event(Message::Wake).map_err(|e| e.to_string())
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn husk_set_model(husk: *const Husk, name: *const c_char, data: *const u8, size: usize) -> c_int {
+    let data = if data.is_null() { &[] } else { std::slice::from_raw_parts(data, size) };
+    run(husk, |husk| {
+        let pieces = if data.is_empty() { None } else { Some(crate::model::read(data).map_err(|e| format!("{}: {e}", text(name)))?) };
+        husk.shared.ui().set_model(text(name), pieces);
         husk.proxy.send_event(Message::Wake).map_err(|e| e.to_string())
     })
 }
@@ -329,6 +342,10 @@ pub unsafe extern "C" fn husk_snapshot(husk: *const Husk, path: *const c_char, w
         let mut ui = husk.shared.ui();
         ui.resize(width.clamp(1, 8192) as u32, height.clamp(1, 8192) as u32, scale.clamp(0.5, 4.0));
         let (frame, _) = ui.frame().ok_or("nothing to draw")?;
-        frame.save_png(text(path)).map_err(|e| e.to_string())
+        let saved = frame.save_png(text(path)).map_err(|e| e.to_string());
+        let messages = std::mem::take(&mut ui.stage.messages);
+        drop(ui);
+        messages.iter().for_each(|message| husk.shared.log(message));
+        saved
     })
 }

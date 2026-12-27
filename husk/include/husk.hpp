@@ -21,7 +21,7 @@
     use(husk_abi) use(husk_create) use(husk_run) use(husk_quit) use(husk_show) use(husk_hide) \
     use(husk_minimize) use(husk_post) use(husk_load_theme) use(husk_set_color) use(husk_load) \
     use(husk_add) use(husk_remove) use(husk_clear) use(husk_set) use(husk_value) \
-    use(husk_set_picture) use(husk_copy) use(husk_add_language) use(husk_set_language) use(husk_language) \
+    use(husk_set_picture) use(husk_set_model) use(husk_copy) use(husk_add_language) use(husk_set_language) use(husk_language) \
     use(husk_languages) use(husk_translate) use(husk_click) use(husk_snapshot)
 
 namespace husk {
@@ -125,6 +125,9 @@ public:
 
     bool set_picture(const std::string& name, std::string_view data, unsigned max_side = 0) {
         return lib_.husk_set_picture(husk_, name.c_str(), reinterpret_cast<const uint8_t*>(data.data()), data.size(), max_side);
+    }
+    bool set_model(const std::string& name, std::string_view data) {
+        return lib_.husk_set_model(husk_, name.c_str(), reinterpret_cast<const uint8_t*>(data.data()), data.size());
     }
     void copy(const std::string& text) { lib_.husk_copy(husk_, text.c_str()); }
 

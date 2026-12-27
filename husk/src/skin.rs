@@ -1,6 +1,10 @@
-//! Minecraft character in 3D, drawn without graphics card: it is only made of twelve boxes.
+//! Minecraft character in 3D: it is only made of twelve boxes. Alone in the interface, it is drawn without
+//! graphics card. In a scene, it is an object like the others.
 
+use crate::scene::{Mesh, Texture, Vertex};
+use glam::{Mat4, Vec3 as Point};
 use std::cell::RefCell;
+use std::rc::Rc;
 use tiny_skia::{Pixmap, PremultipliedColorU8};
 
 type Vec3 = [f32; 3];
@@ -21,6 +25,18 @@ struct Part {
     swing: f32,
     /// The skins of 32 pixels only have one arm and one leg.
     mirrored: bool,
+}
+
+impl Part {
+    /// Height of the shoulder or of the hip, from the center.
+    fn joint(&self) -> f32 {
+        self.size[1] / 2.0 - if self.center[1] > 12.0 { 2.0 } else { 0.0 }
+    }
+
+    /// The old skins only have a second layer on the head.
+    fn has_layer(&self, old: bool) -> bool {
+        !old || self.size[1] == 8.0
+    }
 }
 
 fn parts(slim: bool, old: bool) -> [Part; 6] {
@@ -74,6 +90,20 @@ fn faces([w, h, d]: Vec3, (u, v): (f32, f32), grow: f32, mirrored: bool) -> [Fac
     faces
 }
 
+/// A box and its second layer, around its joint.
+pub struct Limb {
+    pub mesh: Rc<Mesh>,
+    joint: Point,
+    swing: f32,
+}
+
+impl Limb {
+    /// The walk is between -1 and 1.
+    pub fn transform(&self, walk: f32) -> Mat4 {
+        Mat4::from_translation(self.joint) * Mat4::from_rotation_x(self.swing * walk * 0.5)
+    }
+}
+
 pub struct Skin {
     picture: Pixmap,
     slim: bool,
@@ -91,6 +121,39 @@ impl Skin {
         // The arms of three pixels leave this column empty.
         let slim = !old && picture.pixel(54 * scale, 20 * scale).is_some_and(|p| p.alpha() == 0);
         Ok(Skin { picture, slim, old })
+    }
+
+    /// The character in blocks: its feet are on the ground, and it looks at the front.
+    pub fn limbs(&self) -> Vec<Limb> {
+        const UNIT: f32 = 0.9375 / 16.0; // the players of the game are a bit smaller than two blocks
+        let rows = if self.old { 32.0 } else { 64.0 };
+        parts(self.slim, self.old).into_iter().map(|part| {
+            let joint = part.joint();
+            let mut mesh = Mesh { vertices: vec![], indices: vec![] };
+            for (layer, texture) in part.texture.into_iter().enumerate().filter(|(layer, _)| *layer == 0 || part.has_layer(self.old)) {
+                for face in faces(part.size, texture, if layer == 1 { part.layer } else { 0.0 }, part.mirrored) {
+                    let first = mesh.vertices.len() as u32;
+                    let [u, v, w, h] = face.texture;
+                    let (corner, right, down) = (Point::from(face.corner), Point::from(face.right), Point::from(face.down));
+                    for (x, y) in [(0.0, 1.0), (1.0, 1.0), (1.0, 0.0), (0.0, 0.0)] {
+                        let position = (corner + right * x + down * y - Point::Y * joint) * UNIT;
+                        mesh.vertices.push(Vertex { position: position.to_array(), normal: face.normal, uv: [(u + w * x) / 64.0, (v + h * y) / rows], shade: 1.0 });
+                    }
+                    mesh.indices.extend([0, 1, 2, 0, 2, 3].map(|i| first + i));
+                }
+            }
+            Limb { mesh: Rc::new(mesh), joint: (Point::from(part.center) + Point::Y * joint) * UNIT, swing: part.swing }
+        }).collect()
+    }
+
+    /// Like in the game, a pixel is there or not.
+    pub fn texture(&self) -> Rc<Texture> {
+        let mut pixels = self.picture.clone();
+        for pixel in pixels.pixels_mut() {
+            let color = pixel.demultiply();
+            *pixel = if color.alpha() > 127 { tiny_skia::ColorU8::from_rgba(color.red(), color.green(), color.blue(), 255).premultiply() } else { PremultipliedColorU8::TRANSPARENT };
+        }
+        Rc::new(Texture::new(Rc::new(pixels)))
     }
 
     /// Transparent picture of the character. The angles are in radians, the walk is between -1 and 1.
@@ -119,14 +182,13 @@ impl Skin {
         };
         for part in parts(self.slim, self.old) {
             let (sin, cos) = (part.swing * walk * 0.5).sin_cos();
-            let joint = part.size[1] / 2.0 - if part.center[1] > 12.0 { 2.0 } else { 0.0 };
+            let joint = part.joint();
             let swing = |[x, y, z]: Vec3| {
                 let y = y - joint;
                 [x, y * cos - z * sin + joint, y * sin + z * cos]
             };
             for (layer, texture) in part.texture.into_iter().enumerate() {
-                // The old skins only have a second layer on the head.
-                if layer == 1 && self.old && part.size[1] != 8.0 {
+                if layer == 1 && !part.has_layer(self.old) {
                     continue;
                 }
                 let grow = if layer == 1 { part.layer } else { 0.0 };

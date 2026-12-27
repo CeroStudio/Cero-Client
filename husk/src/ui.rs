@@ -3,9 +3,12 @@
 use crate::image::{resize, Icon};
 use crate::lang::Languages;
 use crate::paint::{copy, ink, Area, Painter};
-use crate::skin::{self, Skin};
+use crate::model::Piece;
+use crate::scene::{Object, Part, Scene, Shape, Stage, Texture};
+use crate::skin::{self, Limb, Skin};
 use crate::style::{Align, Attrs, Color, Style, Theme};
 use crate::text::{Font, Shaped, Texts};
+use glam::Mat4;
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::ops::Range;
@@ -52,6 +55,9 @@ pub enum Tag {
     Slider,
     Skin,
     Spinner,
+    /// Only contains objects, which are not in the layout.
+    Scene,
+    Object(Shape),
 }
 
 impl Tag {
@@ -72,6 +78,13 @@ impl Tag {
             "slider" => Tag::Slider,
             "skin" => Tag::Skin,
             "spinner" => Tag::Spinner,
+            "scene" => Tag::Scene,
+            "group" => Tag::Object(Shape::Group),
+            "model" => Tag::Object(Shape::Model),
+            "box" => Tag::Object(Shape::Box),
+            "plane" => Tag::Object(Shape::Plane),
+            "sphere" => Tag::Object(Shape::Sphere),
+            "character" => Tag::Object(Shape::Character),
             _ => return None,
         })
     }
@@ -126,6 +139,8 @@ pub struct Node {
     reveals: bool,
     progress: (f32, f32), // shown, target
     view: View,
+    scene: Option<Box<Scene>>,
+    object: Option<Box<Object>>,
 }
 
 impl Node {
@@ -139,7 +154,7 @@ impl Node {
 
     /// Something that always moves. A still character neither walks nor turns with the mouse.
     fn moves(&self) -> bool {
-        self.tag == Tag::Spinner || self.turns() && !self.text.is_empty()
+        self.tag == Tag::Spinner || self.tag == Tag::Skin && self.turns() && !self.text.is_empty()
     }
 
     pub fn follows_end(&self) -> bool {
@@ -168,7 +183,7 @@ impl Node {
     }
 
     fn turns(&self) -> bool {
-        self.tag == Tag::Skin && !self.is("still")
+        self.tag == Tag::Skin && !self.is("still") || self.tag == Tag::Scene && self.is("turn")
     }
 }
 
@@ -178,6 +193,9 @@ struct Picture {
     resized: HashMap<(u32, u32), Rc<Pixmap>>,
     characters: HashMap<(u32, u32), Rc<Pixmap>>,
     skin: Option<Skin>,
+    /// Only when a scene uses it.
+    texture: Option<Rc<Texture>>,
+    character: Option<Rc<(Rc<Texture>, Vec<Limb>)>>,
 }
 
 pub struct Event {
@@ -225,8 +243,12 @@ pub struct Ui {
     texts: Texts,
     icons: HashMap<String, Icon>,
     pictures: HashMap<String, Picture>,
+    models: HashMap<String, Rc<Vec<Piece>>>,
+    pub stage: Stage,
     scale: f32,
     frame: Option<Pixmap>,
+    /// Memory of the last painter.
+    memory: Vec<u8>,
     damage: Option<Area>,
     moved: bool, // the elements must be placed again
     mouse: Option<(f32, f32)>,
@@ -242,6 +264,13 @@ pub struct Ui {
 
 fn text(bytes: Option<Vec<u8>>, path: &str) -> Result<String, String> {
     String::from_utf8(bytes.ok_or_else(|| format!("{path}: missing file"))?).map_err(|_| format!("{path}: invalid UTF-8"))
+}
+
+/// The picture, ready for a scene.
+fn texture(pictures: &mut HashMap<String, Picture>, name: &str) -> Option<Rc<Texture>> {
+    let picture = pictures.get_mut(name)?;
+    let pixels = &picture.pixels;
+    Some(picture.texture.get_or_insert_with(|| Rc::new(Texture::new(pixels.clone()))).clone())
 }
 
 /// A character does not fill a wide area.
@@ -268,8 +297,11 @@ impl Ui {
             texts: Texts::new(),
             icons: HashMap::new(),
             pictures: HashMap::new(),
+            models: HashMap::new(),
+            stage: Stage::new(),
             scale: 1.0,
             frame: None,
+            memory: vec![],
             damage: None,
             moved: true,
             mouse: None,
@@ -329,6 +361,7 @@ impl Ui {
         for node in (0..self.nodes.len()).filter(|i| self.nodes[*i].is_some()).collect::<Vec<_>>() {
             self.node_mut(node).style = Style::new(&self.theme, &self.node(node).attrs)?;
         }
+        self.redraw_scenes();
         self.moved = true;
         Ok(())
     }
@@ -339,6 +372,7 @@ impl Ui {
         for node in (0..self.nodes.len()).filter(|i| self.nodes[*i].is_some()).collect::<Vec<_>>() {
             self.node_mut(node).style = Style::new(&self.theme, &self.node(node).attrs)?;
         }
+        self.redraw_scenes();
         self.moved = true;
         Ok(())
     }
@@ -383,7 +417,30 @@ impl Ui {
         if let (Tag::Icon, Some(icon)) = (tag, node.attribute("name")) {
             self.load_icon(icon, read)?;
         }
+        if let (Tag::Object(Shape::Model), Some(file)) = (tag, node.attribute("src")) {
+            self.load_model(file, read)?;
+        }
         Ok(Some(Blueprint { tag, attrs, children }))
+    }
+
+    /// Without extension, it is the name of a model given by the application.
+    pub fn load_model(&mut self, name: &str, read: Reader) -> Result<(), String> {
+        if !self.models.contains_key(name) && (name.ends_with(".glb") || name.ends_with(".json")) {
+            let pieces = read(name).ok_or("missing file".to_string()).and_then(|data| crate::model::read(&data));
+            self.models.insert(name.into(), Rc::new(pieces.map_err(|e| format!("{name}: {e}"))?));
+        }
+        Ok(())
+    }
+
+    /// Without pieces, the model is forgotten.
+    pub fn set_model(&mut self, name: &str, pieces: Option<Vec<Piece>>) {
+        self.models.remove(name);
+        self.models.extend(pieces.map(|pieces| (name.to_string(), Rc::new(pieces))));
+        self.redraw_scenes();
+    }
+
+    pub fn is_model(&self, id: &str) -> bool {
+        self.find(id).is_ok_and(|node| self.node(node).tag == Tag::Object(Shape::Model))
     }
 
     pub fn load_icon(&mut self, name: &str, read: Reader) -> Result<(), String> {
@@ -398,6 +455,12 @@ impl Ui {
     /// The elements of a template are named "key/id", and its first one "key".
     fn insert(&mut self, blueprint: &Blueprint, parent: usize, key: &str) -> Result<usize, String> {
         let style = Style::new(&self.theme, &blueprint.attrs)?;
+        let is_object = |tag| matches!(tag, Tag::Object(_));
+        if let Some(parent) = self.nodes.get(parent).and_then(Option::as_ref) {
+            if is_object(blueprint.tag) != (is_object(parent.tag) || parent.tag == Tag::Scene) {
+                return Err("a <scene> contains the 3D objects, and nothing else".into());
+            }
+        }
         let mut node = Node {
             tag: blueprint.tag,
             id: String::new(),
@@ -420,6 +483,8 @@ impl Ui {
             reveals: false,
             progress: (0.0, 0.0),
             view: View { yaw: 0.45, pitch: 0.12, time: 0.0 },
+            scene: if blueprint.tag == Tag::Scene { Some(Box::new(Scene::new(&blueprint.attrs)?)) } else { None },
+            object: if is_object(blueprint.tag) { Some(Box::new(Object::new(&blueprint.attrs)?)) } else { None },
         };
         node.hidden = node.is("hidden");
         node.disabled = node.is("disabled");
@@ -449,6 +514,9 @@ impl Ui {
         }
         if index != parent {
             self.node_mut(parent).children.push(index);
+        }
+        if is_object(blueprint.tag) {
+            self.redraw_scenes();
         }
         self.moved = true;
         Ok(index)
@@ -487,6 +555,9 @@ impl Ui {
 
     fn delete(&mut self, node: usize) {
         let Some(removed) = self.nodes[node].take() else { return };
+        if removed.object.is_some() {
+            self.redraw_scenes();
+        }
         self.ids.remove(&removed.id);
         for child in removed.children {
             self.delete(child);
@@ -505,6 +576,9 @@ impl Ui {
 
     pub fn set(&mut self, id: &str, name: &str, value: &str) -> Result<(), String> {
         let index = self.find(id)?;
+        if self.node(index).object.is_some() || self.node(index).scene.is_some() && Scene::ATTRIBUTES.contains(&name) {
+            return self.set_in_scene(index, name, value);
+        }
         let node = self.node_mut(index);
         let on = value == "true";
         match (name, node.tag) {
@@ -586,6 +660,43 @@ impl Ui {
         Ok(())
     }
 
+    /// Nothing else in the interface moves: only the scene is drawn again.
+    fn set_in_scene(&mut self, index: usize, name: &str, value: &str) -> Result<(), String> {
+        let mut attrs = self.node(index).attrs.clone();
+        attrs.retain(|(key, _)| key != name);
+        attrs.push((name.into(), value.into()));
+        let style = Style::new(&self.theme, &attrs)?;
+        let node = self.node_mut(index);
+        if let Some(scene) = &mut node.scene {
+            scene.update(&attrs, name)?;
+        }
+        if let Some(object) = &mut node.object {
+            object.update(&attrs)?;
+        }
+        (node.attrs, node.style) = (attrs, style);
+        node.hidden = node.is("hidden");
+        let mut scene = index;
+        while self.node(scene).object.is_some() {
+            scene = self.node(scene).parent;
+        }
+        self.redraw(scene)
+    }
+
+    fn redraw(&mut self, scene: usize) -> Result<(), String> {
+        if let Some(scene) = &mut self.node_mut(scene).scene {
+            scene.stale = true;
+        }
+        self.repaint(scene)
+    }
+
+    fn redraw_scenes(&mut self) {
+        for index in 0..self.nodes.len() {
+            if self.nodes[index].as_ref().is_some_and(|node| node.scene.is_some()) {
+                let _ = self.redraw(index);
+            }
+        }
+    }
+
     /// Value of a field.
     pub fn value(&self, id: &str) -> Result<&str, String> {
         let node = self.node(self.find(id)?);
@@ -598,8 +709,9 @@ impl Ui {
         self.pictures.remove(name);
         if let Some(pixels) = pixels {
             let skin = Skin::new(pixels.clone()).ok();
-            self.pictures.insert(name.into(), Picture { pixels: Rc::new(pixels), resized: HashMap::new(), characters: HashMap::new(), skin });
+            self.pictures.insert(name.into(), Picture { pixels: Rc::new(pixels), resized: HashMap::new(), characters: HashMap::new(), skin, texture: None, character: None });
         }
+        self.redraw_scenes();
         // The size of an element can depend on it.
         self.moved = true;
     }
@@ -702,6 +814,7 @@ impl Ui {
         }
         // An empty layer lets the mouse reach what is under it.
         let solid = shown.clickable || shown.reveals || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Slider | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
+            || shown.turns()
             || shown.style.background.normal.is_some();
         if solid || node == self.root {
             path.push(node);
@@ -740,9 +853,13 @@ impl Ui {
     pub fn mouse_moved(&mut self, point: Option<(f32, f32)>) {
         self.mouse = point.map(|(x, y)| (x / self.scale, y / self.scale));
         if let (Some((node, x, y)), Some(mouse)) = (self.turning, self.mouse) {
-            let view = &mut self.node_mut(node).view;
-            view.yaw += (mouse.0 - x) * 0.012;
-            view.pitch = (view.pitch + (mouse.1 - y) * 0.008).clamp(-0.6, 0.6);
+            let (right, down) = ((mouse.0 - x) * 0.012, (mouse.1 - y) * 0.008);
+            let turned = self.node_mut(node);
+            if let Some(scene) = &mut turned.scene {
+                scene.turn(right, down);
+            }
+            turned.view.yaw += right;
+            turned.view.pitch = (turned.view.pitch + down).clamp(-0.6, 0.6);
             self.turning = Some((node, mouse.0, mouse.1));
             let _ = self.repaint(node);
         }
@@ -1012,6 +1129,13 @@ impl Ui {
                     }
                 }
             }
+            if self.node(index).tag == Tag::Scene && focused && self.stage.animates() && self.is_shown(index) && self.scene_moves(index) {
+                slow = true;
+                if skins {
+                    self.advance(index, skin_seconds.min(0.1));
+                    let _ = self.redraw(index);
+                }
+            }
             if repaint {
                 self.repaint_moving(index);
             }
@@ -1028,6 +1152,20 @@ impl Ui {
             Some(1.0 / 60.0)
         } else {
             slow.then_some(SKIN_SECONDS)
+        }
+    }
+
+    fn scene_moves(&self, index: usize) -> bool {
+        let node = self.node(index);
+        !node.hidden && (node.object.as_ref().is_some_and(|object| object.moves()) || node.children.iter().any(|child| self.scene_moves(*child)))
+    }
+
+    fn advance(&mut self, index: usize, seconds: f32) {
+        if let Some(object) = &mut self.node_mut(index).object {
+            object.advance(seconds);
+        }
+        for child in self.node(index).children.clone() {
+            self.advance(child, seconds);
         }
     }
 
@@ -1066,13 +1204,14 @@ impl Ui {
         let mut frame = self.frame.take()?;
         let whole = Area { x0: 0, y0: 0, x1: frame.width() as i32, y1: frame.height() as i32 };
         let damage = self.damage.take().map(|damage| damage.intersect(whole)).filter(|damage| !damage.is_empty());
-        if let Some(mut painter) = damage.and_then(Painter::new) {
+        if let Some(mut painter) = damage.and_then(|damage| Painter::with(damage, std::mem::take(&mut self.memory))) {
             let color = self.theme.color("text").unwrap_or(Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 });
             self.paint(self.root, &mut painter, Look { color, opacity: 1.0, hover: 0.0, active: false });
             if self.cut_corners {
                 painter.cut_corners(whole, self.window_radius().map(|radius| radius * self.scale));
             }
             copy(&painter.pixels, painter.area, &mut frame, whole);
+            self.memory = painter.pixels.take();
         }
         self.frame = Some(frame);
         Some((self.frame.as_ref()?, damage?))
@@ -1156,6 +1295,7 @@ impl Ui {
                 painter.fill(knob, [KNOB / 2.0 * self.scale; 4], look.color.fade(look.opacity));
             }
             Tag::Skin => self.paint_skin(index, painter, area, look.opacity),
+            Tag::Scene => return self.paint_scene(index, painter, area, look.opacity),
             Tag::Spinner => painter.spinner(area, node.view.time * 0.5, look.color.fade(look.opacity)),
             Tag::Scroll => {
                 let children = node.children.clone();
@@ -1203,6 +1343,72 @@ impl Ui {
         };
         if let Some(drawn) = drawn {
             painter.picture(&drawn, area.x0 + (w - size.0) as i32 / 2, area.y0, opacity, false);
+        }
+    }
+
+    fn paint_scene(&mut self, index: usize, painter: &mut Painter, area: Area, opacity: f32) {
+        let (w, h) = (area.width().max(1) as u32, area.height().max(1) as u32);
+        let shot = match &self.node(index).scene {
+            Some(scene) if scene.stale || scene.drawn.as_ref().is_none_or(|drawn| (drawn.width(), drawn.height()) != (w, h)) => {
+                let mut parts = vec![];
+                for child in self.node(index).children.clone() {
+                    self.collect_parts(child, Mat4::IDENTITY, 1.0, &mut parts);
+                }
+                self.node(index).scene.as_ref().map(|scene| scene.shot(w, h, parts))
+            }
+            _ => None,
+        };
+        let Some(scene) = self.nodes[index].as_mut().and_then(|node| node.scene.as_mut()) else { return };
+        if let Some(shot) = shot {
+            scene.drawn = self.stage.draw(&shot, w, h, scene.drawn.take());
+            scene.stale = false;
+        }
+        if let Some(drawn) = &scene.drawn {
+            painter.picture(drawn, area.x0, area.y0, opacity, false);
+        }
+    }
+
+    /// Everything to draw for an object and its children.
+    fn collect_parts(&mut self, index: usize, parent: Mat4, opacity: f32, parts: &mut Vec<Part>) {
+        let node = self.nodes[index].as_ref().expect("removed element");
+        let (Some(object), Tag::Object(shape), false) = (&node.object, node.tag, node.hidden) else { return };
+        let transform = parent * object.transform();
+        let opacity = opacity * node.style.opacity.unwrap_or(1.0);
+        let color = node.style.color.normal.unwrap_or(Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 }).fade(opacity);
+        let tint = |own: Color| Color { r: own.r * color.r, g: own.g * color.g, b: own.b * color.b, a: own.a * color.a };
+        let name = node.attr("src").unwrap_or("");
+        match shape {
+            Shape::Model => {
+                for piece in self.models.get(name).cloned().iter().flat_map(|pieces| pieces.iter()) {
+                    let part = &piece.part;
+                    let texture = piece.picture.as_ref().map_or(part.texture.clone(), |name| texture(&mut self.pictures, name));
+                    parts.push(Part { texture, color: tint(part.color), transform: transform * part.transform, ..part.clone() });
+                }
+            }
+            Shape::Character => {
+                let Some(picture) = self.pictures.get_mut(name) else { return };
+                if let (None, Some(skin)) = (&picture.character, &picture.skin) {
+                    picture.character = Some(Rc::new((skin.texture(), skin.limbs())));
+                }
+                if let Some(character) = &picture.character {
+                    parts.extend(character.1.iter().map(|limb| Part {
+                        mesh: limb.mesh.clone(),
+                        texture: Some(character.0.clone()),
+                        color,
+                        pixelated: true,
+                        transform: transform * limb.transform(object.step()),
+                    }));
+                }
+            }
+            _ => {
+                if let Some(mesh) = self.stage.shape(shape) {
+                    let texture = node.attr("texture").and_then(|name| texture(&mut self.pictures, name));
+                    parts.push(Part { mesh, texture, color, pixelated: node.style.pixelated, transform });
+                }
+            }
+        }
+        for child in self.node(index).children.clone() {
+            self.collect_parts(child, transform, opacity, parts);
         }
     }
 
@@ -1497,6 +1703,41 @@ mod tests {
         ui.set_picture("photo", Pixmap::new(200, 100));
         ui.frame();
         assert_eq!(rect(&ui, "a"), (0.0, 0.0, 50.0, 25.0));
+    }
+
+    #[test]
+    fn scenes() {
+        let mut ui = ui(r##"<stack><scene id="s" turn="true" camera="0 0 5"><group id="g"><box id="b" color="#FF0000"/></group><template id="t"><sphere position="1 0 0"/></template></scene><button id="over" width="10" height="10" place="left top"/></stack>"##);
+        let red = |ui: &mut Ui| {
+            ui.frame();
+            ui.frame.as_ref().unwrap().pixel(100, 50).unwrap().red()
+        };
+        assert!(red(&mut ui) > 100);
+        assert_eq!(ui.tick(0.02, true), None, "a still scene costs nothing");
+        ui.set("g", "position", "9 0 0").unwrap();
+        assert!(!ui.moved && ui.needs_frame());
+        assert_eq!(red(&mut ui), 0);
+        ui.set("g", "position", "0 0 0").unwrap();
+        ui.set("b", "hidden", "true").unwrap();
+        assert_eq!(red(&mut ui), 0);
+        ui.set("b", "hidden", "false").unwrap();
+        ui.set("b", "scale", "2").unwrap();
+        assert!(ui.set("b", "scale", "a").is_err() && ui.set("s", "fov", "200").is_err());
+        assert!(red(&mut ui) > 100);
+        ui.add("g", "t", "ball").unwrap();
+        ui.remove("b").unwrap();
+        assert_eq!(red(&mut ui), 0);
+        // The mouse turns the scene, but not through a button.
+        ui.set("ball", "color", "#FF0000").unwrap();
+        ui.mouse_moved(Some((100.0, 50.0)));
+        ui.mouse_pressed();
+        ui.mouse_moved(Some((100.0 + std::f32::consts::FRAC_PI_2 / 0.012, 50.0)));
+        ui.mouse_released();
+        assert!(red(&mut ui) > 100);
+        assert_eq!(click(&mut ui, 5.0, 5.0).as_deref(), Some("over"));
+        for wrong in ["<box/>", "<scene><text/></scene>", "<scene><box><scene/></box></scene>", "<scene camera=\"0\"/>", "<scene><model src=\"a.glb\"/></scene>"] {
+            assert!(Ui::new().load("a.xml", &|path| (path == "a.xml").then(|| wrong.into())).is_err(), "{wrong}");
+        }
     }
 
     #[test]

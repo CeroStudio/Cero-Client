@@ -57,6 +57,16 @@ pub fn ink(color: Color) -> Paint<'static> {
     paint
 }
 
+/// Puts a pixel over another one.
+fn lay(to: &mut [u8], from: &[u8]) {
+    let left = 255 - from[3] as u32;
+    for (to, from) in to.iter_mut().zip(from) {
+        // Exact division by 255.
+        let kept = *to as u32 * left + 128;
+        *to = from.saturating_add(((kept + (kept >> 8)) >> 8) as u8);
+    }
+}
+
 /// Nothing is painted outside the area.
 pub struct Painter {
     pub pixels: Pixmap,
@@ -65,8 +75,15 @@ pub struct Painter {
 
 impl Painter {
     pub fn new(area: Area) -> Option<Painter> {
-        let pixels = Pixmap::new(area.width().try_into().ok()?, area.height().try_into().ok()?)?;
-        Some(Painter { pixels, area })
+        Painter::with(area, vec![])
+    }
+
+    /// Uses the memory of a previous one: asking the system for it at each image is slow.
+    pub fn with(area: Area, mut memory: Vec<u8>) -> Option<Painter> {
+        let size = tiny_skia::IntSize::from_wh(area.width().try_into().ok()?, area.height().try_into().ok()?)?;
+        memory.clear();
+        memory.resize(size.width() as usize * size.height() as usize * 4, 0);
+        Some(Painter { pixels: Pixmap::from_vec(memory, size)?, area })
     }
 
     fn path(&self, area: Area, radius: [f32; 4], inset: f32) -> Option<Path> {
@@ -146,9 +163,37 @@ impl Painter {
     }
 
     pub fn picture(&mut self, picture: &Pixmap, x: i32, y: i32, opacity: f32, multiply: bool) {
+        if opacity >= 1.0 && !multiply {
+            return self.lay(picture, x, y);
+        }
         let blend_mode = if multiply { BlendMode::Multiply } else { BlendMode::SourceOver };
         let paint = PixmapPaint { opacity: opacity.clamp(0.0, 1.0), blend_mode, ..PixmapPaint::default() };
         self.pixels.draw_pixmap(x - self.area.x0, y - self.area.y0, picture.as_ref(), &paint, Transform::identity(), None);
+    }
+
+    /// The usual case, much faster than for any opacity: an animation does it at each image.
+    fn lay(&mut self, picture: &Pixmap, x: i32, y: i32) {
+        let area = Area { x0: x, y0: y, x1: x + picture.width() as i32, y1: y + picture.height() as i32 };
+        let seen = area.intersect(self.area);
+        if seen.is_empty() {
+            return;
+        }
+        let bytes = seen.width() as usize * 4;
+        let start = |area: Area, y: i32| ((y - area.y0) * area.width() + seen.x0 - area.x0) as usize * 4;
+        for y in seen.y0..seen.y1 {
+            let from = &picture.data()[start(area, y)..][..bytes];
+            let first = start(self.area, y);
+            let to = &mut self.pixels.data_mut()[first..first + bytes];
+            // Most of the time, several pixels in a row hide everything, or nothing.
+            for (to, from) in to.chunks_mut(32).zip(from.chunks(32)) {
+                let alphas = from.chunks_exact(4).map(|pixel| pixel[3]);
+                if alphas.clone().all(|alpha| alpha == 255) {
+                    to.copy_from_slice(from);
+                } else if alphas.clone().any(|alpha| alpha > 0) {
+                    to.chunks_exact_mut(4).zip(from.chunks_exact(4)).for_each(|(to, from)| lay(to, from));
+                }
+            }
+        }
     }
 
     /// A quarter of circle that turns, on a pale circle.
@@ -177,5 +222,29 @@ impl Painter {
         copy(&self.pixels, self.area, &mut inner.pixels, inner.area);
         paint(&mut inner);
         copy(&inner.pixels, inner.area, &mut self.pixels, self.area);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lays_a_picture_like_the_library() {
+        let picture = |step: usize| {
+            let mut picture = Pixmap::new(70, 9).unwrap();
+            for (i, pixel) in picture.pixels_mut().iter_mut().enumerate() {
+                let alpha = [0, 255, (i * step % 256) as u8][i / 40 % 3];
+                *pixel = tiny_skia::ColorU8::from_rgba((i * 7 % 256) as u8, (i * 13 % 256) as u8, 200, alpha).premultiply();
+            }
+            picture
+        };
+        let area = Area { x0: 10, y0: 10, x1: 80, y1: 19 };
+        for (x, y) in [(10, 10), (3, 12), (40, 5), (200, 0)] {
+            let [mut ours, mut theirs] = [0; 2].map(|_| Painter { pixels: picture(11), area });
+            ours.picture(&picture(5), x, y, 1.0, false);
+            theirs.pixels.draw_pixmap(x - 10, y - 10, picture(5).as_ref(), &PixmapPaint::default(), Transform::identity(), None);
+            assert!(ours.pixels.data().iter().zip(theirs.pixels.data()).all(|(a, b)| a.abs_diff(*b) <= 1), "{x} {y}");
+        }
     }
 }

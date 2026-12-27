@@ -30,7 +30,7 @@ impl Ui {
             }
             Tag::Grid => cell,
             Tag::Image => self.picture_size(node).0,
-            Tag::Spacer | Tag::Skin | Tag::Progress | Tag::Slider | Tag::Input => 0.0,
+            Tag::Spacer | Tag::Skin | Tag::Scene | Tag::Object(_) | Tag::Progress | Tag::Slider | Tag::Input => 0.0,
             Tag::Column | Tag::Stack | Tag::Scroll => children.iter().map(|child| self.outer_width(*child)).fold(0.0, f32::max),
         };
         (inner + padding).min(max.unwrap_or(f32::INFINITY))
@@ -61,7 +61,7 @@ impl Ui {
                 let (w, h) = self.picture_size(node);
                 if w > inner { h * inner / w } else { h }
             }
-            Tag::Spacer | Tag::Skin => 0.0,
+            Tag::Spacer | Tag::Skin | Tag::Scene | Tag::Object(_) => 0.0,
             Tag::Row => {
                 let widths = self.row_widths(node, &children, inner);
                 children.iter().zip(widths).map(|(child, w)| self.outer_height(*child, w)).fold(0.0, f32::max)

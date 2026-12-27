@@ -319,6 +319,8 @@ How to run it: [server/README.md](server/README.md).
   minimizes it.
 - **"CeroClient cannot show its interface"**: `libhusk` must be next to the
   launcher. Build it again with `python3 build.py`.
+- **A 3D scene is wrong or black**: start the launcher with `HUSK_3D=software`. If this
+  fixes it, the graphics driver is the cause. See [husk/README.md](husk/README.md).
 - **`JAVA_HOME not found`**: Gradle will fall back to the system `PATH`
   Java; set `JAVA_HOME` to a JDK 17 install if the agent build fails.
 - **Windows: `[WinError 2] The system cannot find the file specified`

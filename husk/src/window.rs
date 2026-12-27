@@ -146,9 +146,10 @@ impl Host {
             let width = frame.width() as usize;
             for y in stale.y0 as usize..stale.y1 as usize {
                 let line = y * width + stale.x0 as usize..y * width + stale.x1 as usize;
-                for (target, pixel) in buffer[line.clone()].iter_mut().zip(&frame.pixels()[line]) {
-                    let alpha = if SYSTEM_CORNERS { 0 } else { pixel.alpha() as u32 };
-                    *target = alpha << 24 | (pixel.red() as u32) << 16 | (pixel.green() as u32) << 8 | pixel.blue() as u32;
+                let source = &frame.data()[line.start * 4..line.end * 4];
+                for (target, pixel) in buffer[line].iter_mut().zip(source.chunks_exact(4)) {
+                    let alpha = if SYSTEM_CORNERS { 0 } else { pixel[3] };
+                    *target = u32::from_be_bytes([alpha, pixel[0], pixel[1], pixel[2]]);
                 }
             }
         })
@@ -156,7 +157,11 @@ impl Host {
 
     /// Gives the events to the application, without holding the lock: it calls Husk back.
     fn dispatch(&mut self) {
-        let events = std::mem::take(&mut self.shared.ui().events);
+        let (events, messages) = {
+            let mut ui = self.shared.ui();
+            (std::mem::take(&mut ui.events), std::mem::take(&mut ui.stage.messages))
+        };
+        messages.iter().for_each(|message| self.shared.log(message));
         for event in events {
             self.shared.emit(event.kind, &event.id, &event.value);
         }

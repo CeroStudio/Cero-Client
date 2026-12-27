@@ -59,6 +59,9 @@ int husk_value(const Husk* husk, const char* id, HuskGive give, void* target);
 /* PNG, JPEG, GIF, WebP or BMP. Without data, the picture is forgotten. If its longest side has more pixels
  * than max_side, it is reduced, except if max_side is 0. */
 int husk_set_picture(const Husk* husk, const char* name, const uint8_t* data, size_t size, uint32_t max_side);
+/* A model for the scenes: a glTF file in one piece (.glb), or a scenery made of blocks (JSON, see husk/README.md).
+ * Without data, the model is forgotten. */
+int husk_set_model(const Husk* husk, const char* name, const uint8_t* data, size_t size);
 /* Puts a text in the clipboard. */
 void husk_copy(const Husk* husk, const char* text);
 

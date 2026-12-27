@@ -9,8 +9,11 @@ description = "Husk UI: small native interface library, with layouts and themes 
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
+# Loads the Vulkan library of the system while running.
+ash = { version = "0.38", default-features = false, features = ["loaded", "std"] }
 # No fontconfig: the fonts of the system are found by reading its folders.
 cosmic-text = { version = "0.19", default-features = false, features = ["std", "swash"] }
+glam = "0.34"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp", "bmp"] }
 roxmltree = "0.21"
 serde_json = "1"

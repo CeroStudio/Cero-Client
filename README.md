@@ -89,7 +89,7 @@ All downloads and instructions for CeroClient are available on our [Website](htt
 | Component | Language | Role |
 |---|---|---|
 | `src/`, `include/` | C / C++ | Native launcher, IPC, AES-GCM crypto |
-| `husk/` | Rust | Husk UI, the graphics library of the launcher |
+| `husk/` | Rust | Husk UI, the graphics library of the launcher, with 3D scenes in Vulkan ([how to use it](husk/README.md)) |
 | `agent/` | Java | Mixin service, MCP/ProGuard→Tiny remapper, custom classloader |
 | `bootstrapper/` | Rust | Installation and auto-update |
 | `server/` | Go | Authentication, friends, WebSocket messaging |
