@@ -153,14 +153,10 @@ python build.py
 Windows doesn't use `installer/unix/build_installer.py` — it uses NSIS:
 
 1. Install NSIS (`choco install nsis -y` or manually).
-2. Install the **ZipDLL** plugin at
-   `C:\Program Files (x86)\NSIS\Plugins\x86-unicode\ZipDll.dll`
-   (required by `installer/winnt/installer.nsi`, which uses it to extract
-   the bootstrapper at install time).
-3. Make sure the icon is present at
+2. Make sure the icon is present at
    `installer\winnt\assets\favicon.ico` (otherwise copy it from
    `assets\favicon.ico`).
-4. Run:
+3. Run:
    ```powershell
    & "C:\Program Files (x86)\NSIS\makensis.exe" installer/winnt/installer.nsi
    ```
@@ -183,9 +179,9 @@ only, no Intel/x86_64 release) — **no GTK on the macOS client side**.
   fallback when no arm64 build exists for that Java major).
 - **`-XstartOnFirstThread`** is added for Minecraft 1.13+ (LWJGL 3 / GLFW).
 - Browser opening uses `open` instead of `xdg-open`.
-- The `macOS check` workflow builds on `macos-15`, starts the launcher for
-  15 seconds and uploads the log and a screenshot (`macos-smoke-test`
-  artifact). Run it from the Actions tab when no Mac is at hand.
+- The release workflow starts the launcher for 15 seconds on `macos-15` and
+  uploads the log and a screenshot (`macos-smoke-test` artifact). For another
+  branch than `main` and `dev`, run `macOS check` from the Actions tab.
 
 ### Known limitations (macOS)
 
@@ -302,8 +298,6 @@ How to run it: [server/README.md](server/README.md).
   Also confirm you're in the **MSYS2 MINGW64** shell, not UCRT64/MSYS —
   `mingw-w64-x86_64-*` packages install into `/mingw64`, which isn't on a
   UCRT64 shell's `PATH`.
-- **Windows: `makensis` fails on a missing plugin**: the ZipDLL plugin must
-  be copied manually, NSIS doesn't bundle it by default.
 
 ---
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 import os
+import subprocess
 import sys
+import tempfile
 import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "build"))
@@ -15,6 +17,26 @@ import package_assets
 import build_launcher
 import finalize
 
+def run_together(*names):
+    """Runs modules of tools/build at the same time, and prints what each one says at the end."""
+    code = "import sys; sys.path.insert(0, sys.argv[1]); __import__(sys.argv[2]).run()"
+    tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "build")
+    started = []
+    for name in names:
+        output = tempfile.TemporaryFile()
+        process = subprocess.Popen([sys.executable, "-u", "-c", code, tools, name], stdout=output, stderr=subprocess.STDOUT)
+        started.append((name, process, output))
+    failed = []
+    for name, process, output in started:
+        if process.wait() != 0:
+            failed.append(name)
+        sys.stdout.flush()
+        output.seek(0)
+        sys.stdout.buffer.write(output.read())
+        sys.stdout.flush()
+    if failed:
+        fail_("Failed: " + ", ".join(failed))
+
 def main():
     start_time = time.time()
     
@@ -23,9 +45,13 @@ def main():
     try:
         check_deps.run()
         prepare_dirs.run()
-        build_agent.run()
-        build_bootstrapper.run()
-        build_husk.run()
+        if os.environ.get("CI"):
+            run_together("build_agent", "build_bootstrapper", "build_husk")
+        else:
+            # One at a time: together, they need several GB of memory.
+            build_agent.run()
+            build_bootstrapper.run()
+            build_husk.run()
         package_assets.run()
         build_launcher.run()
         finalize.run()

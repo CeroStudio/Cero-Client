@@ -1,30 +1,13 @@
 name: macOS check
 
 # Builds the macOS client and smoke-tests the UI on a hosted macOS runner.
-# Handy when no Mac is available locally: run it from the "Actions" tab
-# (workflow_dispatch) or push to any branch touching the paths below.
+# Handy when no Mac is available locally: run it from the "Actions" tab, on any
+# branch. The release workflow does the same on main and dev, so this one does
+# not start by itself: hosted Macs are scarce.
 # The smoke-test log and a screenshot are uploaded as an artifact.
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/macos-check.yml'
-      - 'src/**'
-      - 'husk/**'
-      - 'include/**'
-      - 'assets/**'
-      - 'tools/**'
-      - 'agent/**'
-  pull_request:
-    paths:
-      - '.github/workflows/macos-check.yml'
-      - 'src/**'
-      - 'husk/**'
-      - 'include/**'
-      - 'assets/**'
-      - 'tools/**'
-      - 'agent/**'
 
 jobs:
   build-and-smoke-test:

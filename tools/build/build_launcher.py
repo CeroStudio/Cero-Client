@@ -168,7 +168,7 @@ obj/%.o: src/%.cpp
     else:
         make_cmd = "make"
 
-    result = subprocess.run([make_cmd], env=env)
+    result = subprocess.run([make_cmd, f"-j{os.cpu_count() or 1}"], env=env)
 
     if result.returncode != 0:
         fail_("Build failed")

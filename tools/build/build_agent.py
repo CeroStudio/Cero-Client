@@ -16,8 +16,7 @@ def compute_source_hash(agent_dir, java_home=""):
     files = []
     for root, _, filenames in os.walk(os.path.join(agent_dir, "src")):
         for f in filenames:
-            if f.endswith((".java", ".kt", ".json", ".toml")):
-                files.append(os.path.join(root, f))
+            files.append(os.path.join(root, f))
     for f in sorted(files):
         hasher.update(os.path.relpath(f, agent_dir).encode())
         with open(f, "rb") as fh:
@@ -379,6 +378,13 @@ def run():
         fail_(f"{gradlew_name} not found in {agent_dir}")
     if not IS_WINDOWS:
         os.chmod(gradlew_path, 0o755)
+
+    jar_path = find_built_jar(agent_dir)
+    if os.environ.get("CI") and jar_path:
+        # A fresh checkout has none: it was built from these sources by a previous run.
+        ok("Agent taken from the cache.")
+        copy_jar_to_assets(jar_path, assets_dir)
+        return
 
     jdk = select_jdk(agent_dir)
     ok(f"Selected JDK: {describe(jdk)}")

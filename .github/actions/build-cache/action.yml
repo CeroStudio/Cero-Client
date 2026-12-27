@@ -1,0 +1,52 @@
+name: Build cache
+description: Keeps what is slow to build (Rust objects, Java agent) from one run to the next
+
+inputs:
+  rust:
+    description: Changes with the Rust compiler and the system
+    required: true
+  cargo-home:
+    description: Where cargo keeps the sources it downloads
+    default: ~/.cargo
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ${{ inputs.cargo-home }}/registry/index
+          ${{ inputs.cargo-home }}/registry/cache
+        key: cargo-${{ runner.os }}-${{ inputs.cargo-home }}-${{ hashFiles('husk/Cargo.lock', 'bootstrapper/Cargo.lock') }}
+
+    # When only our code changed, the libraries are taken from the previous cache.
+    - id: husk
+      uses: actions/cache@v4
+      with:
+        path: husk/target
+        key: husk-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('husk/Cargo.*') }}-${{ hashFiles('husk/**') }}
+        restore-keys: husk-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('husk/Cargo.*') }}-
+
+    # Its window includes files of assets/ui.
+    - id: bootstrapper
+      uses: actions/cache@v4
+      with:
+        path: bootstrapper/target
+        key: bootstrapper-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('bootstrapper/Cargo.*') }}-${{ hashFiles('bootstrapper/**', 'assets/ui/**') }}
+        restore-keys: bootstrapper-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('bootstrapper/Cargo.*') }}-
+
+    # Cargo only looks at the dates, and a checkout makes every file new. Only for a cache of these exact
+    # sources: otherwise cargo must see that they changed.
+    - if: steps.husk.outputs.cache-hit == 'true'
+      shell: bash
+      run: find husk -path husk/target -prune -o -type f -exec touch -t 202001010000 {} +
+    - if: steps.bootstrapper.outputs.cache-hit == 'true'
+      shell: bash
+      run: find bootstrapper assets/ui -path bootstrapper/target -prune -o -type f -exec touch -t 202001010000 {} +
+
+    # The same file for every system. build_agent.py takes it as it is.
+    - uses: actions/cache@v4
+      with:
+        path: agent/build/libs/CeroClient-MC.jar
+        key: agent-${{ hashFiles('agent/**') }}
+        enableCrossOsArchive: true
