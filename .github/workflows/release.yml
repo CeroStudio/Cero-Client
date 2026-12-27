@@ -74,7 +74,7 @@ jobs:
         run: python3 build.py
 
       - name: Build Installer
-        run: python3 installer/unix/build_installer.py
+        run: python3 installer/build_installer.py
 
       - name: Stage release files
         run: |
@@ -84,7 +84,7 @@ jobs:
           cp bin/linux/bootstrapper/ceroclient-bootstrapper stage/
           cp bin/assets/assets.dat stage/
           cp LICENSE THIRD_PARTY_LICENSES.txt stage/
-          cp installer/unix/cero-installer stage/
+          cp installer/cero-installer stage/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -121,7 +121,7 @@ jobs:
         run: python3 build.py
 
       - name: Build Installer
-        run: python3 installer/unix/build_installer.py
+        run: python3 installer/build_installer.py
 
       - name: Stage release files
         run: |
@@ -131,7 +131,7 @@ jobs:
           cp bin/linux/bootstrapper/ceroclient-bootstrapper stage/
           cp bin/assets/assets.dat stage/
           cp LICENSE THIRD_PARTY_LICENSES.txt stage/
-          cp installer/unix/cero-installer stage/
+          cp installer/cero-installer stage/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -180,7 +180,7 @@ jobs:
           MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
           MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
           MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
-        run: python3 installer/unix/macos/build_dmg.py
+        run: python3 installer/macos/build_dmg.py
 
       - name: Stage release files
         run: |
@@ -190,7 +190,7 @@ jobs:
           cp bin/macos/bootstrapper/ceroclient-bootstrapper stage/
           cp bin/assets/assets.dat stage/
           cp LICENSE THIRD_PARTY_LICENSES.txt stage/
-          cp installer/unix/cero-installer installer/unix/cero-installer.dmg stage/
+          cp installer/cero-installer installer/cero-installer.dmg stage/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -267,10 +267,13 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         id: rust
+        with:
+          # Husk inside the installer: see installer/build_installer.py.
+          targets: x86_64-pc-windows-gnu
 
       - uses: ./.github/actions/build-cache
         with:
-          rust: ${{ steps.rust.outputs.cachekey }}
+          rust: ${{ steps.rust.outputs.cachekey }}-gnu
 
       - name: Run CeroClient Build Pipeline
         shell: msys2 {0}
@@ -278,44 +281,18 @@ jobs:
           PYTHONUTF8: "1"
         run: python build.py
 
-      - name: Install NSIS
-        shell: pwsh
-        run: choco install nsis -y --no-progress
-
-      - name: Stage icon for NSIS
-        shell: pwsh
+      - name: Install Nim
+        shell: bash
         run: |
-          $destDir = "installer\winnt\assets"
-          $dest = Join-Path $destDir "favicon.ico"
-          New-Item -ItemType Directory -Force -Path $destDir | Out-Null
+          curl -fsSL --retry 3 https://nim-lang.org/download/nim-2.0.16_x64.zip -o "$RUNNER_TEMP/nim.zip"
+          7z x -bd -o"$RUNNER_TEMP" "$RUNNER_TEMP/nim.zip" > /dev/null
+          echo "$RUNNER_TEMP\nim-2.0.16\bin" >> "$GITHUB_PATH"
 
-          $icon = $null
-          $candidates = @(
-            "installer\winnt\assets\favicon.ico",
-            "assets\favicon.ico"
-          )
-          foreach ($c in $candidates) {
-            if (Test-Path $c) { $icon = $c; break }
-          }
-          if (-not $icon) {
-            Write-Error "favicon.ico not found in any expected location"
-            exit 1
-          }
-
-          $resolvedIcon = (Resolve-Path $icon).Path
-          $resolvedDest = Join-Path (Resolve-Path $destDir).Path "favicon.ico"
-
-          if ($resolvedIcon -ne $resolvedDest) {
-            Copy-Item $icon $dest -Force
-            Write-Host "Staged icon from $icon -> $dest"
-          } else {
-            Write-Host "Icon already staged at $dest, skipping copy"
-          }
-
-      - name: Build NSIS Installer
-        shell: pwsh
-        run: |
-          & "C:\Program Files (x86)\NSIS\makensis.exe" installer/winnt/installer.nsi
+      - name: Build Installer
+        shell: msys2 {0}
+        env:
+          PYTHONUTF8: "1"
+        run: python installer/build_installer.py
 
       - name: Stage release files
         shell: pwsh
@@ -326,25 +303,28 @@ jobs:
           Copy-Item bin\windows\bootstrapper\ceroclient-bootstrapper.exe stage\
           Copy-Item bin\assets\assets.dat stage\
           Copy-Item LICENSE, THIRD_PARTY_LICENSES.txt stage\
-
-          $installer = Get-ChildItem -Path . -Filter "CeroClient-Setup-*.exe" -File | Select-Object -First 1
-
-          if (-not $installer) {
-            $installer = Get-ChildItem -Path "installer\winnt" -Filter "CeroClient-Setup-*.exe" -File | Select-Object -First 1
-          }
-
-          if (-not $installer) {
-            Write-Error "The NSIS installer was not found"
-            exit 1
-          }
-
-          Write-Host "Found: $($installer.FullName) -> copy to stage\cero-installer.exe"
-          Copy-Item $installer.FullName "stage\cero-installer.exe"
+          Copy-Item installer\cero-installer.exe stage\
 
       - uses: actions/upload-artifact@v4
         with:
           name: CeroClient-windows-x86_64
           path: stage/*
+
+      - name: Test the installer (installs, starts and removes CeroClient)
+        # Informational, like on macOS. What it found is in the summary of the run.
+        if: always()
+        continue-on-error: true
+        shell: msys2 {0}
+        env:
+          PYTHONUTF8: "1"
+        run: python tests/installer/windows.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-installer-test
+          path: tests/out/windows
+          if-no-files-found: ignore
 
   build-freebsd:
     runs-on: ubuntu-latest
@@ -407,7 +387,7 @@ jobs:
             nim --version | head -n1
 
             python3 build.py
-            python3 installer/unix/build_installer.py
+            python3 installer/build_installer.py
 
             mkdir -p stage
             cp bin/freebsd/client/CeroClient stage/
@@ -415,7 +395,7 @@ jobs:
             cp bin/freebsd/bootstrapper/ceroclient-bootstrapper stage/
             cp bin/assets/assets.dat stage/
             cp LICENSE THIRD_PARTY_LICENSES.txt stage/
-            cp installer/unix/cero-installer stage/
+            cp installer/cero-installer stage/
 
       - uses: actions/upload-artifact@v4
         with:

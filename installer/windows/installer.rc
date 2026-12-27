@@ -1,0 +1,32 @@
+#include <winver.h>
+
+#define TEXT_OF(value) #value
+#define TEXT(value) TEXT_OF(value)
+
+1 ICON "favicon.ico"
+1 24 "installer.manifest"
+
+1 VERSIONINFO
+FILEVERSION NUMBERS
+PRODUCTVERSION NUMBERS
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "CeroStudio"
+            VALUE "FileDescription", "CeroClient Installer"
+            VALUE "FileVersion", TEXT(VERSION)
+            VALUE "LegalCopyright", "CeroStudio"
+            VALUE "OriginalFilename", "cero-installer.exe"
+            VALUE "ProductName", "CeroClient"
+            VALUE "ProductVersion", TEXT(VERSION)
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

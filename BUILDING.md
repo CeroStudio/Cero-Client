@@ -15,8 +15,7 @@ CeroClient is made up of several distinct pieces:
 | `server/` | Go | Auth, friends, WebSocket messaging — built/deployed via Docker, independent of everything else |
 | `assets/` | XML / JSON | Interface (screens, theme, languages), packaged into a `.dat` bundle |
 | `tools/`, `build.py`, `run.py` | Python (≥ 3.9) | Build orchestration, asset packaging |
-| `installer/unix/` | Nim | Linux/FreeBSD installer (its window is drawn by Husk, linked inside) |
-| `installer/winnt/` | NSIS | Windows installer |
+| `installer/` | Nim | Installer for every system (its window is drawn by Husk, linked inside) |
 
 The full pipeline (`python3 build.py`) runs, in order: dependency check →
 directory setup → Java agent build → Rust bootstrapper build → Husk UI build →
@@ -148,18 +147,29 @@ pip install -r requirements.txt
 python build.py
 ```
 
-### NSIS installer (Windows)
+### Installer (Windows)
 
-Windows doesn't use `installer/unix/build_installer.py` — it uses NSIS:
+It is the same one as on the other systems, with what it needs from Windows in `installer/windows/`. Install Nim,
+then, from the MINGW64 shell:
 
-1. Install NSIS (`choco install nsis -y` or manually).
-2. Make sure the icon is present at
-   `installer\winnt\assets\favicon.ico` (otherwise copy it from
-   `assets\favicon.ico`).
-3. Run:
-   ```powershell
-   & "C:\Program Files (x86)\NSIS\makensis.exe" installer/winnt/installer.nsi
-   ```
+```sh
+rustup target add x86_64-pc-windows-gnu
+python installer/build_installer.py
+```
+
+Produced artifact: `installer/cero-installer.exe`, a single file. It installs the bootstrapper in
+`%LOCALAPPDATA%\CeroClient`, with shortcuts and an entry in the installed applications, and removes what the previous
+installer (NSIS) left. The accounts, the settings and the instances are in `%APPDATA%\.ceroclient`: they are never removed.
+
+It can also be built and tested on Linux, with `mingw-w64`, Wine and `kwin_wayland`:
+
+```sh
+python3 installer/build_installer.py windows
+python3 tests/installer/windows.py
+```
+
+The CI runs the same test on a real Windows: its results are in the summary of the run, its pictures in
+`windows-installer-test`.
 
 ---
 
@@ -212,7 +222,7 @@ It needs the Apple Developer Program (99 USD a year). No Mac is needed: the CI s
    (`base64 -w0 cero.p12`), `MACOS_CERTIFICATE_PASSWORD`, `MACOS_NOTARY_KEY` (`base64 -w0` of the `.p8`),
    `MACOS_NOTARY_KEY_ID` and `MACOS_NOTARY_ISSUER`.
 
-Never commit these files. The next release is signed and sent to Apple by `installer/unix/macos/signing.py`.
+Never commit these files. The next release is signed and sent to Apple by `installer/macos/signing.py`.
 
 ```sh
 brew install python@3.12 curl pkg-config git nim
@@ -245,23 +255,23 @@ export PATH="/usr/local/bin:/usr/bin:$PATH"
 export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/local/libdata/pkgconfig
 
 python3 build.py
-python3 installer/unix/build_installer.py
+python3 installer/build_installer.py
 ```
 
 ---
 
-## Unix-like installer (Linux / FreeBSD / macOS)
+## Installer (Linux / FreeBSD / macOS)
 
-`installer/unix/build_installer.py` compiles an installer written in
+`installer/build_installer.py` compiles an installer written in
 **Nim**. Husk is linked inside it, so that players only have one file to run:
 
 ```sh
-python3 installer/unix/build_installer.py
+python3 installer/build_installer.py
 ```
 
 It needs `nim` on `PATH`, and `husk/target/release/libhusk.a`, which `build.py` leaves there (it is built if
-it is missing). Its window and its languages are in `installer/unix/assets/`. On macOS,
-`python3 installer/unix/macos/build_dmg.py` builds it and puts it in an application, in `cero-installer.dmg`. It
+it is missing). Its window and its languages are in `installer/assets/`. On macOS,
+`python3 installer/macos/build_dmg.py` builds it and puts it in an application, in `cero-installer.dmg`. It
 installs `~/Applications/CeroClient.app`, which only starts the bootstrapper of `~/.ceroclient`: the updates do
 not touch the application, so its signature stays valid.
 
@@ -274,7 +284,7 @@ on the macOS runner of the CI: its results are in the summary of the run, its pi
 On Linux x86_64, CI installs Nim **2.0.16** from the official tarball; on
 ARM64/FreeBSD/macOS it uses the system package manager (`apt`/`pkg`/`brew`).
 
-Produced artifact: `installer/unix/cero-installer`.
+Produced artifact: `installer/cero-installer`.
 
 ---
 

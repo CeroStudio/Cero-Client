@@ -145,10 +145,10 @@ def main():
     MAC = os.path.join(WORK, "mac")
     subprocess.run(["swiftc", "-o", MAC, os.path.join(ROOT, "tests", "installer", "mac.swift")], check=True)
     publish()
-    unix = os.path.join(ROOT, "installer", "unix")
-    subprocess.run([sys.executable, os.path.join(unix, "macos", "build_dmg.py"), f"-d:releases={ADDRESS}"], check=True)
+    folder = os.path.join(ROOT, "installer")
+    subprocess.run([sys.executable, os.path.join(folder, "macos", "build_dmg.py"), f"-d:releases={ADDRESS}"], check=True)
     disk = os.path.join(WORK, "disk")
-    subprocess.run(["hdiutil", "attach", "-quiet", "-nobrowse", "-mountpoint", disk, os.path.join(unix, "cero-installer.dmg")], check=True)
+    subprocess.run(["hdiutil", "attach", "-quiet", "-nobrowse", "-mountpoint", disk, os.path.join(folder, "cero-installer.dmg")], check=True)
     try:
         scenario(os.path.join(disk, INSTALLER + ".app"))
     finally:

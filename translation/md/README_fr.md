@@ -96,7 +96,7 @@ Tous les téléchargements et instructions pour CeroClient sont disponibles sur 
 | `server/commands/lua/` | Lua | Commandes serveur extensibles (kick, status, friends...) |
 | `assets/` | XML / JSON | Interface (écrans, thème, langues) |
 | `tools/`, `build.py` | Python | Pipeline de build, empaquetage d'assets |
-| `installer/` | Nim / NSIS | Installateurs de plateformes (type Unix / WinNT) |
+| `installer/` | Nim | Installateur pour tous les systèmes |
 
 ## Compilation depuis les sources
 

@@ -2,10 +2,12 @@
 
 import std/[os, osproc, streams, strutils]
 import archive
-when not defined(macosx):
+when not defined(macosx) and not defined(windows):
   import std/json
 const systemCurl = defined(macosx) or defined(curl)  # Elsewhere, only to test it.
-when systemCurl:
+when defined(windows):
+  import windows
+elif systemCurl:
   import download as curl
 else:
   import std/httpclient
@@ -20,13 +22,13 @@ proc translations(): seq[(string, string)] {.compileTime.} =
 
 const
   releases {.strdefine.} = "https://github.com/CeroStudio/Cero-Client/releases/latest/download"
-  system = when defined(linux): "linux" elif defined(freebsd): "freebsd" elif defined(macosx): "macos" else: ""
+  system = when defined(linux): "linux" elif defined(freebsd): "freebsd" elif defined(macosx): "macos" elif defined(windows): "windows" else: ""
   processor = when defined(amd64): "x86_64" elif defined(arm64): "arm64" else: ""
   supported* = system != "" and processor != ""
   package = "CeroClient-bootstrapper-" & system & "-" & processor & ".zip"
-  bootstrapper = "ceroclient-bootstrapper"
+  bootstrapper = "ceroclient-bootstrapper".addFileExt(ExeExt)
   executable = {fpUserRead, fpUserWrite, fpUserExec, fpGroupRead, fpGroupExec, fpOthersRead, fpOthersExec}
-  icon = staticRead("../assets/logo.png")
+  icon = when defined(windows): staticRead("../../assets/favicon.ico") else: staticRead("../assets/logo.png")
   languages* = translations()
 
 type
@@ -35,9 +37,17 @@ type
   ClosedError* = object of CatchableError
   Progress* = proc (part: float) {.gcsafe.}  ## Raises ClosedError to stop.
 
-proc folder*(): string = getHomeDir() / ".ceroclient"
+when defined(windows):
+  proc folder*(): string = getEnv("LOCALAPPDATA") / "CeroClient"
+  proc data*(): string = getEnv("APPDATA") / ".ceroclient"  ## Where the launcher and the player have their files.
+else:
+  proc folder*(): string = getHomeDir() / ".ceroclient"
+  proc data*(): string = folder()
 
-proc isInstalled*(): bool = fileExists(folder() / bootstrapper)
+proc isInstalled*(): bool =
+  result = fileExists(folder() / bootstrapper)
+  when defined(windows):
+    result = result or registered().len > 0  # The previous installer let the player choose the folder.
 
 proc run(program: string, args: varargs[string]): string =
   ## What it prints, or nothing if it is absent or fails.
@@ -53,17 +63,18 @@ proc run(program: string, args: varargs[string]): string =
   except OSError, IOError:
     discard
 
-proc sha256(path: string): string =
-  for output in [run("sha256sum", path), run("sha256", "-q", path), run("shasum", "-a", "256", path)]:
-    if output.len > 0:
-      # sha256sum starts the line with "\" when the path has special characters.
-      return output.splitWhitespace()[0].strip(chars = {'\\'}).toLowerAscii()
-  raise newException(OSError, "sha256sum")
+when not defined(windows):
+  proc sha256File(path: string): string =
+    for output in [run("sha256sum", path), run("sha256", "-q", path), run("shasum", "-a", "256", path)]:
+      if output.len > 0:
+        # sha256sum starts the line with "\" when the path has special characters.
+        return output.splitWhitespace()[0].strip(chars = {'\\'}).toLowerAscii()
+    raise newException(OSError, "sha256sum")
 
 proc download(name: string, progress: Progress): string =
   const agent = "CeroClient-Installer"
   try:
-    when systemCurl:
+    when systemCurl or defined(windows):
       result = fetch(releases & "/" & name, agent, progress)
     else:
       let client = newHttpClient(userAgent = agent, timeout = 20_000)
@@ -83,7 +94,71 @@ proc wantedHash(checksums: string): string =
       return parts[0].toLowerAscii()
   raise newException(DamagedError, "checksums.txt: " & package)
 
-when defined(macosx):
+when defined(windows):
+  const
+    old = ".cero-old"  # Like the bootstrapper: a program that runs cannot be deleted, but it can be moved.
+    uninstaller = "uninstall.exe"
+
+  proc replace(source, target: string) =
+    if fileExists(target) and not tryRemoveFile(target):
+      removeFile(target & old)
+      moveFile(target, target & old)
+    moveFile(source, target)
+
+  proc removeProgram(place: string) =
+    ## Only our files: the previous installer accepted any folder, even with something else in it.
+    for name in [bootstrapper, uninstaller, "husk.dll", "icon.ico", "bootstrapper.zip"]:
+      removeFile(place / name)
+    for pattern in ["CeroClient-bootstrapper-*", "*" & old]:
+      for path in walkFiles(place / pattern):
+        removeFile(path)
+    removeEmpty(place)
+
+  proc addShortcuts() =
+    let previous = registered()
+    writeFile(folder() / "icon.ico", icon)
+    copyFile(getAppFilename(), folder() / uninstaller & ".new")
+    replace(folder() / uninstaller & ".new", folder() / uninstaller)
+    removeShortcuts()
+    addShortcuts(folder(), folder() / bootstrapper, folder() / "icon.ico")
+    register(folder(), folder() / "icon.ico", folder() / uninstaller)
+    if previous.len > 0 and cmpPaths(previous, folder()) != 0:
+      try:
+        removeProgram(previous)
+      except OSError:
+        discard  # No longer used.
+
+  proc uninstall*() =
+    ## The accounts, the settings and the instances stay.
+    # First, so that nothing is missing if the launcher is open.
+    removeFile(data() / "CeroClient.exe")
+    # Not "CeroClient-*.zip*": on Windows, walkFiles wants exactly the extension that it is given.
+    for pattern in ["*.dll", "*" & old, "CeroClient-*", "CeroClient_*"]:
+      for path in walkFiles(data() / pattern):
+        removeFile(path)
+    for name in ["assets.dat", "LICENSE", "THIRD_PARTY_LICENSES.txt"]:
+      removeFile(data() / name)
+    let previous = registered()
+    removeProgram(folder())
+    if previous.len > 0 and cmpPaths(previous, folder()) != 0:
+      removeProgram(previous)
+    removeShortcuts()
+    unregister()
+
+  proc leave*(): bool =
+    ## Starts again from the temporary folder, because the installed uninstaller cannot delete itself.
+    for path in walkFiles(getTempDir() / "CeroClient-uninstall-*.exe"):
+      discard tryRemoveFile(path)
+    # A program that runs also keeps its current folder.
+    setCurrentDir(getTempDir())
+    if cmpPaths(getAppDir(), folder()) != 0:
+      return false
+    let copy = getTempDir() / "CeroClient-uninstall-" & $getCurrentProcessId() & ".exe"
+    copyFile(getAppFilename(), copy)
+    startProcess(copy, workingDir = getTempDir(), args = ["--uninstall"], options = {}).close()
+    true
+
+elif defined(macosx):
   proc application(): string = getHomeDir() / "Applications" / "CeroClient.app"
 
   proc addShortcuts() =
@@ -165,8 +240,12 @@ else:
     removeLink()
     refreshMenu()
 
+when not defined(macosx):
   proc start*() =
     startProcess(folder() / bootstrapper, workingDir = folder(), options = {poDaemon, poParentStreams}).close()
+
+when not defined(windows):
+  proc replace(source, target: string) = moveFile(source, target)
 
 proc install*(progress, installing: Progress) =
   let hash = wantedHash(download("checksums.txt", proc (part: float) {.gcsafe.} = progress(0)))
@@ -178,7 +257,8 @@ proc install*(progress, installing: Progress) =
     removeFile(archive)
     removeDir(fresh)
   writeFile(archive, content)
-  if sha256(archive) != hash:
+  let found = when defined(windows): sha256(content) else: sha256File(archive)
+  if found != hash:
     raise newException(DamagedError, package)
   installing(1)
 
@@ -190,17 +270,18 @@ proc install*(progress, installing: Progress) =
   setFilePermissions(fresh / bootstrapper, executable)
   for file in files:
     # Even if the previous one is running.
-    moveFile(fresh / file, folder() / file)
+    replace(fresh / file, folder() / file)
   # So that the bootstrapper knows that it is up to date.
   writeFile(folder() / package & ".sha256", hash)
 
   addShortcuts()
 
-proc uninstall*() =
-  ## The accounts, the settings and the instances stay.
-  for name in [bootstrapper, "CeroClient", "libhusk.so", "libhusk.dylib", "assets.dat", "LICENSE", "THIRD_PARTY_LICENSES.txt", "ceroclient.ico"]:
-    removeFile(folder() / name)
-  for pattern in ["CeroClient-*.zip", "CeroClient-*.zip.sha256"]:
-    for path in walkFiles(folder() / pattern):
-      removeFile(path)
-  removeShortcuts()
+when not defined(windows):
+  proc uninstall*() =
+    ## The accounts, the settings and the instances stay.
+    for name in [bootstrapper, "CeroClient", "libhusk.so", "libhusk.dylib", "assets.dat", "LICENSE", "THIRD_PARTY_LICENSES.txt", "ceroclient.ico"]:
+      removeFile(folder() / name)
+    for pattern in ["CeroClient-*.zip", "CeroClient-*.zip.sha256"]:
+      for path in walkFiles(folder() / pattern):
+        removeFile(path)
+    removeShortcuts()

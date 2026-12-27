@@ -177,7 +177,7 @@ class Releases(common.Releases):
 
 
 def main():
-    exe = os.path.join(ROOT, "installer", "unix", "cero-installer")
+    exe = os.path.join(ROOT, "installer", "cero-installer")
     test = exe + "-test"
     if "--inside" not in sys.argv:
         shutil.rmtree(common.OUT, ignore_errors=True)
@@ -186,7 +186,7 @@ def main():
         if os.path.exists(exe):
             os.replace(exe, kept)
         try:
-            subprocess.run([sys.executable, os.path.join(ROOT, "installer", "unix", "build_installer.py"),
+            subprocess.run([sys.executable, os.path.join(ROOT, "installer", "build_installer.py"),
                             f"-d:releases=http://127.0.0.1:{common.PORT}"], check=True)
             os.replace(exe, test)
         finally:

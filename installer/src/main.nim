@@ -1,10 +1,10 @@
 ## Window of the installer. Its interface is in ../assets, and the rest is the one of the launcher.
 
-import std/[atomics, strutils]
+import std/[atomics, os, strutils]
 import husk, setup
 
 const
-  shared = "../../../assets/"
+  shared = "../../assets/"
   files = {
     "window.xml": staticRead("../assets/window.xml"),
     "ui/theme.xml": staticRead(shared & "ui/theme.xml"),
@@ -26,6 +26,12 @@ var
   worker: Thread[Task]
   working, closed: Atomic[bool]
   last: Task
+
+proc note(text: string) =
+  try:
+    stderr.writeLine(text)
+  except IOError:
+    discard  # Windows gives no output to a program with windows.
 
 proc set(id, name, value: string) =
   discard husk_set(window, id.cstring, name.cstring, value.cstring)
@@ -51,6 +57,8 @@ proc welcome() =
   else:
     message("title.install", "text.install", ["install"], folder())
 
+proc askRemoval() = message("title.remove", "text.remove", ["cancel", "remove"])
+
 proc step(key: string) =
   set("step", "tr", key)
   hide("message", true)
@@ -69,7 +77,7 @@ proc work(task: Task) {.thread.} =
       {.cast(gcsafe).}: step("step.install")
 
     proc failed(text: string, e: ref Exception) =
-      stderr.writeLine(e.msg)
+      note(e.msg)
       message("title.problem", text, ["quit", "retry"], e.msg)
 
     try:
@@ -81,7 +89,7 @@ proc work(task: Task) {.thread.} =
         husk_quit(window)
       else:
         uninstall()
-        message("title.removed", "text.removed", ["quit"], folder())
+        message("title.removed", "text.removed", ["quit"], data())
     except ClosedError:
       discard
     except DamagedError as e:
@@ -124,19 +132,23 @@ proc event(user: pointer, kind, id, value: cstring) {.cdecl.} =
     of "close", "quit": close()
     of "minimize": husk_minimize(window)
     of "install", "reinstall": begin(taskInstall)
-    of "uninstall": message("title.remove", "text.remove", ["cancel", "remove"])
+    of "uninstall": askRemoval()
     of "cancel": welcome()
     of "remove": begin(taskRemove)
     of "retry": begin(last)
 
 proc log(user: pointer, message: cstring) {.cdecl.} =
-  stderr.writeLine($message)
+  note($message)
 
 proc main(): int =
+  let removal = paramCount() > 0 and paramStr(1) == "--uninstall"
+  when defined(windows):
+    if removal and leave():
+      return 0
   var host = HuskHost(read: read, event: event, log: log)
   window = husk_create(addr host, "CeroClient", 420, 320)
   if window == nil:
-    stderr.writeLine("CeroClient needs a graphical session.")
+    note("CeroClient needs a graphical session.")
     return 1
   for (code, _) in languages:
     discard husk_add_language(window, code.cstring, ("lang/" & code & ".json").cstring)
@@ -145,7 +157,7 @@ proc main(): int =
     return 1
   for (name, png) in pictures:
     discard husk_set_picture(window, name.cstring, png.cstring, png.len.csize_t, 0)
-  welcome()
+  if removal and isInstalled(): askRemoval() else: welcome()
   if husk_run(window) == 0: 1 else: 0
 
 quit(main())

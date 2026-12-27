@@ -2,10 +2,9 @@
 
 import std/[os, strutils]
 
-const root = currentSourcePath().parentDir.parentDir.parentDir.parentDir
-{.compile: root / "src" / "vendor" / "miniz.c".}
+{.compile: "../../src/vendor/miniz.c".}
 
-const header = root / "include" / "vendor" / "miniz.h"
+const header = "vendor/miniz.h"
 
 type Zip {.importc: "mz_zip_archive", header: header.} = object
 

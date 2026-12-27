@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds installer/unix/cero-installer.dmg, that players open: python3 installer/unix/macos/build_dmg.py
+"""Builds installer/cero-installer.dmg, that players open: python3 installer/macos/build_dmg.py
 
 After build.py, on macOS. The options go to build_installer.py. See signing.py for the signature, that the files of
 the launcher receive too.
@@ -14,17 +14,17 @@ import time
 import signing
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-UNIX = os.path.dirname(HERE)
-BUILT = os.path.join(os.path.dirname(os.path.dirname(UNIX)), "bin", "macos")
-OUTPUT = os.path.join(UNIX, "cero-installer.dmg")
+INSTALLER = os.path.dirname(HERE)
+BUILT = os.path.join(os.path.dirname(INSTALLER), "bin", "macos")
+OUTPUT = os.path.join(INSTALLER, "cero-installer.dmg")
 
 
 def main():
     for file in ("client/libhusk.dylib", "client/CeroClient", "bootstrapper/ceroclient-bootstrapper"):
         signing.sign(os.path.join(BUILT, file), hardened=False)
 
-    subprocess.run([sys.executable, os.path.join(UNIX, "build_installer.py"), *sys.argv[1:]], check=True)
-    program = os.path.join(UNIX, "cero-installer")
+    subprocess.run([sys.executable, os.path.join(INSTALLER, "build_installer.py"), *sys.argv[1:]], check=True)
+    program = os.path.join(INSTALLER, "cero-installer")
     signing.sign(program)  # For install.sh, which takes it alone.
 
     with tempfile.TemporaryDirectory() as folder:
