@@ -1,0 +1,37 @@
+<stack background="background" radius="12">
+    <column id="main" drag="true" padding="0 32">
+        <row height="52" justify="end" gap="4" margin="0 -20 0 0">
+            <button id="minimize" class="tool"><icon name="minus" width="12"/></button>
+            <button id="close" class="tool" hover-background="stop"><icon name="close" width="12"/></button>
+        </row>
+        <stack height="64">
+            <stack place="center center" width="64" height="64">
+                <image src="logo-tint" mask="true" color="accent"/>
+                <image src="logo-shade" blend="multiply"/>
+                <image src="logo-highlight"/>
+            </stack>
+        </stack>
+        <column id="work" margin="26 0 0 0">
+            <text id="step" tr="step.check" size="15" weight="bold" text-align="center"/>
+            <stack height="4" margin="22 0 12 0" radius="2" background="track">
+                <progress id="bar" radius="2" color="accent"/>
+            </stack>
+            <row justify="between">
+                <text id="size" size="12" color="muted"/>
+                <text id="percent" size="12" weight="bold" color="muted"/>
+            </row>
+        </column>
+        <column id="problem" hidden="true" margin="18 0 0 0">
+            <text id="problem-title" size="15" weight="bold" text-align="center"/>
+            <text id="problem-text" size="12" color="muted" text-align="center" wrap="true" margin="8 0 0 0"/>
+            <text id="problem-detail" size="11" color="muted" opacity="0.6" text-align="center" wrap="true" margin="8 0 0 0"/>
+        </column>
+        <spacer grow="1"/>
+        <row id="actions" hidden="true" gap="8" justify="center" margin="0 0 24 0">
+            <button id="skip" class="ghost"><text tr="action.skip" class="button-text"/></button>
+            <button id="quit" class="ghost"><text tr="action.quit" class="button-text"/></button>
+            <button id="install" class="primary"><text tr="action.install" class="button-text"/></button>
+            <button id="retry" class="primary"><text tr="action.retry" class="button-text"/></button>
+        </row>
+    </column>
+</stack>

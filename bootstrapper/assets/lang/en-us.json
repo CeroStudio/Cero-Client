@@ -1,0 +1,30 @@
+{
+  "name": "English (US)",
+  "step": {
+    "check": "Checking for updates",
+    "download": "Downloading",
+    "install": "Installing",
+    "start": "Starting CeroClient"
+  },
+  "title": {
+    "update": "The update failed",
+    "first": "CeroClient could not be installed",
+    "libraries": "Some components are missing"
+  },
+  "problem": {
+    "network": "The download server does not answer. Check your Internet connection.",
+    "damaged": "The file received is damaged. Try again in a moment.",
+    "files": "The files could not be written. Check the space left on the disk.",
+    "libraries": "CeroClient needs these libraries to start. Your password may be asked.",
+    "libraries-manual": "CeroClient needs these libraries to start. Install them, then try again.",
+    "start": "The launcher could not start."
+  },
+  "action": {
+    "retry": "Try again",
+    "skip": "Start without updating",
+    "quit": "Quit",
+    "install": "Install"
+  },
+  "size": "{done} of {total} MB",
+  "decimal": "."
+}

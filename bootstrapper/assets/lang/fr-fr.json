@@ -1,0 +1,30 @@
+{
+  "name": "Français (France)",
+  "step": {
+    "check": "Recherche de mises à jour",
+    "download": "Téléchargement",
+    "install": "Installation",
+    "start": "Démarrage de CeroClient"
+  },
+  "title": {
+    "update": "La mise à jour a échoué",
+    "first": "CeroClient n'a pas pu être installé",
+    "libraries": "Il manque des composants"
+  },
+  "problem": {
+    "network": "Le serveur de téléchargement ne répond pas. Vérifiez votre connexion à Internet.",
+    "damaged": "Le fichier reçu est abîmé. Réessayez dans un instant.",
+    "files": "Les fichiers n'ont pas pu être écrits. Vérifiez la place sur le disque.",
+    "libraries": "CeroClient a besoin de ces bibliothèques pour démarrer. Votre mot de passe peut être demandé.",
+    "libraries-manual": "CeroClient a besoin de ces bibliothèques pour démarrer. Installez-les, puis réessayez.",
+    "start": "Le launcher n'a pas pu démarrer."
+  },
+  "action": {
+    "retry": "Réessayer",
+    "skip": "Lancer sans mettre à jour",
+    "quit": "Quitter",
+    "install": "Installer"
+  },
+  "size": "{done} sur {total} Mo",
+  "decimal": ","
+}

@@ -1,15 +1,16 @@
-use crate::log::Log;
+use crate::update::Failure;
 use sha2::{Digest, Sha256};
 use std::fs;
 use std::io::{Read, Write};
 use std::path::Path;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 pub fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
-        .timeout_connect(std::time::Duration::from_secs(10))
-        .timeout(std::time::Duration::from_secs(60))
-        .user_agent("CeroClient-Bootstrapper/0.1")
+        .timeout_connect(Duration::from_secs(10))
+        // Between two pieces, not for the whole file: a slow connection must be able to finish.
+        .timeout_read(Duration::from_secs(20))
+        .user_agent(concat!("CeroClient-Bootstrapper/", env!("CARGO_PKG_VERSION")))
         .build()
 }
 
@@ -25,49 +26,37 @@ pub fn get_text(agent: &ureq::Agent, url: &str) -> Result<String, String> {
         .to_string())
 }
 
-pub fn download(agent: &ureq::Agent, url: &str, dest: &Path, log: &Log) -> Result<(), String> {
-    let t0 = Instant::now();
-    let resp = agent
-        .get(url)
-        .call()
-        .map_err(|e| format!("GET {url}: {e}"))?;
+/// In bytes, or 0 if the server does not say it.
+pub fn size(agent: &ureq::Agent, url: &str) -> u64 {
+    let answer = agent.head(url).call().ok();
+    answer.and_then(|r| r.header("content-length")?.parse().ok()).unwrap_or(0)
+}
 
-    let total = resp
-        .header("content-length")
-        .and_then(|v| v.parse::<u64>().ok());
-
-    let tmp = dest.with_extension("tmp");
-    let mut file = fs::File::create(&tmp).map_err(|e| format!("create {tmp:?}: {e}"))?;
-    let mut reader = resp.into_reader();
-    let mut buf = [0u8; 64 * 1024];
-    let mut downloaded: u64 = 0;
+/// `progress` receives the bytes already here, and returns false to stop.
+pub fn download(agent: &ureq::Agent, url: &str, dest: &Path, mut progress: impl FnMut(u64) -> bool) -> Result<(), Failure> {
+    let answer = agent.get(url).call().map_err(|e| Failure::Network(e.to_string()))?;
+    let written = |e: std::io::Error| Failure::Files(format!("{}: {e}", dest.display()));
+    let mut file = fs::File::create(dest).map_err(written)?;
+    let mut reader = answer.into_reader();
+    let mut buffer = [0u8; 64 * 1024];
+    let mut done = 0;
     let mut last = Instant::now();
-
     loop {
-        let n = reader.read(&mut buf).map_err(|e| format!("read: {e}"))?;
-        if n == 0 {
-            break;
+        let count = reader.read(&mut buffer).map_err(|e| Failure::Network(e.to_string()))?;
+        if count > 0 {
+            file.write_all(&buffer[..count]).map_err(written)?;
+            done += count as u64;
         }
-        file.write_all(&buf[..n]).map_err(|e| format!("write: {e}"))?;
-        downloaded += n as u64;
-        if last.elapsed().as_millis() >= 100 {
-            log.progress(downloaded, total);
+        if count == 0 || last.elapsed() >= Duration::from_millis(50) {
             last = Instant::now();
+            if !progress(done) {
+                return Err(Failure::Closed);
+            }
+        }
+        if count == 0 {
+            return file.sync_all().map_err(written);
         }
     }
-    log.progress(downloaded, total);
-    log.progress_done();
-
-    file.flush().map_err(|e| format!("flush: {e}"))?;
-    drop(file);
-    fs::rename(&tmp, dest).map_err(|e| format!("rename: {e}"))?;
-
-    log.note(&format!(
-        "→ {} en {:.1}s",
-        crate::log::fmt_bytes(downloaded),
-        t0.elapsed().as_secs_f64()
-    ));
-    Ok(())
 }
 
 pub fn sha256_file(path: &Path) -> Option<String> {

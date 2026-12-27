@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/github/stars/CeroWorks/Cero-Client?style=flat" alt="Stars">
-  <img src="https://img.shields.io/github/license/CeroWorks/Cero-Client?style=flat" alt="License">
+  <img src="https://img.shields.io/github/stars/CeroStudio/Cero-Client?style=flat" alt="Stars">
+  <img src="https://img.shields.io/github/license/CeroStudio/Cero-Client?style=flat" alt="License">
   <img src="https://img.shields.io/badge/Minecraft-1.7.10--26.3-green" alt="Versions">
-  <img src="https://img.shields.io/github/v/release/CeroWorks/Cero-Client?style=flat" alt="Release">
+  <img src="https://img.shields.io/github/v/release/CeroStudio/Cero-Client?style=flat" alt="Release">
 </p>
 
 <p align="center">

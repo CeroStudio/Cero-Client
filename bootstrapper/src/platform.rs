@@ -2,8 +2,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub const GITHUB_RELEASES_BASE: &str =
-    "https://github.com/CeroWorks/Cero-Client/releases/latest/download";
+/// Another address can be given when building, for the tests.
+pub const RELEASES: &str = match option_env!("CERO_RELEASES") {
+    Some(address) => address,
+    None => "https://github.com/CeroStudio/Cero-Client/releases/latest/download",
+};
 
 #[cfg(target_arch = "x86_64")]
 pub const ARCH_SUFFIX: &str = "x86_64";
@@ -76,18 +79,6 @@ pub fn bin_dir() -> PathBuf {
     dir
 }
 
-pub fn cleanup_old_self() {
-    if let Ok(exe) = std::env::current_exe() {
-        if let Some(dir) = exe.parent() {
-            let old = dir.join("bootstrapper_old.exe");
-            let _ = fs::remove_file(&old);
-
-            let old2 = dir.join("bootstrapper_old");
-            let _ = fs::remove_file(&old2);
-        }
-    }
-}
-
 #[cfg(unix)]
 pub fn make_executable(path: &Path) {
     use std::os::unix::fs::PermissionsExt;
@@ -120,4 +111,9 @@ pub fn spawn_detached(path: &Path, bin: &Path) -> Result<(), String> {
             .map_err(|e| format!("spawn: {e}"))?;
     }
     Ok(())
+}
+
+/// Is this program in the PATH?
+pub fn has(program: &str) -> bool {
+    std::env::var_os("PATH").is_some_and(|path| std::env::split_paths(&path).any(|folder| folder.join(program).is_file()))
 }

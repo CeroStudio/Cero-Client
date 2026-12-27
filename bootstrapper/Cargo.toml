@@ -1,16 +1,18 @@
 [package]
 name = "ceroclient-bootstrapper"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 
 [dependencies]
-ureq = { version = "2", features = ["tls"] }
+libloading = "0.8"
+serde_json = "1"
 sha2 = "0.10"
+ureq = { version = "2", features = ["tls"] }
 zip = { version = "9.10", default-features = false, features = ["deflate"] }
 
+# A panic must stay in its thread: without window, the update goes on.
 [profile.release]
 opt-level = "z"
 strip = true
 lto = true
 codegen-units = 1
-panic = "abort"

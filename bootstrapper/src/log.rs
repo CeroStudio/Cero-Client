@@ -87,63 +87,11 @@ impl Log {
         }
     }
 
-    pub fn note(&self, msg: &str) {
-        if self.colors {
-            println!("  \x1b[2m{}\x1b[0m", msg);
-        } else {
-            println!("  {}", msg);
-        }
-    }
-
     pub fn done(&self, msg: &str) {
         if self.colors {
             println!("\n  \x1b[1m\x1b[32m✓ {}\x1b[0m\n", msg);
         } else {
             println!("\n  [DONE] {}\n", msg);
         }
-    }
-
-    pub fn progress(&self, downloaded: u64, total: Option<u64>) {
-        match total {
-            Some(t) => {
-                let pct = (downloaded as f64 / t as f64) * 100.0;
-                let filled = ((pct / 5.0) as usize).min(20);
-                let empty = 20usize.saturating_sub(filled);
-                if self.colors {
-                    print!(
-                        "\r  \x1b[36m›\x1b[0m \x1b[2m[\x1b[0m\x1b[32m{}\x1b[2m{}\x1b[0m\x1b[2m]\x1b[0m {:5.1}%  {}  / {}  ",
-                        "█".repeat(filled),
-                        "░".repeat(empty),
-                        pct,
-                        fmt_bytes(downloaded),
-                        fmt_bytes(t),
-                    );
-                } else {
-                    print!("\r  {:.1}%  {}/{}", pct, fmt_bytes(downloaded), fmt_bytes(t));
-                }
-            }
-            None => {
-                if self.colors {
-                    print!("\r  \x1b[36m›\x1b[0m {}    ", fmt_bytes(downloaded));
-                } else {
-                    print!("\r  {}    ", fmt_bytes(downloaded));
-                }
-            }
-        }
-        let _ = std::io::Write::flush(&mut std::io::stdout());
-    }
-
-    pub fn progress_done(&self) {
-        println!();
-    }
-}
-
-pub fn fmt_bytes(b: u64) -> String {
-    if b >= 1_048_576 {
-        format!("{:.1} Mo", b as f64 / 1_048_576.0)
-    } else if b >= 1_024 {
-        format!("{:.0} Ko", b as f64 / 1_024.0)
-    } else {
-        format!("{} o", b)
     }
 }

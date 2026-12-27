@@ -46,7 +46,7 @@ that's the version to prefer even though the compiled bytecode targets
 Java 8.
 
 ```sh
-git clone https://github.com/CeroWorks/Cero-Client.git
+git clone https://github.com/CeroStudio/Cero-Client.git
 cd Cero-Client
 ```
 

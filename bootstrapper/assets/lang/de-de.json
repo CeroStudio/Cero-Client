@@ -1,0 +1,30 @@
+{
+  "name": "Deutsch (Deutschland)",
+  "step": {
+    "check": "Suche nach Updates",
+    "download": "Wird heruntergeladen",
+    "install": "Wird installiert",
+    "start": "CeroClient wird gestartet"
+  },
+  "title": {
+    "update": "Das Update ist fehlgeschlagen",
+    "first": "CeroClient konnte nicht installiert werden",
+    "libraries": "Es fehlen Komponenten"
+  },
+  "problem": {
+    "network": "Der Download-Server antwortet nicht. Prüfen Sie Ihre Internetverbindung.",
+    "damaged": "Die empfangene Datei ist beschädigt. Versuchen Sie es gleich noch einmal.",
+    "files": "Die Dateien konnten nicht geschrieben werden. Prüfen Sie den freien Speicherplatz.",
+    "libraries": "CeroClient braucht diese Bibliotheken zum Starten. Ihr Passwort kann abgefragt werden.",
+    "libraries-manual": "CeroClient braucht diese Bibliotheken zum Starten. Installieren Sie sie und versuchen Sie es erneut.",
+    "start": "Der Launcher konnte nicht gestartet werden."
+  },
+  "action": {
+    "retry": "Erneut versuchen",
+    "skip": "Ohne Update starten",
+    "quit": "Beenden",
+    "install": "Installieren"
+  },
+  "size": "{done} von {total} MB",
+  "decimal": ","
+}

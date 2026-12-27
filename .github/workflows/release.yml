@@ -401,7 +401,8 @@ jobs:
             find "$dir" -maxdepth 1 -type f ! -iname "ceroclient-bootstrapper*" ! -iname "cero-installer*" -exec cp {} "pkg/$target/client/" \;
             (cd "pkg/$target/client" && zip -r "../../../release/CeroClient-${target}.zip" .)
 
-            find "$dir" -maxdepth 1 -type f -iname "ceroclient-bootstrapper*" -exec cp {} "pkg/$target/bootstrapper/" \;
+            # With the library of its window, which the launcher shares.
+            find "$dir" -maxdepth 1 -type f \( -iname "ceroclient-bootstrapper*" -o -name "libhusk.*" -o -name "husk.dll" \) -exec cp {} "pkg/$target/bootstrapper/" \;
             (cd "pkg/$target/bootstrapper" && zip -r "../../../release/CeroClient-bootstrapper-${target}.zip" .)
 
             find "$dir" -maxdepth 1 -type f -iname "cero-installer*" -exec cp {} "pkg/$target/installer/" \;
