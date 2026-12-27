@@ -108,7 +108,7 @@ public class Probe {
             report.println("SCREEN " + name + " tick=" + tick);
         }
         if (titleStep == 3 && titleWait-- <= 0) {
-            if (!name.equals("GeneratedScreen")) report.println("PROBLEM menu : pas ouvert depuis le menu principal, écran " + name);
+            if (!name.equals("GeneratedScreen")) report.println("PROBLEM menu: not opened from the title screen, screen " + name);
             pressKey(MenuCheck.ESCAPE);
             titleStep = 4;
             wait = 10;
@@ -116,7 +116,7 @@ public class Probe {
         }
         if (titleStep == 3) return;
         if (titleStep == 4) {
-            if (!name.equals("TitleScreen") && !name.equals("GuiMainMenu")) report.println("PROBLEM menu : Échap ne revient pas au menu principal");
+            if (!name.equals("TitleScreen") && !name.equals("GuiMainMenu")) report.println("PROBLEM menu: Escape does not go back to the title screen");
             titleStep = 5;
         }
         wait = 10;
@@ -305,7 +305,7 @@ public class Probe {
             if (icon == null || widget.getClass().getSimpleName().equals("FriendsButton")) icon = widget;
         }
         if (icon == null) {
-            report.println("PROBLEM titre : aucun bouton à icône");
+            report.println("PROBLEM title: no button with an icon");
             return;
         }
         moveMouse((Integer) first(get(icon, "x"), get(icon, "field_146128_h")) + 10, (Integer) first(get(icon, "y"), get(icon, "field_146129_i")) + 10);
@@ -327,12 +327,12 @@ public class Probe {
                 }
                 break;
             case 2:
-                if (count("ServerDisconnect") == 0 && !CeroApi.modules().get("zoom").isBlocked()) report.println("PROBLEM zoom permis malgré la règle du serveur");
+                if (count("ServerDisconnect") == 0 && !CeroApi.modules().get("zoom").isBlocked()) report.println("PROBLEM zoom allowed despite the rule of the server");
                 if (screen == null) pause(); else click(screen, "Disconnect");
                 if (count("ServerDisconnect") == 1) next(40);
                 break;
             case 3:
-                if (CeroApi.modules().get("zoom").isBlocked()) report.println("PROBLEM zoom toujours interdit hors du serveur");
+                if (CeroApi.modules().get("zoom").isBlocked()) report.println("PROBLEM zoom still forbidden outside of the server");
                 next(0);
                 break;
             case 5:
@@ -775,7 +775,7 @@ public class Probe {
                         }
                     }
                 }
-                throw new IllegalStateException("bouton impossible à presser : " + widget.getClass());
+                throw new IllegalStateException("button that cannot be pressed: " + widget.getClass());
             }
         }
     }

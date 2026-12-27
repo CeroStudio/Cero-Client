@@ -63,7 +63,7 @@ def dashed(name):
 
 def check(ok, what):
     global failures
-    print("ok    " if ok else "ECHEC ", what, flush=True)
+    print("ok    " if ok else "FAILED", what, flush=True)
     failures += not ok
 
 

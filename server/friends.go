@@ -144,7 +144,7 @@ func handleFriendAdd(w http.ResponseWriter, r *http.Request) {
 	err := db.QueryRow(`SELECT uuid, username FROM users WHERE username = ? COLLATE NOCASE`, body.Username).
 		Scan(&targetUUID, &targetName)
 	if err == sql.ErrNoRows {
-		writeJSON(w, http.StatusNotFound, M{"error": "user_not_found", "hint": "L'utilisateur doit s'être connecté au moins une fois"})
+		writeJSON(w, http.StatusNotFound, M{"error": "user_not_found", "hint": "The user must have logged in at least once"})
 		return
 	}
 	if err != nil {

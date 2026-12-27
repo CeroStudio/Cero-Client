@@ -101,7 +101,7 @@ final class ScreenFactory {
                 default:
             }
         }
-        if (!rendered) throw new IllegalStateException("méthode de dessin introuvable dans " + parent.getName());
+        if (!rendered) throw new IllegalStateException("drawing method not found in " + parent.getName());
 
         if (component != null) {
             // Inherited from an interface. The character is in an object from 1.21.9.

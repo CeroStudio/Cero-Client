@@ -17,9 +17,9 @@ public final class ModLoader {
                 mod.clientInitializer().onInitializeClient();
             }
             loaded.add(mod);
-            System.out.println("[CeroApi] Mod chargé: " + mod.name() + " (" + mod.id() + ")");
+            System.out.println("[CeroApi] Mod loaded: " + mod.name() + " (" + mod.id() + ")");
         } catch (Exception e) {
-            System.err.println("[CeroApi] Échec du chargement du mod '" + mod.id() + "': " + e);
+            System.err.println("[CeroApi] Failed to load the mod '" + mod.id() + "': " + e);
         }
     }
 

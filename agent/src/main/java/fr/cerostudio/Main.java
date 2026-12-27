@@ -51,12 +51,12 @@ public class Main {
         }
 
         if (realMainClass == null) {
-            System.err.println("[CeroClient] --realMainClass manquant, abandon.");
+            System.err.println("[CeroClient] --realMainClass is missing, giving up.");
             System.exit(1);
             return;
         }
 
-        System.out.println("[CeroClient] Démarrage — Version = " + mcVersion + " | mainClass = " + realMainClass);
+        System.out.println("[CeroClient] Starting — Version = " + mcVersion + " | mainClass = " + realMainClass);
 
         PlayerIdentity identity = PlayerIdentity.resolve(username, uuid);
 
@@ -87,7 +87,7 @@ public class Main {
             try {
                 urls.add(new File(p).toURI().toURL());
             } catch (Exception e) {
-                System.err.println("[CeroClient] Entrée classpath ignorée: " + p);
+                System.err.println("[CeroClient] Classpath entry ignored: " + p);
             }
         }
         return urls.toArray(new URL[0]);

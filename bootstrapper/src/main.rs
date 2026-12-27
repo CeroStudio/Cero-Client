@@ -55,7 +55,7 @@ fn work(view: &Arc<View>, bin: &Path, log: &Log) -> i32 {
     log.banner();
     update::clean(bin);
 
-    log.section("Mise à jour");
+    log.section("Update");
     let agent = http::agent();
     while let Err(failure) = update::run(&agent, bin, view, log) {
         let installed = update::is_installed(bin);
@@ -63,7 +63,7 @@ fn work(view: &Arc<View>, bin: &Path, log: &Log) -> i32 {
             Failure::Closed => return 0,
             // Without Internet, the game can still be played alone.
             Failure::Network(detail) if installed => {
-                log.warn(&format!("{detail} (on continue)"));
+                log.warn(&format!("{detail} (going on)"));
                 break;
             }
             Failure::Network(detail) => ("problem.network", detail),
@@ -83,7 +83,7 @@ fn work(view: &Arc<View>, bin: &Path, log: &Log) -> i32 {
     }
 
     let launcher = bin.join(platform::LAUNCHER_NAME);
-    log.section("Dépendances");
+    log.section("Dependencies");
     while let Some(missing) = deps::check(&launcher) {
         let list = missing.libraries.join(", ");
         log.err(&list);
@@ -113,7 +113,7 @@ fn work(view: &Arc<View>, bin: &Path, log: &Log) -> i32 {
     if view.is_closed() {
         return 0;
     }
-    log.section("Lancement");
+    log.section("Launch");
     view.step("step.start");
     while let Err(detail) = platform::spawn_detached(&launcher, bin) {
         log.err(&detail);
@@ -122,6 +122,6 @@ fn work(view: &Arc<View>, bin: &Path, log: &Log) -> i32 {
             return 1;
         }
     }
-    log.done("Launcher démarré !");
+    log.done("Launcher started!");
     0
 }

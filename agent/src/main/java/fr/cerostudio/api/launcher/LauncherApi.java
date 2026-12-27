@@ -30,7 +30,7 @@ public final class LauncherApi {
     public void send(String message) {
         LauncherConnection current = connection;
         if (current == null || !current.isConnected()) {
-            LOGGER.warning("LauncherApi.send() ignoré : bridge launcher non connecté");
+            LOGGER.warning("LauncherApi.send() ignored: the launcher bridge is not connected");
             return;
         }
         current.send(message);
@@ -38,7 +38,7 @@ public final class LauncherApi {
 
     public void send(String action, String... parts) {
         if (action == null || action.isEmpty()) {
-            throw new IllegalArgumentException("action ne peut pas être ni null ni vide");
+            throw new IllegalArgumentException("action cannot be null or empty");
         }
         StringBuilder line = new StringBuilder(action);
         if (parts != null) {
@@ -54,7 +54,7 @@ public final class LauncherApi {
 
     public void onMessage(Consumer<String> listener) {
         if (listener == null) {
-            throw new IllegalArgumentException("listener ne peut pas être null");
+            throw new IllegalArgumentException("listener cannot be null");
         }
         listeners.add(listener);
     }
@@ -74,14 +74,14 @@ public final class LauncherApi {
 
     private void dispatch(String message) {
         if (listeners.isEmpty()) {
-            LOGGER.info("Message du launcher : " + message);
+            LOGGER.info("Message from the launcher: " + message);
             return;
         }
         for (Consumer<String> listener : listeners) {
             try {
                 listener.accept(message);
             } catch (Exception e) {
-                LOGGER.log(Level.WARNING, "Listener launcher a levé une exception", e);
+                LOGGER.log(Level.WARNING, "A launcher listener threw an exception", e);
             }
         }
     }

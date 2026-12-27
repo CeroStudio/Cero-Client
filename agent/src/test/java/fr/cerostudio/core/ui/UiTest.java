@@ -152,7 +152,7 @@ class UiTest {
 
     private void point(String zone) {
         int[] center = ui.find(zone);
-        assertNotNull(center, zone + " absent");
+        assertNotNull(center, zone + " is missing");
         mouse = new int[]{(int) (center[0] * GAME_SCALE), (int) (center[1] * GAME_SCALE)};
     }
 
@@ -236,7 +236,7 @@ class UiTest {
     private static void conversation(int first, int last, boolean complete) {
         StringBuilder messages = new StringBuilder();
         for (int id = first; id <= last; id++) {
-            String text = id % 5 == 0 ? "Un message bien plus long, pour voir comment il est coupé quand il ne tient pas sur une seule ligne" : "Message " + id;
+            String text = id % 5 == 0 ? "A much longer message, to see how it is cut when it does not fit on a single line of the menu" : "Message " + id;
             messages.append(id == first ? "" : ",").append("{\"id\":").append(id).append(",\"sent\":").append(1798300000000L + id * 60000L)
                     .append(",\"mine\":").append(id % 3 == 0).append(",\"edited\":").append(id == last).append(",\"text\":\"").append(text)
                     .append("\",\"files\":[").append(id == last ? "\"capture.png\"" : "").append("]}");
@@ -259,24 +259,24 @@ class UiTest {
         friends(0);
         conversation(21, 70, false);
         picture("conversation");
-        assertNotNull(ui.find("message:70"), "le dernier message n'est pas affiché");
+        assertNotNull(ui.find("message:70"), "the last message is not shown");
 
         // The list opened the field: the player can write at once.
-        type("Salut é");
+        type("Hello é");
         ui.key(Key.ENTER);
         frame();
-        assertEquals("{\"type\":\"send\",\"text\":\"Salut é\"}", asked.get(2));
-        type("encore");
+        assertEquals("{\"type\":\"send\",\"text\":\"Hello é\"}", asked.get(2));
+        type("again");
         ui.key(Key.ENTER);
         frame();
-        assertEquals(3, asked.size(), "deux envois en même temps");
+        assertEquals(3, asked.size(), "two messages sent at the same time");
         conversation(21, 71, false);
         settle();
         assertNotNull(ui.find("message:71"));
         ui.key(Key.ENTER);
         frame();
-        assertEquals("{\"type\":\"send\",\"text\":\"encore\"}", asked.get(3));
-        Social.receive("{\"type\":\"failed\",\"uuid\":\"a\",\"text\":\"encore\",\"error\":\"Refusé\"}");
+        assertEquals("{\"type\":\"send\",\"text\":\"again\"}", asked.get(3));
+        Social.receive("{\"type\":\"failed\",\"uuid\":\"a\",\"text\":\"again\",\"error\":\"Refused\"}");
         picture("refused");
         ui.key(Key.ENTER); // it is still there
         frame();
@@ -290,7 +290,7 @@ class UiTest {
         int[] before = ui.find("message:21");
         conversation(1, 71, true);
         frame();
-        assertTrue(Arrays.equals(before, ui.find("message:21")), "la lecture saute");
+        assertTrue(Arrays.equals(before, ui.find("message:21")), "the reading position jumps");
         settle();
         assertEquals(6, asked.size());
 
@@ -313,7 +313,7 @@ class UiTest {
         click("friend:a");
         conversation(1, 6, true);
         picture("narrow-conversation");
-        assertTrue(ui.find("close")[0] * GAME_SCALE < width - 30, "le bouton fermer sort du cadre");
+        assertTrue(ui.find("close")[0] * GAME_SCALE < width - 30, "the close button is out of the frame");
         assertNull(ui.find("friend:a"));
         screen.onEscape();
         frame();
@@ -328,7 +328,7 @@ class UiTest {
 
     @Test
     void longTexts() {
-        for (String line : ui.wrap("Un texte normal\nhttps://" + String.join("", java.util.Collections.nCopies(60, "abcdef")), 200)) {
+        for (String line : ui.wrap("A normal text\nhttps://" + String.join("", java.util.Collections.nCopies(60, "abcdef")), 200)) {
             assertTrue(ui.textWidth(line) <= 200, line);
         }
         assertEquals(Arrays.asList("a", "", "b"), ui.wrap("a\n\nb", 200));
@@ -399,7 +399,7 @@ class UiTest {
         Files.write(icon, "<svg viewBox=\"0 0 10 10\"><path d=\"M0 0H10V10H0Z\"/></svg>".getBytes(StandardCharsets.UTF_8));
         themes.use("theme-1");
         frame();
-        assertFalse(Arrays.deepEquals(old, tiles.values().toArray()), "icône du thème non affichée");
+        assertFalse(Arrays.deepEquals(old, tiles.values().toArray()), "icon of the theme not shown");
 
         // A mistake never closes the menu.
         Files.write(file, "<theme".getBytes(StandardCharsets.UTF_8));
@@ -461,7 +461,7 @@ class UiTest {
         frame();
         settle();
         frame();
-        assertEquals(0, painted, "rien n'a changé");
+        assertEquals(0, painted, "nothing changed");
         point("module:fps");
         frame();
         Thread.sleep(40);
@@ -471,7 +471,7 @@ class UiTest {
 
     @Test
     void layoutMistakesAreExplained() {
-        for (String xml : new String[]{"<panel/>", "<menu><inconnu/></menu>", "<menu><row width=\"grand\"/></menu>", "<menu><tab><brand/></tab></menu>"}) {
+        for (String xml : new String[]{"<panel/>", "<menu><unknown/></menu>", "<menu><row width=\"big\"/></menu>", "<menu><tab><brand/></tab></menu>"}) {
             try {
                 Layout.parse(xml, MenuScreen.PARTS);
             } catch (Exception e) {

@@ -22,7 +22,7 @@ public final class LangApi {
     public LangApi(String language) {
         this.language = LANGUAGES.contains(language) ? language : LANGUAGES.get(0);
         try (InputStream in = LangApi.class.getResourceAsStream("/cero/lang/" + this.language + ".properties")) {
-            if (in == null) throw new IOException("fichier absent");
+            if (in == null) throw new IOException("missing file");
             Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8);
             texts.load(reader);
         } catch (IOException e) {

@@ -12,7 +12,7 @@ public final class LoggerApi {
 
     public CeroLogger of(String modId) {
         if (modId == null || modId.isEmpty()) {
-            throw new IllegalArgumentException("modId invalide : " + modId);
+            throw new IllegalArgumentException("invalid modId: " + modId);
         }
         return loggers.computeIfAbsent(modId, id -> new CeroLogger(id, this));
     }

@@ -44,7 +44,7 @@ def skins():
     """The default skins of the game, if a test of the agent already downloaded it."""
     jars = glob.glob(os.path.join(ROOT, "tests", "out", "versions", "*", ".ceroclient", "versions", "1.21.*", "1.21.*.jar"))
     if not jars:
-        sys.exit("Aucun Minecraft 1.21 dans tests/out/versions : lancer d'abord tests/launch/run.py")
+        sys.exit("No Minecraft 1.21 in tests/out/versions: run tests/launch/run.py first")
     found = []
     with zipfile.ZipFile(jars[0]) as jar:
         for i, name in enumerate(["steve", "alex", "ari", "efe", "kai", "makena", "noor", "sunny"]):
@@ -92,7 +92,7 @@ def main():
                     "--exit-with-session", script], env=env, timeout=90, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     with open(os.path.join(OUT, "log.txt"), encoding="utf-8", errors="replace") as f:
         lines = f.read().splitlines()
-    print("\n".join(line for line in lines if not any(word in line for word in ("[TRAY]", "Assets", "introuvable"))))
+    print("\n".join(line for line in lines if not any(word in line for word in ("[TRAY]", "Assets", "not found"))))
     code = int(open(result).read()) if os.path.exists(result) else 1
     sys.exit(code)
 

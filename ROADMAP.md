@@ -1,150 +1,150 @@
-# Roadmap — CeroClient en jeu
+# Roadmap — CeroClient in game
 
-Objectif : offrir en jeu une expérience proche de Lunar Client (HUD, modules, menu, performances) sur 19 versions de Minecraft.
+Goal: offer an experience close to Lunar Client in game (HUD, modules, menu, performance) on 19 versions of Minecraft.
 
-## Périmètre
+## Scope
 
-| | Menu Play | Instances |
+| | Play menu | Instances |
 |---|---|---|
-| Versions | Les 19 versions ci-dessous | Toutes, sans limite |
-| Loader | Loader maison | Vanilla, Fabric, Forge, NeoForge ou Quilt |
-| CeroClient | Intégré | Non intégré |
+| Versions | The 19 versions below | All of them, without limit |
+| Loader | In-house loader | Vanilla, Fabric, Forge, NeoForge or Quilt |
+| CeroClient | Included | Not included |
 
-## Versions prises en charge
+## Supported versions
 
-Les versions sont regroupées par famille : un même adaptateur doit pouvoir servir toute une famille.
+The versions are grouped by family: a single adapter must be able to serve a whole family.
 
-| Famille | Versions | Java | Fenêtre | Noms du code | Dessin de l'interface |
+| Family | Versions | Java | Window | Names in the code | Drawing of the interface |
 |---|---|---|---|---|---|
-| **A — Legacy** | 1.7.10, 1.8.9, 1.12.2 | 8 | LWJGL 2 | SRG / MCP | OpenGL direct |
-| **B** | 1.14.4, 1.15.2 | 8 | GLFW | Mappings Mojang | Sans `PoseStack` |
-| **C** | 1.16.5, 1.17.1, 1.18.2, 1.19.4 | 8 / 16 / 17 | GLFW | Mappings Mojang | `PoseStack` |
-| **D** | 1.20.1, 1.20.4, 1.21.1, 1.21.4 | 17 / 21 | GLFW | Mappings Mojang | `GuiGraphics` |
-| **E** | 1.21.11 | 21 | GLFW | Mappings Mojang | `GuiGraphics`, rendu différé |
-| **F** | 26.1, 26.2, 26.3, 26.4, 26.4.1 | 25 | GLFW, puis SDL dès 26.3 | Non obfusqué | `GuiGraphicsExtractor`, rendu différé |
+| **A — Legacy** | 1.7.10, 1.8.9, 1.12.2 | 8 | LWJGL 2 | SRG / MCP | Direct OpenGL |
+| **B** | 1.14.4, 1.15.2 | 8 | GLFW | Mojang mappings | Without `PoseStack` |
+| **C** | 1.16.5, 1.17.1, 1.18.2, 1.19.4 | 8 / 16 / 17 | GLFW | Mojang mappings | `PoseStack` |
+| **D** | 1.20.1, 1.20.4, 1.21.1, 1.21.4 | 17 / 21 | GLFW | Mojang mappings | `GuiGraphics` |
+| **E** | 1.21.11 | 21 | GLFW | Mojang mappings | `GuiGraphics`, deferred rendering |
+| **F** | 26.1, 26.2, 26.3, 26.4, 26.4.1 | 25 | GLFW, then SDL from 26.3 | Not obfuscated | `GuiGraphicsExtractor`, deferred rendering |
 
-Java, fenêtre et mappings ont été vérifiés dans les métadonnées Mojang le 26/12/2026. La colonne « Dessin » a été confirmée dans le code de chaque version.
+Java, window and mappings were checked in the Mojang metadata on 2026-12-26. The "Drawing" column was confirmed in the code of each version.
 
-**Versions pilotes :** 1.8.9 (A) et 1.21.11 (E). Chaque fonctionnalité y est validée avant d'être portée ailleurs.
+**Pilot versions:** 1.8.9 (A) and 1.21.11 (E). Each feature is validated there before being ported elsewhere.
 
-## Étape 0 — Cadrage
+## Step 0 — Scoping
 
-- [x] Limiter le menu Play aux 19 versions (`playVersions` dans `src/ui/native/play.cpp`)
-- [x] Aligner `testVersions` dans `agent/build.gradle.kts`
-- [x] Laisser toutes les versions disponibles dans les instances
-- [x] Choisir le loader : maison pour Play, CeroClient n'est pas un mod Fabric
-- [x] Proposer 26.4 et son correctif 26.4.1
+- [x] Limit the Play menu to the 19 versions (`playVersions` in `src/ui/native/play.cpp`)
+- [x] Align `testVersions` in `agent/build.gradle.kts`
+- [x] Keep every version available in the instances
+- [x] Choose the loader: in-house for Play, CeroClient is not a Fabric mod
+- [x] Offer 26.4 and its fix 26.4.1
 
-**Terminé quand :** le menu Play propose exactement les versions voulues.
+**Done when:** the Play menu offers exactly the wanted versions.
 
-## Étape 1 — Fondations de l'agent
+## Step 1 — Foundations of the agent
 
-- [x] Lancer les 19 versions avec l'agent et noter le résultat de chacune (voir ci-dessous)
-- [x] Corriger le remapping sous Java 8 : `FileAlreadyExistsException` dans `JarRemapper.stripSignatureAndManifest`
-- [x] Ne jamais garder un `*.mapped.jar` incomplet : écrire dans un fichier temporaire, puis renommer
-- [x] `CeroMixinService` : garder une référence au classloader du jeu au lieu de dépendre de celui du thread courant
-- [x] `EventBus` : isoler les erreurs des listeners, trier à l'inscription plutôt qu'à chaque envoi, permettre la désinscription
-- [x] Événements monde/serveur sur les 19 versions : `WorldTracker` suit l'état du jeu à chaque tick
-- [x] Sélection des mixins par famille (`GameFamily`, `MixinConfigs`), avec échec visible si une injection ne trouve pas sa cible
-- [x] Limiter les logs `[DEBUG]` de `CeroMixinService` (`-Dcero.debug=true` pour les retrouver)
-- [x] Tests unitaires : `EventBus`, `CapabilitySet`, conversion des mappings
-- [x] Test automatique : `python3 tests/launch/run.py` (Linux, KWin)
+- [x] Start the 19 versions with the agent and write down the result of each one (see below)
+- [x] Fix the remapping with Java 8: `FileAlreadyExistsException` in `JarRemapper.stripSignatureAndManifest`
+- [x] Never keep an incomplete `*.mapped.jar`: write to a temporary file, then rename it
+- [x] `CeroMixinService`: keep a reference to the class loader of the game instead of depending on the one of the current thread
+- [x] `EventBus`: isolate the errors of the listeners, sort when registering rather than at each event, allow unregistering
+- [x] World/server events on the 19 versions: `WorldTracker` follows the state of the game at each tick
+- [x] Selection of the mixins by family (`GameFamily`, `MixinConfigs`), with a visible failure if an injection does not find its target
+- [x] Limit the `[DEBUG]` logs of `CeroMixinService` (`-Dcero.debug=true` to get them back)
+- [x] Unit tests: `EventBus`, `CapabilitySet`, conversion of the mappings
+- [x] Automatic test: `python3 tests/launch/run.py` (Linux, KWin)
 
-**Terminé quand :** les 19 versions démarrent et envoient tick, connexion et déconnexion.
+**Done when:** the 19 versions start and send tick, connection and disconnection.
 
-### Résultats du 26/12/2026 (Linux, joueur hors ligne)
+### Results of 2026-12-26 (Linux, offline player)
 
-Les 19 versions passent le scénario de `tests/launch/run.py` : menu principal, création d'un monde et sortie, connexion à un serveur et départ, reconnexion puis éjection à la fermeture du serveur. Les événements reçus sont exactement ceux attendus.
+The 19 versions pass the scenario of `tests/launch/run.py`: title screen, creating a world and leaving it, joining a server and leaving it, joining again then being kicked when the server closes. The events received are exactly the expected ones.
 
-Non testé : Windows, macOS, compte Microsoft, vrai serveur distant, changement de serveur derrière un proxy (couvert seulement par un test unitaire).
+Not tested: Windows, macOS, Microsoft account, real remote server, changing server behind a proxy (only covered by a unit test).
 
-## Étape 2 — Accès au jeu
+## Step 2 — Access to the game
 
-- [x] Événements : `RenderHudEvent`, `KeyEvent`, `MouseButtonEvent`, `MouseScrollEvent`, `ScreenOpenEvent`, `ScreenCloseEvent`, `ChatEvent`
-- [x] API de dessin (`Draw`) : texte, rectangle, texture, échelle, taille d'écran
-- [x] API joueur et monde (`CeroApi.game()`) : position, FPS, ping, vie, armure, objet en main, effets, touches
-- [x] Des adaptateurs par façon de dessiner, dans `core/game` : `LegacyDraw` (A), `ClassicDraw` (B, C), `GraphicsDraw` (D, E, F)
-- [x] Modules et adaptateurs indépendants du loader : tous les noms de Minecraft passent par `Reflect`, seul endroit à traduire pour Fabric
-- [x] Implémentation sur les pilotes, puis portage aux autres familles
+- [x] Events: `RenderHudEvent`, `KeyEvent`, `MouseButtonEvent`, `MouseScrollEvent`, `ScreenOpenEvent`, `ScreenCloseEvent`, `ChatEvent`
+- [x] Drawing API (`Draw`): text, rectangle, texture, scale, screen size
+- [x] Player and world API (`CeroApi.game()`): position, FPS, ping, health, armor, held item, effects, keys
+- [x] One adapter per way of drawing, in `core/game`: `LegacyDraw` (A), `ClassicDraw` (B, C), `GraphicsDraw` (D, E, F)
+- [x] Modules and adapters independent from the loader: all the Minecraft names go through `Reflect`, the only place to translate for Fabric
+- [x] Implementation on the pilots, then port to the other families
 
-**Terminé quand :** le même code affiche les FPS en 1.8.9 et en 1.21.11.
+**Done when:** the same code shows the FPS in 1.8.9 and in 1.21.11.
 
-### Résultats du 26/12/2026 (Linux)
+### Results of 2026-12-26 (Linux)
 
-Le même code (`tests/launch/GameCheck.java`) affiche le même HUD sur les 19 versions, vérifié sur une capture de chacune.
+The same code (`tests/launch/GameCheck.java`) shows the same HUD on the 19 versions, checked on a screenshot of each one.
 
-- À partir de 1.14.4, clavier et souris sont testés en appelant la méthode du jeu, pas avec un vrai périphérique.
-- L'armure n'est pas testée en 1.7.10, où aucune commande ne permet de l'équiper.
-- Le coût du dessin en FPS n'est pas mesuré.
-- Les événements clavier et souris ne sont pas annulables : à prévoir pour le menu de l'étape 4.
+- From 1.14.4 on, keyboard and mouse are tested by calling the method of the game, not with a real device.
+- Armor is not tested in 1.7.10, where no command can equip it.
+- The cost of the drawing in FPS is not measured.
+- Keyboard and mouse events cannot be cancelled: to be planned for the menu of step 4.
 
-## Étape 3 — Modules
+## Step 3 — Modules
 
-- [x] Classe `Module` : activation à chaud, catégorie, raccourci clavier
-- [x] Réglages typés : booléen, nombre, couleur, choix, touche
-- [x] Sauvegarde par `ConfigApi`, avec profils (`cero/config/profile-<nom>.properties`)
-- [x] Premiers modules HUD : FPS, CPS, touches, coordonnées, ping, armure, effets
-- [x] Premiers modules de jeu : zoom, toggle sprint, luminosité
-- [x] Respecter les règles des serveurs : un module interdit s'éteint sur le serveur et revient ensuite
+- [x] `Module` class: turned on and off while playing, category, keyboard shortcut
+- [x] Typed settings: boolean, number, color, choice, key
+- [x] Saved by `ConfigApi`, with profiles (`cero/config/profile-<name>.properties`)
+- [x] First HUD modules: FPS, CPS, keystrokes, coordinates, ping, armor, effects
+- [x] First game modules: zoom, toggle sprint, brightness
+- [x] Follow the rules of the servers: a forbidden module turns off on the server and comes back afterwards
 
-**Terminé quand :** dix modules fonctionnent sur les deux pilotes et gardent leurs réglages après redémarrage.
+**Done when:** ten modules work on both pilots and keep their settings after a restart.
 
-### Résultats du 26/12/2026 (Linux)
+### Results of 2026-12-26 (Linux)
 
-Les dix modules fonctionnent sur les 19 versions, captures à l'appui. Le redémarrage est testé sur les deux pilotes.
+The ten modules work on the 19 versions, with screenshots. The restart is tested on both pilots.
 
-- Au premier lancement, seuls FPS et zoom (touche C) sont actifs.
-- Aucune règle de serveur n'est fournie : aucun des dix modules n'est a priori concerné. Elles s'ajoutent dans `cero/config/server-rules.properties` (`module=domaine1,domaine2`).
-- Un appui de moins de 50 ms sur la touche de sprint peut passer inaperçu du sprint continu.
-- Le zoom ne réduit pas la sensibilité de la souris.
+- At the first launch, only FPS and zoom (C key) are on.
+- No server rule is provided: none of the ten modules should be concerned. They are added in `cero/config/server-rules.properties` (`module=domain1,domain2`).
+- A press of less than 50 ms on the sprint key may be missed by toggle sprint.
+- The zoom does not lower the sensitivity of the mouse.
 
-## Étape 4 — Interface en jeu
+## Step 4 — Interface in game
 
-- [x] Menu des modules (Shift droit) : recherche, catégories, réglages, profils
-- [x] Éditeur de HUD : déplacer, redimensionner, aligner
-- [x] Traductions (français, anglais, allemand, espagnol), comme dans le launcher
-- [x] Menu principal aux couleurs de CeroClient
-- [x] Nouveau style : police, icônes Phosphor (MIT), coins arrondis, cartes, profils toujours visibles
-- [x] Disposition et thèmes en XML : adaptés à la taille de la fenêtre, modifiables par le joueur
-- [x] Éditeur de HUD complet : ajouter, retirer et configurer sur place
+- [x] Menu of the modules (right Shift): search, categories, settings, profiles
+- [x] HUD editor: move, resize, align
+- [x] Translations (French, English, German, Spanish), as in the launcher
+- [x] Title screen in the colors of CeroClient
+- [x] New style: font, Phosphor icons (MIT), rounded corners, cards, profiles always visible
+- [x] Layout and themes in XML: adapted to the size of the window, and that the player can change
+- [x] Complete HUD editor: add, remove and configure in place
 
-**Terminé quand :** un joueur configure tout sans modifier de fichier.
+**Done when:** a player configures everything without changing a file.
 
-### Résultats du 26/12/2026 (Linux)
+### Results of 2026-12-26 (Linux)
 
-Un joueur simulé ouvre le menu, cherche un module, change des réglages, crée et supprime un profil, puis déplace un module : tout passe sur les 19 versions.
+A simulated player opens the menu, searches for a module, changes settings, creates and deletes a profile, then moves a module: everything passes on the 19 versions.
 
-- Le texte de Minecraft passait par-dessus le menu principal, de la 1.15.2 à la 1.21.4. La correction est vérifiée sur 1.15.2, 1.18.2 et 1.21.4 seulement.
-- La saisie de texte est corrigée en 26.1 et 26.2. Le chinois et le japonais n'ont pas été essayés.
-- Le texte est vérifié en français seulement : les trois autres langues sont complètes, mais leur affichage n'a pas été regardé.
+- The Minecraft text was drawn over the title screen, from 1.15.2 to 1.21.4. The fix is checked on 1.15.2, 1.18.2 and 1.21.4 only.
+- Text input is fixed in 26.1 and 26.2. Chinese and Japanese were not tried.
+- The text is checked in French only: the three other languages are complete, but nobody looked at how they are displayed.
 
-### Nouveau style
+### New style
 
-L'interface est dessinée par le client à la taille exacte de la fenêtre, puis affichée par le jeu : le rendu est le même partout.
+The interface is drawn by the client at the exact size of the window, then shown by the game: it looks the same everywhere.
 
-- **Thèmes :** le bouton « Créer mon thème » copie le thème actuel dans `cero/themes/`. `theme.xml` contient les couleurs et les arrondis, `menu.xml` la disposition, `icons/` des icônes SVG facultatives. Une erreur dans un fichier est affichée, et le thème d'origine prend le relais.
-- **Tests :** `run.py --quick <version>` vérifie les écrans en une minute environ. `UiTest` dessine l'interface sans lancer le jeu, dans `agent/build/ui`.
-- **Versions vérifiées :** 1.7.10, 1.8.9, 1.14.4, 1.15.2, 1.16.5, 1.18.2, 1.21.4, 1.21.11 et 26.4.1. Le nouveau style n'a pas été essayé sur les autres.
-- **Coût mesuré, menu ouvert (fenêtre 854 × 480) :** environ 0,4 ms par image au repos et 3 ms quand un contrôle change. Tout repeindre prend environ 27 ms en 1080p et 79 ms en 4K : cela arrive à l'ouverture, et en partie pendant le défilement.
+- **Themes:** the button that creates a theme copies the current one to `cero/themes/`. `theme.xml` holds the colors and the corners, `menu.xml` the layout, `icons/` optional SVG icons. An error in a file is shown, and the original theme takes over.
+- **Tests:** `run.py --quick <version>` checks the screens in about a minute. `UiTest` draws the interface without starting the game, in `agent/build/ui`.
+- **Versions checked:** 1.7.10, 1.8.9, 1.14.4, 1.15.2, 1.16.5, 1.18.2, 1.21.4, 1.21.11 and 26.4.1. The new style was not tried on the others.
+- **Measured cost, menu open (854 × 480 window):** about 0.4 ms per frame at rest and 3 ms when a control changes. Painting everything again takes about 27 ms in 1080p and 79 ms in 4K: this happens when the menu opens, and partly while scrolling.
 
-## Étape 5 — Performances
+## Step 5 — Performance
 
-- [ ] Menu Play : optimisations propres au loader maison, qui ne charge pas les mods Fabric
-- [ ] Mesurer FPS, mémoire et temps de démarrage face au jeu d'origine
+- [ ] Play menu: optimizations of the in-house loader, which does not load Fabric mods
+- [ ] Measure FPS, memory and startup time against the original game
 
-**Terminé quand :** les mesures sont faites sur les deux pilotes.
+**Done when:** the measures are done on both pilots.
 
-## Étape 6 — Social et cosmétiques
+## Step 6 — Social and cosmetics
 
-- [x] Amis et messages en jeu, via le launcher et le serveur existants
-- [x] Logo CeroClient avant le pseudo de ses joueurs, dans le tab et au-dessus de la tête
-- [ ] Invitation dans un monde
-- [ ] Capes, puis autres cosmétiques
-- [ ] API pour les serveurs : modules interdits, waypoints
+- [x] Friends and messages in game, through the existing launcher and server
+- [x] CeroClient logo before the names of its players, in the tab list and above their heads
+- [ ] Invitation to a world
+- [ ] Capes, then other cosmetics
+- [ ] API for the servers: forbidden modules, waypoints
 
-## Ordre de portage
+## Order of the ports
 
-1. **Pilotes :** 1.8.9 et 1.21.11
-2. **Familles proches :** 1.7.10 et 1.12.2, puis D
-3. **Version actuelle :** famille F
-4. **Le reste :** C, puis B
+1. **Pilots:** 1.8.9 and 1.21.11
+2. **Close families:** 1.7.10 and 1.12.2, then D
+3. **Current version:** family F
+4. **The rest:** C, then B

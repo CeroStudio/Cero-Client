@@ -31,7 +31,7 @@ public final class LauncherSettings {
             try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                 json = JsonParser.parseReader(reader).getAsJsonObject();
             } catch (Exception e) {
-                System.err.println("[CeroApi] Réglages du launcher illisibles : " + e);
+                System.err.println("[CeroApi] Unreadable launcher settings: " + e);
             }
         }
         // Until the player chooses, the launcher also follows the language of the system.

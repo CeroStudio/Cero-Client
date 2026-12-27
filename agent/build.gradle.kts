@@ -89,7 +89,7 @@ val inFlatpak = !isWindows && (
 
 tasks.register<Exec>("runLauncher") {
     group = "application"
-    description = "Lance le launcher CeroClient complet via ../run.py"
+    description = "Starts the whole CeroClient launcher with ../run.py"
 
     workingDir = launcherDir
 
@@ -111,16 +111,16 @@ tasks.register<Exec>("runLauncher") {
     doFirst {
         val runPy = launcherDir.resolve("run.py")
         if (!runPy.exists()) {
-            throw GradleException("run.py introuvable : ${runPy.absolutePath}")
+            throw GradleException("run.py not found: ${runPy.absolutePath}")
         }
-        println("› Lancement de ${runPy.absolutePath}" + if (inFlatpak) "  [hôte via flatpak-spawn]" else "")
+        println("› Starting ${runPy.absolutePath}" + if (inFlatpak) "  [host, with flatpak-spawn]" else "")
     }
 
     doLast {
         val code = executionResult.get().exitValue
         if (code != 0) {
             throw GradleException(
-                "run.py a échoué (code $code). Regarde la ligne '✗ ...' juste au-dessus pour la cause."
+                "run.py failed (code $code). The line '✗ ...' just above tells why."
             )
         }
     }
@@ -151,7 +151,7 @@ fun pickVersionDialog(): String? {
     if (GraphicsEnvironment.isHeadless()) return null
     return JOptionPane.showInputDialog(
         null,
-        "Version à lancer :",
+        "Version to start:",
         "CeroClient - launchGame",
         JOptionPane.QUESTION_MESSAGE,
         null,
@@ -166,9 +166,9 @@ fun registerLaunch(taskName: String, taskGroup: String, fixedVersion: String?) =
     tasks.register<Exec>(taskName) {
         group = taskGroup
         description = if (fixedVersion != null)
-            "Lance Minecraft $fixedVersion avec l'agent CeroClient (sans UI)"
+            "Starts Minecraft $fixedVersion with the CeroClient agent (without UI)"
         else
-            "Lance Minecraft avec l'agent CeroClient (sans UI). Version : menu ou -PmcVersion=<v>"
+            "Starts Minecraft with the CeroClient agent (without UI). Version: menu or -PmcVersion=<v>"
 
         workingDir = launcherDir
         isIgnoreExitValue = true
@@ -177,31 +177,31 @@ fun registerLaunch(taskName: String, taskGroup: String, fixedVersion: String?) =
         doFirst {
             val runPy = launcherDir.resolve("run.py")
             if (!runPy.exists()) {
-                throw GradleException("run.py introuvable : ${runPy.absolutePath}")
+                throw GradleException("run.py not found: ${runPy.absolutePath}")
             }
 
             val version = fixedVersion
                 ?: mcVersionProp
                 ?: pickVersionDialog()
                 ?: throw GradleException(
-                    "Aucune version choisie. Utilise -PmcVersion=<version>, " +
-                            "une tâche 'launch-<version>', ou active le menu (headless=false)."
+                    "No version chosen. Use -PmcVersion=<version>, " +
+                            "a 'launch-<version>' task, or enable the menu (headless=false)."
                 )
 
             if (version !in testVersions) {
-                logger.warn("⚠ '$version' n'est pas dans testVersions (lancement quand même)")
+                logger.warn("⚠ '$version' is not in testVersions (starting anyway)")
             }
 
             commandLine(runPyCommand("run.py", "--launch=$version"))
-            println("› Lancement de Minecraft $version via ${runPy.absolutePath}" +
-                    if (inFlatpak) "  [hôte via flatpak-spawn]" else "")
+            println("› Starting Minecraft $version via ${runPy.absolutePath}" +
+                    if (inFlatpak) "  [host, with flatpak-spawn]" else "")
         }
 
         doLast {
             val code = executionResult.get().exitValue
             if (code != 0) {
                 throw GradleException(
-                    "Le lancement a échoué (code $code). Regarde la ligne '✗ ...' ou les logs juste au-dessus."
+                    "The launch failed (code $code). See the line '✗ ...' or the logs just above."
                 )
             }
         }

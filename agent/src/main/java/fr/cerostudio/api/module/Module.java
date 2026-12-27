@@ -52,7 +52,7 @@ public abstract class Module {
     /** @param id lowercase letters, digits and hyphens: it is the name of the module in the profiles.
      *           The translations give the displayed names: module.&lt;id&gt; and setting.&lt;setting id&gt; */
     protected Module(String id, ModuleCategory category, boolean enabledByDefault) {
-        if (!id.matches("[a-z0-9-]+")) throw new IllegalArgumentException("identifiant de module invalide : " + id);
+        if (!id.matches("[a-z0-9-]+")) throw new IllegalArgumentException("invalid module id: " + id);
         this.id = id;
         this.category = category;
         this.enabled = setting(new BooleanSetting("enabled", enabledByDefault));
@@ -106,7 +106,7 @@ public abstract class Module {
 
     protected final <S extends Setting<?>> S setting(S setting) {
         for (Setting<?> other : settings) {
-            if (other.id().equals(setting.id())) throw new IllegalArgumentException("réglage en double : " + setting.id());
+            if (other.id().equals(setting.id())) throw new IllegalArgumentException("duplicate setting: " + setting.id());
         }
         settings.add(setting);
         return setting;
@@ -146,7 +146,7 @@ public abstract class Module {
             if (wanted) onActivate();
             else onDeactivate();
         } catch (RuntimeException e) {
-            LOGGER.log(Level.WARNING, "Erreur du module " + id, e);
+            LOGGER.log(Level.WARNING, "Error of the module " + id, e);
         }
     }
 }

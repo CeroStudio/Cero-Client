@@ -1,6 +1,6 @@
 !define APP_NAME        "CeroClient"
 !define APP_VERSION     "3.2.17F"
-!define APP_VERSION_NUM "3.2.17.0"  ; VIProductVersion n'accepte QUE du numérique
+!define APP_VERSION_NUM "3.2.17.0"  ; VIProductVersion only accepts numbers
 !define APP_PUBLISHER   "CeroClient"
 !define APP_EXE         "ceroclient-bootstrapper.exe"
 !define APP_ICON        "assets\favicon.ico"
@@ -36,42 +36,42 @@ VIAddVersionKey "LegalCopyright"  "© ${APP_PUBLISHER}"
 !insertmacro MUI_PAGE_INSTFILES
 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
-!define MUI_FINISHPAGE_RUN_TEXT "Lancer ${APP_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME}"
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
-!insertmacro MUI_LANGUAGE "French"
+!insertmacro MUI_LANGUAGE "English"
 
 Section "Install"
     SetOutPath "$INSTDIR"
     File "/oname=icon.ico" "${APP_ICON}"
 
-    WriteUninstaller "$INSTDIR\uninstall.exe"   ; AVANT de créer le raccourci vers uninstall.exe
+    WriteUninstaller "$INSTDIR\uninstall.exe"   ; BEFORE creating the shortcut to uninstall.exe
 
-    DetailPrint "Téléchargement du bootstrapper..."
+    DetailPrint "Downloading the bootstrapper..."
     nsExec::ExecToStack '"$SYSDIR\curl.exe" --ssl-no-revoke --silent --fail --show-error -L --retry 3 -o "$INSTDIR\bootstrapper.zip" "${CDN_URL}"'
-    Pop $0  ; code de sortie
-    Pop $1  ; sortie (stderr de curl avec --show-error)
+    Pop $0  ; exit code
+    Pop $1  ; output (stderr of curl with --show-error)
     ${If} $0 != 0
-        MessageBox MB_ICONSTOP "Échec du téléchargement du bootstrapper (code $0) :$\n$1"
+        MessageBox MB_ICONSTOP "The download of the bootstrapper failed (code $0):$\n$1"
         Abort
     ${EndIf}
 
-    DetailPrint "Extraction du bootstrapper..."
+    DetailPrint "Extracting the bootstrapper..."
 
     nsExec::ExecToLog 'tar -xf "$INSTDIR\bootstrapper.zip" -C "$INSTDIR"'
     Pop $0
     ${If} $0 != 0
-        MessageBox MB_ICONSTOP "Échec de l'extraction du bootstrapper (code $0)."
+        MessageBox MB_ICONSTOP "The extraction of the bootstrapper failed (code $0)."
         Abort
     ${EndIf}
 
     Delete "$INSTDIR\bootstrapper.zip"
 
     ${IfNot} ${FileExists} "$INSTDIR\${APP_EXE}"
-        MessageBox MB_ICONSTOP "${APP_EXE} introuvable après extraction."
+        MessageBox MB_ICONSTOP "${APP_EXE} not found after the extraction."
         Abort
     ${EndIf}
 

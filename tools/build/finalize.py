@@ -41,4 +41,4 @@ def run():
                 shutil.move(f, dll_dest)
                 dlls_moved.append(f)
         if dlls_moved:
-            ok(f"{len(dlls_moved)} DLL(s) déplacée(s) vers {dest_dir}: {', '.join(dlls_moved)}")
+            ok(f"{len(dlls_moved)} DLL(s) moved to {dest_dir}: {', '.join(dlls_moved)}")

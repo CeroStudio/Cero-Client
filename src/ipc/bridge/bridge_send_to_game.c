@@ -28,7 +28,7 @@ void bridge_send_to_game(const char* message) {
     bridge_game_lock();
     if (g_game_fd >= 0 && g_game_trusted &&
         !(send_all(g_game_fd, message, strlen(message)) && send_all(g_game_fd, "\n", 1))) {
-        log_msg("warn", "[Bridge] Envoi vers le jeu échoué\n");
+        log_msg("warn", "[Bridge] Sending to the game failed\n");
         /* A part of the line may be gone: this connection is lost. */
 #ifdef _WIN32
         shutdown(g_game_fd, SD_BOTH);

@@ -78,7 +78,7 @@ static char* wait_for_oauth_code(void) {
         tv.tv_usec = 0;
         int sel = select((int)srv + 1, &rfds, NULL, NULL, &tv);
         if (sel <= 0) {
-            log_msg("error", "OAuth: timeout en attendant le navigateur\n");
+            log_msg("error", "OAuth: timeout while waiting for the browser\n");
 #ifdef _WIN32
             closesocket(srv); WSACleanup();
 #else
@@ -693,24 +693,24 @@ int ms_auth_refresh(const char* path) {
     const unsigned generation = account_generation();
     cJSON* j = account_load(path);
     if (!j) {
-        log_msg("warn", "ms_auth_refresh: pas de compte sauvegardé\n");
+        log_msg("warn", "ms_auth_refresh: no saved account\n");
         return -1;
     }
 
     cJSON* jrt = cJSON_GetObjectItem(j, "ms_refresh");
     if (!jrt || !jrt->valuestring) {
-        log_msg("error", "ms_auth_refresh: pas de ms_refresh\n");
+        log_msg("error", "ms_auth_refresh: no ms_refresh\n");
         cJSON_Delete(j);
         return -3;
     }
     char* old_refresh = strdup(jrt->valuestring);
     cJSON_Delete(j);
 
-    log_msg("info", "ms_auth_refresh: utilisation du refresh_token...\n");
+    log_msg("info", "ms_auth_refresh: using the refresh_token...\n");
 
     char *ms_access = NULL, *ms_refresh_new = NULL;
     if (refresh_ms_token(old_refresh, &ms_access, &ms_refresh_new) != 0) {
-        log_msg("error", "ms_auth_refresh: refresh MS echoue\n");
+        log_msg("error", "ms_auth_refresh: MS refresh failed\n");
         free(old_refresh);
         return -4;
     }
@@ -718,14 +718,14 @@ int ms_auth_refresh(const char* path) {
 
     char *xbl = NULL, *uhs = NULL;
     if (xbox_auth(ms_access, &xbl, &uhs) != 0) {
-        log_msg("error", "ms_auth_refresh: xbox_auth echoue\n");
+        log_msg("error", "ms_auth_refresh: xbox_auth failed\n");
         free(ms_access); free(ms_refresh_new);
         return -5;
     }
 
     char* xsts = NULL;
     if (xsts_auth(xbl, &xsts) != 0) {
-        log_msg("error", "ms_auth_refresh: xsts_auth echoue\n");
+        log_msg("error", "ms_auth_refresh: xsts_auth failed\n");
         free(ms_access); free(ms_refresh_new);
         free(xbl); free(uhs);
         return -6;
@@ -733,7 +733,7 @@ int ms_auth_refresh(const char* path) {
 
     char* mc = NULL;
     if (mc_auth(xsts, uhs, &mc) != 0) {
-        log_msg("error", "ms_auth_refresh: mc_auth echoue\n");
+        log_msg("error", "ms_auth_refresh: mc_auth failed\n");
         free(ms_access); free(ms_refresh_new);
         free(xbl); free(uhs); free(xsts);
         return -7;
@@ -773,7 +773,7 @@ int ms_auth_refresh(const char* path) {
 
     account_save(path, generation, uuid, name, mc, ms_refresh_new);
 
-    log_msg("info", "ms_auth_refresh: OK, compte rafraichi pour %s\n", name);
+    log_msg("info", "ms_auth_refresh: OK, account refreshed for %s\n", name);
 
     free(ms_access); free(ms_refresh_new);
     free(xbl); free(uhs); free(xsts); free(mc);

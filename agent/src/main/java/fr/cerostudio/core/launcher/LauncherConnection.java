@@ -53,10 +53,10 @@ public final class LauncherConnection {
             readerThread.setDaemon(true);
             readerThread.start();
 
-            LOGGER.info("Connecté au launcher sur le port " + port);
+            LOGGER.info("Connected to the launcher on port " + port);
             return true;
         } catch (IOException e) {
-            LOGGER.log(Level.WARNING, "Impossible de se connecter au launcher sur le port " + port, e);
+            LOGGER.log(Level.WARNING, "Cannot connect to the launcher on port " + port, e);
             connected = false;
             closeQuietly();
             return false;
@@ -73,28 +73,28 @@ public final class LauncherConnection {
                 try {
                     handler.onMessage(line);
                 } catch (Exception e) {
-                    LOGGER.log(Level.WARNING, "Handler de message a levé une exception", e);
+                    LOGGER.log(Level.WARNING, "A message handler threw an exception", e);
                 }
             }
         } catch (IOException e) {
             if (connected) {
-                LOGGER.log(Level.WARNING, "Connexion au launcher interrompue", e);
+                LOGGER.log(Level.WARNING, "Connection to the launcher interrupted", e);
             }
         } finally {
             connected = false;
-            LOGGER.info("Bridge launcher déconnecté");
+            LOGGER.info("Launcher bridge disconnected");
         }
     }
 
     public void send(String message) {
         if (!isConnected() || writer == null) {
-            LOGGER.warning("Tentative d'envoi alors que non connecté au launcher");
+            LOGGER.warning("Tried to send while not connected to the launcher");
             return;
         }
         writer.println(message);
         if (writer.checkError()) {
             connected = false;
-            LOGGER.warning("Envoi vers le launcher échoué (connexion morte ?)");
+            LOGGER.warning("Sending to the launcher failed (dead connection?)");
         }
     }
 
@@ -123,7 +123,7 @@ public final class LauncherConnection {
         try {
             if (socket != null) socket.close();
         } catch (IOException e) {
-            LOGGER.log(Level.WARNING, "Erreur lors de la fermeture de la connexion launcher", e);
+            LOGGER.log(Level.WARNING, "Error while closing the launcher connection", e);
         }
     }
 }

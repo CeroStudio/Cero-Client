@@ -10,7 +10,7 @@ public final class ServiceRegistry {
 
     public <T> void register(Class<T> type, T implementation) {
         if (implementation == null) {
-            throw new IllegalArgumentException("Impossible d'enregistrer un service null pour " + type.getName());
+            throw new IllegalArgumentException("Cannot register a null service for " + type.getName());
         }
         services.put(type, implementation);
     }
@@ -21,7 +21,7 @@ public final class ServiceRegistry {
 
     public <T> T get(Class<T> type) {
         return find(type).orElseThrow(() ->
-                new IllegalStateException("Aucun service enregistré pour " + type.getName()));
+                new IllegalStateException("No service registered for " + type.getName()));
     }
 
     public boolean isRegistered(Class<?> type) {

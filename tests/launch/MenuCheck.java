@@ -54,7 +54,7 @@ final class MenuCheck {
     /** The mouse goes to a control on one call, and clicks on the next one. */
     private void point(String id) throws Exception {
         int[] center = hands.find(id);
-        if (center == null) problems.add("menu : " + id + " introuvable, étape " + (step - 1));
+        if (center == null) problems.add("menu: " + id + " not found, step " + (step - 1));
         else hands.move(center[0], center[1]);
     }
 
@@ -67,27 +67,27 @@ final class MenuCheck {
         switch (step++) {
             case 0: hands.key(MENU); break;
             case 1:
-                expect(hands.screen().equals(OURS), "pas ouvert par Shift droit, écran " + hands.screen());
-                expect(!Boolean.TRUE.equals(hands.canWrite()), "saisie de texte active sans champ choisi");
+                expect(hands.screen().equals(OURS), "not opened by right Shift, screen " + hands.screen());
+                expect(!Boolean.TRUE.equals(hands.canWrite()), "text input active without a chosen field");
                 point("search");
                 break;
             case 2: hands.screenshot("menu"); break;
             case 3: click(); break;
             case 4:
-                expect(!Boolean.FALSE.equals(hands.canWrite()), "saisie de texte inactive dans la recherche");
+                expect(!Boolean.FALSE.equals(hands.canWrite()), "text input inactive in the search");
                 hands.type("zoo");
                 break;
             case 5:
-                expect(hands.find("module:fps") == null, "la recherche ne filtre pas");
+                expect(hands.find("module:fps") == null, "the search does not filter");
                 point("module:zoom");
                 break;
             case 6: click(); break;
             case 7:
-                expect(!isEnabled("zoom") && isEnabled("fps"), "la carte n'éteint pas le module");
+                expect(!isEnabled("zoom") && isEnabled("fps"), "the card does not turn the module off");
                 click();
                 break;
             case 8:
-                expect(isEnabled("zoom"), "la carte ne rallume pas le module");
+                expect(isEnabled("zoom"), "the card does not turn the module on again");
                 point("search");
                 break;
             case 9: click(); break;
@@ -98,13 +98,13 @@ final class MenuCheck {
             case 14: click(); break;
             case 15: hands.key(KEY_K); break;
             case 16:
-                expect(fps("key").equals("k"), "raccourci " + fps("key"));
+                expect(fps("key").equals("k"), "shortcut " + fps("key"));
                 click();
                 break;
             case 17: hands.key(ESCAPE); break; // removes it
             case 18:
-                expect(fps("key").equals("none"), "Échap n'enlève pas le raccourci");
-                expect(isEnabled("fps"), "le raccourci agit pendant la saisie");
+                expect(fps("key").equals("none"), "Escape does not remove the shortcut");
+                expect(isEnabled("fps"), "the shortcut acts while it is being typed");
                 hands.scroll(-3);
                 break;
             case 19: point("setting:text-color"); break;
@@ -137,8 +137,8 @@ final class MenuCheck {
             case 42: point("create-profile"); break;
             case 43: click(); break;
             case 44:
-                expect(CeroApi.modules().profile().equals("pvp"), "profil non créé, " + CeroApi.modules().profile());
-                expect(fps("scale").equals("1.5"), "le profil créé ne reprend pas les réglages");
+                expect(CeroApi.modules().profile().equals("pvp"), "profile not created, " + CeroApi.modules().profile());
+                expect(fps("scale").equals("1.5"), "the new profile does not copy the settings");
                 point("profile:" + ModuleCheck.PROFILE);
                 break;
             case 45: click(); break;
@@ -149,11 +149,11 @@ final class MenuCheck {
             case 47: point("delete:pvp"); break;
             case 48: click(); break;
             case 49:
-                expect(CeroApi.modules().profiles().contains("pvp"), "profil supprimé sans confirmation");
+                expect(CeroApi.modules().profiles().contains("pvp"), "profile deleted without confirmation");
                 click();
                 break;
             case 50:
-                expect(!CeroApi.modules().profiles().contains("pvp"), "profil non supprimé");
+                expect(!CeroApi.modules().profiles().contains("pvp"), "profile not deleted");
                 point("edit-hud");
                 break;
             case 51: click(); break;
@@ -164,14 +164,14 @@ final class MenuCheck {
             case 56: point("hud-remove"); break;
             case 57: click(); break;
             case 58:
-                expect(!isEnabled("fps"), "l'éditeur ne retire pas le module");
+                expect(!isEnabled("fps"), "the editor does not remove the module");
                 point("hud-add");
                 break;
             case 59: click(); break;
             case 60: point("add:fps"); break;
             case 61: click(); break;
             case 62:
-                expect(isEnabled("fps"), "l'éditeur ne remet pas le module");
+                expect(isEnabled("fps"), "the editor does not put the module back");
                 hands.key(ESCAPE); // closes its settings
                 break;
             case 63: point("hud:fps"); break;
@@ -181,13 +181,13 @@ final class MenuCheck {
             case 67: hands.press(false); break;
             case 68:
                 expect(fps("corner").equals("top_center"), "fps en " + fps("corner"));
-                expect(!fps("y").equals("4"), "l'éditeur ne déplace pas le module");
+                expect(!fps("y").equals("4"), "the editor does not move the module");
                 hands.key(ESCAPE); // closes its settings
                 break;
             case 69: hands.key(ESCAPE); break; // back to the menu
             case 70:
-                expect(hands.screen().equals(OURS), "l'éditeur ne revient pas au menu");
-                expect(hands.linked(), "le jeu n'a pas la clé du launcher");
+                expect(hands.screen().equals(OURS), "the editor does not go back to the menu");
+                expect(hands.linked(), "the game does not have the key of the launcher");
                 friends(1);
                 point("page:friends");
                 break;
@@ -195,7 +195,7 @@ final class MenuCheck {
             case 72: point("friend:" + BRUNO); break;
             case 73: click(); break;
             case 74:
-                expect(!Boolean.FALSE.equals(hands.canWrite()), "saisie de texte inactive dans la conversation");
+                expect(!Boolean.FALSE.equals(hands.canWrite()), "text input inactive in the conversation");
                 friends(0);
                 conversation("");
                 hands.type("Salut Bruno");
@@ -207,7 +207,7 @@ final class MenuCheck {
                 conversation("," + message(3, true, "Salut Bruno"));
                 break;
             case 79:
-                expect(hands.find("message:3") != null, "le message envoyé n'est pas affiché");
+                expect(hands.find("message:3") != null, "the sent message is not shown");
                 hands.key(ESCAPE);
                 break;
             case 80:
@@ -215,8 +215,8 @@ final class MenuCheck {
                 break;
             case 81: hands.screenshot("notice"); break;
             default:
-                expect(hands.screen().equals("none"), "Échap laisse l'écran " + hands.screen());
-                for (Module module : CeroApi.modules().all()) expect(module.isEnabled(), module.id() + " éteint à la fin");
+                expect(hands.screen().equals("none"), "Escape leaves the screen " + hands.screen());
+                for (Module module : CeroApi.modules().all()) expect(module.isEnabled(), module.id() + " off at the end");
                 return true;
         }
         return false;
@@ -235,7 +235,7 @@ final class MenuCheck {
 
     private void conversation(String more) throws Exception {
         hands.launcher("{\"type\":\"conversation\",\"uuid\":\"" + BRUNO + "\",\"loaded\":true,\"complete\":true,\"sending\":false,\"messages\":["
-                + message(1, false, "Salut, tu joues ?") + "," + message(2, false, "On est sur le serveur habituel") + more + "]}");
+                + message(1, false, "Hi, are you playing?") + "," + message(2, false, "We are on the usual server") + more + "]}");
     }
 
     private void click() throws Exception {

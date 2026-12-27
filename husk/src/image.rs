@@ -20,7 +20,7 @@ pub fn decode(data: &[u8], max: u32) -> Result<Pixmap, String> {
     reader.limits(limits);
     let mut decoder = reader.into_decoder().map_err(error)?;
     if decoder.total_bytes() > MAX_BYTES {
-        return Err("image trop grande".into());
+        return Err("image too big".into());
     }
     // Phones turn the photos with a note in the file.
     let turned = decoder.orientation().unwrap_or(image::metadata::Orientation::NoTransforms);
@@ -28,7 +28,7 @@ pub fn decode(data: &[u8], max: u32) -> Result<Pixmap, String> {
     read.apply_orientation(turned);
     let read = read.into_rgba8();
     let (width, height) = read.dimensions();
-    let mut picture = Pixmap::new(width, height).ok_or("image vide")?;
+    let mut picture = Pixmap::new(width, height).ok_or("empty image")?;
     for (pixel, source) in picture.pixels_mut().iter_mut().zip(read.pixels()) {
         let [r, g, b, a] = source.0;
         *pixel = tiny_skia::ColorU8::from_rgba(r, g, b, a).premultiply();
@@ -38,7 +38,7 @@ pub fn decode(data: &[u8], max: u32) -> Result<Pixmap, String> {
         return Ok(picture);
     }
     let side = |pixels: u32| ((pixels as f32 * max as f32 / longest as f32).round() as u32).max(1);
-    resize(&picture, side(width), side(height), false).ok_or_else(|| "image vide".into())
+    resize(&picture, side(width), side(height), false).ok_or_else(|| "empty image".into())
 }
 
 /// Resizes with the average of the covered pixels: a reduced logo stays smooth.
@@ -95,7 +95,7 @@ impl Icon {
         let root = document.root_element();
         let view = root.attribute("viewBox").unwrap_or("0 0 24 24");
         let view: Vec<f32> = view.split_whitespace().filter_map(|n| n.parse().ok()).collect();
-        let width = *view.get(2).filter(|w| **w > 0.0).ok_or("viewBox invalide")?;
+        let width = *view.get(2).filter(|w| **w > 0.0).ok_or("invalid viewBox")?;
         let mut icon = Icon { width, fill: vec![], lines: vec![], stroke: 0.0 };
         for node in root.descendants().filter(|n| n.is_element()) {
             let number = |name: &str| node.attribute(name).and_then(|n| f32::from_str(n).ok()).unwrap_or(0.0);
@@ -200,7 +200,7 @@ mod tests {
         let mut huge = b"BM\0\0\0\0\0\0\0\0\x36\0\0\0\x28\0\0\0".to_vec();
         huge.extend([9000u32.to_le_bytes(), 9000u32.to_le_bytes(), [1, 0, 24, 0]].concat());
         huge.extend([0; 24]);
-        assert!(decode(&huge, 0).unwrap_err().contains("trop grande"));
+        assert!(decode(&huge, 0).unwrap_err().contains("too big"));
     }
 
     #[test]

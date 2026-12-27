@@ -69,7 +69,7 @@ int tray_init(HWND main_hwnd, const char* icon_path,
         return -1;
     }
     g_added = 1;
-    log_msg("succes", "[TRAY] Shell_NotifyIconA succeeded\n");
+    log_msg("success", "[TRAY] Shell_NotifyIconA succeeded\n");
 
     g_menu = CreatePopupMenu();
     if (!g_menu) {
@@ -81,7 +81,7 @@ int tray_init(HWND main_hwnd, const char* icon_path,
         log_msg("info", "[TRAY] Menu created (3 items)\n");
     }
 
-    log_msg("succes", "[TRAY] Initialized successfully\n");
+    log_msg("success", "[TRAY] Initialized successfully\n");
     return 0;
 }
 
@@ -257,7 +257,7 @@ int tray_init(void* main_window, const char* icon_path,
         log_msg("error", "[TRAY] app_indicator_new returned NULL!\n");
         return -1;
     }
-    log_msg("succes", "[TRAY] AppIndicator created: %p\n", (void*)g_indicator);
+    log_msg("success", "[TRAY] AppIndicator created: %p\n", (void*)g_indicator);
 
     app_indicator_set_status(g_indicator, APP_INDICATOR_STATUS_ACTIVE);
     app_indicator_set_title(g_indicator, "CeroClient");
@@ -282,7 +282,7 @@ int tray_init(void* main_window, const char* icon_path,
     gtk_widget_show_all(g_menu);
     app_indicator_set_menu(g_indicator, GTK_MENU(g_menu));
 
-    log_msg("succes", "[TRAY] Initialized successfully\n");
+    log_msg("success", "[TRAY] Initialized successfully\n");
     return 0;
 }
 

@@ -29,7 +29,7 @@ public class RemappingClassLoader extends URLClassLoader {
         super(urls, parent);
         this.mcVersion = mcVersion;
 
-        System.out.println("[CeroClassLoader] Démarrage de Mixin en mode ClassLoader pour la " + mcVersion + "...");
+        System.out.println("[CeroClassLoader] Starting Mixin in ClassLoader mode for " + mcVersion + "...");
         Thread.currentThread().setContextClassLoader(this);
 
         CapabilitySet capabilities = CapabilitySet.resolve(mcVersion);
@@ -50,10 +50,10 @@ public class RemappingClassLoader extends URLClassLoader {
         }
 
         if (this.mixinTransformer != null) {
-            System.out.println("[CeroClassLoader] Moteur Mixin hooké avec succès !");
+            System.out.println("[CeroClassLoader] Mixin engine hooked successfully!");
             CeroApi.services().register(IMixinTransformer.class, this.mixinTransformer);
         } else {
-            System.err.println("[CeroClassLoader] Erreur: transformer Mixin indisponible.");
+            System.err.println("[CeroClassLoader] Error: the Mixin transformer is not available.");
         }
 
         CeroApi.mods().load(ModContainer.clientOnly("cero-client", "CeroClient", new CeroClientMod()));
@@ -157,7 +157,7 @@ public class RemappingClassLoader extends URLClassLoader {
                 byte[] result = mixinTransformer.transformClassBytes(name, name, bytes);
                 return result != null ? result : bytes;
             } catch (Exception e) {
-                System.err.println("[CeroClassLoader] Erreur de transformation Mixin pour " + name);
+                System.err.println("[CeroClassLoader] Mixin transformation error for " + name);
                 e.printStackTrace();
             }
         }

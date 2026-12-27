@@ -35,7 +35,7 @@ fn flatten(prefix: &str, value: &Value, out: &mut HashMap<String, String>) {
 impl Languages {
     pub fn add(&mut self, code: &str, json: &str) -> Result<(), String> {
         let value: Value = serde_json::from_str(json).map_err(|e| format!("{code}.json : {e}"))?;
-        let name = value["name"].as_str().ok_or_else(|| format!("{code}.json : \"name\" absent"))?.to_string();
+        let name = value["name"].as_str().ok_or_else(|| format!("{code}.json: \"name\" is missing"))?.to_string();
         let mut texts = HashMap::new();
         flatten("", &value, &mut texts);
         self.all.insert(code.to_string(), Language { name, texts });

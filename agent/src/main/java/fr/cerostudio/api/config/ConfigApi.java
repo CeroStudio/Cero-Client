@@ -100,7 +100,7 @@ public final class ConfigApi {
 
     private void requireValidModId(String modId) {
         if (!isValidModId(modId)) {
-            throw new IllegalArgumentException("modId invalide : " + modId);
+            throw new IllegalArgumentException("invalid modId: " + modId);
         }
     }
 }

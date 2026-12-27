@@ -157,7 +157,7 @@ public final class ModuleApi {
     }
 
     private void requireValidProfile(String name) {
-        if (!isValidProfile(name)) throw new IllegalArgumentException("nom de profil invalide : " + name);
+        if (!isValidProfile(name)) throw new IllegalArgumentException("invalid profile name: " + name);
     }
 
     // --- Events ---

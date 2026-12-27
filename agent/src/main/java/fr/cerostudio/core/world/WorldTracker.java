@@ -49,7 +49,7 @@ public final class WorldTracker {
             instance.tick();
         } catch (ReflectiveOperationException | RuntimeException e) {
             unavailable = true;
-            LOGGER.log(Level.SEVERE, "Événements monde/serveur désactivés : état du jeu illisible sur cette version", e);
+            LOGGER.log(Level.SEVERE, "World/server events disabled: the game state cannot be read on this version", e);
         }
     }
 

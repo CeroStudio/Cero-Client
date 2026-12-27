@@ -34,18 +34,18 @@ public final class CeroClientMod implements ClientModInitializer {
     private void registerDiscordPresence() {
         CeroApi.events().register(WorldJoinEvent.class, event -> {
             try {
-                CeroApi.discord().setPresence("En jeu", "Monde solo", event.getTimestampMs() / 1000);
+                CeroApi.discord().setPresence("In game", "Singleplayer", event.getTimestampMs() / 1000);
             } catch (Throwable t) {
-                LOGGER.warning("Discord (WorldJoinEvent) en échec : " + t);
+                LOGGER.warning("Discord (WorldJoinEvent) failed: " + t);
             }
         });
 
         // The address is never shown: it may be a private server.
         CeroApi.events().register(ServerConnectEvent.class, event -> {
             try {
-                CeroApi.discord().setPresence("En jeu", "Multijoueur", event.getTimestampMs() / 1000);
+                CeroApi.discord().setPresence("In game", "Multiplayer", event.getTimestampMs() / 1000);
             } catch (Throwable t) {
-                LOGGER.warning("Discord (ServerConnectEvent) en échec : " + t);
+                LOGGER.warning("Discord (ServerConnectEvent) failed: " + t);
             }
         });
 
@@ -57,9 +57,9 @@ public final class CeroClientMod implements ClientModInitializer {
 
     private void cero$backToMenuPresence() {
         try {
-            CeroApi.discord().setPresence("CeroClient", "Dans les menus");
+            CeroApi.discord().setPresence("CeroClient", "In the menus");
         } catch (Throwable t) {
-            LOGGER.warning("Discord (retour menu) en échec : " + t);
+            LOGGER.warning("Discord (back to the menu) failed: " + t);
         }
     }
 
@@ -68,13 +68,13 @@ public final class CeroClientMod implements ClientModInitializer {
         Integer port = LauncherArgs.resolvePort(programArgs);
 
         if (port == null) {
-            LOGGER.warning("Aucun port de launcher fourni, connexion ignorée.");
+            LOGGER.warning("No launcher port given, connection skipped.");
             return;
         }
 
         LauncherConnection connection = new LauncherConnection(port);
         if (!connection.connect()) {
-            LOGGER.warning("Échec de connexion au launcher sur le port " + port);
+            LOGGER.warning("Cannot connect to the launcher on port " + port);
             return;
         }
 
@@ -97,25 +97,25 @@ public final class CeroClientMod implements ClientModInitializer {
                 try {
                     CeroApi.events().post(new GameStopEvent(System.currentTimeMillis()));
                 } catch (Throwable t) {
-                    LOGGER.warning("GameStopEvent en échec : " + t);
+                    LOGGER.warning("GameStopEvent failed: " + t);
                 }
                 LauncherConnection connection = launcherConnection;
                 if (connection != null) {
                     try {
                         connection.send("SHOW");
                     } catch (Throwable t) {
-                        LOGGER.warning("SHOW en échec : " + t);
+                        LOGGER.warning("SHOW failed: " + t);
                     }
                     try {
                         connection.disconnect();
                     } catch (Throwable t) {
-                        LOGGER.warning("Déconnexion en échec : " + t);
+                        LOGGER.warning("Disconnection failed: " + t);
                     }
                 }
                 try {
                     CeroApi.scheduler().shutdown();
                 } catch (Throwable t) {
-                    LOGGER.warning("Arrêt du scheduler en échec : " + t);
+                    LOGGER.warning("Stopping the scheduler failed: " + t);
                 }
             }
         }, "Cero-Shutdown"));

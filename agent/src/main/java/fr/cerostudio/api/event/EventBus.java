@@ -41,7 +41,7 @@ public final class EventBus {
 
     public <T extends Event> EventSubscription register(Class<T> eventType, EventPriority priority, Consumer<T> listener) {
         if (eventType == null || priority == null || listener == null) {
-            throw new IllegalArgumentException("eventType, priority et listener sont obligatoires");
+            throw new IllegalArgumentException("eventType, priority and listener are required");
         }
         Registration<T> added = new Registration<>(eventType, priority, listener);
         listeners.compute(eventType, (type, current) -> {
@@ -109,8 +109,8 @@ public final class EventBus {
             step /= 10;
         }
         if (step == 1) {
-            LOGGER.log(Level.WARNING, "Un listener de " + registration.eventType.getSimpleName()
-                    + " a levé une exception (" + count + " fois)", t);
+            LOGGER.log(Level.WARNING, "A listener of " + registration.eventType.getSimpleName()
+                    + " threw an exception (" + count + " times)", t);
         }
     }
 }

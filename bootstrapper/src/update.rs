@@ -75,7 +75,7 @@ pub fn run(agent: &ureq::Agent, bin: &Path, view: &View, log: &Log) -> Result<()
         let hash = http::lookup_checksum(&checksums, &package.zip)
             .ok_or_else(|| Failure::Damaged(format!("checksums.txt: {}", package.zip)))?;
         if package.is_current(&hash) {
-            log.ok(&format!("{} déjà à jour", package.zip));
+            log.ok(&format!("{} already up to date", package.zip));
         } else {
             wanted.push((package, hash));
         }
@@ -117,7 +117,7 @@ pub fn run(agent: &ureq::Agent, bin: &Path, view: &View, log: &Log) -> Result<()
         let _ = fs::remove_file(&archive);
         result.map_err(Failure::Files)?;
         fs::write(package.stamp(), hash).map_err(|e| Failure::Files(e.to_string()))?;
-        log.ok(&format!("{} mis à jour", package.zip));
+        log.ok(&format!("{} updated", package.zip));
     }
     Ok(())
 }

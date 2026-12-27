@@ -21,7 +21,7 @@ int resolve_deobfuscated_jar(const LaunchCtx* ctx, const char* client_dir,
              "%s/versions/%s/%s.mapped.jar", client_dir, vanilla_version, vanilla_version);
 
     if (access(mapped_jar_out, F_OK) == 0) {
-        log_msg("info", "Jar déobfusqué en cache: %s\n", mapped_jar_out);
+        log_msg("info", "Deobfuscated jar in the cache: %s\n", mapped_jar_out);
         return 1;
     }
 

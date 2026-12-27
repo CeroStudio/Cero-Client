@@ -119,8 +119,8 @@ int download_libraries(const char* client_dir, const char* version) {
         if (!file_exists(paths[i])) continue; 
         if (!sha1_file_matches(paths[i], expected_sha1[i])) {
             log_msg("error",
-                "SHA-1 invalide pour la librairie %s (attendu %s) — fichier supprimé\n",
-                jobs[i].url, expected_sha1[i] ? expected_sha1[i] : "(absent)");
+                "Invalid SHA-1 for the library %s (expected %s) — file deleted\n",
+                jobs[i].url, expected_sha1[i] ? expected_sha1[i] : "(missing)");
             remove(paths[i]);
             rejected++;
         } else {
@@ -128,7 +128,7 @@ int download_libraries(const char* client_dir, const char* version) {
         }
     }
 
-    log_msg("succes", "Libraries: %zu ready (%d downloaded, %d skipped, %d verifiees, %d rejetees)\n",
+    log_msg("success", "Libraries: %zu ready (%d downloaded, %d skipped, %d verified, %d rejected)\n",
             libs.count, ok, (int)(libs.count * 2 - njobs), verified, rejected);
 
     for (int i = 0; i < njobs; i++) free(paths[i]);
@@ -202,7 +202,7 @@ int extract_all_natives(const char* client_dir, const char* version) {
                     download_file(e->url, jar_path);
                     if (!sha1_file_matches(jar_path, e->sha1)) {
                         log_msg("error",
-                            "SHA-1 invalide pour le native %s — fichier supprimé\n", e->path);
+                            "Invalid SHA-1 for the native %s — file deleted\n", e->path);
                         remove(jar_path);
                     }
                 }
@@ -217,7 +217,7 @@ int extract_all_natives(const char* client_dir, const char* version) {
         }
     }
 
-    log_msg("succes", "Natives extracted (%d jars)\n", count);
+    log_msg("success", "Natives extracted (%d jars)\n", count);
     library_list_free(&libs);
     return 1;
 }

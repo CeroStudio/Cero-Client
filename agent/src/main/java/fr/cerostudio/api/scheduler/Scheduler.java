@@ -68,7 +68,7 @@ public final class Scheduler {
 
     public Cancellable runLater(long delayTicks, Runnable action) {
         if (action == null) {
-            throw new IllegalArgumentException("action ne peut pas être null");
+            throw new IllegalArgumentException("action cannot be null");
         }
         if (delayTicks < 0) {
             delayTicks = 0;
@@ -80,10 +80,10 @@ public final class Scheduler {
 
     public Cancellable runEvery(long periodTicks, Runnable action) {
         if (action == null) {
-            throw new IllegalArgumentException("action ne peut pas être null");
+            throw new IllegalArgumentException("action cannot be null");
         }
         if (periodTicks < 1) {
-            throw new IllegalArgumentException("periodTicks doit être >= 1 (obtenu : " + periodTicks + ")");
+            throw new IllegalArgumentException("periodTicks must be >= 1 (got: " + periodTicks + ")");
         }
         Task task = new Task(tickCounter.get() + periodTicks, periodTicks, action);
         tasks.add(task);
@@ -92,10 +92,10 @@ public final class Scheduler {
 
     public void runAsync(Runnable action) {
         if (action == null) {
-            throw new IllegalArgumentException("action ne peut pas être null");
+            throw new IllegalArgumentException("action cannot be null");
         }
         if (shutdown) {
-            LOGGER.warning("runAsync() ignoré : scheduler déjà arrêté");
+            LOGGER.warning("runAsync() ignored: the scheduler is already stopped");
             return;
         }
         asyncExecutor.execute(new Runnable() {
@@ -104,7 +104,7 @@ public final class Scheduler {
                 try {
                     action.run();
                 } catch (Throwable t) {
-                    LOGGER.log(Level.WARNING, "Tâche async a levé une exception", t);
+                    LOGGER.log(Level.WARNING, "An async task threw an exception", t);
                 }
             }
         });
@@ -121,7 +121,7 @@ public final class Scheduler {
         shutdown = true;
         tasks.clear();
         asyncExecutor.shutdown();
-        LOGGER.info("Scheduler arrêté");
+        LOGGER.info("Scheduler stopped");
     }
 
     private void pump() {
@@ -150,7 +150,7 @@ public final class Scheduler {
         try {
             task.action.run();
         } catch (Throwable t) {
-            LOGGER.log(Level.WARNING, "Tâche planifiée a levé une exception", t);
+            LOGGER.log(Level.WARNING, "A scheduled task threw an exception", t);
         }
     }
 }

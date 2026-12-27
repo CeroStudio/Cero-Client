@@ -55,7 +55,7 @@ public final class CeroApi {
         System.out.println("[CeroApi] bootstrap() par CL=" + CeroApi.class.getClassLoader());
 
         if (eventBus != null) {
-            throw new IllegalStateException("CeroApi déjà initialisée");
+            throw new IllegalStateException("CeroApi is already initialized");
         }
         capabilitySet = capabilities;
         eventBus = new EventBus();
@@ -203,9 +203,9 @@ public final class CeroApi {
 
     private static <T> T require(T value, String name) {
         if (value == null) {
-            System.out.println("[CeroApi] require(" + name + ") échoue, CL=" + CeroApi.class.getClassLoader());
+            System.out.println("[CeroApi] require(" + name + ") fails, CL=" + CeroApi.class.getClassLoader());
             throw new IllegalStateException(
-                    name + " demandé avant CeroApi.bootstrap() — appel trop tôt dans le cycle de vie ?");
+                    name + " requested before CeroApi.bootstrap() — called too early in the life cycle?");
         }
         return value;
     }

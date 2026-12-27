@@ -26,7 +26,7 @@ void bridge_handle_discord(const char* payload) {
     }
 
     if (details[0] == '\0') {
-        log_msg("warn", "[Bridge] DISCORD sans details, ignore\n");
+        log_msg("warn", "[Bridge] DISCORD without details, ignored\n");
         return;
     }
 
@@ -35,7 +35,7 @@ void bridge_handle_discord(const char* payload) {
         char* end = NULL;
         long long parsed = strtoll(ts_str, &end, 10);
         if (end == ts_str || *end != '\0') {
-            log_msg("warn", "[Bridge] Timestamp Discord invalide : %s\n", ts_str);
+            log_msg("warn", "[Bridge] Invalid Discord timestamp: %s\n", ts_str);
             return;
         }
         ts = (int64_t)parsed;

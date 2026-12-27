@@ -61,7 +61,7 @@ int ca_bundle_ensure(void) {
     return 1;
 #endif
     if (!resolve_path()) {
-        log_msg("erreur", "Impossible de resoudre le chemin de l'executable\n");
+        log_msg("error", "Cannot find the path of the executable\n");
         return 0;
     }
 
@@ -84,7 +84,7 @@ int ca_bundle_ensure(void) {
 
     FILE* out = fopen(tmp, "wb");
     if (!out) {
-        log_msg("erreur", "Cannot write %s\n", tmp);
+        log_msg("error", "Cannot write %s\n", tmp);
         return 0;
     }
 
@@ -110,7 +110,7 @@ int ca_bundle_ensure(void) {
     fclose(out);
 
     if (res != CURLE_OK || code != 200) {
-        log_msg("erreur", "Failed while downloading cacert.pem (curl=%d http=%ld): %s\n",
+        log_msg("error", "Failed while downloading cacert.pem (curl=%d http=%ld): %s\n",
                 res, code, curl_easy_strerror(res));
         remove(tmp);
         return 0;
@@ -118,11 +118,11 @@ int ca_bundle_ensure(void) {
 
     remove(g_ca_path);
     if (rename(tmp, g_ca_path) != 0) {
-        log_msg("erreur", "Cannot rename %s\n", tmp);
+        log_msg("error", "Cannot rename %s\n", tmp);
         remove(tmp);
         return 0;
     }
 
-    log_msg("succes", "cacert.pem install: %s\n", g_ca_path);
+    log_msg("success", "cacert.pem install: %s\n", g_ca_path);
     return 1;
 }

@@ -82,7 +82,7 @@ fn main() {
         }
     };
     if let Err(e) = run(cfg) {
-        eprintln!("[ceroboot] fatal : {}", e);
+        eprintln!("[ceroboot] fatal: {}", e);
         std::process::exit(1);
     }
 }
@@ -93,17 +93,17 @@ fn run(cfg: Config) -> Result<(), String> {
 
     match &cfg.data {
         Some(DataVol::Bind(dir)) => log(&format!(
-            "données sauvegardées dans {} (montées sur {})",
+            "data saved in {} (mounted on {})",
             dir.display(),
             cfg.data_mount
         )),
         Some(DataVol::Named(vol)) => log(&format!(
-            "données sauvegardées dans le volume docker \"{}\" (monté sur {})",
+            "data saved in the docker volume \"{}\" (mounted on {})",
             vol, cfg.data_mount
         )),
         None => log(
-            "persistance des données désactivée : tout ce qui est écrit dans le \
-             conteneur sera perdu à la prochaine mise à jour",
+            "data persistence disabled: everything written in the \
+             container will be lost at the next update",
         ),
     }
 
@@ -141,7 +141,7 @@ fn run(cfg: Config) -> Result<(), String> {
         }
         match rx.recv_timeout(timeout) {
             Ok(Event::Shutdown) => {
-                log("arrêt demandé — arrêt du conteneur");
+                log("stop requested — stopping the container");
                 stop_server(&cfg, &stdin_target, &mut cur, &mut gen);
                 return Ok(());
             }
@@ -156,7 +156,7 @@ fn run(cfg: Config) -> Result<(), String> {
                 let digest = cur
                     .as_ref()
                     .map(|p| p.digest.clone())
-                    .unwrap_or_else(|| "inconnu".to_string());
+                    .unwrap_or_else(|| "unknown".to_string());
                 cur = None;
                 {
                     let mut slot = lock(&stdin_target);
@@ -164,7 +164,7 @@ fn run(cfg: Config) -> Result<(), String> {
                 }
                 if success {
                     log(&format!(
-                        "le conteneur ({}) s'est arrêté proprement après {} — bye",
+                        "the container ({}) stopped cleanly after {} — bye",
                         digest,
                         fmt_dur(lived)
                     ));
@@ -172,16 +172,16 @@ fn run(cfg: Config) -> Result<(), String> {
                 }
                 let cause = match code {
                     Some(c) => format!("exit status {}", c),
-                    None => "état de sortie illisible (docker wait a échoué)".to_string(),
+                    None => "unreadable exit status (docker wait failed)".to_string(),
                 };
                 log(&format!(
-                    "le conteneur ({}) a quitté après {} : {}",
+                    "the container ({}) exited after {}: {}",
                     digest,
                     fmt_dur(lived),
                     cause
                 ));
                 if downloading {
-                    log("mise à jour en cours — j'attends le nouveau digest");
+                    log("update in progress — waiting for the new digest");
                     continue;
                 }
                 if lived < FAST_CRASH_WINDOW {
@@ -198,7 +198,7 @@ fn run(cfg: Config) -> Result<(), String> {
                     }
                 }
                 restart_at = Some(Instant::now() + backoff);
-                log(&format!("redémarrage dans {}", fmt_dur(backoff)));
+                log(&format!("restarting in {}", fmt_dur(backoff)));
                 backoff = std::cmp::min(backoff * 2, BACKOFF_MAX);
             }
             Ok(Event::Ready(candidate)) => {
@@ -214,17 +214,17 @@ fn run(cfg: Config) -> Result<(), String> {
                         }
                     }
                     Some(digest) => {
-                        log("nouvelle version prête — arrêt du conteneur");
+                        log("new version ready — stopping the container");
                         stop_server(&cfg, &stdin_target, &mut cur, &mut gen);
                         {
                             let mut s = lock(&st);
                             s.previous = s.installed.clone();
                             s.installed = digest.clone();
                             if let Err(e) = save_state(&cfg.state_path, &s) {
-                                log(&format!("état non sauvegardé : {}", e));
+                                log(&format!("state not saved: {}", e));
                             }
                         }
-                        log(&format!("digest {} installé — redémarrage", digest));
+                        log(&format!("digest {} installed — restarting", digest));
                         start(&cfg, &tx, &stdin_target, &mut cur, &mut gen, &digest, false)?;
                         fast_crashes = 0;
                         backoff = BACKOFF_MIN;
@@ -263,7 +263,7 @@ fn run(cfg: Config) -> Result<(), String> {
                 }
             }
             Err(RecvTimeoutError::Disconnected) => {
-                return Err("canal interne fermé".to_string());
+                return Err("internal channel closed".to_string());
             }
         }
     }
@@ -285,11 +285,11 @@ fn bootstrap(
                     let mut s = lock(st);
                     s.installed = d.clone();
                     if let Err(e) = save_state(&cfg.state_path, &s) {
-                        log(&format!("état non sauvegardé : {}", e));
+                        log(&format!("state not saved: {}", e));
                     }
-                    log(&format!("conteneur existant adopté comme {}", d));
+                    log(&format!("existing container adopted as {}", d));
                 } else {
-                    log("conteneur existant, mais son digest est illisible (pas tiré d'un registre ?)");
+                    log("existing container, but its digest is unreadable (not pulled from a registry?)");
                 }
             }
             let digest = lock(st).installed.clone();
@@ -298,7 +298,7 @@ fn bootstrap(
         _ => {
             remove_container(cfg);
             log(&format!(
-                "installation depuis {}:{}",
+                "installing from {}:{}",
                 cfg.image, cfg.tag
             ));
             let tag_ref = format!("{}:{}", cfg.image, cfg.tag);
@@ -311,7 +311,7 @@ fn bootstrap(
                 Err(e) if installed.is_empty() => return Err(e),
                 Ok(_) => installed.clone(),
                 Err(e) => {
-                    log(&format!("{} — je garde la version installée", e));
+                    log(&format!("{} — keeping the installed version", e));
                     installed.clone()
                 }
             };
@@ -320,7 +320,7 @@ fn bootstrap(
                 s.previous = installed;
                 s.installed = digest.clone();
                 if let Err(e) = save_state(&cfg.state_path, &s) {
-                    log(&format!("état non sauvegardé : {}", e));
+                    log(&format!("state not saved: {}", e));
                 }
             }
             start(cfg, tx, stdin_target, cur, gen, &digest, false)
@@ -338,7 +338,7 @@ fn start(
     adopt_existing: bool,
 ) -> Result<(), String> {
     if digest_ref.is_empty() {
-        return Err("aucun digest installé à lancer".to_string());
+        return Err("no installed digest to run".to_string());
     }
 
     if !adopt_existing {
@@ -357,7 +357,7 @@ fn start(
             Some(DataVol::Bind(dir)) => {
                 if let Err(e) = fs::create_dir_all(dir) {
                     return Err(format!(
-                        "création du répertoire de données {} impossible : {}",
+                        "cannot create the data folder {}: {}",
                         dir.display(),
                         e
                     ));
@@ -380,7 +380,7 @@ fn start(
                 .arg(format!("{}:{}/tcp", cfg.port, cfg.port));
         }
         if !cfg.tls.is_empty() {
-            // Le dossier entier : les certificats de live/ sont des liens vers archive/.
+            // The whole folder: the certificates of live/ are links to archive/.
             let folder = format!("{}/live/{}", LETSENCRYPT, cfg.tls);
             run_cmd
                 .arg("-v")
@@ -400,9 +400,9 @@ fn start(
         let status = run_cmd
             .stdout(Stdio::null())
             .status()
-            .map_err(|e| format!("docker run : {}", e))?;
+            .map_err(|e| format!("docker run: {}", e))?;
         if !status.success() {
-            return Err(format!("docker run {} a échoué", digest_ref));
+            return Err(format!("docker run {} failed", digest_ref));
         }
     }
 
@@ -440,7 +440,7 @@ fn start(
         .stdout(Stdio::inherit())
         .stderr(Stdio::inherit())
         .spawn()
-        .map_err(|e| format!("docker attach : {}", e))?;
+        .map_err(|e| format!("docker attach: {}", e))?;
     let attach_stdin = attach.stdin.take();
     {
         let mut slot = lock(stdin_target);
@@ -448,9 +448,9 @@ fn start(
     }
 
     log(&format!(
-        "conteneur {} {} (digest {})",
+        "container {} {} (digest {})",
         cfg.name,
-        if adopt_existing { "rattaché" } else { "lancé" },
+        if adopt_existing { "attached" } else { "started" },
         digest_ref
     ));
 
@@ -478,7 +478,7 @@ fn stop_server(
         *slot = None;
     }
     log(&format!(
-        "arrêt du conteneur {} (gracieux, {} max — docker stop gère lui-même le SIGKILL de secours)",
+        "stopping the container {} (gracefully, {} at most — docker stop sends the final SIGKILL itself)",
         cfg.name,
         fmt_dur(cfg.stop_timeout)
     ));
@@ -490,7 +490,7 @@ fn stop_server(
         .map(|s| s.success())
         .unwrap_or(false);
     if !stopped {
-        log("docker stop a échoué — docker kill");
+        log("docker stop failed — docker kill");
         let _ = docker(cfg)
             .args(["kill", &cfg.name])
             .stdout(Stdio::null())
@@ -505,13 +505,13 @@ fn rollback(cfg: &Config, st: &Arc<Mutex<State>>) -> Option<String> {
     let previous = lock(st).previous.clone();
     if previous.is_empty() {
         log(&format!(
-            "{} crashs rapides — aucune version précédente, je continue en backoff",
+            "{} quick crashes — no previous version, going on with backoff",
             FAST_CRASH_LIMIT
         ));
         return None;
     }
     if let Err(e) = ensure_image(cfg, &previous) {
-        log(&format!("rollback impossible ({}) — je continue en backoff", e));
+        log(&format!("rollback impossible ({}) — going on with backoff", e));
         return None;
     }
     let broken = lock(st).installed.clone();
@@ -521,11 +521,11 @@ fn rollback(cfg: &Config, st: &Arc<Mutex<State>>) -> Option<String> {
         s.installed = previous.clone();
         s.previous = String::new();
         if let Err(e) = save_state(&cfg.state_path, &s) {
-            log(&format!("état non sauvegardé : {}", e));
+            log(&format!("state not saved: {}", e));
         }
     }
     log(&format!(
-        "{} crashs rapides — retour à {}, {} est marqué mauvais",
+        "{} quick crashes — back to {}, {} is marked as bad",
         FAST_CRASH_LIMIT,
         previous,
         or_unknown(&broken)
@@ -544,14 +544,14 @@ fn spawn_check(cfg: &Arc<Config>, st: &Arc<Mutex<State>>, tx: Sender<Event>) -> 
 
 fn check_for_update(cfg: &Config, st: &Arc<Mutex<State>>) -> Option<String> {
     if let Err(e) = pull_tag(cfg) {
-        log(&format!("vérification échouée : {}", e));
+        log(&format!("check failed: {}", e));
         return None;
     }
     let tag_ref = format!("{}:{}", cfg.image, cfg.tag);
     let digest = match repo_digest(cfg, &tag_ref) {
         Ok(d) => d,
         Err(e) => {
-            log(&format!("vérification échouée : {}", e));
+            log(&format!("check failed: {}", e));
             return None;
         }
     };
@@ -561,7 +561,7 @@ fn check_for_update(cfg: &Config, st: &Arc<Mutex<State>>) -> Option<String> {
         return None;
     }
     log(&format!(
-        "nouvelle version disponible : {} (installée : {})",
+        "new version available: {} (installed: {})",
         digest,
         or_unknown(&installed)
     ));
@@ -583,14 +583,14 @@ fn docker_login(cfg: &Config) -> Result<(), String> {
     }
     cmd.args(["-u", &cfg.registry_user, "--password-stdin"]);
     cmd.stdin(Stdio::piped()).stdout(Stdio::null());
-    let mut child = cmd.spawn().map_err(|e| format!("docker login : {}", e))?;
+    let mut child = cmd.spawn().map_err(|e| format!("docker login: {}", e))?;
     if let Some(mut s) = child.stdin.take() {
         s.write_all(cfg.registry_pass.as_bytes())
-            .map_err(|e| format!("docker login : {}", e))?;
+            .map_err(|e| format!("docker login: {}", e))?;
     }
-    let status = child.wait().map_err(|e| format!("docker login : {}", e))?;
+    let status = child.wait().map_err(|e| format!("docker login: {}", e))?;
     if !status.success() {
-        return Err("docker login a échoué (identifiants du registre invalides ?)".to_string());
+        return Err("docker login failed (invalid registry credentials?)".to_string());
     }
     Ok(())
 }
@@ -609,9 +609,9 @@ fn pull_tag(cfg: &Config) -> Result<(), String> {
     let status = docker(cfg)
         .args(["pull", &reference])
         .status()
-        .map_err(|e| format!("docker pull {} : {}", reference, e))?;
+        .map_err(|e| format!("docker pull {}: {}", reference, e))?;
     if !status.success() {
-        return Err(format!("docker pull {} a échoué", reference));
+        return Err(format!("docker pull {} failed", reference));
     }
     Ok(())
 }
@@ -626,10 +626,10 @@ fn repo_digest(cfg: &Config, reference: &str) -> Result<String, String> {
             reference,
         ])
         .output()
-        .map_err(|e| format!("docker image inspect {} : {}", reference, e))?;
+        .map_err(|e| format!("docker image inspect {}: {}", reference, e))?;
     if !out.status.success() {
         return Err(format!(
-            "docker image inspect {} a échoué : {}",
+            "docker image inspect {} failed: {}",
             reference,
             String::from_utf8_lossy(&out.stderr).trim()
         ));
@@ -637,7 +637,7 @@ fn repo_digest(cfg: &Config, reference: &str) -> Result<String, String> {
     let digest = String::from_utf8_lossy(&out.stdout).trim().to_string();
     if digest.is_empty() || digest == "<no value>" {
         return Err(format!(
-            "{} n'a pas de RepoDigest (image construite localement, jamais poussée sur un registre ?)",
+            "{} has no RepoDigest (image built locally, never pushed to a registry?)",
             reference
         ));
     }
@@ -661,9 +661,9 @@ fn ensure_image(cfg: &Config, digest_ref: &str) -> Result<(), String> {
     let status = docker(cfg)
         .args(["pull", digest_ref])
         .status()
-        .map_err(|e| format!("docker pull {} : {}", digest_ref, e))?;
+        .map_err(|e| format!("docker pull {}: {}", digest_ref, e))?;
     if !status.success() {
-        return Err(format!("docker pull {} a échoué", digest_ref));
+        return Err(format!("docker pull {} failed", digest_ref));
     }
     Ok(())
 }
@@ -729,7 +729,7 @@ fn load_state(path: &Path) -> State {
         Ok(data) => match serde_json::from_str(&data) {
             Ok(st) => st,
             Err(e) => {
-                log(&format!("état illisible ({}) — on repart de zéro", e));
+                log(&format!("unreadable state ({}) — starting from scratch", e));
                 State::default()
             }
         },
@@ -788,7 +788,7 @@ fn parse_args() -> Result<Config, String> {
         } else {
             i += 1;
             if i >= argv.len() {
-                return Err(format!("valeur manquante pour {}", arg));
+                return Err(format!("missing value for {}", arg));
             }
             Some(argv[i].clone())
         };
@@ -799,18 +799,18 @@ fn parse_args() -> Result<Config, String> {
             "tag" => tag = v,
             "name" => name = v,
             "docker-arg" => docker_args.push(v),
-            "port" => port = v.parse().map_err(|_| format!("port invalide : {}", v))?,
+            "port" => port = v.parse().map_err(|_| format!("invalid port: {}", v))?,
             "no-port" => {
                 if v == "true" || v == "1" {
                     port = 0;
                 }
             }
             "interval" => {
-                interval = parse_duration(&v).ok_or_else(|| format!("durée invalide : {}", v))?
+                interval = parse_duration(&v).ok_or_else(|| format!("invalid duration: {}", v))?
             }
             "stop-timeout" => {
                 stop_timeout =
-                    parse_duration(&v).ok_or_else(|| format!("durée invalide : {}", v))?
+                    parse_duration(&v).ok_or_else(|| format!("invalid duration: {}", v))?
             }
             "state" => state_path = v,
             "registry-user" => registry_user = v,
@@ -826,7 +826,7 @@ fn parse_args() -> Result<Config, String> {
                     data = None;
                 }
             }
-            other => return Err(format!("option inconnue : {}", other)),
+            other => return Err(format!("unknown option: {}", other)),
         }
         i += 1;
     }
@@ -864,33 +864,33 @@ fn parse_args() -> Result<Config, String> {
 }
 
 fn usage() {
-    eprintln!("ceroboot — supervise le conteneur Cero et applique les mises à jour en place");
+    eprintln!("ceroboot — supervises the Cero container and applies its updates in place");
     eprintln!();
-    eprintln!("Usage: ceroboot [options] [-- args du serveur]");
+    eprintln!("Usage: ceroboot [options] [-- server args]");
     eprintln!();
-    eprintln!("  -docker BIN           binaire docker à utiliser (défaut : docker)");
-    eprintln!("  -image IMAGE          image à superviser (défaut : {})", DEFAULT_IMAGE);
-    eprintln!("  -tag TAG              tag suivi pour les mises à jour (défaut : {})", DEFAULT_TAG);
-    eprintln!("  -name NOM             nom du conteneur (défaut : {})", DEFAULT_NAME);
-    eprintln!("  -docker-arg ARG       argument supplémentaire pour `docker run` (répétable,");
-    eprintln!("                        ex. -docker-arg=-v -docker-arg=./data:/data)");
-    eprintln!("  -port PORT            port publié en <PORT>:<PORT>/tcp (défaut : {})", DEFAULT_PORT);
-    eprintln!("  -no-port              ne publie aucun port par défaut (utiliser -docker-arg -p à la place)");
-    eprintln!("  -data CIBLE           sauvegarde des données du conteneur, montées sur -data-mount :");
-    eprintln!("                        nom simple => volume Docker nommé (défaut : {})", DEFAULT_DATA_VOLUME);
-    eprintln!("                        chemin     => dossier de l'hôte (ex. -data ./monde)");
-    eprintln!("                        -data= (vide) ou -no-data pour désactiver");
-    eprintln!("  -data-mount CHEMIN    point de montage dans le conteneur (défaut : {})", DEFAULT_DATA_MOUNT);
-    eprintln!("  -tls DOMAINE          HTTPS avec le certificat Let's Encrypt de l'hôte pour ce domaine");
-    eprintln!("  -interval DUREE       intervalle entre deux vérifications (défaut : 30s)");
-    eprintln!("  -stop-timeout DUREE   délai accordé à `docker stop` (défaut : 30s)");
-    eprintln!("  -state FICHIER        fichier d'état (défaut : .ceroboot.json)");
-    eprintln!("  -registry-user USER   utilisateur pour `docker login` sur le registre de -image");
-    eprintln!("  -registry-pass MDP    mot de passe/token (défaut : CEROBOOT_REGISTRY_PASSWORD)");
-    eprintln!("  -assume-current       si un conteneur -name tourne déjà, l'adopter tel quel");
+    eprintln!("  -docker BIN           docker binary to use (default: docker)");
+    eprintln!("  -image IMAGE          image to supervise (default: {})", DEFAULT_IMAGE);
+    eprintln!("  -tag TAG              tag followed for the updates (default: {})", DEFAULT_TAG);
+    eprintln!("  -name NAME            name of the container (default: {})", DEFAULT_NAME);
+    eprintln!("  -docker-arg ARG       additional argument for `docker run` (repeatable,");
+    eprintln!("                        e.g. -docker-arg=-v -docker-arg=./data:/data)");
+    eprintln!("  -port PORT            port published as <PORT>:<PORT>/tcp (default: {})", DEFAULT_PORT);
+    eprintln!("  -no-port              publishes no port by default (use -docker-arg -p instead)");
+    eprintln!("  -data TARGET          where the data of the container is saved, mounted on -data-mount:");
+    eprintln!("                        simple name => named Docker volume (default: {})", DEFAULT_DATA_VOLUME);
+    eprintln!("                        path        => folder of the host (e.g. -data ./world)");
+    eprintln!("                        -data= (empty) or -no-data to disable");
+    eprintln!("  -data-mount PATH      mount point in the container (default: {})", DEFAULT_DATA_MOUNT);
+    eprintln!("  -tls DOMAIN           HTTPS with the Let's Encrypt certificate of the host for this domain");
+    eprintln!("  -interval TIME        time between two checks (default: 30s)");
+    eprintln!("  -stop-timeout TIME    time given to `docker stop` (default: 30s)");
+    eprintln!("  -state FILE           state file (default: .ceroboot.json)");
+    eprintln!("  -registry-user USER   user for `docker login` on the registry of -image");
+    eprintln!("  -registry-pass PASS   password/token (default: CEROBOOT_REGISTRY_PASSWORD)");
+    eprintln!("  -assume-current       if a -name container is already running, adopt it as is");
     eprintln!();
-    eprintln!("Le conteneur est lancé avec `-i` (stdin gardé ouvert) ; ceroboot s'y attache");
-    eprintln!("avec `docker attach` pour relayer stdin et suivre stdout/stderr en direct.");
+    eprintln!("The container is started with `-i` (stdin kept open); ceroboot attaches to it");
+    eprintln!("with `docker attach` to forward stdin and follow stdout/stderr live.");
 }
 
 fn parse_duration(s: &str) -> Option<Duration> {
@@ -949,7 +949,7 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 fn or_unknown(v: &str) -> String {
     if v.is_empty() {
-        "inconnue".to_string()
+        "unknown".to_string()
     } else {
         v.to_string()
     }

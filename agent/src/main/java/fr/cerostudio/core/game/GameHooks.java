@@ -63,7 +63,7 @@ public final class GameHooks {
             action.run();
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             FAILED.add(hook);
-            LOGGER.log(Level.SEVERE, "Accès au jeu désactivé (" + hook + ") sur cette version", e);
+            LOGGER.log(Level.SEVERE, "Game access disabled (" + hook + ") on this version", e);
         }
     }
 

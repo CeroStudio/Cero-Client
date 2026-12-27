@@ -198,8 +198,8 @@ def bundle_windows_dlls(curl_linked_statically):
         mingw_bin = next((p for p in mingw_bin_candidates if os.path.isdir(p)), None)
 
         if not mingw_bin:
-            info("libcurl est lié dynamiquement mais le dossier bin MSYS2/mingw64 est introuvable - "
-                 "les DLLs runtime (libcurl, libssl, ...) ne seront pas embarquées.")
+            info("libcurl is linked dynamically but the MSYS2/mingw64 bin folder was not found - "
+                 "the runtime DLLs (libcurl, libssl, ...) will not be included.")
         else:
             runtime_dlls = [
                 "libcurl-4.dll", "libssl-3-x64.dll", "libcrypto-3-x64.dll",
@@ -216,4 +216,4 @@ def bundle_windows_dlls(curl_linked_statically):
                     shutil.copy2(src, dest_dir / name)
                     copied.append(name)
 
-    ok(f"{len(copied)} DLL(s) copiée(s) à côté de CeroClient.exe: {', '.join(copied)}")
+    ok(f"{len(copied)} DLL(s) copied beside CeroClient.exe: {', '.join(copied)}")

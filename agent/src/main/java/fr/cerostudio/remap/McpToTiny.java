@@ -30,7 +30,7 @@ public class McpToTiny {
             convert(args[0], args[1], args[2]);
             System.exit(0);
         } catch (Exception e) {
-            System.err.println("[McpToTiny] Erreur pendant la conversion:");
+            System.err.println("[McpToTiny] Error during the conversion:");
             e.printStackTrace();
             System.exit(1);
         }
@@ -39,23 +39,23 @@ public class McpToTiny {
     static void convert(String mcpDir, String inputJar, String outPath) throws IOException {
         Path tsrgPath = findTsrg(Paths.get(mcpDir));
         if (tsrgPath == null) {
-            throw new FileNotFoundException("Aucun fichier TSRG trouvé dans " + mcpDir);
+            throw new FileNotFoundException("No TSRG file found in " + mcpDir);
         }
-        System.out.println("[McpToTiny] TSRG utilisé: " + tsrgPath);
+        System.out.println("[McpToTiny] TSRG used: " + tsrgPath);
 
         Map<String, ClassEntry> classes = parseTsrg(tsrgPath);
-        System.out.println("[McpToTiny] " + classes.size() + " classes lues depuis le TSRG");
+        System.out.println("[McpToTiny] " + classes.size() + " classes read from the TSRG");
 
         Map<String, String> methodNames = loadCsvMapping(Paths.get(mcpDir, "config", "methods.csv"));
         Map<String, String> fieldNames = loadCsvMapping(Paths.get(mcpDir, "config", "fields.csv"));
-        System.out.println("[McpToTiny] " + methodNames.size() + " noms de méthodes, "
-                + fieldNames.size() + " noms de champs chargés depuis les CSV");
+        System.out.println("[McpToTiny] " + methodNames.size() + " method names, "
+                + fieldNames.size() + " field names loaded from the CSV files");
 
         Map<String, Map<String, String>> fieldDescs = loadFieldDescriptors(Paths.get(inputJar));
-        System.out.println("[McpToTiny] Descriptors de champs résolus pour " + fieldDescs.size() + " classes depuis " + inputJar);
+        System.out.println("[McpToTiny] Field descriptors resolved for " + fieldDescs.size() + " classes from " + inputJar);
 
         writeTiny(Paths.get(outPath), classes, methodNames, fieldNames, fieldDescs);
-        System.out.println("[McpToTiny] Mapping tiny écrit: " + outPath);
+        System.out.println("[McpToTiny] Tiny mapping written: " + outPath);
     }
 
     private static Map<String, Map<String, String>> loadFieldDescriptors(Path jarPath) throws IOException {
@@ -78,7 +78,7 @@ public class McpToTiny {
                     }
                     result.put(cn.name, fields);
                 } catch (Exception e) {
-                    System.err.println("[McpToTiny] Impossible de lire " + entry.getName() + ": " + e.getMessage());
+                    System.err.println("[McpToTiny] Cannot read " + entry.getName() + ": " + e.getMessage());
                 }
             }
         }
@@ -162,7 +162,7 @@ public class McpToTiny {
         int nameIdx = indexOf(headerCols, "name");
 
         if (seargeIdx < 0 || nameIdx < 0) {
-            System.err.println("[McpToTiny] En-tête CSV inattendu dans " + csvPath + ": " + header);
+            System.err.println("[McpToTiny] Unexpected CSV header in " + csvPath + ": " + header);
             return result;
         }
 
@@ -223,7 +223,7 @@ public class McpToTiny {
                 String desc = classFieldDescs.getOrDefault(obfField, "");
                 
                 if (desc.isEmpty()) {
-                    System.err.println("[McpToTiny] Skip champ sans desc: " + ce.obfName + "." + obfField);
+                    System.err.println("[McpToTiny] Skipping a field without descriptor: " + ce.obfName + "." + obfField);
                     continue;
                 }
                 
@@ -237,7 +237,7 @@ public class McpToTiny {
                 String obfDesc = ce.methodDescs.get(key);
                 
                 if (obfDesc == null || obfDesc.isEmpty()) {
-                    System.err.println("[McpToTiny] Skip méthode sans desc: " + ce.obfName + "." + key);
+                    System.err.println("[McpToTiny] Skipping a method without descriptor: " + ce.obfName + "." + key);
                     continue;
                 }
                 

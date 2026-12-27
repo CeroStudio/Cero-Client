@@ -28,13 +28,13 @@ public final class DiscordApi {
 
     private void buildAndSend(String details, String state, String timestamp) {
         if (details == null || details.isEmpty()) {
-            throw new IllegalArgumentException("details ne peut pas être ni null ni vide");
+            throw new IllegalArgumentException("details cannot be null or empty");
         }
         if (details.indexOf(';') >= 0) {
-            throw new IllegalArgumentException("details ne peut pas contenir de ';'");
+            throw new IllegalArgumentException("details cannot contain ';'");
         }
         if (state != null && state.indexOf(';') >= 0) {
-            throw new IllegalArgumentException("state ne peut pas contenir de ';'");
+            throw new IllegalArgumentException("state cannot contain ';'");
         }
 
         StringBuilder line = new StringBuilder("DISCORD;");

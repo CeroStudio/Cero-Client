@@ -43,7 +43,7 @@ public final class Icons {
             if (svg == null) svg = read(path.substring(0, path.indexOf('/') + 1) + DEFAULT);
             return svg == null ? new Path2D.Double() : Svg.parse(svg);
         } catch (IOException | RuntimeException e) {
-            System.err.println("[CeroClient] Icône illisible (" + path + ") : " + e);
+            System.err.println("[CeroClient] Unreadable icon (" + path + "): " + e);
             return new Path2D.Double();
         }
     }

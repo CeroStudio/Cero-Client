@@ -206,7 +206,7 @@ int instance_create(const char* name, const char* mc_version,
         char dir[MAX_PATH_SIZE];
         instance_get_dir(inst.id, dir, sizeof(dir));
         snprintf(out_id, out_id_sz, "%s", inst.id);
-        log_msg("succes", "Created instance '%s' (%s) -> %s\n", inst.name, inst.id, dir);
+        log_msg("success", "Created instance '%s' (%s) -> %s\n", inst.name, inst.id, dir);
     }
     return ok;
 }

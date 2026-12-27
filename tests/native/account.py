@@ -20,7 +20,7 @@ failures = 0
 def check(ok, what):
     global failures
     failures += not ok
-    print("ok    " if ok else "ECHEC ", what)
+    print("ok    " if ok else "FAILED", what)
 
 
 def build(exe):

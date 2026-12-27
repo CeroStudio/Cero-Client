@@ -290,11 +290,11 @@ jobs:
           }
 
           if (-not $installer) {
-            Write-Error "L'installateur NSIS généré est introuvable"
+            Write-Error "The NSIS installer was not found"
             exit 1
           }
 
-          Write-Host "Trouvé : $($installer.FullName) -> copie vers stage\cero-installer.exe"
+          Write-Host "Found: $($installer.FullName) -> copy to stage\cero-installer.exe"
           Copy-Item $installer.FullName "stage\cero-installer.exe"
 
       - uses: actions/upload-artifact@v4

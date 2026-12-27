@@ -97,7 +97,7 @@ public final class ModConfig {
 
     public void set(String key, String value) {
         if (key == null) {
-            throw new IllegalArgumentException("clé null");
+            throw new IllegalArgumentException("null key");
         }
         lock.writeLock().lock();
         try {

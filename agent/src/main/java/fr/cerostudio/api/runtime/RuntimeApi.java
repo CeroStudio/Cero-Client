@@ -9,19 +9,19 @@ public final class RuntimeApi {
     public RuntimeApi() {}
 
     public String javaVersion() {
-        return System.getProperty("java.version", "inconnue");
+        return System.getProperty("java.version", "unknown");
     }
 
     public String javaVendor() {
-        return System.getProperty("java.vendor", "inconnu");
+        return System.getProperty("java.vendor", "unknown");
     }
 
     public String osName() {
-        return System.getProperty("os.name", "inconnu");
+        return System.getProperty("os.name", "unknown");
     }
 
     public String osArch() {
-        return System.getProperty("os.arch", "inconnue");
+        return System.getProperty("os.arch", "unknown");
     }
 
     public String os() {
@@ -75,7 +75,7 @@ public final class RuntimeApi {
     }
 
     public String javaHome() {
-        return System.getProperty("java.home", "inconnu");
+        return System.getProperty("java.home", "unknown");
     }
 
     public String locale() {

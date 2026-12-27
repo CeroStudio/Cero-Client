@@ -65,7 +65,7 @@ abstract class BaseDraw implements Draw {
 
     @Override
     public final void pop() {
-        if (depth == 0) throw new IllegalStateException("pop() sans push()");
+        if (depth == 0) throw new IllegalStateException("pop() without push()");
         depth--;
         popMatrix();
     }

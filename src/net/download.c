@@ -44,10 +44,10 @@ int download_file(const char* url, const char* path) {
             res = curl_easy_perform(curl);
 
             if (res == CURLE_OK) {
-                log_msg("succes", "Downloaded %s in %s\n", url, path);
+                log_msg("success", "Downloaded %s in %s\n", url, path);
                 success = true;
             } else {
-                log_msg("erreur", "Curl failed: %s\n", curl_easy_strerror(res));
+                log_msg("error", "Curl failed: %s\n", curl_easy_strerror(res));
             }
 
             fclose(fp);
@@ -71,7 +71,7 @@ static size_t write_cb(void* ptr, size_t sz, size_t nm, void* ud) {
 static int start_job(CURLM* multi, dl_slot_t* slot, const download_job_t* job) {
     ensure_parent_dirs(job->path);
     FILE* fp = fopen(job->path, "wb");
-    if (!fp) { log_msg("erreur", "fopen failed: %s\n", job->path); return 0; }
+    if (!fp) { log_msg("error", "fopen failed: %s\n", job->path); return 0; }
 
     CURL* e = curl_easy_init();
     const char* ca = ca_bundle_path();
@@ -136,7 +136,7 @@ int download_files_parallel(const download_job_t* jobs, int count, int max_paral
                 slot->ok = 1;
                 success++;
             } else {
-                log_msg("erreur", "Failed %s (curl=%d http=%ld)\n",
+                log_msg("error", "Failed %s (curl=%d http=%ld)\n",
                         slot->job->url, msg->data.result, code);
                 remove(slot->job->path);
             }

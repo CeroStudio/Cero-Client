@@ -33,7 +33,7 @@ AGENT = os.path.join(ROOT, "agent", "build", "libs", "CeroClient-MC.jar")
 ASSETS = os.path.join(ROOT, "bin", "assets", "assets.dat")
 ADDRESS = "127.0.0.1:25599"
 LOG_ERRORS = re.compile(r"\[(ERROR|FATAL)\] \[|MixinApplyError|InjectionError|InvalidInjection|"
-                        r"Erreur de transformation|Événements monde/serveur désactivés|Accès au jeu désactivé|a levé une exception")
+                        r"Mixin transformation error|World/server events disabled|Game access disabled|threw an exception")
 # Logged on every version because CeroMixinService starts in the DEFAULT phase, which all our configs use.
 HARMLESS = "Initialising mixin subsystem after game pre-init phase"
 PILOTS = ("1.8.9", "1.21.11")
@@ -154,17 +154,17 @@ def check(role, shared, log):
         lines = []
     problems = []
     if not any(line.startswith("RESULT OK") for line in lines):
-        problems.append("arrêté après : " + (lines[-1] if lines else "aucun signe du jeu"))
+        problems.append("stopped after: " + (lines[-1] if lines else "no sign of the game"))
     problems += [line[8:] for line in lines if line.startswith("PROBLEM ")]
     events = [line[6:] for line in lines if line.startswith("EVENT ")]
     if events != EXPECTED[role]:
-        problems.append(f"événements reçus : {events}")
+        problems.append(f"events received: {events}")
     if os.path.exists(log):
         with open(log, encoding="utf-8", errors="replace") as f:
             errors = [line.strip()[:200] for line in f
                       if LOG_ERRORS.search(line) and HARMLESS not in line]
         if errors:
-            problems.append(f"{len(errors)} erreur(s) dans le journal : {errors[0]}")
+            problems.append(f"{len(errors)} error(s) in the log: {errors[0]}")
     return problems
 
 
@@ -199,7 +199,7 @@ def run_version(version, roles, tools, timeout):
                 if role in ("host", "quick") and os.path.exists(screen):
                     shutil.copy(screen, os.path.join(OUT, "logs", f"{version}{suffix}.png"))
             problems += [f"{role} : {p}" for p in check(role, shared, log)]
-    label = version + (" (relancé)" if roles == ["restart"] else "")
+    label = version + (" (restarted)" if roles == ["restart"] else "")
     print(f"{'✗' if problems else '✓'} {label:8} {time.time() - started:4.0f} s", flush=True)
     for problem in problems:
         print("    " + problem, flush=True)
@@ -208,14 +208,14 @@ def run_version(version, roles, tools, timeout):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("versions", nargs="*", help="par défaut : toutes celles du menu Play")
-    parser.add_argument("--menu", action="store_true", help="s'arrêter au menu principal")
-    parser.add_argument("--quick", action="store_true", help="seulement les écrans de CeroClient")
+    parser.add_argument("versions", nargs="*", help="by default: all those of the Play menu")
+    parser.add_argument("--menu", action="store_true", help="stop at the title screen")
+    parser.add_argument("--quick", action="store_true", help="only the screens of CeroClient")
     parser.add_argument("--timeout", type=int, default=300, help="secondes par version")
     args = parser.parse_args()
 
     if not sys.platform.startswith("linux") or not shutil.which("kwin_wayland"):
-        sys.exit("Ce test demande Linux et kwin_wayland.")
+        sys.exit("This test needs Linux and kwin_wayland.")
     if not os.path.exists(ASSETS):
         sys.exit("Lance d'abord python3 build.py.")
     os.makedirs(os.path.join(OUT, "logs"), exist_ok=True)
@@ -231,8 +231,8 @@ def main():
             if not ok:
                 failed.append(version)
     if failed:
-        sys.exit("Échec : " + ", ".join(failed))
-    print("Toutes les versions testées sont bonnes.")
+        sys.exit("Failed: " + ", ".join(failed))
+    print("All the tested versions are good.")
 
 
 if __name__ == "__main__":

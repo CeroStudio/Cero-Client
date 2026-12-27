@@ -21,7 +21,7 @@ final class CeroMixinLogger extends LoggerAdapterAbstract {
 
     @Override
     public void catching(Level level, Throwable t) {
-        log(level, "Exception interceptée", t);
+        log(level, "Exception caught", t);
     }
 
     @Override

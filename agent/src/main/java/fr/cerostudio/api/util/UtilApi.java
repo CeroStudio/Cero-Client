@@ -14,7 +14,7 @@ public final class UtilApi {
 
     public boolean openUrl(String url) {
         if (url == null || url.isEmpty()) {
-            throw new IllegalArgumentException("url ne peut pas être ni null ni vide");
+            throw new IllegalArgumentException("url cannot be null or empty");
         }
         String trimmed = url.trim();
         URI uri;
@@ -73,7 +73,7 @@ public final class UtilApi {
 
     public boolean clipboardSet(String text) {
         if (text == null) {
-            throw new IllegalArgumentException("text ne peut pas être null");
+            throw new IllegalArgumentException("text cannot be null");
         }
         try {
             Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();

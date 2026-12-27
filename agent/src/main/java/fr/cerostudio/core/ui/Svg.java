@@ -118,7 +118,7 @@ final class Svg {
                 y = start.getY();
                 break;
             default:
-                throw new IllegalArgumentException("commande SVG inconnue : " + command);
+                throw new IllegalArgumentException("unknown SVG command: " + command);
         }
     }
 
@@ -191,7 +191,7 @@ final class Svg {
     private double number() {
         skipSpaces();
         Matcher matcher = NUMBER.matcher(data).region(at, data.length());
-        if (!matcher.lookingAt()) throw new IllegalArgumentException("nombre attendu à la position " + at);
+        if (!matcher.lookingAt()) throw new IllegalArgumentException("number expected at position " + at);
         at = matcher.end();
         return Double.parseDouble(matcher.group());
     }

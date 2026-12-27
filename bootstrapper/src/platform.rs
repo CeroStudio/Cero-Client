@@ -15,7 +15,7 @@ pub const ARCH_SUFFIX: &str = "x86_64";
 pub const ARCH_SUFFIX: &str = "arm64";
 
 #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
-compile_error!("Architecture non supportée");
+compile_error!("Unsupported architecture");
 
 #[cfg(target_os = "windows")]
 pub const LAUNCHER_NAME: &str = "CeroClient.exe";
@@ -47,7 +47,7 @@ pub const OS_SUFFIX: &str = "macos";
     target_os = "freebsd",
     target_os = "macos"
 )))]
-compile_error!("OS non supporté");
+compile_error!("Unsupported system");
 
 pub fn target_triplet() -> String {
     format!("{OS_SUFFIX}-{ARCH_SUFFIX}")
@@ -65,7 +65,7 @@ pub fn bin_dir() -> PathBuf {
     #[cfg(windows)]
     let base = PathBuf::from(
         std::env::var_os("APPDATA")
-            .unwrap_or_else(|| panic!("Variable d'environnement APPDATA manquante")),
+            .unwrap_or_else(|| panic!("The APPDATA environment variable is missing")),
     );
     #[cfg(not(windows))]
     let base = PathBuf::from(
@@ -75,7 +75,7 @@ pub fn bin_dir() -> PathBuf {
 
     let dir = base.join(".ceroclient");
     fs::create_dir_all(&dir)
-        .unwrap_or_else(|e| panic!("Impossible de créer {dir:?}: {e}"));
+        .unwrap_or_else(|e| panic!("Cannot create {dir:?}: {e}"));
     dir
 }
 

@@ -68,7 +68,7 @@ int download_assets(const char* client_dir, const char* version) {
     download_job_t* jobs  = malloc(sizeof(*jobs)  * assets.count);
     char**          paths = malloc(sizeof(char*)  * assets.count);
     if (!jobs || !paths) {
-        log_msg("erreur", "[assets] malloc failed\n");
+        log_msg("error", "[assets] malloc failed\n");
         free(jobs); free(paths);
         asset_list_free(&assets);
         return 0;
@@ -79,11 +79,11 @@ int download_assets(const char* client_dir, const char* version) {
         AssetEntry *e = &assets.items[i];
 
         if (!e->hash || strlen(e->hash) < 2) {
-            log_msg("erreur", "[assets] BAD hash at %zu\n", i);
+            log_msg("error", "[assets] BAD hash at %zu\n", i);
             continue;
         }
         if (!e->url) {
-            log_msg("erreur", "[assets] NULL url at %zu hash=%s\n", i, e->hash);
+            log_msg("error", "[assets] NULL url at %zu hash=%s\n", i, e->hash);
             continue;
         }
 
@@ -91,7 +91,7 @@ int download_assets(const char* client_dir, const char* version) {
         int n = snprintf(dest, sizeof(dest), "%s/assets/objects/%c%c/%s",
                          client_dir, e->hash[0], e->hash[1], e->hash);
         if (n <= 0 || (size_t)n >= sizeof(dest)) {
-            log_msg("erreur", "[assets] path truncated at %zu\n", i);
+            log_msg("error", "[assets] path truncated at %zu\n", i);
             continue;
         }
 
@@ -99,7 +99,7 @@ int download_assets(const char* client_dir, const char* version) {
 
         paths[idx] = strdup(dest);
         if (!paths[idx]) {
-            log_msg("erreur", "[assets] strdup failed at idx=%d\n", idx);
+            log_msg("error", "[assets] strdup failed at idx=%d\n", idx);
             continue;
         }
         jobs[idx].url  = e->url;
@@ -121,7 +121,7 @@ int download_assets(const char* client_dir, const char* version) {
     int ok = download_files_parallel(jobs, idx, 32);
     log_msg("info", "[assets] download_files_parallel returned %d\n", ok);
 
-    log_msg("succes", "Assets: %d/%zu ready (%d downloaded)\n",
+    log_msg("success", "Assets: %d/%zu ready (%d downloaded)\n",
             (int)assets.count, assets.count, ok);
 
     log_msg("info", "[assets] cleanup: freeing %d paths\n", idx);

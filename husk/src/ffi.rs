@@ -110,7 +110,7 @@ unsafe fn run(husk: *const Husk, action: impl FnOnce(&Husk) -> Result<(), String
     let error = match catch_unwind(AssertUnwindSafe(|| action(husk))) {
         Ok(Ok(())) => return 1,
         Ok(Err(error)) => error,
-        Err(_) => "erreur interne".to_string(),
+        Err(_) => "internal error".to_string(),
     };
     husk.shared.log(&error);
     0
@@ -162,7 +162,7 @@ pub unsafe extern "C" fn husk_destroy(husk: *mut Husk) {
 #[no_mangle]
 pub unsafe extern "C" fn husk_run(husk: *const Husk) -> c_int {
     run(husk, |husk| {
-        let start = husk.start.lock().unwrap_or_else(|p| p.into_inner()).take().ok_or("déjà lancé")?;
+        let start = husk.start.lock().unwrap_or_else(|p| p.into_inner()).take().ok_or("already running")?;
         Host::new(husk.shared.clone(), start.settings).run(start.events)
     })
 }
@@ -269,7 +269,7 @@ pub unsafe extern "C" fn husk_copy(husk: *const Husk, content: *const c_char) {
 #[no_mangle]
 pub unsafe extern "C" fn husk_add_language(husk: *const Husk, code: *const c_char, path: *const c_char) -> c_int {
     change(husk, |shared, ui| {
-        let content = shared.read(text(path)).ok_or_else(|| format!("{} : fichier absent", text(path)))?;
+        let content = shared.read(text(path)).ok_or_else(|| format!("{}: missing file", text(path)))?;
         ui.languages.add(text(code), &String::from_utf8_lossy(&content))
     })
 }
@@ -328,7 +328,7 @@ pub unsafe extern "C" fn husk_snapshot(husk: *const Husk, path: *const c_char, w
     run(husk, |husk| {
         let mut ui = husk.shared.ui();
         ui.resize(width.clamp(1, 8192) as u32, height.clamp(1, 8192) as u32, scale.clamp(0.5, 4.0));
-        let (frame, _) = ui.frame().ok_or("rien à dessiner")?;
+        let (frame, _) = ui.frame().ok_or("nothing to draw")?;
         frame.save_png(text(path)).map_err(|e| e.to_string())
     })
 }

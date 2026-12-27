@@ -10,7 +10,7 @@ import java.net.SocketAddress;
 /** Reads the game state with the Mojang names, or the SRG names used up to 1.12.2. */
 final class ReflectiveGameView implements GameView {
 
-    private static final String UNKNOWN_ADDRESS = "un serveur";
+    private static final String UNKNOWN_ADDRESS = "a server";
 
     private final Object minecraft;
     private final Field level;

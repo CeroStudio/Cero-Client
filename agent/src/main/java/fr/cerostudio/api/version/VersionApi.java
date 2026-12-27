@@ -7,7 +7,7 @@ public final class VersionApi {
     private final String minecraftVersion;
 
     public VersionApi(String minecraftVersion) {
-        this.minecraftVersion = minecraftVersion == null ? "inconnue" : minecraftVersion;
+        this.minecraftVersion = minecraftVersion == null ? "unknown" : minecraftVersion;
     }
 
     public String agent() {

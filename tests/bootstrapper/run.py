@@ -33,7 +33,7 @@ failures = 0
 def check(ok, what):
     global failures
     failures += not ok
-    print("ok    " if ok else "ECHEC ", what, flush=True)
+    print("ok    " if ok else "FAILED", what, flush=True)
 
 
 def archive(files):

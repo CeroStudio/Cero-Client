@@ -311,7 +311,7 @@ static inline int manifest_find_version(const char *client_dir, const char *vers
 
     vm_free(root);
 
-    if (found) log_msg("succes", "Version %s found\n", version_id);
+    if (found) log_msg("success", "Version %s found\n", version_id);
     else       log_msg("error",  "Version %s not found in manifest\n", version_id);
 
     return found;

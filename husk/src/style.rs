@@ -177,7 +177,7 @@ impl Style {
         let mut style = Style::default();
         if let Some((_, classes)) = attrs.iter().find(|(name, _)| name == "class") {
             for class in classes.split_whitespace() {
-                let shared = theme.styles.get(class).ok_or_else(|| format!("style inconnu \"{class}\""))?;
+                let shared = theme.styles.get(class).ok_or_else(|| format!("unknown style \"{class}\""))?;
                 for (name, value) in shared {
                     style.set(theme, name, value)?;
                 }
@@ -190,7 +190,7 @@ impl Style {
     }
 
     fn set(&mut self, theme: &Theme, name: &str, value: &str) -> Result<(), String> {
-        self.apply(theme, name, value).ok_or_else(|| format!("{name} invalide : \"{value}\""))
+        self.apply(theme, name, value).ok_or_else(|| format!("invalid {name}: \"{value}\""))
     }
 
     fn apply(&mut self, theme: &Theme, name: &str, value: &str) -> Option<()> {

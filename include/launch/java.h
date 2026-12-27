@@ -242,7 +242,7 @@ static inline int java_download_mojang_runtime(const char* manifest_url,
 
         download_file(file_url, out_path);
         if (!java_file_exists(out_path)) {
-            log_msg("warn", "Fichier JRE manquant apres telechargement: %s\n", rel_path);
+            log_msg("warn", "JRE file missing after the download: %s\n", rel_path);
             continue;
         }
 
@@ -296,12 +296,12 @@ static inline int java_ensure(const char* client_dir, const char* version_id) {
 #ifdef JAVA_FREEBSD
     char sys_java[MAX_PATH_SIZE];
     if (java_find_system(major, sys_java, sizeof(sys_java))) {
-        log_msg("succes", "Java %d systeme trouve : %s\n", major, sys_java);
+        log_msg("success", "Java %d of the system found: %s\n", major, sys_java);
         return 1;
     }
     log_msg("error",
-        "Java %d introuvable. Adoptium ne fournit pas de build FreeBSD.\n"
-        "Installez-le : sudo pkg install openjdk%d\n", major, major);
+        "Java %d not found. Adoptium has no build for FreeBSD.\n"
+        "Install it: sudo pkg install openjdk%d\n", major, major);
     return 0;
 #else
     if (java_is_installed(client_dir, major)) {
@@ -318,7 +318,7 @@ static inline int java_ensure(const char* client_dir, const char* version_id) {
     char files_manifest_url[512];
     if (!java_resolve_mojang_manifest_url(component, files_manifest_url, sizeof(files_manifest_url))) {
         log_msg("error",
-            "Aucun runtime Mojang '%s' disponible pour cet OS/architecture (Java %d)\n",
+            "No Mojang runtime '%s' for this system/architecture (Java %d)\n",
             component, major);
         return 0;
     }
@@ -327,9 +327,9 @@ static inline int java_ensure(const char* client_dir, const char* version_id) {
     java_get_install_dir(client_dir, major, install_dir, sizeof(install_dir));
     ensure_directory_exists(install_dir);
 
-    log_msg("info", "Telechargement du runtime Java %d (fichier par fichier)...\n", major);
+    log_msg("info", "Downloading the Java %d runtime (file by file)...\n", major);
     if (!java_download_mojang_runtime(files_manifest_url, install_dir)) {
-        log_msg("error", "Echec du telechargement du runtime Java %d\n", major);
+        log_msg("error", "The download of the Java %d runtime failed\n", major);
         return 0;
     }
 
@@ -338,7 +338,7 @@ static inline int java_ensure(const char* client_dir, const char* version_id) {
         return 0;
     }
 
-    log_msg("succes", "Java %d installed at %s\n", major, install_dir);
+    log_msg("success", "Java %d installed at %s\n", major, install_dir);
     return 1;
 #endif
 }

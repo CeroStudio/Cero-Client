@@ -84,7 +84,7 @@ def parse_java_major(version):
 
 
 def read_jdk_version(home):
-    """Lit la vraie version : fichier 'release', sinon 'java -version'."""
+    """Reads the real version: the 'release' file, else 'java -version'."""
     release = os.path.join(home, "release")
     if os.path.isfile(release):
         try:
@@ -139,7 +139,7 @@ def gradle_java_range(gradle_version):
     return java_min, java_max
 
 def detect_required_java(agent_dir):
-    """Renvoie (version, raison) ou (None, None)."""
+    """Returns (version, reason) or (None, None)."""
     text = ""
     for name in ("build.gradle", "build.gradle.kts"):
         p = os.path.join(agent_dir, name)
@@ -185,11 +185,11 @@ def _candidate_dirs():
             dirs.append((val.strip(), var))
 
     patterns = [
-        ("/usr/lib/jvm/*", "système"),
-        ("/usr/lib64/jvm/*", "système"),
-        ("/usr/java/*", "système"),
-        ("/usr/local/openjdk*", "système"),
-        ("/usr/local/lib/jvm/*", "système"),
+        ("/usr/lib/jvm/*", "system"),
+        ("/usr/lib64/jvm/*", "system"),
+        ("/usr/java/*", "system"),
+        ("/usr/local/openjdk*", "system"),
+        ("/usr/local/lib/jvm/*", "system"),
         ("/opt/*jdk*", "/opt"),
         ("/opt/java/*", "/opt"),
         ("/usr/local/*jdk*", "/usr/local"),
@@ -238,7 +238,7 @@ def _candidate_dirs():
 
 
 def discover_jdks():
-    """Liste de dicts {home, version, major, has_javac, source}, dédoublonnée."""
+    """List of dicts {home, version, major, has_javac, source}, without duplicates."""
     seen = set()
     jdks = []
     for d, source in _candidate_dirs():
@@ -284,14 +284,14 @@ def install_hint(version):
         return f"brew install openjdk@{version}"
     if IS_WINDOWS:
         return f"winget install EclipseAdoptium.Temurin.{version}.JDK"
-    return f"installer un JDK {version} (https://adoptium.net)"
+    return f"install a JDK {version} (https://adoptium.net)"
 
 
 def select_jdk(agent_dir):
     gradle_version = read_gradle_version(agent_dir)
     run_min, run_max = gradle_java_range(gradle_version)
-    gv_str = ".".join(map(str, gradle_version)) if gradle_version else "inconnue"
-    info(f"Gradle {gv_str} -> Java {run_min} à {run_max}")
+    gv_str = ".".join(map(str, gradle_version)) if gradle_version else "unknown"
+    info(f"Gradle {gv_str} -> Java {run_min} to {run_max}")
 
     required, reason = detect_required_java(agent_dir)
     if required:
@@ -304,9 +304,9 @@ def select_jdk(agent_dir):
         real = os.path.realpath(forced)
         match = next((j for j in jdks if j["home"] == real), None)
         if match is None:
-            fail_(f"CERO_JAVA_HOME={forced} n'est pas un JDK valide.")
+            fail_(f"CERO_JAVA_HOME={forced} is not a valid JDK.")
         if not (run_min <= match["major"] <= run_max):
-            warn_(f"Java {match['major']} forcé, mais Gradle {gv_str} supporte Java {run_min}-{run_max}.")
+            warn_(f"Java {match['major']} forced, but Gradle {gv_str} supports Java {run_min}-{run_max}.")
         return match
 
     lower = max(run_min, required or run_min)
@@ -321,17 +321,17 @@ def select_jdk(agent_dir):
         return compatible[0]
 
     print()
-    warn_("Aucun JDK compatible trouvé.")
+    warn_("No compatible JDK found.")
     if jdks:
-        info("JDK détectés :")
+        info("JDKs found:")
         for j in jdks:
             print(f"      ✗ {describe(j)}")
     else:
-        info("Aucune installation Java détectée.")
+        info("No Java installation found.")
     target = required if required and run_min <= required <= run_max else min(run_max, 21)
-    info(f"Installe un JDK {target} : {install_hint(target)}")
-    info("Ou force un JDK : CERO_JAVA_HOME=/chemin/vers/jdk python3 run.py")
-    fail_("Impossible de continuer sans JDK compatible.")
+    info(f"Install a JDK {target}: {install_hint(target)}")
+    info("Or force a JDK: CERO_JAVA_HOME=/path/to/jdk python3 run.py")
+    fail_("Cannot go on without a compatible JDK.")
 
 
 def check_gradle_properties(agent_dir):
@@ -346,9 +346,9 @@ def check_gradle_properties(agent_dir):
         if m:
             path = m.group(1).strip().replace("\\\\", "\\")
             if not os.path.isdir(path):
-                warn_(f"{p} : org.gradle.java.home={path} n'existe pas (ignoré, surchargé).")
+                warn_(f"{p}: org.gradle.java.home={path} does not exist (ignored, overridden).")
             else:
-                info(f"{p} définit org.gradle.java.home (surchargé par le JDK sélectionné).")
+                info(f"{p} sets org.gradle.java.home (overridden by the selected JDK).")
 
 
 def build_env(jdk):
@@ -381,7 +381,7 @@ def run():
         os.chmod(gradlew_path, 0o755)
 
     jdk = select_jdk(agent_dir)
-    ok(f"JDK sélectionné : {describe(jdk)}")
+    ok(f"Selected JDK: {describe(jdk)}")
     check_gradle_properties(agent_dir)
 
     jar_path = find_built_jar(agent_dir)
@@ -397,11 +397,11 @@ def run():
     try:
         result = subprocess.run(cmd, cwd=agent_dir, env=env)
     except OSError as e:
-        fail_(f"Impossible de lancer {gradlew_name} : {e}")
+        fail_(f"Cannot run {gradlew_name}: {e}")
 
     if result.returncode != 0:
         fail_(f"Agent build failed with Java {jdk['major']} ({jdk['home']}). "
-              f"Relance avec : cd agent && JAVA_HOME={jdk['home']} ./{gradlew_name} build --stacktrace")
+              f"Run again with: cd agent && JAVA_HOME={jdk['home']} ./{gradlew_name} build --stacktrace")
 
     jar_path = find_built_jar(agent_dir)
     if not jar_path:

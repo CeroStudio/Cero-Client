@@ -45,8 +45,8 @@ int resolve_version_json(const LaunchCtx* ctx, const char* client_dir,
 
     if (!sha1_file_matches(jar_dest, client_entry.sha1)) {
         launch_report(ctx, "launch.error.client_hash", -1);
-        log_msg("error", "client.jar SHA-1 mismatch for %s (attendu %s) — fichier supprimé\n",
-            vanilla_version, client_entry.sha1 ? client_entry.sha1 : "(absent)");
+        log_msg("error", "client.jar SHA-1 mismatch for %s (expected %s) — file deleted\n",
+            vanilla_version, client_entry.sha1 ? client_entry.sha1 : "(missing)");
         remove(jar_dest);
         return 0;
     }

@@ -17,7 +17,7 @@ public class McpConfigExtractor {
 
         File zipFile = new File(zipPath);
         if (!zipFile.isFile()) {
-            System.err.println("[McpConfigExtractor] Fichier zip introuvable: " + zipPath);
+            System.err.println("[McpConfigExtractor] Zip file not found: " + zipPath);
             System.exit(1);
         }
 
@@ -26,7 +26,7 @@ public class McpConfigExtractor {
         try {
             Files.createDirectories(destPath);
         } catch (IOException e) {
-            System.err.println("[McpConfigExtractor] Impossible de créer le dossier destination: " + destDir);
+            System.err.println("[McpConfigExtractor] Cannot create the destination folder: " + destDir);
             e.printStackTrace();
             System.exit(1);
         }
@@ -41,7 +41,7 @@ public class McpConfigExtractor {
 
                 Path outPath = destPath.resolve(entry.getName()).normalize();
                 if (!outPath.startsWith(destPath)) {
-                    System.err.println("[McpConfigExtractor] Entrée suspecte ignorée (zip-slip): " + entry.getName());
+                    System.err.println("[McpConfigExtractor] Suspicious entry ignored (zip-slip): " + entry.getName());
                     continue;
                 }
 
@@ -69,17 +69,17 @@ public class McpConfigExtractor {
                 extractedFiles++;
             }
         } catch (IOException e) {
-            System.err.println("[McpConfigExtractor] Erreur lors de l'extraction du zip: " + zipPath);
+            System.err.println("[McpConfigExtractor] Error while extracting the zip: " + zipPath);
             e.printStackTrace();
             System.exit(1);
         }
 
         if (extractedFiles == 0) {
-            System.err.println("[McpConfigExtractor] Aucun fichier extrait, zip vide ou invalide: " + zipPath);
+            System.err.println("[McpConfigExtractor] No file extracted, empty or invalid zip: " + zipPath);
             System.exit(1);
         }
 
-        System.out.println("[McpConfigExtractor] " + extractedFiles + " fichier(s) extrait(s) vers " + destDir);
+        System.out.println("[McpConfigExtractor] " + extractedFiles + " file(s) extracted to " + destDir);
         System.exit(0);
     }
 }

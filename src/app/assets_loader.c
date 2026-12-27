@@ -64,7 +64,7 @@ int assets_load(const char *dat_path, const char *exe_path) {
     g_state.zip_size = raw_len;
     g_state.zip_open = 1;
 
-    log_msg("succes", "Assets loaded in RAM (%zu bytes, %u entries)\n",
+    log_msg("success", "Assets loaded in RAM (%zu bytes, %u entries)\n",
             g_state.zip_size,
             (unsigned)mz_zip_reader_get_num_files(&g_state.zip));
     return 1;

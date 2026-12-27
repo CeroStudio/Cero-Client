@@ -149,7 +149,7 @@ int discord_rpc_init(const char* client_id) {
         discord_rpc_shutdown();
         return -1;
     }
-    log_msg("succes", "[RPC] Handshake OK\n");
+    log_msg("success", "[RPC] Handshake OK\n");
     return 0;
 }
 

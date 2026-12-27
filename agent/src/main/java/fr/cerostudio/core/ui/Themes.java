@@ -137,15 +137,15 @@ public final class Themes {
             report(current, LAYOUT_FILE, e);
             try {
                 layout = Layout.parse(builtIn("menu.xml"), parts);
-            } catch (Exception impossible) {
-                throw new IllegalStateException(impossible);
+            } catch (Exception unexpected) {
+                throw new IllegalStateException(unexpected);
             }
         }
     }
 
     private void report(String id, String file, Exception e) {
         problem = id + "/" + file + " : " + e.getMessage();
-        System.err.println("[CeroClient] Thème ignoré, " + problem);
+        System.err.println("[CeroClient] Theme ignored, " + problem);
     }
 
     private List<String> ids() {
@@ -158,7 +158,7 @@ public final class Themes {
                     if (Files.isRegularFile(theme.resolve(THEME_FILE)) && !BUILT_IN.contains(id)) custom.add(id);
                 }
             } catch (IOException e) {
-                System.err.println("[CeroClient] Dossier des thèmes illisible : " + e);
+                System.err.println("[CeroClient] Unreadable themes folder: " + e);
             }
         }
         custom.sort(null);
@@ -187,7 +187,7 @@ public final class Themes {
 
     private static String builtIn(String path) throws IOException {
         try (InputStream in = CeroApi.class.getResourceAsStream("/cero/ui/" + path)) {
-            if (in == null) throw new IOException("fichier absent : " + path);
+            if (in == null) throw new IOException("missing file: " + path);
             return new String(Icons.readAll(in), StandardCharsets.UTF_8);
         }
     }

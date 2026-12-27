@@ -18,5 +18,5 @@ void bridge_set_player_name(const char* name) {
     bridge_game_unlock();
 
     log_msg("info", "[Bridge] Head URL: %s\n",
-            g_head_key[0] ? g_head_key : "(aucune)");
+            g_head_key[0] ? g_head_key : "(none)");
 }

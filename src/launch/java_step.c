@@ -16,7 +16,7 @@ int resolve_java_runtime(const LaunchCtx* ctx, const char* client_dir,
     if (!java_resolve_executable(client_dir, major, java_exe_out, java_exe_sz)) {
         launch_report(ctx, "launch.error.java", -1);
         log_msg("error",
-            "Java %d executable introuvable. Sur FreeBSD : pkg install openjdk%d\n",
+            "Java %d executable not found. On FreeBSD: pkg install openjdk%d\n",
             major, major);
         return 0;
     }

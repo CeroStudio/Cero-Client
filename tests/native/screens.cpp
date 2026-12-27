@@ -19,7 +19,7 @@ namespace {
 int failures = 0;
 
 void check(bool ok, const char* what) {
-    printf("%s %s\n", ok ? "ok    " : "ECHEC ", what);
+    printf("%s %s\n", ok ? "ok    " : "FAILED", what);
     fflush(stdout);
     if (!ok) ++failures;
 }

@@ -241,7 +241,7 @@ pub struct Ui {
 }
 
 fn text(bytes: Option<Vec<u8>>, path: &str) -> Result<String, String> {
-    String::from_utf8(bytes.ok_or_else(|| format!("{path} : fichier absent"))?).map_err(|_| format!("{path} : UTF-8 invalide"))
+    String::from_utf8(bytes.ok_or_else(|| format!("{path}: missing file"))?).map_err(|_| format!("{path}: invalid UTF-8"))
 }
 
 /// A character does not fill a wide area.
@@ -295,7 +295,7 @@ impl Ui {
     }
 
     fn find(&self, id: &str) -> Result<usize, String> {
-        self.ids.get(id).copied().ok_or_else(|| format!("élément \"{id}\" introuvable"))
+        self.ids.get(id).copied().ok_or_else(|| format!("element \"{id}\" not found"))
     }
 
     // --- Files ---
@@ -310,7 +310,7 @@ impl Ui {
             match node.tag_name().name() {
                 "color" => {
                     let value = node.attribute("value").unwrap_or("");
-                    let color = Color::parse(value).ok_or_else(|| format!("{path} : couleur {name} invalide \"{value}\""))?;
+                    let color = Color::parse(value).ok_or_else(|| format!("{path}: invalid color {name} \"{value}\""))?;
                     theme.colors.insert(name.into(), color);
                 }
                 "style" => {
@@ -320,9 +320,9 @@ impl Ui {
                 }
                 "font" => {
                     let file = node.attribute("file").unwrap_or("");
-                    self.texts.add_font(read(file).ok_or_else(|| format!("{file} : fichier absent"))?)?;
+                    self.texts.add_font(read(file).ok_or_else(|| format!("{file}: missing file"))?)?;
                 }
-                other => return Err(format!("{path} : élément inconnu <{other}>")),
+                other => return Err(format!("{path}: unknown element <{other}>")),
             }
         }
         self.theme = theme;
@@ -334,7 +334,7 @@ impl Ui {
     }
 
     pub fn set_color(&mut self, name: &str, value: &str) -> Result<(), String> {
-        let color = Color::parse(value).ok_or_else(|| format!("couleur invalide \"{value}\""))?;
+        let color = Color::parse(value).ok_or_else(|| format!("invalid color \"{value}\""))?;
         self.theme.colors.insert(name.into(), color);
         for node in (0..self.nodes.len()).filter(|i| self.nodes[*i].is_some()).collect::<Vec<_>>() {
             self.node_mut(node).style = Style::new(&self.theme, &self.node(node).attrs)?;
@@ -360,7 +360,7 @@ impl Ui {
 
     fn blueprint(&mut self, node: roxmltree::Node, read: Reader, depth: usize) -> Result<Option<Blueprint>, String> {
         if depth > MAX_DEPTH {
-            return Err("trop d'éléments imbriqués".into());
+            return Err("too many nested elements".into());
         }
         let name = node.tag_name().name();
         if name == "include" {
@@ -371,11 +371,11 @@ impl Ui {
             children.extend(self.blueprint(child, read, depth + 1)?);
         }
         if name == "template" {
-            let content = children.pop().ok_or("<template> vide")?;
+            let content = children.pop().ok_or("empty <template>")?;
             self.templates.insert(node.attribute("id").unwrap_or("").into(), content);
             return Ok(None);
         }
-        let tag = Tag::parse(name).ok_or_else(|| format!("élément inconnu <{name}>"))?;
+        let tag = Tag::parse(name).ok_or_else(|| format!("unknown element <{name}>"))?;
         let mut attrs = attributes(node);
         if name == "button" && !attrs.iter().any(|(key, _)| key == "click") {
             attrs.push(("click".into(), "true".into()));
@@ -441,7 +441,7 @@ impl Ui {
             self.nodes.push(None);
         }
         if !node.id.is_empty() && self.ids.insert(node.id.clone(), index).is_some() {
-            return Err(format!("élément \"{}\" en double", node.id));
+            return Err(format!("duplicate element \"{}\"", node.id));
         }
         self.nodes[index] = Some(node);
         for child in &blueprint.children {
@@ -459,9 +459,9 @@ impl Ui {
     pub fn add(&mut self, parent: &str, template: &str, key: &str) -> Result<(), String> {
         let parent = self.find(parent)?;
         if self.ids.contains_key(key) {
-            return Err(format!("élément \"{key}\" en double"));
+            return Err(format!("duplicate element \"{key}\""));
         }
-        let mut blueprint = self.templates.get(template).cloned().ok_or_else(|| format!("modèle \"{template}\" introuvable"))?;
+        let mut blueprint = self.templates.get(template).cloned().ok_or_else(|| format!("template \"{template}\" not found"))?;
         blueprint.attrs.retain(|(name, _)| name != "id");
         let index = self.insert(&blueprint, parent, key)?;
         self.node_mut(index).id = key.into();
@@ -532,12 +532,12 @@ impl Ui {
                 node.mark = node.caret;
             }
             ("value", Tag::Slider) => {
-                value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("nombre invalide")?;
+                value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("invalid number")?;
                 node.text = value.into();
                 return self.repaint(index);
             }
             ("value", Tag::Progress) => {
-                node.progress.1 = value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("nombre invalide")?.clamp(0.0, 1.0);
+                node.progress.1 = value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("invalid number")?.clamp(0.0, 1.0);
                 // Going back is never animated.
                 node.progress.0 = node.progress.0.min(node.progress.1);
                 return self.repaint(index);
@@ -817,7 +817,7 @@ impl Ui {
         self.mouse_moved(Some(((x + w / 2.0) * self.scale, (y + h / 2.0) * self.scale)));
         self.mouse_pressed();
         if self.pressed != Some(node) {
-            return Err(format!("élément \"{id}\" impossible à cliquer"));
+            return Err(format!("element \"{id}\" cannot be clicked"));
         }
         self.mouse_released();
         Ok(())

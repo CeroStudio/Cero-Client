@@ -63,7 +63,7 @@ public final class HttpApi {
                 try {
                     callback.accept(body);
                 } catch (Throwable t) {
-                    System.err.println("[Cero-Http] callback en échec : " + t);
+                    System.err.println("[Cero-Http] callback failed: " + t);
                 }
             }
         }, "Cero-Http");
@@ -83,7 +83,7 @@ public final class HttpApi {
 
     private void requireTimeout(int timeoutMs) {
         if (timeoutMs < 0) {
-            throw new IllegalArgumentException("timeoutMs négatif : " + timeoutMs);
+            throw new IllegalArgumentException("negative timeoutMs: " + timeoutMs);
         }
     }
 

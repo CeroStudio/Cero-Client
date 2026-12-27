@@ -40,5 +40,5 @@ void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
     if (game_registry_running_count() == 0) rpc_set_idle();
 
     if (rc != 0) log_msg("error", "Game exited with code %d\n", rc);
-    else         log_msg("succes", "Game exited cleanly\n");
+    else         log_msg("success", "Game exited cleanly\n");
 }

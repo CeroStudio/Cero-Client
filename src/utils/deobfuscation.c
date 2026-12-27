@@ -106,7 +106,7 @@ static int deobfuscate_client_jar_mojang(const char* client_dir, const char* ver
 
     char mapping_url[1024];
     if (!extract_mappings_url(json_path, mapping_url, sizeof(mapping_url))) {
-        log_msg("error", "Pas de client_mappings disponible pour %s\n", version);
+        log_msg("error", "No client_mappings for %s\n", version);
         return 0;
     }
 
@@ -116,9 +116,9 @@ static int deobfuscate_client_jar_mojang(const char* client_dir, const char* ver
     ensure_parent_dirs(proguard_path);
 
     if (access(proguard_path, F_OK) != 0) {
-        log_msg("info", "Téléchargement du mapping officiel pour %s...\n", version);
+        log_msg("info", "Downloading the official mapping for %s...\n", version);
         if (download_file(mapping_url, proguard_path) == 0) {
-            log_msg("error", "Échec du téléchargement du mapping (%s)\n", mapping_url);
+            log_msg("error", "The download of the mapping failed (%s)\n", mapping_url);
             return 0;
         }
     }
@@ -128,7 +128,7 @@ static int deobfuscate_client_jar_mojang(const char* client_dir, const char* ver
              "%s/mappings/%s.tiny", client_dir, version);
 
     if (access(tiny_path, F_OK) != 0) {
-        log_msg("info", "Conversion ProGuard -> tiny pour %s...\n", version);
+        log_msg("info", "ProGuard -> tiny conversion for %s...\n", version);
 
         const char* conv_argv[8];
         int i = 0;
@@ -141,12 +141,12 @@ static int deobfuscate_client_jar_mojang(const char* client_dir, const char* ver
         conv_argv[i++] = NULL;
 
         if (process_run(java_exe, conv_argv) != 0) {
-            log_msg("error", "Échec de la conversion ProGuard->tiny pour %s\n", version);
+            log_msg("error", "The ProGuard->tiny conversion failed for %s\n", version);
             return 0;
         }
     }
 
-    log_msg("info", "Remapping du jar pour %s (Mojang)...\n", version);
+    log_msg("info", "Remapping the jar for %s (Mojang)...\n", version);
 
     const char* remap_argv[8];
     int i = 0;
@@ -160,11 +160,11 @@ static int deobfuscate_client_jar_mojang(const char* client_dir, const char* ver
     remap_argv[i++] = NULL;
 
     if (process_run(java_exe, remap_argv) != 0) {
-        log_msg("error", "Échec du remapping pour %s\n", version);
+        log_msg("error", "The remapping failed for %s\n", version);
         return 0;
     }
 
-    log_msg("succes", "Jar déobfusqué prêt (Mojang): %s\n", output_jar);
+    log_msg("success", "Deobfuscated jar ready (Mojang): %s\n", output_jar);
     return 1;
 }
 
@@ -190,7 +190,7 @@ static int deobfuscate_client_jar_mcp(const char* client_dir, const char* versio
 
     const char* mcp_url = find_mcp_config_url(version);
     if (!mcp_url) {
-        log_msg("error", "Pas de mcp_config disponible pour %s\n", version);
+        log_msg("error", "No mcp_config for %s\n", version);
         return 0;
     }
 
@@ -200,9 +200,9 @@ static int deobfuscate_client_jar_mcp(const char* client_dir, const char* versio
     ensure_parent_dirs(zip_path);
 
     if (access(zip_path, F_OK) != 0) {
-        log_msg("info", "Téléchargement du mcp_config pour %s...\n", version);
+        log_msg("info", "Downloading the mcp_config for %s...\n", version);
         if (download_file(mcp_url, zip_path) == 0) {
-            log_msg("error", "Échec du téléchargement du mcp_config (%s)\n", mcp_url);
+            log_msg("error", "The download of the mcp_config failed (%s)\n", mcp_url);
             return 0;
         }
     }
@@ -216,14 +216,14 @@ static int deobfuscate_client_jar_mcp(const char* client_dir, const char* versio
              "%s/mappings/%s.tiny", client_dir, version);
 
     if (access(tiny_path, F_OK) != 0) {
-        log_msg("info", "Extraction du mcp_config pour %s...\n", version);
+        log_msg("info", "Extracting the mcp_config for %s...\n", version);
         ensure_parent_dirs(mcp_dir);
         if (!extract_mcp_config_zip(zip_path, mcp_dir, java_exe, cero_jar_path)) {
-            log_msg("error", "Échec de l'extraction du mcp_config pour %s\n", version);
+            log_msg("error", "The extraction of the mcp_config failed for %s\n", version);
             return 0;
         }
 
-        log_msg("info", "Conversion TSRG+CSV -> tiny pour %s...\n", version);
+        log_msg("info", "TSRG+CSV -> tiny conversion for %s...\n", version);
         const char* conv_argv[8];
         int i = 0;
         conv_argv[i++] = java_exe;
@@ -236,12 +236,12 @@ static int deobfuscate_client_jar_mcp(const char* client_dir, const char* versio
         conv_argv[i++] = NULL;
 
         if (process_run(java_exe, conv_argv) != 0) {
-            log_msg("error", "Échec de la conversion MCP->tiny pour %s\n", version);
+            log_msg("error", "The MCP->tiny conversion failed for %s\n", version);
             return 0;
         }
     }
 
-    log_msg("info", "Remapping du jar pour %s (MCP)...\n", version);
+    log_msg("info", "Remapping the jar for %s (MCP)...\n", version);
     const char* remap_argv[8];
     int i = 0;
     remap_argv[i++] = java_exe;
@@ -254,11 +254,11 @@ static int deobfuscate_client_jar_mcp(const char* client_dir, const char* versio
     remap_argv[i++] = NULL;
 
     if (process_run(java_exe, remap_argv) != 0) {
-        log_msg("error", "Échec du remapping pour %s\n", version);
+        log_msg("error", "The remapping failed for %s\n", version);
         return 0;
     }
 
-    log_msg("succes", "Jar déobfusqué prêt (MCP): %s\n", output_jar);
+    log_msg("success", "Deobfuscated jar ready (MCP): %s\n", output_jar);
     return 1;
 }
 
@@ -278,7 +278,7 @@ static int deobfuscate_client_jar_legacy_srg(const char* client_dir, const char*
 
     const char* srg_url = find_legacy_srg_url(version);
     if (!srg_url) {
-        log_msg("error", "Pas de mapping legacy disponible pour %s\n", version);
+        log_msg("error", "No legacy mapping for %s\n", version);
         return 0;
     }
 
@@ -288,9 +288,9 @@ static int deobfuscate_client_jar_legacy_srg(const char* client_dir, const char*
     ensure_parent_dirs(zip_path);
 
     if (access(zip_path, F_OK) != 0) {
-        log_msg("info", "Téléchargement du mapping legacy (SRG) pour %s...\n", version);
+        log_msg("info", "Downloading the legacy mapping (SRG) for %s...\n", version);
         if (download_file(srg_url, zip_path) == 0) {
-            log_msg("error", "Échec du téléchargement du mapping legacy (%s)\n", srg_url);
+            log_msg("error", "The download of the legacy mapping failed (%s)\n", srg_url);
             return 0;
         }
     }
@@ -304,7 +304,7 @@ static int deobfuscate_client_jar_legacy_srg(const char* client_dir, const char*
              "%s/mappings/%s.tiny", client_dir, version);
 
     if (access(tiny_path, F_OK) != 0) {
-        log_msg("info", "Extraction du mapping legacy pour %s...\n", version);
+        log_msg("info", "Extracting the legacy mapping for %s...\n", version);
         ensure_parent_dirs(mcp_dir);
 
         const char* extract_argv[8];
@@ -318,18 +318,18 @@ static int deobfuscate_client_jar_legacy_srg(const char* client_dir, const char*
         extract_argv[i++] = NULL;
 
         if (process_run(java_exe, extract_argv) != 0) {
-            log_msg("error", "Échec de l'extraction du mapping legacy pour %s\n", version);
+            log_msg("error", "The extraction of the legacy mapping failed for %s\n", version);
             return 0;
         }
 
         char srg_file[MAX_PATH_SIZE];
         if (!find_file_by_name(mcp_dir, "joined.srg", srg_file, sizeof(srg_file)) &&
             !find_file_by_name(mcp_dir, "client.srg", srg_file, sizeof(srg_file))) {
-            log_msg("error", "Aucun fichier .srg trouvé dans %s\n", mcp_dir);
+            log_msg("error", "No .srg file found in %s\n", mcp_dir);
             return 0;
         }
 
-        log_msg("info", "Conversion SRG -> tiny pour %s...\n", version);
+        log_msg("info", "SRG -> tiny conversion for %s...\n", version);
         const char* conv_argv[8];
         i = 0;
         conv_argv[i++] = java_exe;
@@ -342,12 +342,12 @@ static int deobfuscate_client_jar_legacy_srg(const char* client_dir, const char*
         conv_argv[i++] = NULL;
 
         if (process_run(java_exe, conv_argv) != 0) {
-            log_msg("error", "Échec de la conversion SRG->tiny pour %s\n", version);
+            log_msg("error", "The SRG->tiny conversion failed for %s\n", version);
             return 0;
         }
     }
 
-    log_msg("info", "Remapping du jar pour %s (SRG legacy)...\n", version);
+    log_msg("info", "Remapping the jar for %s (SRG legacy)...\n", version);
     const char* remap_argv[8];
     int i = 0;
     remap_argv[i++] = java_exe;
@@ -360,11 +360,11 @@ static int deobfuscate_client_jar_legacy_srg(const char* client_dir, const char*
     remap_argv[i++] = NULL;
 
     if (process_run(java_exe, remap_argv) != 0) {
-        log_msg("error", "Échec du remapping pour %s\n", version);
+        log_msg("error", "The remapping failed for %s\n", version);
         return 0;
     }
 
-    log_msg("succes", "Jar déobfusqué prêt (SRG legacy): %s\n", output_jar);
+    log_msg("success", "Deobfuscated jar ready (SRG legacy): %s\n", output_jar);
     return 1;
 }
 
@@ -376,7 +376,7 @@ int deobfuscate_client_jar(const char* client_dir, const char* version,
     int needs = version_needs_deobfuscation(version);
 
     if (needs == 0) {
-        log_msg("debug", "Aucune déobfuscation nécessaire pour %s\n", version);
+        log_msg("debug", "No deobfuscation needed for %s\n", version);
         return 1;
     }
 

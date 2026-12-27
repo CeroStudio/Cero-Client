@@ -21,7 +21,7 @@ void bridge_handle_line(const char* line) {
         return;
     }
 
-    log_msg("info", "[Bridge] <- jeu : %s\n", line);
+    log_msg("info", "[Bridge] <- game: %s\n", line);
 
     if (strncmp(line, "SHOW", 4) == 0 && (line[4] == '\0' || line[4] == ';')) {
         native_ui_show();
@@ -39,7 +39,7 @@ void bridge_handle_line(const char* line) {
 
         const char* pseudo = semi2 ? semi2 + 1 : NULL;
 
-        log_msg("info", "[Bridge] Jeu connecté : %s\n", info);
+        log_msg("info", "[Bridge] Game connected: %s\n", info);
         bridge_set_player_name(pseudo);
 
         if (semi1 && semi2) {
@@ -47,6 +47,6 @@ void bridge_handle_line(const char* line) {
             bridge_presence_playing(semi1 + 1);
         }
     } else {
-        log_msg("warn", "[Bridge] Message inconnu : %s\n", line);
+        log_msg("warn", "[Bridge] Unknown message: %s\n", line);
     }
 }

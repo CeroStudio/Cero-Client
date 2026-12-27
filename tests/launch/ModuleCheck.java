@@ -37,10 +37,10 @@ final class ModuleCheck {
         if (modules.all().size() != 10) problems.add("modules : " + modules.all().size());
         for (Module module : modules.all()) {
             boolean expected = module.id().equals("fps") || module.id().equals("zoom");
-            if (module.isActive() != expected) problems.add("au départ, " + module.id() + " actif : " + module.isActive());
+            if (module.isActive() != expected) problems.add("at first, " + module.id() + " active: " + module.isActive());
         }
-        if (gameFov < 30 || Math.abs(gameFov - finalFov) > 0.001) problems.add("champ de vision au repos : " + gameFov + " -> " + finalFov);
-        if (gameGamma < 0 || gameGamma > 1 || gameGamma != finalGamma) problems.add("luminosité au repos : " + gameGamma + " -> " + finalGamma);
+        if (gameFov < 30 || Math.abs(gameFov - finalFov) > 0.001) problems.add("field of view at rest: " + gameFov + " -> " + finalFov);
+        if (gameGamma < 0 || gameGamma > 1 || gameGamma != finalGamma) problems.add("brightness at rest: " + gameGamma + " -> " + finalGamma);
         modules.get("fps").setEnabled(false); // leaves room for the picture of GameCheck
         return problems;
     }
@@ -59,7 +59,7 @@ final class ModuleCheck {
 
     List<String> sprintStarted() {
         List<String> problems = new ArrayList<>();
-        if (!CeroApi.game().isDown(GameKey.SPRINT)) problems.add("sprint : s'arrête quand la touche est relâchée");
+        if (!CeroApi.game().isDown(GameKey.SPRINT)) problems.add("sprint: stops when the key is released");
         return problems;
     }
 
@@ -68,9 +68,9 @@ final class ModuleCheck {
         GameApi game = CeroApi.game();
         double ratio = Math.tan(Math.toRadians(gameFov / 2)) / Math.tan(Math.toRadians(finalFov / 2));
         if (Math.abs(ratio - 4) > 0.05) problems.add("zoom : x" + ratio);
-        if (gameGamma > 1 || finalGamma != 10) problems.add("luminosité : " + gameGamma + " -> " + finalGamma);
-        if (game.isDown(GameKey.SPRINT)) problems.add("sprint : ne s'arrête pas au deuxième appui");
-        if (!game.keyName(GameKey.FORWARD).equals("W") && !game.keyName(GameKey.FORWARD).equals("Z")) problems.add("nom de touche : " + game.keyName(GameKey.FORWARD));
+        if (gameGamma > 1 || finalGamma != 10) problems.add("brightness: " + gameGamma + " -> " + finalGamma);
+        if (game.isDown(GameKey.SPRINT)) problems.add("sprint: does not stop at the second press");
+        if (!game.keyName(GameKey.FORWARD).equals("W") && !game.keyName(GameKey.FORWARD).equals("Z")) problems.add("key name: " + game.keyName(GameKey.FORWARD));
         for (Module module : CeroApi.modules().all()) if (!module.isActive()) problems.add(module.id() + " inactif");
         return problems;
     }
@@ -85,11 +85,11 @@ final class ModuleCheck {
     static List<String> restarted() {
         List<String> problems = new ArrayList<>();
         ModuleApi modules = CeroApi.modules();
-        if (!modules.profile().equals(PROFILE)) problems.add("profil après redémarrage : " + modules.profile());
-        for (Module module : modules.all()) if (!module.isActive()) problems.add("éteint après redémarrage : " + module.id());
-        if (!setting("fps", "scale").save().equals("1.5")) problems.add("taille après redémarrage : " + setting("fps", "scale").save());
-        if (!setting("fps", "text-color").save().equals("#FFFF5555")) problems.add("couleur après redémarrage : " + setting("fps", "text-color").save());
-        if (!setting("fps", "corner").save().equals("top_center")) problems.add("position après redémarrage : " + setting("fps", "corner").save());
+        if (!modules.profile().equals(PROFILE)) problems.add("profile after a restart: " + modules.profile());
+        for (Module module : modules.all()) if (!module.isActive()) problems.add("off after a restart: " + module.id());
+        if (!setting("fps", "scale").save().equals("1.5")) problems.add("size after a restart: " + setting("fps", "scale").save());
+        if (!setting("fps", "text-color").save().equals("#FFFF5555")) problems.add("color after a restart: " + setting("fps", "text-color").save());
+        if (!setting("fps", "corner").save().equals("top_center")) problems.add("position after a restart: " + setting("fps", "corner").save());
         return problems;
     }
 }

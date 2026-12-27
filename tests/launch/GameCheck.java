@@ -23,7 +23,7 @@ import java.util.List;
 final class GameCheck {
 
     static final String PLAYER = "Cerohost";
-    static final String CHAT = "bonjour de test";
+    static final String CHAT = "hello from the test";
     static final List<String> INPUT = Arrays.asList("K PRESS", "K RELEASE",
             "button 2 true", "button 2 false", "scroll 1.0", "scroll -1.0");
 
@@ -95,15 +95,15 @@ final class GameCheck {
         GameApi game = CeroApi.game();
         List<String> problems = new ArrayList<>();
         boolean oldest = CeroApi.minecraftVersion().equals("1.7.10"); // no command to wear armor
-        if (frames == 0) problems.add("RenderHudEvent jamais reçu");
+        if (frames == 0) problems.add("RenderHudEvent never received");
         if (drawProblem != null) problems.add("dessin : " + drawProblem);
-        if (game.isScreenOpen() || game.isDebugScreenOpen()) problems.add("écran ouvert");
+        if (game.isScreenOpen() || game.isDebugScreenOpen()) problems.add("screen open");
         if (game.fps() <= 0) problems.add("fps " + game.fps());
         if (game.ping() < 0) problems.add("ping " + game.ping());
         if (!game.inWorld() || game.y() <= -65 || (game.x() == 0 && game.z() == 0)) problems.add("position " + game.x() + " " + game.y() + " " + game.z());
         if (game.health() <= 0 || game.maxHealth() != 20) problems.add("vie " + game.health() + "/" + game.maxHealth());
         if (Float.isNaN(game.yaw() + game.pitch())) problems.add("orientation");
-        for (GameKey key : GameKey.values()) if (game.isDown(key)) problems.add("touche enfoncée " + key);
+        for (GameKey key : GameKey.values()) if (game.isDown(key)) problems.add("key down " + key);
 
         ItemInfo held = game.heldItem();
         if (held == null || held.getMaxDurability() != 1561 || held.getDurability() != 1561 || held.getCount() != 1) {
@@ -122,11 +122,11 @@ final class GameCheck {
         List<String> expected = new ArrayList<>(INPUT);
         Collections.sort(expected);
         Collections.sort(input);
-        if (!input.equals(expected)) problems.add("entrées : " + input);
+        if (!input.equals(expected)) problems.add("inputs: " + input);
         int received = 0;
         for (String line : chat) if (line.contains(CHAT)) received++;
         if (received != 1) problems.add("chat : " + chat);
-        if (screens.isEmpty() || !screens.get(screens.size() - 1).equals("closed")) problems.add("écrans : " + screens);
+        if (screens.isEmpty() || !screens.get(screens.size() - 1).equals("closed")) problems.add("screens: " + screens);
         return problems;
     }
 }

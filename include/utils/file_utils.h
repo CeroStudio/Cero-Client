@@ -21,7 +21,7 @@ static inline int ensure_directory_exists(const char* path) {
 
     if (stat(path, &st) == -1) {
         if (MKDIR(path) == 0) {
-            log_msg("succes", "%s succefully created\n", path);
+            log_msg("success", "%s succefully created\n", path);
             return 1;
         } else {
             log_msg("error", "Error while creating the folder : %s\n", path);

@@ -37,7 +37,7 @@ final class Layout {
 
     static Layout parse(String xml, Set<String> knownParts) throws Exception {
         Element root = Xml.parse(xml);
-        if (!root.getTagName().equals("menu")) throw new IllegalArgumentException("<menu> attendu, pas <" + root.getTagName() + ">");
+        if (!root.getTagName().equals("menu")) throw new IllegalArgumentException("expected <menu>, not <" + root.getTagName() + ">");
         check(root, knownParts);
         return new Layout(root);
     }
@@ -46,7 +46,7 @@ final class Layout {
     private static void check(Element element, Set<String> knownParts) {
         String tag = element.getTagName();
         boolean container = CONTAINERS.contains(tag);
-        if (!container && !knownParts.contains(tag)) throw new IllegalArgumentException("élément inconnu <" + tag + ">");
+        if (!container && !knownParts.contains(tag)) throw new IllegalArgumentException("unknown element <" + tag + ">");
         for (String name : new String[]{"width", "height", "max-width", "max-height"}) {
             if (!element.getAttribute(name).matches("(\\d+%?)?")) throw invalid(tag, name, element);
         }
@@ -62,7 +62,7 @@ final class Layout {
     }
 
     private static IllegalArgumentException invalid(String tag, String name, Element element) {
-        return new IllegalArgumentException("<" + tag + "> : " + name + " invalide \"" + element.getAttribute(name) + "\"");
+        return new IllegalArgumentException("<" + tag + ">: invalid " + name + " \"" + element.getAttribute(name) + "\"");
     }
 
     private static List<Element> children(Element element) {

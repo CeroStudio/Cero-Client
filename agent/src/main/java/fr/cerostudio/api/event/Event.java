@@ -14,7 +14,7 @@ public abstract class Event {
 
     public final void setCancelled(boolean cancelled) {
         if (!isCancelable()) {
-            throw new UnsupportedOperationException(getClass().getSimpleName() + " n'est pas annulable");
+            throw new UnsupportedOperationException(getClass().getSimpleName() + " cannot be cancelled");
         }
         this.cancelled = cancelled;
     }

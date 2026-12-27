@@ -84,7 +84,7 @@ impl Skin {
     pub fn new(picture: Pixmap) -> Result<Skin, String> {
         let (width, height) = (picture.width(), picture.height());
         if width < 64 || !width.is_power_of_two() || (height != width && height * 2 != width) {
-            return Err(format!("skin invalide : {width} x {height}"));
+            return Err(format!("invalid skin: {width} x {height}"));
         }
         let scale = width / 64;
         let old = height != width;

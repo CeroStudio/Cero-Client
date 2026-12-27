@@ -122,7 +122,7 @@ public class CeroMixinService implements IMixinService, IClassProvider, IClassBy
     public ClassNode getClassNode(String name, boolean runTransformers, int flags) throws ClassNotFoundException, IOException {
         RemappingClassLoader classLoader = gameClassLoader;
         if (classLoader == null) {
-            throw new ClassNotFoundException("RemappingClassLoader non initialisé : " + name);
+            throw new ClassNotFoundException("RemappingClassLoader not initialized: " + name);
         }
         byte[] bytes = classLoader.readResourceBytes(name.replace('.', '/') + ".class");
         if (bytes == null) throw new ClassNotFoundException(name);

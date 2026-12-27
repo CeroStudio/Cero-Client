@@ -30,10 +30,10 @@ DWORD WINAPI bridge_thread(LPVOID arg) {
         SOCKET client_fd = accept(server_fd, NULL, NULL);
         if (client_fd == INVALID_SOCKET) continue;
 
-        log_msg("info", "[Bridge] Session de jeu ouverte\n");
+        log_msg("info", "[Bridge] Game session opened\n");
         bridge_handle_client((int)client_fd);
         closesocket(client_fd);
-        log_msg("info", "[Bridge] Session de jeu fermée\n");
+        log_msg("info", "[Bridge] Game session closed\n");
     }
     return 0;
 }
@@ -62,10 +62,10 @@ void* bridge_thread(void* arg) {
         int client_fd = accept(server_fd, NULL, NULL);
         if (client_fd < 0) continue;
 
-        log_msg("info", "[Bridge] Session de jeu ouverte\n");
+        log_msg("info", "[Bridge] Game session opened\n");
         bridge_handle_client(client_fd);
         close(client_fd);
-        log_msg("info", "[Bridge] Session de jeu fermée\n");
+        log_msg("info", "[Bridge] Game session closed\n");
     }
     return NULL;
 }

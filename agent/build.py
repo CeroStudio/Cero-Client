@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-Build robuste de l'agent Java CeroClient.
+Robust build of the CeroClient Java agent.
 
-Usage :
-  python3 build_agent.py                 # build normal
-  python3 build_agent.py --list          # liste les JDK détectés
-  python3 build_agent.py --java /chemin  # force un JDK
-  python3 build_agent.py --java 8        # force une version majeure
-  python3 build_agent.py --download      # autorise le téléchargement auto sans demander
-  python3 build_agent.py clean build     # tâches Gradle personnalisées
-  python3 build_agent.py --stacktrace    # les options inconnues sont passées à Gradle
+Usage:
+  python3 build_agent.py                 # normal build
+  python3 build_agent.py --list          # lists the JDKs found
+  python3 build_agent.py --java /path    # forces a JDK
+  python3 build_agent.py --java 8        # forces a major version
+  python3 build_agent.py --download      # allows the automatic download without asking
+  python3 build_agent.py clean build     # custom Gradle tasks
+  python3 build_agent.py --stacktrace    # unknown options are given to Gradle
 
-Variables d'environnement :
-  CERO_JAVA_HOME      JDK forcé (prioritaire sur tout)
-  CERO_AUTO_DOWNLOAD  "1" pour télécharger un JDK sans confirmation
+Environment variables:
+  CERO_JAVA_HOME      forced JDK (before anything else)
+  CERO_AUTO_DOWNLOAD  "1" to download a JDK without confirmation
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 # --------------------------------------------------------------------------- #
-#  Constantes / plateforme
+#  Constants / platform
 # --------------------------------------------------------------------------- #
 
 SYSTEM = platform.system()
@@ -45,7 +45,7 @@ EXE = ".exe" if IS_WINDOWS else ""
 HOME = Path.home()
 CACHE_DIR = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "cero-client" / "jdks"
 
-# Matrice officielle : version de Gradle minimale -> Java max supporté POUR FAIRE TOURNER Gradle
+# Official matrix: minimum version of Gradle -> newest Java that can RUN Gradle
 # https://docs.gradle.org/current/userguide/compatibility.html
 GRADLE_MAX_JAVA = [
     ((9, 1), 25),
@@ -86,7 +86,7 @@ def warn(msg): print(f"  {YELLOW}!{RESET} {msg}")
 def err(msg):  print(f"  {RED}✗{RESET} {msg}")
 
 # --------------------------------------------------------------------------- #
-#  Modèle
+#  Model
 # --------------------------------------------------------------------------- #
 
 @dataclass
@@ -159,7 +159,7 @@ def query_java_binary(home: Path) -> Optional[str]:
 
 
 def probe_jdk(path: Path, source: str) -> Optional[JDK]:
-    """Transforme un chemin quelconque en JDK valide (ou None)."""
+    """Turns any path into a valid JDK (or None)."""
     try:
         path = Path(path).expanduser().resolve()
     except OSError:
@@ -168,12 +168,12 @@ def probe_jdk(path: Path, source: str) -> Optional[JDK]:
     # macOS : bundle .jdk -> Contents/Home
     if (path / "Contents" / "Home").is_dir():
         path = path / "Contents" / "Home"
-    # Chemin pointant vers bin/ ou bin/java
+    # Path to bin/ or bin/java
     if path.name in ("java", f"java{EXE}", "javac", f"javac{EXE}"):
         path = path.parent
     if path.name == "bin":
         path = path.parent
-    # JRE embarqué d'un JDK 8 (jdk/jre) -> remonter au JDK
+    # JRE inside a JDK 8 (jdk/jre) -> back to the JDK
     if path.name == "jre" and (path.parent / "bin" / f"javac{EXE}").is_file():
         path = path.parent
 
@@ -199,7 +199,7 @@ def probe_jdk(path: Path, source: str) -> Optional[JDK]:
     )
 
 # --------------------------------------------------------------------------- #
-#  Découverte des JDK
+#  Finding the JDKs
 # --------------------------------------------------------------------------- #
 
 def _children(*patterns: str) -> Iterable[str]:
@@ -257,14 +257,14 @@ def _walk_registry(winreg, key, depth):
 
 
 def candidate_paths() -> Iterable[tuple[str, str]]:
-    """Génère (chemin, source) pour tous les emplacements connus."""
+    """Yields (path, source) for every known place."""
     for var in ("CERO_JAVA_HOME", "JAVA_HOME", "JDK_HOME", "JAVA8_HOME",
                 "JAVA_HOME_8_X64", "JAVA_HOME_17_X64", "JAVA_HOME_21_X64"):
         v = os.environ.get(var, "").strip()
         if v:
             yield v, f"${var}"
 
-    # Toutes les variables JAVA_HOME_* (CI GitHub, etc.)
+    # All the JAVA_HOME_* variables (GitHub CI, etc.)
     for k, v in os.environ.items():
         if k.startswith("JAVA_HOME_") and v:
             yield v, f"${k}"
@@ -273,9 +273,9 @@ def candidate_paths() -> Iterable[tuple[str, str]]:
     for p in _children("/usr/lib/jvm/*", "/usr/lib64/jvm/*", "/usr/java/*",
                        "/usr/local/openjdk*", "/usr/local/jdk*", "/usr/local/lib/jvm/*",
                        "/opt/java/*", "/opt/jdk*", "/opt/*jdk*", "/opt/openjdk*"):
-        yield p, "système"
+        yield p, "system"
 
-    # Gestionnaires de versions utilisateur
+    # Version managers of the user
     for p in _children("~/.sdkman/candidates/java/*",
                        "~/.asdf/installs/java/*",
                        "~/.local/share/mise/installs/java/*",
@@ -285,7 +285,7 @@ def candidate_paths() -> Iterable[tuple[str, str]]:
                        "~/.gradle/jdks/*/*",
                        str(CACHE_DIR / "*"),
                        str(CACHE_DIR / "*" / "*")):
-        yield p, "utilisateur"
+        yield p, "user"
 
     # macOS
     if IS_MAC:
@@ -318,7 +318,7 @@ def candidate_paths() -> Iterable[tuple[str, str]]:
                 for p in glob.glob(os.path.join(base, vendor, "*")):
                     yield p, "Program Files"
         for p in _windows_registry_homes():
-            yield p, "registre"
+            yield p, "registry"
         for p in _children("~/scoop/apps/*jdk*/*", "~/scoop/apps/*java*/*"):
             yield p, "scoop"
 
@@ -338,7 +338,7 @@ def discover_jdks() -> list[JDK]:
     return sorted(seen.values(), key=lambda j: (j.major, j.has_javac), reverse=True)
 
 # --------------------------------------------------------------------------- #
-#  Analyse du projet
+#  Reading the project
 # --------------------------------------------------------------------------- #
 
 def read_text(p: Path) -> str:
@@ -359,7 +359,7 @@ def gradle_version(project: Path) -> Optional[tuple]:
 def analyze_project(project: Path) -> Requirements:
     req = Requirements()
 
-    # Gradle -> plage Java d'exécution
+    # Gradle -> range of Java that runs it
     gv = gradle_version(project)
     req.gradle_version = gv
     if gv:
@@ -370,12 +370,12 @@ def analyze_project(project: Path) -> Requirements:
         if gv[0] >= 9:
             req.run_min = 17
         req.reasons.append(
-            f"Gradle {'.'.join(map(str, gv))} → Java {req.run_min} à {req.run_max}"
+            f"Gradle {'.'.join(map(str, gv))} → Java {req.run_min} to {req.run_max}"
         )
     else:
-        warn("Version de Gradle introuvable dans gradle-wrapper.properties")
+        warn("Version of Gradle not found in gradle-wrapper.properties")
 
-    # Fichiers de build
+    # Build files
     text = ""
     for name in ("build.gradle", "build.gradle.kts", "settings.gradle",
                  "settings.gradle.kts", "gradle.properties"):
@@ -413,28 +413,28 @@ def analyze_project(project: Path) -> Requirements:
     return req
 
 # --------------------------------------------------------------------------- #
-#  Sélection
+#  Selection
 # --------------------------------------------------------------------------- #
 
 def select_jdk(jdks: list[JDK], req: Requirements, forced: Optional[str]) -> Optional[JDK]:
     usable = [j for j in jdks if j.has_javac]
 
-    # Choix forcé par l'utilisateur
+    # Forced by the user
     if forced:
         if forced.isdigit():
             match = [j for j in usable if j.major == int(forced)]
             if match:
                 return match[0]
-            err(f"Aucun JDK {forced} trouvé.")
+            err(f"No JDK {forced} found.")
             return None
         j = probe_jdk(Path(forced), "--java")
         if not j:
-            err(f"{forced} n'est pas un JDK valide.")
+            err(f"{forced} is not a valid JDK.")
         return j
 
     runnable = [j for j in usable if req.run_min <= j.major <= req.run_max]
 
-    # 1. Version exacte du projet, compatible avec Gradle
+    # 1. Exact version of the project, compatible with Gradle
     if req.project_java:
         exact = [j for j in runnable if j.major == req.project_java]
         if exact:
@@ -442,11 +442,11 @@ def select_jdk(jdks: list[JDK], req: Requirements, forced: Optional[str]) -> Opt
         if req.strict:
             return None
 
-    # 2. Toolchain : n'importe quel JDK capable de lancer Gradle (le toolchain fera le reste)
+    # 2. Toolchain: any JDK that can run Gradle (the toolchain does the rest)
     if req.uses_toolchain and runnable:
         return runnable[0]
 
-    # 3. Le plus récent compatible, et >= version projet
+    # 3. The newest compatible one, and >= version of the project
     floor = req.project_java or 0
     compatible = [j for j in runnable if j.major >= floor]
     if compatible:
@@ -458,14 +458,14 @@ def select_jdk(jdks: list[JDK], req: Requirements, forced: Optional[str]) -> Opt
 def target_version(req: Requirements) -> int:
     if req.project_java and req.run_min <= req.project_java <= req.run_max:
         return req.project_java
-    # LTS la plus haute supportée
+    # Highest supported LTS
     for lts in (21, 17, 11, 8):
         if req.run_min <= lts <= req.run_max:
             return lts
     return req.run_max
 
 # --------------------------------------------------------------------------- #
-#  Téléchargement automatique (Eclipse Temurin via l'API Adoptium)
+#  Automatic download (Eclipse Temurin with the Adoptium API)
 # --------------------------------------------------------------------------- #
 
 def adoptium_platform() -> tuple[str, str]:
@@ -476,7 +476,7 @@ def adoptium_platform() -> tuple[str, str]:
         "aarch64": "aarch64", "arm64": "aarch64",
         "armv7l": "arm", "i386": "x86-32", "i686": "x86-32",
     }.get(mach, "x64")
-    # Pas de Java 8 natif Apple Silicon chez Temurin : on prend x64 (Rosetta)
+    # Temurin has no native Java 8 for Apple Silicon: x64 is used (Rosetta)
     return os_name, arch
 
 
@@ -487,7 +487,7 @@ def download_jdk(major: int) -> Optional[JDK]:
     url = (f"https://api.adoptium.net/v3/binary/latest/{major}/ga/"
            f"{os_name}/{arch}/jdk/hotspot/normal/eclipse")
     dest = CACHE_DIR / f"temurin-{major}"
-    info(f"Téléchargement de Temurin {major} ({os_name}/{arch})...")
+    info(f"Downloading Temurin {major} ({os_name}/{arch})...")
     info(url)
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -523,15 +523,15 @@ def download_jdk(major: int) -> Optional[JDK]:
                     t.extractall(dest)
         os.unlink(archive)
     except Exception as e:  # noqa: BLE001
-        err(f"Échec du téléchargement : {e}")
+        err(f"The download failed: {e}")
         return None
 
     for javac in dest.rglob(f"javac{EXE}"):
-        jdk = probe_jdk(javac.parent.parent, "téléchargé")
+        jdk = probe_jdk(javac.parent.parent, "downloaded")
         if jdk:
-            ok(f"JDK installé dans {jdk.home}")
+            ok(f"JDK installed in {jdk.home}")
             return jdk
-    err("Archive téléchargée mais aucun JDK trouvé dedans.")
+    err("Archive downloaded, but there is no JDK in it.")
     return None
 
 
@@ -561,7 +561,7 @@ def install_hint(major: int) -> str:
     return f"sdk install java {major}-tem   (via SDKMAN)"
 
 # --------------------------------------------------------------------------- #
-#  Vérifications diverses
+#  Various checks
 # --------------------------------------------------------------------------- #
 
 def check_gradle_properties(project: Path, req: Requirements):
@@ -572,10 +572,10 @@ def check_gradle_properties(project: Path, req: Requirements):
         path = m.group(1).strip().replace("\\\\", "\\")
         j = probe_jdk(Path(path), str(props))
         if not j:
-            warn(f"{props} : org.gradle.java.home={path} est invalide (ignoré, surchargé).")
+            warn(f"{props}: org.gradle.java.home={path} is invalid (ignored, overridden).")
         elif not (req.run_min <= j.major <= req.run_max):
-            warn(f"{props} : org.gradle.java.home pointe vers Java {j.major}, "
-                 f"incompatible (surchargé en ligne de commande).")
+            warn(f"{props}: org.gradle.java.home is Java {j.major}, "
+                 f"incompatible (overridden on the command line).")
 
 
 def ensure_executable(p: Path):
@@ -584,18 +584,18 @@ def ensure_executable(p: Path):
     mode = p.stat().st_mode
     if not mode & stat.S_IXUSR:
         p.chmod(mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-        info(f"{p.name} rendu exécutable")
+        info(f"{p.name} made executable")
 
 # --------------------------------------------------------------------------- #
-#  API réutilisable (ex: depuis run.py)
+#  Reusable API (e.g. from run.py)
 # --------------------------------------------------------------------------- #
 
 def resolve_java(project: Path, forced: Optional[str] = None,
                  allow_download: Optional[bool] = None,
                  quiet: bool = False) -> tuple[dict, list[str], JDK]:
     """
-    Retourne (env, gradle_args, jdk) prêts à passer à subprocess.
-    Lève SystemExit si aucun JDK n'est utilisable.
+    Returns (env, gradle_args, jdk), ready for subprocess.
+    Raises SystemExit if no JDK can be used.
     """
     forced = forced or os.environ.get("CERO_JAVA_HOME") or None
     req = analyze_project(project)
@@ -608,43 +608,43 @@ def resolve_java(project: Path, forced: Optional[str] = None,
 
     if jdk is None and not forced:
         want = target_version(req)
-        warn(f"Aucun JDK compatible trouvé (recherché : Java {want}).")
+        warn(f"No compatible JDK found (wanted: Java {want}).")
         if jdks:
-            info("JDK détectés mais inutilisables :")
+            info("JDKs found, but that cannot be used:")
             for j in jdks:
                 print(f"      {j}")
         if allow_download is None:
             allow_download = os.environ.get("CERO_AUTO_DOWNLOAD") == "1"
             if not allow_download and sys.stdin.isatty():
                 try:
-                    ans = input(f"  ? Télécharger Temurin {want} automatiquement "
-                                f"dans {CACHE_DIR} ? [O/n] ").strip().lower()
+                    ans = input(f"  ? Download Temurin {want} automatically "
+                                f"in {CACHE_DIR}? [Y/n] ").strip().lower()
                 except EOFError:
                     ans = "n"
                 allow_download = ans in ("", "o", "oui", "y", "yes")
         if allow_download:
             jdk = download_jdk(want)
         if jdk is None:
-            err("Impossible de trouver un JDK utilisable.")
-            print(f"\n    Installe-le avec :  {BOLD}{install_hint(want)}{RESET}")
-            print(f"    Ou force un chemin : CERO_JAVA_HOME=/chemin/vers/jdk python3 {Path(sys.argv[0]).name}\n")
+            err("No usable JDK was found.")
+            print(f"\n    Install it with:  {BOLD}{install_hint(want)}{RESET}")
+            print(f"    Or force a path: CERO_JAVA_HOME=/path/to/jdk python3 {Path(sys.argv[0]).name}\n")
             raise SystemExit(1)
 
     if jdk is None:
         raise SystemExit(1)
 
     if not (req.run_min <= jdk.major <= req.run_max):
-        warn(f"Java {jdk.major} est hors de la plage supportée par Gradle "
-             f"({req.run_min}-{req.run_max}). Le build risque d'échouer.")
+        warn(f"Java {jdk.major} is out of the range supported by Gradle "
+             f"({req.run_min}-{req.run_max}). The build may fail.")
 
     if not quiet:
-        ok(f"JDK sélectionné : {jdk}")
+        ok(f"Selected JDK: {jdk}")
         check_gradle_properties(project, req)
 
     env = os.environ.copy()
     env["JAVA_HOME"] = str(jdk.home)
     env["PATH"] = str(jdk.home / "bin") + os.pathsep + env.get("PATH", "")
-    env.pop("JDK_JAVA_OPTIONS", None)   # peut casser les vieux JDK / afficher du bruit
+    env.pop("JDK_JAVA_OPTIONS", None)   # may break old JDKs / print noise
     env.pop("_JAVA_OPTIONS", None)
 
     toolchain_paths = ",".join(str(j.home) for j in jdks if j.has_javac)
@@ -686,7 +686,7 @@ def main(argv: list[str]) -> int:
             tasks.append(a)
 
     if list_only:
-        step("JDK détectés")
+        step("JDKs found")
         req = analyze_project(project)
         for r in req.reasons:
             info(r)
@@ -695,13 +695,13 @@ def main(argv: list[str]) -> int:
             print(f"  {mark}{RESET} {j}")
         return 0
 
-    step("Recherche d'un JDK compatible")
+    step("Looking for a compatible JDK")
     env, gradle_args, jdk = resolve_java(project, forced, allow_download)
 
-    step("Build Gradle")
+    step("Gradle build")
     gradlew = project / ("gradlew.bat" if IS_WINDOWS else "gradlew")
     if not gradlew.exists():
-        err(f"{gradlew.name} introuvable dans {project}")
+        err(f"{gradlew.name} not found in {project}")
         return 1
     ensure_executable(gradlew)
 
@@ -713,7 +713,7 @@ def main(argv: list[str]) -> int:
     try:
         subprocess.run(cmd, env=env, cwd=project, check=True)
     except subprocess.CalledProcessError as e:
-        err(f"Build échoué (code {e.returncode}) avec Java {jdk.major} ({jdk.home})")
+        err(f"Build failed (code {e.returncode}) with Java {jdk.major} ({jdk.home})")
         print(f"    Astuces : {BOLD}python3 {Path(sys.argv[0]).name} --list{RESET}  |  "
               f"{BOLD}--java 8{RESET}  |  {BOLD}--stacktrace{RESET}  |  "
               f"{BOLD}./gradlew --stop{RESET}")
@@ -724,7 +724,7 @@ def main(argv: list[str]) -> int:
 
     libs = project / "build" / "libs"
     jars = sorted(libs.glob("*.jar")) if libs.is_dir() else []
-    ok("Build réussi")
+    ok("Build succeeded")
     for j in jars:
         print(f"    {j.relative_to(project)}  ({j.stat().st_size // 1024} Ko)")
     return 0

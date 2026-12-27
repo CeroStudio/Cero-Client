@@ -30,7 +30,7 @@ public class LegacySrgToTiny {
             convert(args[0], args[1], args[2]);
             System.exit(0);
         } catch (Exception e) {
-            System.err.println("[LegacySrgToTiny] Erreur pendant la conversion:");
+            System.err.println("[LegacySrgToTiny] Error during the conversion:");
             e.printStackTrace();
             System.exit(1);
         }
@@ -38,14 +38,14 @@ public class LegacySrgToTiny {
 
     static void convert(String srgPath, String inputJar, String outPath) throws IOException {
         Map<String, ClassEntry> classes = parseSrg(Paths.get(srgPath));
-        System.out.println("[LegacySrgToTiny] " + classes.size() + " classes lues depuis " + srgPath);
+        System.out.println("[LegacySrgToTiny] " + classes.size() + " classes read from " + srgPath);
 
         Map<String, Map<String, String>> fieldDescs = loadFieldDescriptors(Paths.get(inputJar));
-        System.out.println("[LegacySrgToTiny] Descriptors de champs résolus pour " + fieldDescs.size()
-                + " classes depuis " + inputJar);
+        System.out.println("[LegacySrgToTiny] Field descriptors resolved for " + fieldDescs.size()
+                + " classes from " + inputJar);
 
         writeTiny(Paths.get(outPath), classes, fieldDescs);
-        System.out.println("[LegacySrgToTiny] Mapping tiny écrit: " + outPath);
+        System.out.println("[LegacySrgToTiny] Tiny mapping written: " + outPath);
     }
 
     private static Map<String, ClassEntry> parseSrg(Path srgPath) throws IOException {
@@ -126,7 +126,7 @@ public class LegacySrgToTiny {
                     }
                     result.put(cn.name, fields);
                 } catch (Exception e) {
-                    System.err.println("[LegacySrgToTiny] Impossible de lire " + entry.getName() + ": " + e.getMessage());
+                    System.err.println("[LegacySrgToTiny] Cannot read " + entry.getName() + ": " + e.getMessage());
                 }
             }
         }
@@ -158,7 +158,7 @@ public class LegacySrgToTiny {
                     String desc = classFieldDescs.get(obfField);
 
                     if (desc == null) {
-                        System.err.println("[LegacySrgToTiny] Skip champ sans desc: " + ce.obfName + "." + obfField);
+                        System.err.println("[LegacySrgToTiny] Skipping a field without descriptor: " + ce.obfName + "." + obfField);
                         continue;
                     }
 

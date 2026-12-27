@@ -102,7 +102,7 @@ void log_msg(const char* type, const char* format, ...) {
 
     if      (type_equals(type, "error"))    { color = RED;             label = "[ERROR] "; }
     else if (type_equals(type, "warn"))     { color = YELLOW;          label = "[WARN] "; }
-    else if (type_equals(type, "succes"))   { color = GREEN;           label = "[SUCCES] "; }
+    else if (type_equals(type, "success"))  { color = GREEN;           label = "[SUCCESS] "; }
     else if (type_equals(type, "info"))     { color = BLUE;            label = "[INFO] "; }
     else if (type_equals(type, "uncaught")) { color = BRIGHT_YELLOW;   label = "[UNCAUGHT] "; }
     else if (type_equals(type, "promise"))  { color = BRIGHT_MAGENTA;  label = "[PROMISE] "; }

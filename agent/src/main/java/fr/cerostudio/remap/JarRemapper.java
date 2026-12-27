@@ -24,7 +24,7 @@ public class JarRemapper {
         // The launcher reuses outputJar as soon as it exists: only create it once complete.
         Path tempJar = outputJar.resolveSibling(outputJar.getFileName() + ".tmp.jar");
 
-        System.out.println("[CeroRemapper] Début du remapping de " + inputJar.getFileName() + "...");
+        System.out.println("[CeroRemapper] Remapping " + inputJar.getFileName() + "...");
 
         try {
             Files.deleteIfExists(outputJar);
@@ -46,9 +46,9 @@ public class JarRemapper {
             AccessWidener.widenJar(tempJar);
             Files.move(tempJar, outputJar, StandardCopyOption.REPLACE_EXISTING);
 
-            System.out.println("[CeroRemapper] Remapping terminé avec succès !");
+            System.out.println("[CeroRemapper] Remapping done!");
         } catch (IOException e) {
-            System.err.println("[CeroRemapper] Erreur durant le remapping : " + e.getMessage());
+            System.err.println("[CeroRemapper] Error while remapping: " + e.getMessage());
             e.printStackTrace();
             try {
                 Files.deleteIfExists(tempJar);
@@ -59,7 +59,7 @@ public class JarRemapper {
     }
 
     private static void stripSignatureAndManifest(Path jarPath) throws IOException {
-        System.out.println("[CeroRemapper] Nettoyage des signatures Mojang...");
+        System.out.println("[CeroRemapper] Removing the Mojang signatures...");
         try (FileSystem fs = FileSystems.newFileSystem(jarPath, (ClassLoader) null)) {
             Path metaInf = fs.getPath("META-INF");
             if (!Files.exists(metaInf)) return;
@@ -88,6 +88,6 @@ public class JarRemapper {
                 }
             }
         }
-        System.out.println("[CeroRemapper] Signatures nettoyées avec succès.");
+        System.out.println("[CeroRemapper] Signatures removed.");
     }
 }

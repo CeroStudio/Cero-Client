@@ -23,7 +23,7 @@ public final class Theme {
     public final float scale;
 
     private Theme(Element xml, int launcherAccent) {
-        if (!xml.getTagName().equals("theme")) throw new IllegalArgumentException("<theme> attendu, pas <" + xml.getTagName() + ">");
+        if (!xml.getTagName().equals("theme")) throw new IllegalArgumentException("expected <theme>, not <" + xml.getTagName() + ">");
         name = xml.getAttribute("name").isEmpty() ? "?" : xml.getAttribute("name");
         background = color(xml, "background");
         veil = color(xml, "veil");
@@ -53,7 +53,7 @@ public final class Theme {
     private static int color(Element xml, String attribute) {
         String text = xml.getAttribute(attribute);
         if (!text.matches("#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})")) {
-            throw new IllegalArgumentException(attribute + " : couleur invalide \"" + text + "\"");
+            throw new IllegalArgumentException(attribute + ": invalid color \"" + text + "\"");
         }
         int rgb = Integer.parseInt(text.substring(1, 7), 16);
         int alpha = text.length() == 9 ? Integer.parseInt(text.substring(7), 16) : 0xFF;
@@ -64,7 +64,7 @@ public final class Theme {
         try {
             return Math.max(min, Math.min(max, Float.parseFloat(xml.getAttribute(attribute))));
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(attribute + " : nombre invalide \"" + xml.getAttribute(attribute) + "\"");
+            throw new IllegalArgumentException(attribute + ": invalid number \"" + xml.getAttribute(attribute) + "\"");
         }
     }
 
