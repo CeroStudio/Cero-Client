@@ -159,6 +159,11 @@ when defined(windows):
     true
 
 elif defined(macosx):
+  const
+    plist = staticRead("../macos/client.plist")
+    logo = staticRead("../macos/logo.icns")
+    starter = staticRead("../macos/starter")
+
   proc application(): string = getHomeDir() / "Applications" / "CeroClient.app"
 
   proc addShortcuts() =
@@ -167,9 +172,9 @@ elif defined(macosx):
     removeDir(application())
     createDir(contents / "MacOS")
     createDir(contents / "Resources")
-    writeFile(contents / "Info.plist", staticRead("../macos/client.plist"))
-    writeFile(contents / "Resources" / "logo.icns", staticRead("../macos/logo.icns"))
-    writeFile(contents / "MacOS" / "ceroclient", staticRead("../macos/starter"))
+    writeFile(contents / "Info.plist", plist)
+    writeFile(contents / "Resources" / "logo.icns", logo)
+    writeFile(contents / "MacOS" / "ceroclient", starter)
     setFilePermissions(contents / "MacOS" / "ceroclient", executable)
 
   proc removeShortcuts() = removeDir(application())
