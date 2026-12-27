@@ -40,10 +40,8 @@ def run():
 
         if os.path.exists("/usr/lib/libngtcp2_crypto_libressl.a") or os.path.exists("C:/msys64/mingw64/lib/libngtcp2_crypto_libressl.a"):
             curl_static_deps = "-Wl,--start-group -l:libcurl.a -l:libssh2.a -l:libnghttp2.a -l:libnghttp3.a -l:libngtcp2.a -l:libngtcp2_crypto_libressl.a -l:libssl.a -l:libcrypto.a -l:libz.a -l:libzstd.a -l:libbrotlidec.a -l:libbrotlicommon.a -l:libpsl.a -Wl,--end-group"
-            curl_linked_statically = True
         else:
             curl_static_deps = "-lcurl -lssl -lcrypto -lssh2 -lnghttp2 -lnghttp3 -lz -lzstd -lbrotlidec -lbrotlicommon -lpsl -lws2_32 -lwldap32 -lcrypt32 -lnormaliz -lsecur32 -liphlpapi"
-            curl_linked_statically = False
 
         win_libs = (
             f"-lws2_32 -lwldap32 -lcrypt32 -lnormaliz -lsecur32 -liphlpapi "
@@ -177,43 +175,51 @@ obj/%.o: src/%.cpp
         os.remove("Makefile")
 
     if sys.platform == "win32":
-        bundle_windows_dlls(curl_linked_statically)
+        bundle_windows_dlls()
 
 
-def bundle_windows_dlls(curl_linked_statically):
+def imported_dlls(binary):
+    # objdump translates its output.
+    output = subprocess.run(["objdump", "-p", str(binary)], check=True, capture_output=True,
+                            text=True, errors="replace", env={**os.environ, "LC_ALL": "C"}).stdout
+    return [line.split(":", 1)[1].strip() for line in output.splitlines()
+            if line.strip().startswith("DLL Name:")]
+
+
+def required_dlls(binary, toolchain, system):
+    """The DLLs of the toolchain that the binary needs, directly or through
+    another one, and those found neither there nor in Windows."""
+    available = {p.name.lower(): p for p in Path(toolchain).glob("*.[dD][lL][lL]")}
+    needed, missing, seen, queue = [], [], set(), [binary]
+    while queue:
+        for name in imported_dlls(queue.pop()):
+            key = name.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            if key in available:
+                needed.append(available[key])
+                queue.append(available[key])
+            elif not key.startswith(("api-ms-win-", "ext-ms-")) and not (Path(system) / name).exists():
+                missing.append(name)
+    return needed, missing
+
+
+def bundle_windows_dlls():
     step("Bundling required DLLs next to CeroClient.exe...")
 
-    dest_dir = Path(".")
-    copied = []
+    # DLLs must come from the toolchain that linked the binary: in CI, MSYS2
+    # is not installed in C:/msys64. Their names are read from the binary, since
+    # MSYS2 renames them from time to time.
+    toolchain = Path(shutil.which("gcc")).parent
+    system = Path(os.environ.get("SystemRoot", "C:/Windows")) / "System32"
+    needed, missing = required_dlls("CeroClient.exe", toolchain, system)
+    if not imported_dlls("CeroClient.exe"):
+        fail_("The DLLs that CeroClient.exe needs could not be read")
+    if missing:
+        fail_(f"CeroClient.exe would not start, DLL(s) not found: {', '.join(missing)}")
 
-    if not curl_linked_statically:
-        # DLLs must come from the toolchain that linked the binary: in CI, MSYS2
-        # is not installed in C:/msys64.
-        gcc_path = shutil.which("gcc")
-        mingw_bin_candidates = [
-            *([os.path.dirname(gcc_path)] if gcc_path else []),
-            "C:/msys64/mingw64/bin",
-            "/mingw64/bin",
-        ]
-        mingw_bin = next((p for p in mingw_bin_candidates if os.path.isdir(p)), None)
+    for dll in needed:
+        shutil.copy2(dll, dll.name)
 
-        if not mingw_bin:
-            info("libcurl is linked dynamically but the MSYS2/mingw64 bin folder was not found - "
-                 "the runtime DLLs (libcurl, libssl, ...) will not be included.")
-        else:
-            runtime_dlls = [
-                "libcurl-4.dll", "libssl-3-x64.dll", "libcrypto-3-x64.dll",
-                "libssl-4-x64.dll", "libcrypto-4-x64.dll",
-                "libssh2-1.dll", "libnghttp2-14.dll", "libnghttp3-9.dll",
-                "libngtcp2-16.dll", "libngtcp2_crypto_libressl-0.dll",
-                "zlib1.dll", "libzstd-1.dll", "libbrotlidec.dll", "libbrotlicommon.dll",
-                "libpsl-5.dll", "libidn2-0.dll", "libintl-8.dll", "libiconv-2.dll",
-                "libunistring-5.dll", "libngtcp2_crypto_ossl-0.dll", "libzstd.dll",
-            ]
-            for name in runtime_dlls:
-                src = os.path.join(mingw_bin, name)
-                if os.path.exists(src):
-                    shutil.copy2(src, dest_dir / name)
-                    copied.append(name)
-
-    ok(f"{len(copied)} DLL(s) copied beside CeroClient.exe: {', '.join(copied)}")
+    ok(f"{len(needed)} DLL(s) copied beside CeroClient.exe: {', '.join(d.name for d in needed)}")
