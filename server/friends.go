@@ -283,6 +283,7 @@ func handleFriendDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	worlds.separate(me.UUID, other)
 	if existing.Status == "pending" {
 		hub.notify(other, M{"type": "friend_request_declined", "by": me.UUID})
 	} else {
@@ -313,6 +314,7 @@ func handleFriendBlock(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, M{"error": "internal"})
 		return
 	}
+	worlds.separate(me.UUID, body.UUID)
 
 	writeJSON(w, http.StatusOK, M{"ok": true})
 }

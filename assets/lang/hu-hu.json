@@ -155,6 +155,13 @@
       "requested": "A kérelem már el lett küldve.",
       "blocked": "Ezt a játékost nem adhatja hozzá.",
       "name": "Érvénytelen felhasználónév."
+    },
+    "world": {
+      "title": "{name} meghív a világába",
+      "join": "Csatlakozás",
+      "later": "Később",
+      "version": "Előbb zárd be a futó játékot. Ez a világ {version} verziójú.",
+      "offline": "Ez a barát nincs online."
     }
   },
   "tray": {

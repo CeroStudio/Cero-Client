@@ -23,6 +23,7 @@ namespace {
 constexpr size_t kMaxMessage = 1024 * 1024;
 constexpr size_t kMaxHeaders = 16 * 1024;
 constexpr int kHandshakeMs = 5000;
+constexpr int kWriteMs = 30000; // a friend with a slow connection
 
 std::string random_bytes(size_t count) {
     static thread_local std::random_device device;
@@ -44,9 +45,15 @@ std::string base64(const std::string& bytes) {
 
 } // namespace
 
-bool Socket::wait(bool to_write, int timeout_ms) {
+intptr_t Socket::handle() const {
     curl_socket_t socket = CURL_SOCKET_BAD;
-    if (curl_easy_getinfo(curl_, CURLINFO_ACTIVESOCKET, &socket) != CURLE_OK || socket == CURL_SOCKET_BAD) return false;
+    if (!curl_ || curl_easy_getinfo(curl_, CURLINFO_ACTIVESOCKET, &socket) != CURLE_OK || socket == CURL_SOCKET_BAD) return -1;
+    return static_cast<intptr_t>(socket);
+}
+
+bool Socket::wait(bool to_write, int timeout_ms) {
+    if (handle() < 0) return false;
+    const auto socket = static_cast<curl_socket_t>(handle());
 #ifdef _WIN32
     fd_set set;
     FD_ZERO(&set);
@@ -59,7 +66,7 @@ bool Socket::wait(bool to_write, int timeout_ms) {
 #endif
 }
 
-bool Socket::open(const std::string& path) {
+bool Socket::open(const std::string& path, const std::string& token) {
     close();
     curl_ = curl_easy_init();
     if (!curl_) return false;
@@ -72,7 +79,7 @@ bool Socket::open(const std::string& path) {
     curl_easy_setopt(curl_, CURLOPT_CONNECTTIMEOUT, 5L);
     const std::string host = kApi.substr(kApi.find("://") + 3);
     const std::string request = "GET " + path + " HTTP/1.1\r\nHost: " + host +
-        "\r\nUser-Agent: CeroClient\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: " +
+        (token.empty() ? "" : "\r\nAuthorization: Bearer " + token) + "\r\nUser-Agent: CeroClient\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: " +
         base64(random_bytes(16)) + "\r\n\r\n";
     if (curl_easy_perform(curl_) != CURLE_OK || !send_all(request)) {
         close();
@@ -103,7 +110,7 @@ void Socket::close() {
 }
 
 int Socket::read() {
-    char buffer[4096];
+    char buffer[16384];
     size_t count = 0;
     const CURLcode code = curl_easy_recv(curl_, buffer, sizeof(buffer), &count);
     if (code == CURLE_AGAIN) return 0;
@@ -118,7 +125,7 @@ bool Socket::send_all(const std::string& data) {
         size_t count = 0;
         const CURLcode code = curl_easy_send(curl_, data.data() + sent, data.size() - sent, &count);
         if (code == CURLE_AGAIN) {
-            if (!wait(true, kHandshakeMs)) return false;
+            if (!wait(true, kWriteMs)) return false;
         } else if (code != CURLE_OK) {
             return false;
         }

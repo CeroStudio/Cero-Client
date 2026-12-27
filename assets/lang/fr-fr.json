@@ -155,6 +155,13 @@
       "requested": "Demande déjà envoyée.",
       "blocked": "Vous ne pouvez pas ajouter ce joueur.",
       "name": "Pseudo invalide."
+    },
+    "world": {
+      "title": "{name} vous invite dans son monde",
+      "join": "Rejoindre",
+      "later": "Plus tard",
+      "version": "Fermez d'abord le jeu en cours. Ce monde est en {version}.",
+      "offline": "Cet ami n'est pas en ligne."
     }
   },
   "tray": {

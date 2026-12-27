@@ -155,6 +155,13 @@
       "requested": "Zaproszenie zostało już wysłane.",
       "blocked": "Nie możesz dodać tego gracza.",
       "name": "Nieprawidłowa nazwa."
+    },
+    "world": {
+      "title": "{name} zaprasza cię do swojego świata",
+      "join": "Dołącz",
+      "later": "Później",
+      "version": "Najpierw zamknij uruchomioną grę. Ten świat działa w {version}.",
+      "offline": "Ten znajomy nie jest online."
     }
   },
   "tray": {

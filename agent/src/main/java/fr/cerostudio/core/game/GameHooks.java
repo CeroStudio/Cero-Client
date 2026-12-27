@@ -15,6 +15,7 @@ import fr.cerostudio.api.event.client.ScreenOpenEvent;
 import fr.cerostudio.api.input.Key;
 import fr.cerostudio.core.social.Players;
 import fr.cerostudio.core.social.Social;
+import fr.cerostudio.core.social.Worlds;
 import fr.cerostudio.core.world.WorldTracker;
 
 import java.io.IOException;
@@ -35,7 +36,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD
     }
 
     private interface Action {
@@ -86,8 +87,10 @@ public final class GameHooks {
             guard(Hook.GAME, () -> {
                 game = BaseGame.create(minecraft, isLegacy());
                 CeroApi.bindGame(game);
-                Social.start();
             });
+            if (game != null) guard(Hook.WORLD, () -> Worlds.start(new WorldAccess(game), CeroApi.minecraftVersion()));
+            // The invitations can arrive at once.
+            if (game != null) guard(Hook.GAME, Social::start);
         }
         CeroApi.events().post(new ClientTickEvent(ClientTickEvent.Phase.END));
         WorldTracker.onClientTick(minecraft);
@@ -95,6 +98,7 @@ public final class GameHooks {
         guard(Hook.MENU, () -> ScreenHost.tick(game));
         guard(Hook.SCREEN, GameHooks::checkScreen);
         guard(Hook.LOGO, Players::tick);
+        guard(Hook.WORLD, Worlds::tick);
     }
 
     private static void checkScreen() {

@@ -2,6 +2,7 @@ package fr.cerostudio.core.ui;
 
 import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.core.social.Social;
+import fr.cerostudio.core.social.Worlds;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -112,7 +113,8 @@ final class FriendsPanel {
         ui.canvas().fill(x + 12, y + 19, 8, 8, 4, dot(theme, friend));
         int textWidth = width - 32 - (friend.unread > 0 ? 34 : 8);
         ui.label(friend.name, x + 30, y + 6, textWidth, 18, Ui.TEXT_SIZE, friend.unread > 0, offline ? theme.muted : theme.text);
-        ui.label(tr("social." + friend.status), x + 30, y + 24, textWidth, 16, 11, false, theme.muted);
+        boolean invites = Worlds.invitation(friend.uuid) != null;
+        ui.label(tr(invites ? "world.invites" : "social." + friend.status), x + 30, y + 24, textWidth, 16, 11, false, invites ? theme.text : theme.muted);
         if (friend.unread > 0) {
             String count = friend.unread > 9 ? "9+" : String.valueOf(friend.unread);
             float badge = Math.max(18, ui.canvas().textWidth(count, 11, true) + 10);
@@ -139,7 +141,8 @@ final class FriendsPanel {
             left += 38;
         }
         ui.canvas().fill(left, y + 10, 8, 8, 4, dot(theme, friend));
-        ui.label(friend.name, left + 18, y, width - (left - x) - 18, 28, 15, true, theme.text);
+        int button = world(ui, friend, x + width, y);
+        ui.label(friend.name, left + 18, y, width - (left - x) - 26 - button, 28, 15, true, theme.text);
 
         Social.Failure failure = Social.takeFailure();
         if (failure != null) {
@@ -149,12 +152,30 @@ final class FriendsPanel {
         }
         int bottom = y + height - CONTROL_HEIGHT;
         int end = bottom - 12;
+        String error = this.error.isEmpty() ? Worlds.error(friend.uuid) : this.error;
         if (!error.isEmpty()) {
             ui.label(error, x, bottom - 24, width, 18, 12, false, theme.danger);
             end -= 20;
         }
         messages(ui, Social.conversation(), x, y + 40, width - 8, end - y - 40);
         input(ui, friend, x, bottom, width);
+    }
+
+    /** Joins the world of this friend, or invites them. Returns the width of the button. */
+    private int world(Ui ui, Social.Friend friend, int right, int y) {
+        Worlds.Invitation invitation = Worlds.invitation(friend.uuid);
+        String label;
+        if (invitation != null) label = tr("world.join");
+        else if (!Worlds.canInvite() || friend.status.equals("offline")) return 0;
+        else label = tr(Worlds.state(friend.uuid) == Worlds.State.INVITED ? "world.invited" : "world.invite");
+        int width = ui.buttonWidth(label);
+        if (!ui.button("world", label, right - width, y - 2, width, 32, invitation != null ? Ui.Style.PRIMARY : Ui.Style.OUTLINED)) return width;
+        error = "";
+        if (invitation == null) Worlds.invite(friend.uuid);
+        else if (!Worlds.isSameVersion(invitation)) error = tr("world.version").replace("{version}", invitation.version);
+        else if (!Worlds.canJoin()) error = tr("world.leave-first");
+        else Worlds.join(friend.uuid);
+        return width;
     }
 
     private void input(Ui ui, Social.Friend friend, int x, int y, int width) {

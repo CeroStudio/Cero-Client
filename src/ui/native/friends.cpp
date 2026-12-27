@@ -63,6 +63,7 @@ void Friends::bind() {
     ui.on_click("requests-close", [this] { app_.ui.set_hidden("requests-dialog", true); });
     ui.on_row("click", "friend", [this](const std::string& uuid, const std::string& part) {
         if (part == "remove") ask_remove(uuid);
+        if (part == "world") app_.worlds().open(uuid);
     });
     ui.on_row("click", "request", [this](const std::string& uuid, const std::string& part) {
         app_.ui.set_disabled("request:" + uuid, true);
@@ -203,6 +204,10 @@ void Friends::receive(const std::string& text, unsigned session) {
         });
     } else if (type.rfind("friend_", 0) == 0) {
         update();
+    } else if (type.rfind("world_", 0) == 0) {
+        app_.ui.post([this, session, text] {
+            if (session == this->session()) app_.worlds().receive(text);
+        });
     } else if (type.rfind("message", 0) == 0) {
         app_.ui.post([this, session, text] {
             if (session == this->session()) app_.chat().receive(text);
@@ -350,6 +355,7 @@ void Friends::show() {
         ui.set_text(key + "/name", one.name);
         ui.set(key + "/name", "opacity", one.status == "offline" ? "0.4" : "1");
         ui.set(key + "/dot", "background", one.status);
+        ui.set_hidden(key + "/world", !app_.worlds().invited_by(one.uuid));
         show_head(key, one.uuid);
     }
     app_.chat().show_people();

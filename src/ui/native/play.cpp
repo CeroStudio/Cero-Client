@@ -94,6 +94,14 @@ void Play::list_versions(const std::string& search) {
     }
 }
 
+bool Play::launch(const std::string& version) {
+    if (std::find(std::begin(kVersions), std::end(kVersions), version) == std::end(kVersions)) return false;
+    if (game_registry_running_count() > 0) return false;
+    choose(version);
+    launch();
+    return true;
+}
+
 void Play::launch() {
     const unsigned game = game_registry_begin("play");
     if (!game) return;
@@ -119,6 +127,7 @@ void Play::launch() {
             static_cast<Play*>(static_cast<LaunchUserdata*>(data)->ui)->progress(step, percent);
         }, &data);
         game_registry_finish("play", game);
+        app_.ui.post([this] { app_.worlds().game_ended(); });
     });
 }
 

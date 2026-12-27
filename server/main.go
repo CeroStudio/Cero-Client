@@ -33,6 +33,10 @@ func main() {
 
 	mux.HandleFunc("POST /api/players", authMiddleware(handlePlayers))
 
+	mux.HandleFunc("POST /api/worlds/invite", authMiddleware(handleWorldInvite))
+	mux.HandleFunc("POST /api/worlds/close", authMiddleware(handleWorldClose))
+	mux.HandleFunc("GET /relay", authMiddleware(handleRelay))
+
 	mux.HandleFunc("GET /api/friends", authMiddleware(handleFriendsList))
 	mux.HandleFunc("GET /api/friends/requests", authMiddleware(handleFriendRequests))
 	mux.HandleFunc("POST /api/friends/add", authMiddleware(handleFriendAdd))

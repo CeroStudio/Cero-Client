@@ -6,6 +6,7 @@
 
 #include "../../../husk/include/husk.hpp"
 #include "storage.hpp"
+#include "tunnel.hpp"
 
 #include <atomic>
 #include <condition_variable>
@@ -28,6 +29,8 @@ public:
     // From any thread.
     void progress(const std::string& step, int percent);
     void game(bool running);
+    // False if this version is not in the list, or if a game already runs.
+    bool launch(const std::string& version);
 
 private:
     void choose(const std::string& version);
@@ -120,6 +123,8 @@ public:
     void sign_in();
     void sign_out();
     void refresh_text();
+    // The invitations changed.
+    void refresh() { show(); }
     // What the friends see: "online" or "ingame". From any thread.
     void set_status(const std::string& status);
     // A game with CeroClient runs: its other players may show the logo next to the name.
@@ -267,6 +272,42 @@ private:
     int uploads_ = 0;
 };
 
+// A player opens the world of the game to a friend. The events of the server come from Friends.
+class Worlds {
+public:
+    explicit Worlds(App& app) : app_(app) {}
+    void bind();
+    void sign_out();
+    // "world_invite", "world_closed" or "world_join".
+    void receive(const std::string& event);
+    // Request of the menu in the game. Empty when the game stops.
+    void from_game(const std::string& request);
+    bool invited_by(const std::string& uuid) const { return invitations_.count(uuid) > 0; }
+    // Also when it could not start: the next one does not join.
+    void game_ended() { joining_.clear(); }
+    // Shows the invitation of this friend.
+    void open(const std::string& uuid);
+
+private:
+    struct Invitation {
+        std::string name, version;
+    };
+    static void stop(net::Wanted& wanted);
+    void launch();
+    void invite(const std::string& uuid, const std::string& version, int port);
+    void join(const std::string& uuid);
+    void close();
+
+    App& app_;
+    std::map<std::string, Invitation> invitations_;
+    std::string shown_;
+    std::string joining_; // when its game is started
+    std::string visited_;
+    bool game_ = false;
+    int port_ = 0; // of the world in the game
+    net::Wanted hosting_, visiting_;
+};
+
 // Library of skins of the player, kept by the server.
 class Skins {
 public:
@@ -341,6 +382,8 @@ public:
     void refresh_text();
     Friends& friends() { return friends_; }
     Chat& chat() { return chat_; }
+    Worlds& worlds() { return worlds_; }
+    Play& play() { return play_; }
 
 private:
     void bind();
@@ -356,5 +399,6 @@ private:
     Instances instances_{*this};
     Friends friends_{*this};
     Chat chat_{*this};
+    Worlds worlds_{*this};
     Skins skins_{*this};
 };

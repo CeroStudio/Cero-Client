@@ -46,6 +46,10 @@ public final class ScreenHost {
         }
     }
 
+    static boolean isOpen() {
+        return current != null || requested != null;
+    }
+
     /** Never closes at once: the game would still handle the current key, and open its pause menu on Escape. */
     public static void close() {
         closeRequested = true;

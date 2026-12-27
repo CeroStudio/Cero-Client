@@ -155,6 +155,13 @@
       "requested": "Žádost už byla odeslána.",
       "blocked": "Tohoto hráče nelze přidat.",
       "name": "Neplatné jméno."
+    },
+    "world": {
+      "title": "{name} vás zve do svého světa",
+      "join": "Připojit se",
+      "later": "Později",
+      "version": "Nejdřív zavřete spuštěnou hru. Tento svět běží na {version}.",
+      "offline": "Tento přítel není online."
     }
   },
   "tray": {

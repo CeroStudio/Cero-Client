@@ -155,6 +155,13 @@
       "requested": "Förfrågan har redan skickats.",
       "blocked": "Du kan inte lägga till den här spelaren.",
       "name": "Ogiltigt användarnamn."
+    },
+    "world": {
+      "title": "{name} bjuder in dig till sin värld",
+      "join": "Gå med",
+      "later": "Senare",
+      "version": "Stäng först spelet som körs. Den här världen kör {version}.",
+      "offline": "Den här vännen är inte online."
     }
   },
   "tray": {

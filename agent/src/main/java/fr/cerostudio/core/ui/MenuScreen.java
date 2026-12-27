@@ -8,6 +8,7 @@ import fr.cerostudio.api.module.ModuleCategory;
 import fr.cerostudio.api.module.setting.Setting;
 import fr.cerostudio.core.game.ScreenHost;
 import fr.cerostudio.core.social.Social;
+import fr.cerostudio.core.social.Worlds;
 import org.w3c.dom.Element;
 
 import java.text.Normalizer;
@@ -112,7 +113,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private static String label(Element part) {
         String text = part.getAttribute("text");
         if (part.getTagName().equals("tab") && text.isEmpty()) text = "menu.page." + part.getAttribute("page");
-        int unread = part.getAttribute("page").equals("friends") ? Social.unread() : 0;
+        int unread = part.getAttribute("page").equals("friends") ? Social.unread() + Worlds.invitations() : 0;
         return unread > 0 ? tr(text) + " (" + unread + ")" : tr(text);
     }
 

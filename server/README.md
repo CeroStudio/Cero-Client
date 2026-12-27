@@ -1,6 +1,6 @@
 # CeroClient server
 
-Friends, messages and skin library. The launcher talks to it in HTTPS on port 3134.
+Friends, messages, invitations to a world and skin library. The launcher talks to it in HTTPS on port 3134.
 
 ## Start it
 
@@ -33,6 +33,12 @@ It controls Docker, so it has the rights of an administrator of the machine.
 | Commands (`help`) | `docker attach --sig-proxy=false ceroclient-server`, Ctrl+C to leave |
 | Stop | `docker stop ceroboot` |
 | Data | the volume `ceroclient-data`, kept by the updates |
+
+## Invitations to a world
+
+Both games connect here, and the server passes on what they send: the players never see the address of each other.
+This traffic uses the connection of the server, twice: it comes in, then goes out. A guest is limited to 2 MB per second
+on average, a host to 7 guests, and the whole server to 100 guests (`RELAY_MAX`). Nothing is kept.
 
 ## On your computer
 

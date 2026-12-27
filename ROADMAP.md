@@ -138,9 +138,19 @@ The interface is drawn by the client at the exact size of the window, then shown
 
 - [x] Friends and messages in game, through the existing launcher and server
 - [x] CeroClient logo before the names of its players, in the tab list and above their heads
-- [ ] Invitation to a world
+- [x] Invitation to a world
 - [ ] Capes, then other cosmetics
 - [ ] API for the servers: forbidden modules, waypoints
+
+### Invitation to a world, 2026-12-27 (Linux)
+
+The connection goes through the CeroClient server: it works behind any router, and nobody sees the address of a friend.
+The traffic of the guests is therefore on this server (`server/README.md`).
+
+- Whole path with the real server and launchers, with fake games: `tests/native/worlds.py`.
+- Real Minecraft on 1.8.9, 1.16.5, 1.21.11 and 26.4.1, one side at a time against a script: `tests/launch/run.py --world`.
+- The guest needs the same version, and a real account: the world checks it.
+- Not tested: two real players in the same world, the delay on the Internet, the other versions, Windows and macOS.
 
 ## Order of the ports
 

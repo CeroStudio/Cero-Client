@@ -155,6 +155,13 @@
       "requested": "Anfrage bereits gesendet.",
       "blocked": "Du kannst diesen Spieler nicht hinzufügen.",
       "name": "Ungültiger Name."
+    },
+    "world": {
+      "title": "{name} lädt dich in seine Welt ein",
+      "join": "Beitreten",
+      "later": "Später",
+      "version": "Schließe zuerst das laufende Spiel. Diese Welt läuft in {version}.",
+      "offline": "Dieser Freund ist nicht online."
     }
   },
   "tray": {

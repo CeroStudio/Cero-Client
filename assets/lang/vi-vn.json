@@ -155,6 +155,13 @@
       "requested": "Đã gửi lời mời rồi.",
       "blocked": "Bạn không thể thêm người chơi này.",
       "name": "Tên không hợp lệ."
+    },
+    "world": {
+      "title": "{name} mời bạn vào thế giới của họ",
+      "join": "Tham gia",
+      "later": "Để sau",
+      "version": "Hãy đóng trò chơi đang chạy trước. Thế giới này dùng {version}.",
+      "offline": "Người bạn này không trực tuyến."
     }
   },
   "tray": {

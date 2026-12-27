@@ -214,6 +214,7 @@ func (h *Hub) handleWS(w http.ResponseWriter, r *http.Request) {
 		_, _ = db.Exec(`UPDATE users SET status = ?, last_seen = ? WHERE uuid = ?`,
 			"offline", nowMillis(), uuid)
 		h.broadcastStatus(uuid, profile.Username, "offline")
+		worlds.hostLeft(uuid)
 	}
 	log.Printf("[WS %s] DISCONNECT %s (%s) - remaining sessions: %d - total online: %d",
 		ts(), profile.Username, uuid, remaining, h.totalOnline())

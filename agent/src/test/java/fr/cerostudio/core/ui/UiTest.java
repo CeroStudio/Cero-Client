@@ -14,6 +14,7 @@ import fr.cerostudio.api.module.Module;
 import fr.cerostudio.api.module.ModuleApi;
 import fr.cerostudio.core.module.Modules;
 import fr.cerostudio.core.social.Social;
+import fr.cerostudio.core.social.Worlds;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -300,6 +301,62 @@ class UiTest {
         frame();
         picture("notice");
         assertNotNull(ui.find("notice"));
+    }
+
+    @Test
+    void worlds() throws Exception {
+        List<String> asked = launcher();
+        Object[] world = {new Object()};
+        Worlds.start(new Worlds.Game() {
+            @Override
+            public Object ownWorld() {
+                return world[0];
+            }
+
+            @Override
+            public int open(Object opened) {
+                return 1;
+            }
+
+            @Override
+            public boolean canJoin() {
+                return world[0] == null;
+            }
+
+            @Override
+            public boolean join(String address) {
+                return true;
+            }
+        }, "1.8.9");
+        try {
+            Worlds.tick();
+            friends(0);
+            frame();
+            click("page:friends");
+            click("friend:c");
+            assertNull(ui.find("world"), "an absent friend can be invited");
+            click("friend:b");
+            click("world");
+            Worlds.tick();
+            assertTrue(asked.get(asked.size() - 1).startsWith("{\"type\":\"invite\",\"uuid\":\"b\""));
+            Social.receive("{\"type\":\"invited\",\"uuid\":\"b\",\"error\":\"\"}");
+            picture("world-invited");
+
+            Social.receive("{\"type\":\"invitation\",\"uuid\":\"a\",\"name\":\"Alice\",\"version\":\"1.21.4\"}");
+            click("friend:a");
+            int before = asked.size();
+            click("world");
+            picture("world-version");
+            Social.receive("{\"type\":\"invitation\",\"uuid\":\"a\",\"name\":\"Alice\",\"version\":\"1.8.9\"}");
+            click("world");
+            assertEquals(before, asked.size(), "joins without leaving its world");
+            world[0] = null;
+            Worlds.tick();
+            click("world");
+            assertEquals("{\"type\":\"join\",\"uuid\":\"a\"}", asked.get(asked.size() - 1));
+        } finally {
+            Worlds.start(null, "");
+        }
     }
 
     @Test

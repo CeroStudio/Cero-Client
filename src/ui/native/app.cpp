@@ -108,7 +108,7 @@ void App::bind() {
     });
     ui.on_click("menu-quit", [this] { ui.quit(); });
     ui.on("escape", "", [this](const std::string&) {
-        for (const char* id : {"version-veil", "close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit"}) ui.set_hidden(id, true);
+        for (const char* id : {"version-veil", "close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit", "world-invite"}) ui.set_hidden(id, true);
         chat_.cancel();
     });
     ui.on_click("dialog-cancel", [this] { ui.set_hidden("dialog", true); });
@@ -129,6 +129,7 @@ void App::run() {
     skins_.start();
     chat_.bind();
     friends_.bind();
+    worlds_.bind();
     account_ = storage::account();
     if (account_.name.empty()) {
         show_page("login");
@@ -247,6 +248,7 @@ void App::sign_out() {
     remove(storage::path("skin.png").c_str());
     ui.set_picture("player", "");
     chat_.sign_out();
+    worlds_.sign_out();
     friends_.sign_out();
     rpc_set_login();
     show_page("login");
@@ -267,7 +269,10 @@ int native_ui_run(void) {
 void native_ui_game(const char* request) {
     App* app = g_app;
     if (!app) return;
-    app->ui.post([app, text = std::string(request ? request : "")] { app->chat().from_game(text); });
+    app->ui.post([app, text = std::string(request ? request : "")] {
+        app->chat().from_game(text);
+        app->worlds().from_game(text);
+    });
 }
 
 void native_ui_show(void) {

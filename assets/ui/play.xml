@@ -42,6 +42,7 @@
                 <row padding="8 10" gap="10" radius="8" hover-background="hover">
                     <image id="head" width="28" height="28" pixelated="true" background="hover" radius="6"/>
                     <text id="name" size="12" grow="1"/>
+                    <button id="world" hidden="true" class="tool" width="24" height="24" color="online" hover-color="online"><icon name="play" width="12"/></button>
                     <!-- The cross is visible when the mouse is on the row. -->
                     <stack width="20" height="20">
                         <icon name="close" width="10" place="center center" color="#00000000" hover-color="muted"/>

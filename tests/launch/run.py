@@ -5,6 +5,7 @@
     python3 tests/launch/run.py 1.8.9 1.21.11    some versions
     python3 tests/launch/run.py --menu 1.8.9     only reach the title screen
     python3 tests/launch/run.py --quick 1.8.9    only the title screen and the in-game menu, alone
+    python3 tests/launch/run.py --world 1.8.9    only the invitation to a world: one game at a time, the script is the other
 
 Default scenario: one client creates a world and opens it, a second one joins it, leaves,
 joins again and is disconnected when the world closes. The first one also checks the game API (HUD,
@@ -16,14 +17,19 @@ screen with an offline player. Everything stays in tests/out/versions: ~/.cerocl
 """
 import argparse
 import glob
+import io
+import json
 import os
 import re
 import shlex
 import shutil
 import signal
+import socket
+import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +47,8 @@ EXPECTED = {
     "menu": ["GameStart"],
     "restart": ["GameStart"],
     "quick": ["GameStart", "WorldJoin"],
+    "invite": ["GameStart", "WorldJoin", "WorldLeave"],
+    "visit": ["GameStart"],
     "host": ["GameStart", "WorldJoin", "WorldLeave"],
     "join": ["GameStart"] + [f"ServerConnect {ADDRESS}", "ServerDisconnect"] * 2,
 }
@@ -145,6 +153,109 @@ def start_game(version, role, lane, shared, probe, launcher, runtime):
     return process, log
 
 
+def number(value):
+    out = b""
+    while True:
+        out += bytes([value & 0x7F | (0x80 if value > 0x7F else 0)])
+        value >>= 7
+        if not value:
+            return out
+
+
+def text(value):
+    return number(len(value.encode())) + value.encode()
+
+
+class Packets:
+    """The start of the protocol of Minecraft, before any compression."""
+
+    def __init__(self, link):
+        self.link = link
+        self.stream = link.makefile("rb")
+
+    def send(self, kind, data=b""):
+        self.link.sendall(number(len(number(kind) + data)) + number(kind) + data)
+
+    def number(self):
+        value = shift = 0
+        while True:
+            byte = self.stream.read(1)
+            if not byte:
+                raise EOFError("connection closed")
+            value |= (byte[0] & 0x7F) << shift
+            shift += 7
+            if byte[0] < 0x80:
+                return value
+
+    def receive(self):
+        """Kind, then the text it starts with."""
+        length = self.number()
+        kind = self.number()  # always on one byte here
+        content = Packets.of(self.stream.read(length - 1))
+        return kind, content.stream.read(content.number()).decode(errors="replace")
+
+    @classmethod
+    def of(cls, data):
+        packets = cls.__new__(cls)
+        packets.stream = io.BytesIO(data)
+        return packets
+
+
+def visit_world(shared, problems):
+    """Comes in the world of the game like a guest, until the server asks to prove the account."""
+    path = os.path.join(shared, "port")
+    while not os.path.exists(path):
+        time.sleep(0.2)
+    try:
+        with open(path) as f:
+            port = int(f.read())
+        listening = subprocess.run(["ss", "-Hltn", f"sport = :{port}"], capture_output=True, text=True).stdout
+        if "127.0.0.1" not in listening or "*:" + str(port) in listening or "0.0.0.0:" + str(port) in listening:
+            problems.append("invite : the port is not only for this computer: " + listening)
+        hello = text("127.0.0.1") + struct.pack(">H", port)
+        with socket.create_connection(("127.0.0.1", port), 10) as link:
+            packets = Packets(link)
+            packets.send(0, number(0) + hello + number(1))
+            packets.send(0)
+            protocol = json.loads(packets.receive()[1])["version"]["protocol"]
+        with socket.create_connection(("127.0.0.1", port), 10) as link:
+            packets = Packets(link)
+            packets.send(0, number(protocol) + hello + number(2))
+            packets.send(0, text("Bruno") + (bytes(16) if protocol > 763 else b""))
+            kind, content = packets.receive()
+            if kind != 1:
+                problems.append(f"invite : the guest is refused: {content}")
+    except (OSError, EOFError, ValueError, KeyError) as error:
+        problems.append(f"invite : the guest cannot come: {error!r}")
+    open(os.path.join(shared, "visited"), "w").close()
+
+
+def receive_guest(shared, problems):
+    """The world of the friend: waits for the game."""
+    listener = socket.create_server(("127.0.0.1", 0))
+    address = "127.0.0.1:%d" % listener.getsockname()[1]
+    with open(os.path.join(shared, "address"), "w") as f:
+        f.write(address)
+    link, _ = listener.accept()
+    with link:
+        link.settimeout(20)
+        try:
+            packets = Packets(link)
+            packets.number()
+            packets.number()
+            packets.number()  # protocol
+            packets.stream.read(packets.number() + 2)
+            if packets.number() != 2:
+                problems.append("visit : the game does not ask to play")
+            _, name = packets.receive()
+            if name != "Cerovisit":
+                problems.append("visit : arrives as " + name)
+        except (OSError, EOFError) as error:
+            problems.append(f"visit : {error!r}")
+        open(os.path.join(shared, "arrived"), "w").close()
+        time.sleep(1)
+
+
 def check(role, shared, log):
     """Returns the list of problems found for one game."""
     try:
@@ -175,6 +286,10 @@ def run_version(version, roles, tools, timeout):
         os.mkdir(shared)
         games = {role: start_game(version, role, lane, shared, *tools, runtime)
                  for role, lane in zip(roles, "AB")}
+        others = []
+        other = {"invite": visit_world, "visit": receive_guest}.get(roles[0])
+        if other:
+            threading.Thread(target=other, args=(shared, others), daemon=True).start()
         try:
             while time.time() - started < timeout and any(p.poll() is None for p, _ in games.values()):
                 time.sleep(0.5)
@@ -187,19 +302,20 @@ def run_version(version, roles, tools, timeout):
                         break
                     time.sleep(1)
                 process.wait()
-        problems = []
+        problems = others
         for role, (_, log) in games.items():
             report = os.path.join(shared, role + ".txt")
             if os.path.exists(report):
                 shutil.copy(report, os.path.join(OUT, "logs", f"{version}-{role}.probe.txt"))
             for name, suffix in (("screen", ""), ("modules", "-modules"), ("zoom", "-zoom"),
                                  ("title", "-title"), ("menu", "-menu"), ("editor", "-editor"), ("move", "-move"), ("themes", "-themes"), ("braise", "-braise"),
-                                 ("color", "-color"), ("friends", "-friends"), ("notice", "-notice"), ("logo", "-logo")):
+                                 ("color", "-color"), ("friends", "-friends"), ("notice", "-notice"), ("logo", "-logo"),
+                                 ("world-invite", "-world-invite"), ("world-join", "-world-join"), ("world-notice", "-world-notice")):
                 screen = os.path.join(shared, name + ".png")
-                if role in ("host", "quick") and os.path.exists(screen):
+                if role in ("host", "quick", "invite", "visit") and os.path.exists(screen):
                     shutil.copy(screen, os.path.join(OUT, "logs", f"{version}{suffix}.png"))
             problems += [f"{role} : {p}" for p in check(role, shared, log)]
-    label = version + (" (restarted)" if roles == ["restart"] else "")
+    label = version + (" (restarted)" if roles == ["restart"] else f" ({roles[0]})" if roles[0] in ("invite", "visit") else "")
     print(f"{'✗' if problems else '✓'} {label:8} {time.time() - started:4.0f} s", flush=True)
     for problem in problems:
         print("    " + problem, flush=True)
@@ -211,6 +327,7 @@ def main():
     parser.add_argument("versions", nargs="*", help="by default: all those of the Play menu")
     parser.add_argument("--menu", action="store_true", help="stop at the title screen")
     parser.add_argument("--quick", action="store_true", help="only the screens of CeroClient")
+    parser.add_argument("--world", action="store_true", help="only the invitation to a world")
     parser.add_argument("--timeout", type=int, default=300, help="secondes par version")
     args = parser.parse_args()
 
@@ -220,13 +337,15 @@ def main():
         sys.exit("Lance d'abord python3 build.py.")
     os.makedirs(os.path.join(OUT, "logs"), exist_ok=True)
 
-    roles = ["menu"] if args.menu else ["quick"] if args.quick else ["host", "join"]
+    roles = ["menu"] if args.menu else ["quick"] if args.quick else ["invite"] if args.world else ["host", "join"]
     with tempfile.TemporaryDirectory(prefix="cero-tools-") as work:
         tools = build_tools(work)
         failed = []
         for version in args.versions or play_versions():
             ok = run_version(version, roles, tools, args.timeout)
-            if ok and not args.menu and not args.quick and version in PILOTS:
+            if ok and args.world:
+                ok = run_version(version, ["visit"], tools, args.timeout)
+            elif ok and not args.menu and not args.quick and version in PILOTS:
                 ok = run_version(version, ["restart"], tools, args.timeout)
             if not ok:
                 failed.append(version)

@@ -11,6 +11,17 @@
         </column>
     </stack>
 
+    <stack id="world-invite" hidden="true" background="shade" block="true">
+        <column place="center center" width="360" class="card" padding="22" gap="8">
+            <text id="world-title" class="title" wrap="true"/>
+            <text id="world-text" class="hint" size="12" wrap="true"/>
+            <row justify="end" gap="8" margin="14 0 0 0">
+                <button id="world-later" class="ghost"><text tr="friends.world.later" class="button-text"/></button>
+                <button id="world-join" class="primary"><text tr="friends.world.join" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+
     <stack id="requests-dialog" hidden="true" background="shade" block="true">
         <column place="center center" width="360" height="380" class="card">
             <row padding="14 12 12 20" justify="between">

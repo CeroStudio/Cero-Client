@@ -155,6 +155,13 @@
       "requested": "Permintaan sudah dikirim.",
       "blocked": "Anda tidak dapat menambahkan pemain ini.",
       "name": "Nama pengguna tidak valid."
+    },
+    "world": {
+      "title": "{name} mengundang Anda ke dunianya",
+      "join": "Gabung",
+      "later": "Nanti",
+      "version": "Tutup dulu game yang berjalan. Dunia ini memakai {version}.",
+      "offline": "Teman ini tidak online."
     }
   },
   "tray": {

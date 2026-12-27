@@ -74,15 +74,15 @@ public final class Social {
         }
     }
 
-    /** A message that arrived while its conversation was not on the screen. */
+    /** A message that arrived while its conversation was not on the screen, or an invitation to a world. */
     public static final class Notice {
         public final String name;
-        public final String text;
+        public final String text; // null: invitation
         public final long time = System.currentTimeMillis();
 
         private Notice(JsonObject json) {
             name = json.get("name").getAsString();
-            text = json.get("text").getAsString();
+            text = json.has("text") ? json.get("text").getAsString() : null;
         }
     }
 
@@ -146,10 +146,17 @@ public final class Social {
         if (launcher != null) request("hello", null, null);
     }
 
-    public static synchronized void receive(String line) {
+    public static void receive(String line) {
         if (!line.startsWith("{")) return;
         JsonObject json = new JsonParser().parse(line).getAsJsonObject();
-        switch (json.get("type").getAsString()) {
+        String type = json.get("type").getAsString();
+        // Without the lock: Worlds has its own, and asks here while it holds it.
+        if (!Worlds.receive(type, json)) read(type, json);
+        else if (type.equals("invitation") && !json.get("version").getAsString().isEmpty()) announce(new Notice(json));
+    }
+
+    private static synchronized void read(String type, JsonObject json) {
+        switch (type) {
             case "friends":
                 List<Friend> all = new ArrayList<>();
                 JsonArray list = json.getAsJsonArray("friends");
@@ -175,11 +182,15 @@ public final class Social {
                 Players.answer(strings(json, "asked"), strings(json, "players"));
                 break;
             case "message":
-                NOTICES.add(new Notice(json));
-                if (NOTICES.size() > MAX_NOTICES) NOTICES.remove(0);
+                announce(new Notice(json));
                 break;
             default: // from a more recent launcher
         }
+    }
+
+    private static synchronized void announce(Notice notice) {
+        NOTICES.add(notice);
+        if (NOTICES.size() > MAX_NOTICES) NOTICES.remove(0);
     }
 
     private static List<String> strings(JsonObject json, String key) {
@@ -200,12 +211,17 @@ public final class Social {
         return true;
     }
 
-    private static void request(String type, String key, String value) {
-        if (link == null || !link.isConnected()) return;
+    static synchronized void request(String type, String key, String value) {
         JsonObject json = new JsonObject();
         json.addProperty("type", type);
         if (key != null) json.addProperty(key, value);
+        send(json);
+    }
+
+    static synchronized boolean send(JsonObject json) {
+        if (link == null || !link.isConnected()) return false;
         link.send(json.toString());
+        return true;
     }
 
     private static void forget() {

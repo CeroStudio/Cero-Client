@@ -155,6 +155,13 @@
       "requested": "İstek zaten gönderildi.",
       "blocked": "Bu oyuncuyu ekleyemezsiniz.",
       "name": "Geçersiz kullanıcı adı."
+    },
+    "world": {
+      "title": "{name} sizi dünyasına davet ediyor",
+      "join": "Katıl",
+      "later": "Daha sonra",
+      "version": "Önce açık oyunu kapatın. Bu dünya {version} sürümünde.",
+      "offline": "Bu arkadaş çevrimiçi değil."
     }
   },
   "tray": {

@@ -2,6 +2,7 @@
 // A socket belongs to the thread that opened it.
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 typedef void CURL;
@@ -18,11 +19,14 @@ public:
     Socket& operator=(const Socket&) = delete;
 
     // The path is on our server.
-    bool open(const std::string& path);
+    bool open(const std::string& path, const std::string& token = "");
     bool send(const std::string& text) { return send_frame(kText, text); }
+    bool send_data(const std::string& data) { return send_frame(kBinary, data); }
     // Waits for a message, up to this time.
     Event receive(std::string& text, int timeout_ms);
     void close();
+    // Of the system, or -1.
+    intptr_t handle() const;
 
 private:
     enum Kind { kContinue = 0, kText = 1, kBinary = 2, kClose = 8, kPing = 9, kPong = 10 };

@@ -18,7 +18,8 @@ import java.util.function.Consumer;
 /**
  * Java agent driving the game for run.py, from the CeroClient tick event (so on the game thread).
  * Roles: "menu" stops at the title screen, "host" plays a world and opens it, "join" connects to it twice,
- * "restart" checks the settings kept by "host".
+ * "restart" checks the settings kept by "host". "invite" and "visit" are the two sides of an invitation to a world,
+ * with run.py in the place of the other game.
  */
 public class Probe {
 
@@ -128,6 +129,10 @@ public class Probe {
             if (!title) return;
             problems(ModuleCheck.restarted());
             finish("OK");
+        } else if (role.equals("invite")) {
+            invite(screen, title);
+        } else if (role.equals("visit")) {
+            visit(screen, title);
         } else if (role.equals("host") || quick) {
             host(screen, title);
         } else {
@@ -271,6 +276,129 @@ public class Probe {
                 break;
             default:
                 if (title) finish("OK");
+        }
+    }
+
+    // --- Invitation to a world ---
+
+    private static final String BRUNO = "11111111-1111-4111-1111-111111111111";
+    private static final Hands hands = new Hands();
+    private static final List<String> sent = java.util.Collections.synchronizedList(new ArrayList<>());
+    private static int serverTicks;
+
+    /** Takes the place of the launcher, with one friend. */
+    private static void fakeLauncher() throws Exception {
+        Class<?> link = Class.forName("fr.cerostudio.core.social.Social$Link", true, gameLoader);
+        Object fake = java.lang.reflect.Proxy.newProxyInstance(gameLoader, new Class<?>[]{link}, (proxy, method, args) -> {
+            if (method.getName().equals("isConnected")) return true;
+            if (method.getName().equals("send")) sent.add((String) args[0]);
+            return null;
+        });
+        Class.forName("fr.cerostudio.core.social.Social", true, gameLoader).getMethod("connect", link).invoke(null, fake);
+        hands.launcher("{\"type\":\"friends\",\"reachable\":true,\"loaded\":true,\"friends\":["
+                + "{\"uuid\":\"" + BRUNO + "\",\"name\":\"Bruno\",\"status\":\"ingame\",\"unread\":0}]}");
+    }
+
+    /** Opens the conversation, then uses the button of the world. True at the end. */
+    private static boolean useWorldButton(int part, String picture) throws Exception {
+        String[] ids = {"page:friends", "friend:" + BRUNO, "world"};
+        if (part == 0) {
+            pressKey(MenuCheck.MENU);
+        } else if (part <= 6) {
+            int[] center = hands.find(ids[(part - 1) / 2]);
+            if (center == null) report.println("PROBLEM world: " + ids[(part - 1) / 2] + " not found");
+            else if (part % 2 == 1) hands.move(center[0], center[1]);
+            else {
+                hands.press(true);
+                hands.press(false);
+            }
+        } else if (part == 7) {
+            screenshot(picture);
+        }
+        return part >= 7;
+    }
+
+    private static String lastSent(String type) {
+        for (int i = sent.size() - 1; i >= 0; i--) if (sent.get(i).contains("\"type\":\"" + type + "\"")) return sent.get(i);
+        return null;
+    }
+
+    private static int ticks() {
+        Object server = first(get(mc, "singleplayerServer"), get(mc, "field_71437_Z"));
+        return (Integer) first(get(server, "tickCount"), get(server, "field_71315_w"));
+    }
+
+    private static void invite(Object screen, boolean title) throws Exception {
+        if (shooting) return;
+        if (step == 0) {
+            if (count("WorldJoin") == 0) click(screen, "Create New World", "Singleplayer");
+            else next(40);
+        } else if (step == 1) {
+            if (screen != null) return;
+            fakeLauncher();
+            next(20);
+        } else if (step < 10) {
+            useWorldButton(step - 2, "world-invite");
+            next(10);
+        } else if (step == 10) {
+            String request = lastSent("invite");
+            if (request == null) {
+                finish("FAIL nothing asked to the launcher");
+                return;
+            }
+            try (PrintStream out = new PrintStream(new File(shared, "port.tmp"))) {
+                out.print(request.replaceAll(".*\"port\":(\\d+).*", "$1"));
+            }
+            new File(shared, "port.tmp").renameTo(new File(shared, "port"));
+            hands.launcher("{\"type\":\"invited\",\"uuid\":\"" + BRUNO + "\",\"error\":\"\"}");
+            pressKey(MenuCheck.ESCAPE);
+            next(10);
+        } else if (step == 11) {
+            if (screen == null) {
+                pause();
+                return;
+            }
+            serverTicks = ticks();
+            next(40);
+        } else if (step == 12) {
+            if (ticks() - serverTicks < 20) report.println("PROBLEM world: frozen by the pause menu, " + (ticks() - serverTicks) + " ticks");
+            next(0);
+        } else if (step == 13) {
+            if (hasFlag("visited")) next(0);
+        } else if (count("WorldLeave") == 0) {
+            click(screen, "Save and Quit to Title", "Respawn");
+        } else if (title) {
+            if (lastSent("world_closed") == null) report.println("PROBLEM world: the launcher does not know that it is closed");
+            finish("OK");
+        }
+    }
+
+    private static void visit(Object screen, boolean title) throws Exception {
+        if (shooting) return;
+        if (step == 0) {
+            if (!title) return;
+            fakeLauncher();
+            hands.launcher("{\"type\":\"invitation\",\"uuid\":\"" + BRUNO + "\",\"name\":\"Bruno\",\"version\":\"" + CeroApi.minecraftVersion() + "\"}");
+            next(20);
+        } else if (step == 1) {
+            pressKey(MenuCheck.MENU);
+            next(10);
+        } else if (step == 2) {
+            screenshot("world-notice");
+            next(0);
+        } else if (step < 11) {
+            if (step > 3) useWorldButton(step - 3, "world-join");
+            next(10);
+        } else if (step == 11) {
+            if (lastSent("join") == null) {
+                finish("FAIL nothing asked to the launcher");
+                return;
+            }
+            String address = new String(java.nio.file.Files.readAllBytes(new File(shared, "address").toPath()), "UTF-8");
+            hands.launcher("{\"type\":\"connect\",\"uuid\":\"" + BRUNO + "\",\"address\":\"" + address + "\"}");
+            next(0);
+        } else if (hasFlag("arrived")) {
+            finish("OK");
         }
     }
 
