@@ -29,6 +29,7 @@ final class Layout {
     private final Element root;
     private Parts parts;
     private int windowWidth;
+    private String page = "";
 
     private Layout(Element root) {
         this.root = root;
@@ -52,6 +53,7 @@ final class Layout {
         for (String name : new String[]{"grow", "gap", "show-from", "show-until"}) {
             if (!element.getAttribute(name).matches("\\d*")) throw invalid(tag, name, element);
         }
+        if (!element.getAttribute("hide-on").matches("[a-z ]*")) throw invalid(tag, "hide-on", element);
         if (!element.getAttribute("padding").matches("(\\d+( \\d+)?)?")) throw invalid(tag, "padding", element);
         for (Element child : children(element)) {
             if (!container) throw new IllegalArgumentException("<" + tag + "> ne peut rien contenir");
@@ -83,6 +85,7 @@ final class Layout {
     }
 
     private boolean isVisible(Element element) {
+        if (Arrays.asList(element.getAttribute("hide-on").split(" ")).contains(page)) return false;
         return windowWidth >= number(element, "show-from", 0) && windowWidth < number(element, "show-until", Integer.MAX_VALUE);
     }
 
@@ -93,8 +96,9 @@ final class Layout {
     }
 
     /** True if a part with this tag is on the screen, with all its parents. */
-    boolean shows(String tag, int windowWidth) {
+    boolean shows(String tag, String page, int windowWidth) {
         this.windowWidth = windowWidth;
+        this.page = page;
         return shows(root, tag);
     }
 
@@ -104,8 +108,9 @@ final class Layout {
         return false;
     }
 
-    void render(Parts parts, int width, int height) {
+    void render(Parts parts, String page, int width, int height) {
         this.parts = parts;
+        this.page = page;
         this.windowWidth = width;
         for (Element child : visibleChildren(root)) {
             int w = size(child, true, width);

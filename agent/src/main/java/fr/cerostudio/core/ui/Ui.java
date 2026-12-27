@@ -269,6 +269,22 @@ public final class Ui {
         return Math.round(shown);
     }
 
+    /** Where the area goes: it may still be moving. */
+    float scrolled(Object id) {
+        return scrolls.getOrDefault(id, 0f);
+    }
+
+    void scrollToEnd(Object id) {
+        scrolls.put(id, Float.MAX_VALUE);
+        scrolls.put(id + "/shown", Float.MAX_VALUE);
+    }
+
+    /** At once: the content above the area changed. */
+    void scrollBy(Object id, float distance) {
+        scrolls.merge(id, distance, Float::sum);
+        scrolls.merge(id + "/shown", distance, Float::sum);
+    }
+
     // --- Text ---
 
     public static String tr(String key) {
@@ -284,6 +300,32 @@ public final class Ui {
         int length = text.length();
         while (length > 0 && canvas.textWidth(text.substring(0, length) + "…", size, strong) > maxWidth) length--;
         return text.substring(0, length) + "…";
+    }
+
+    /** Cuts a text in lines, between the words if possible. */
+    List<String> wrap(String text, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        for (String paragraph : text.replace("\r", "").split("\n", -1)) {
+            StringBuilder line = new StringBuilder();
+            for (String word : paragraph.split("(?<= )")) {
+                if (line.length() > 0 && textWidth(line + word.trim()) > maxWidth) {
+                    lines.add(line.toString().trim());
+                    line.setLength(0);
+                }
+                // A word longer than a line, such as a link.
+                for (int i = 0; i < word.length(); ) {
+                    int next = word.offsetByCodePoints(i, 1);
+                    if (word.length() * TEXT_SIZE * 1.5f > maxWidth && line.length() > 0 && textWidth(line + word.substring(i, next).trim()) > maxWidth) {
+                        lines.add(line.toString());
+                        line.setLength(0);
+                    }
+                    line.append(word, i, next);
+                    i = next;
+                }
+            }
+            lines.add(line.toString().trim());
+        }
+        return lines;
     }
 
     /** Text cut to the width, centered on this height. */
@@ -394,8 +436,9 @@ public final class Ui {
             return value;
         }
         // Shows the end of a long text, where the player writes.
-        String shown = value;
-        while (textWidth(shown) > width - 28) shown = shown.substring(shown.offsetByCodePoints(0, 1));
+        int start = value.length();
+        while (start > 0 && textWidth(value.substring(value.offsetByCodePoints(start, -1))) <= width - 28) start = value.offsetByCodePoints(start, -1);
+        String shown = value.substring(start);
         label(shown, x + 13, y, width, CONTROL_HEIGHT, theme.text);
         if (active && System.currentTimeMillis() / 500 % 2 == 0) canvas.fill(x + 14 + textWidth(shown), y + 9, 1.5f, 16, 0, theme.text);
         return value;

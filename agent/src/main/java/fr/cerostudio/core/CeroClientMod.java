@@ -82,6 +82,10 @@ public final class CeroClientMod implements ClientModInitializer {
 
         connection.send("HELLO;CeroClient;" + version + ";" + pseudo);
 
+        // Only the games started by the launcher have the key: it opens the private messages.
+        String key = System.getenv("CEROCLIENT_KEY");
+        if (key != null) connection.send("KEY;" + key);
+
         CeroApi.services().register(LauncherConnection.class, connection);
         this.launcherConnection = connection;
     }

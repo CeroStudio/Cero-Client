@@ -121,6 +121,7 @@ void App::bind() {
 void App::run() {
     tray_ = desktop::start_tray(ui.tr("tray.show"), ui.tr("closeMenu.quit"),
                                 [] { native_ui_show(); }, [] { g_app.load()->ui.quit(); });
+    g_app = this;
     settings_.start();
     play_.start();
     instances_.start();
@@ -257,9 +258,14 @@ int native_ui_run(void) {
         desktop::show_error(filled(startup_text("startup.failed"), "{error}", error));
         return 0;
     }
-    g_app = app;
     app->run();
     return 1;
+}
+
+void native_ui_game(const char* request) {
+    App* app = g_app;
+    if (!app) return;
+    app->ui.post([app, text = std::string(request ? request : "")] { app->chat().from_game(text); });
 }
 
 void native_ui_show(void) {

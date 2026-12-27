@@ -3,36 +3,38 @@
 #include "../../../include/core/logger.h"
 #include <string.h>
 
+#ifndef MSG_NOSIGNAL
+#define MSG_NOSIGNAL 0
+#endif
+
+static int send_all(int fd, const char* data, size_t len) {
+    while (len > 0) {
+#ifdef _WIN32
+        int sent = send(fd, data, (int)len, 0);
+#else
+        ssize_t sent = send(fd, data, len, MSG_NOSIGNAL);
+#endif
+        if (sent <= 0) return 0;
+        data += sent;
+        len -= (size_t)sent;
+    }
+    return 1;
+}
+
 void bridge_send_to_game(const char* message) {
     if (message == NULL) return;
 
+    /* Two messages never mix, and the socket cannot be closed in the middle. */
     bridge_game_lock();
-    int fd = g_game_fd;
+    if (g_game_fd >= 0 && g_game_trusted &&
+        !(send_all(g_game_fd, message, strlen(message)) && send_all(g_game_fd, "\n", 1))) {
+        log_msg("warn", "[Bridge] Envoi vers le jeu échoué\n");
+        /* A part of the line may be gone: this connection is lost. */
+#ifdef _WIN32
+        shutdown(g_game_fd, SD_BOTH);
+#else
+        shutdown(g_game_fd, SHUT_RDWR);
+#endif
+    }
     bridge_game_unlock();
-
-    if (fd < 0) {
-        log_msg("debug", "[Bridge] Aucun jeu connecté, message ignoré : %s\n", message);
-        return;
-    }
-
-    size_t len = strlen(message);
-    const char nl = '\n';
-    size_t sent = 0;
-    while (sent < len) {
-#ifdef _WIN32
-        int w = send(fd, message + sent, (int)(len - sent), 0);
-#else
-        ssize_t w = send(fd, message + sent, len - sent, 0);
-#endif
-        if (w <= 0) {
-            log_msg("warn", "[Bridge] Envoi vers le jeu échoué\n");
-            return;
-        }
-        sent += (size_t)w;
-    }
-#ifdef _WIN32
-    send(fd, &nl, 1, 0);
-#else
-    (void)send(fd, &nl, 1, 0);
-#endif
 }

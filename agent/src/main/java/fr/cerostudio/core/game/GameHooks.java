@@ -13,7 +13,7 @@ import fr.cerostudio.api.event.client.RenderHudEvent;
 import fr.cerostudio.api.event.client.ScreenCloseEvent;
 import fr.cerostudio.api.event.client.ScreenOpenEvent;
 import fr.cerostudio.api.input.Key;
-import fr.cerostudio.core.module.game.TitleScreenModule;
+import fr.cerostudio.core.social.Social;
 import fr.cerostudio.core.world.WorldTracker;
 
 import java.lang.reflect.Field;
@@ -80,6 +80,7 @@ public final class GameHooks {
             guard(Hook.GAME, () -> {
                 game = BaseGame.create(minecraft, isLegacy());
                 CeroApi.bindGame(game);
+                Social.start();
             });
         }
         CeroApi.events().post(new ClientTickEvent(ClientTickEvent.Phase.END));
@@ -129,7 +130,10 @@ public final class GameHooks {
         if (game == null) return;
         guard(Hook.HUD, () -> {
             if (!game.inWorld() || game.isHudHidden()) return;
-            paint(context, draw -> CeroApi.events().post(new RenderHudEvent(draw)));
+            paint(context, draw -> {
+                CeroApi.events().post(new RenderHudEvent(draw));
+                ScreenHost.renderNotices(game, draw);
+            });
         });
     }
 
@@ -153,7 +157,6 @@ public final class GameHooks {
     public static void title(Object context, Object screen) {
         if (game == null) return;
         guard(Hook.TITLE, () -> {
-            if (!CeroApi.modules().get(TitleScreenModule.ID).isActive()) return;
             if (title == null) title = new TitlePainter(game);
             paint(context, draw -> {
                 draw.pushFront();

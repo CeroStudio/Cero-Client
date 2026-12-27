@@ -9,6 +9,7 @@ import fr.cerostudio.api.input.Key;
 import fr.cerostudio.core.ui.Canvas;
 import fr.cerostudio.core.ui.Icons;
 import fr.cerostudio.core.ui.MenuScreen;
+import fr.cerostudio.core.ui.Notices;
 import fr.cerostudio.core.ui.Surface;
 import fr.cerostudio.core.ui.Themes;
 import fr.cerostudio.core.ui.Ui;
@@ -105,7 +106,16 @@ public final class ScreenHost {
     }
 
     static void render(BaseGame game, BaseDraw draw) throws ReflectiveOperationException {
-        if (current != null) paint(game, draw, ui(), current::render);
+        if (current == null) return;
+        paint(game, draw, ui(), target -> {
+            current.render(target);
+            if (!(current instanceof MenuScreen)) Notices.render(target); // it has the number of messages
+        });
+    }
+
+    /** What CeroClient shows above the HUD while playing. */
+    static void renderNotices(BaseGame game, BaseDraw draw) throws ReflectiveOperationException {
+        if (current == null && !game.isDebugScreenOpen() && !Notices.isEmpty()) paint(game, draw, ui(), Notices::render);
     }
 
     /** Draws an interface at the real size of the window, above what is already on the screen. */

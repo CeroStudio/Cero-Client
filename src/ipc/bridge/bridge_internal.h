@@ -13,21 +13,25 @@
   #include <netinet/in.h>
   #include <arpa/inet.h>
   #include <pthread.h>
+  #include <sys/time.h>
 #endif
 
 #include <stddef.h>
 #include <stdint.h>
 
-#define BRIDGE_LINE_MAX 512
+#define BRIDGE_LINE_MAX 8192
 #define BRIDGE_NAME_MAX 64
 #define BRIDGE_HEAD_MAX 256
 
 extern int  local_bridge_port;
 extern int  g_game_fd;
+extern int  g_game_trusted;       /* the game gave the key */
+extern char g_bridge_key[33];     /* empty: nobody is trusted */
 extern char g_mc_name[BRIDGE_NAME_MAX];
 extern char g_head_key[BRIDGE_HEAD_MAX];
 
 void bridge_lock_init(void);
+void bridge_make_key(void);
 void bridge_game_lock(void);
 void bridge_game_unlock(void);
 

@@ -136,7 +136,7 @@ L'interface est dessinée par le client à la taille exacte de la fenêtre, puis
 
 ## Étape 6 — Social et cosmétiques
 
-- [ ] Amis et messages en jeu, via le launcher et le serveur existants
+- [x] Amis et messages en jeu, via le launcher et le serveur existants
 - [ ] Invitation dans un monde
 - [ ] Capes, puis autres cosmétiques
 - [ ] API pour les serveurs : modules interdits, waypoints

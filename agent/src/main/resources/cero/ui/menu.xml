@@ -12,19 +12,21 @@
   align                  start, center, end or stretch: on the other direction of a row or a column
   line                   separator on one side: top, right, bottom or left
   show-from, show-until  shown only if the window is at least, or less than, this wide
+  hide-on                pages without this part: "friends", or "friends themes"
 
-  page     (tab, button, icon-button)  all, hud, game, profiles, themes
+  page     (tab, button, icon-button)  all, hud, game, friends, profiles, themes
   action   (button, icon-button)       edit-hud, close
   text     free text, or a key of the translations
 -->
 <menu>
   <panel width="94%" max-width="1060" height="90%" max-height="640">
     <row padding="14 18" gap="6" line="bottom">
-      <brand/>
+      <brand show-from="560"/>
       <spacer/>
       <tab page="all"/>
       <tab page="hud"/>
       <tab page="game"/>
+      <tab page="friends"/>
       <icon-button icon="profiles" page="profiles" show-until="820"/>
       <icon-button icon="themes" page="themes"/>
       <icon-button icon="close" action="close"/>
@@ -35,13 +37,13 @@
         <button text="menu.edit-hud" action="edit-hud" style="primary"/>
       </column>
       <column grow="1" padding="16" gap="14">
-        <row gap="10">
+        <row gap="10" hide-on="friends">
           <search grow="1"/>
           <button text="menu.edit-hud" action="edit-hud" style="primary" show-until="820"/>
         </row>
         <content grow="1"/>
       </column>
-      <settings width="280" padding="16" line="left" show-from="980"/>
+      <settings width="280" padding="16" line="left" show-from="980" hide-on="friends"/>
     </row>
   </panel>
 </menu>

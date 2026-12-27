@@ -7,6 +7,10 @@
 #include <cmath>
 #include <filesystem>
 
+extern "C" {
+#include "../../../include/ipc/bridge.h"
+}
+
 namespace {
 
 constexpr int kPage = 50;
@@ -124,6 +128,7 @@ void Chat::sign_out() {
     pictures_.clear();
     loading_picture_ = false;
     open_.clear();
+    game_open_.clear();
     editing_.clear();
     cancel();
     app_.ui.clear("chat-messages");
@@ -198,12 +203,14 @@ void Chat::refresh() {
             if (!uuid.empty()) conversations_[uuid].unread = static_cast<int>(number_of(item, "count"));
         }
         if (looking()) opened()->unread = 0;
+        if (!game_open_.empty()) conversations_[game_open_].unread = 0;
         show_people();
     });
     ask("GET", "/api/uploads/quota", "", [this](const net::Reply& reply) {
         if (reply.ok()) show_quota(parse_json(reply.body).get());
     });
     look();
+    if (!game_open_.empty()) load(game_open_, false);
 }
 
 void Chat::receive(const std::string& event) {
@@ -221,13 +228,15 @@ void Chat::receive(const std::string& event) {
         if (std::none_of(all.begin(), all.end(), [&](const Message& one) { return one.id == message.id; })) return;
         put(known->second, std::move(message));
         if (uuid == open_) show_messages();
+        tell_game_messages(uuid);
         return;
     }
     if (type != "message") return;
     Conversation& conversation = conversations_[uuid];
     const bool last = put(conversation, message);
     if (uuid == open_) last ? show_message(message) : show_messages();
-    if (uuid == open_ && looking()) {
+    uuid == game_open_ ? tell_game_messages(uuid) : tell_game_new(uuid, message);
+    if ((uuid == open_ && looking()) || uuid == game_open_) {
         // The server only knows that a message is read when the conversation is asked.
         ask("GET", "/api/messages/" + net::escaped(uuid) + "?limit=1", "", [](const net::Reply&) {});
     } else {
@@ -260,6 +269,7 @@ void Chat::load(const std::string& uuid, bool older) {
                 fail(error_of(reply));
                 show_state();
             }
+            tell_game_failure(uuid, "", error_of(reply));
             return;
         }
         Json json = parse_json(reply.body);
@@ -280,6 +290,7 @@ void Chat::load(const std::string& uuid, bool older) {
         if (older || complete) conversation.complete = complete;
         for (Message& message : messages) put(conversation, std::move(message));
         if (uuid == open_) show_messages();
+        tell_game_messages(uuid);
     });
 }
 
@@ -309,6 +320,7 @@ void Chat::send() {
             Json json = parse_json(reply.body);
             Message message = read(cJSON_GetObjectItemCaseSensitive(json.get(), "message"), uuid);
             const bool last = put(conversation, message);
+            tell_game_messages(uuid);
             if (uuid != open_) return;
             last ? show_message(message) : show_messages();
             app_.ui.set("chat-messages", "scroll", "end");
@@ -361,6 +373,7 @@ void Chat::save(const std::string& value) {
         if (!reply.ok()) return uuid == open_ ? fail(error_of(reply)) : void();
         Json json = parse_json(reply.body);
         put(conversations_[uuid], read(cJSON_GetObjectItemCaseSensitive(json.get(), "message"), uuid));
+        tell_game_messages(uuid);
         if (uuid != open_) return;
         if (editing_ == id) stop_editing();
         show_messages();
@@ -381,6 +394,7 @@ void Chat::forget(double id) {
         if (found == all.end()) continue;
         all.erase(found);
         if (uuid == open_) show_messages();
+        tell_game_messages(uuid);
         break;
     }
     // It was perhaps not read yet.
@@ -603,6 +617,7 @@ void Chat::show_people() {
     }
     show_header();
     show_unread();
+    tell_game_people();
 }
 
 void Chat::show_unread() {
@@ -724,4 +739,131 @@ void Chat::show_quota(const cJSON* quota) {
     app_.ui.set_progress("chat-quota", used / limit);
     std::string text = filled(app_.ui.tr("chat.quota"), "{used}", std::to_string(std::lround(std::ceil(used / (1024 * 1024)))));
     app_.ui.set_text("chat-quota-text", filled(text, "{limit}", std::to_string(std::lround(limit / (1024 * 1024)))));
+}
+
+// --- Menu in the game ---
+
+void Chat::from_game(const std::string& request) {
+    if (request.empty()) {
+        game_ = false;
+        game_open_.clear();
+        return;
+    }
+    Json json = parse_json(request);
+    const std::string type = text_of(json.get(), "type");
+    if (type == "hello") {
+        game_ = true;
+        tell_game_people();
+    } else if (type == "open") {
+        const std::string uuid = text_of(json.get(), "uuid");
+        const auto& all = app_.friends().list();
+        if (std::none_of(all.begin(), all.end(), [&](const Friends::Friend& one) { return one.uuid == uuid; })) return;
+        game_open_ = uuid;
+        Conversation& conversation = conversations_[uuid];
+        if (!conversation.loaded || conversation.unread > 0) load(uuid, false);
+        conversation.unread = 0;
+        show_people();
+        tell_game_messages(uuid);
+    } else if (type == "close") {
+        game_open_.clear();
+    } else if (type == "older") {
+        if (!game_open_.empty() && !conversations_[game_open_].complete) load(game_open_, true);
+    } else if (type == "send" && !game_open_.empty()) {
+        send_from_game(game_open_, trimmed(text_of(json.get(), "text")));
+    }
+}
+
+// What is being written in the launcher stays there.
+void Chat::send_from_game(const std::string& uuid, const std::string& text) {
+    if (text.empty()) return;
+    if (!app_.friends().reachable()) return tell_game_failure(uuid, text, "skins.error.offline");
+    if (conversations_[uuid].sending) return tell_game_failure(uuid, text, "chat.error.fast");
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "to", uuid.c_str());
+    cJSON_AddStringToObject(json.get(), "content", text.c_str());
+    conversations_[uuid].sending = true;
+    if (uuid == open_) show_state();
+    ask("POST", "/api/messages", print_json(json), [this, uuid, text](const net::Reply& reply) {
+        Conversation& conversation = conversations_[uuid];
+        conversation.sending = false;
+        if (reply.ok()) {
+            Json json = parse_json(reply.body);
+            put(conversation, read(cJSON_GetObjectItemCaseSensitive(json.get(), "message"), uuid));
+            if (uuid == open_) show_messages();
+            tell_game_messages(uuid);
+        } else {
+            tell_game_failure(uuid, text, error_of(reply));
+        }
+        if (uuid == open_) show_state();
+    });
+}
+
+void Chat::tell_game_people() {
+    if (!game_) return;
+    const Friends& friends = app_.friends();
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "friends");
+    cJSON_AddBoolToObject(json.get(), "reachable", friends.reachable());
+    cJSON_AddBoolToObject(json.get(), "loaded", friends.loaded());
+    cJSON* list = cJSON_AddArrayToObject(json.get(), "friends");
+    bool open = false;
+    for (const Friends::Friend& one : friends.list()) {
+        cJSON* item = cJSON_CreateObject();
+        cJSON_AddStringToObject(item, "uuid", one.uuid.c_str());
+        cJSON_AddStringToObject(item, "name", one.name.c_str());
+        cJSON_AddStringToObject(item, "status", one.status.c_str());
+        auto known = conversations_.find(one.uuid);
+        cJSON_AddNumberToObject(item, "unread", known == conversations_.end() ? 0 : known->second.unread);
+        cJSON_AddItemToArray(list, item);
+        open |= one.uuid == game_open_;
+    }
+    if (!open) game_open_.clear();
+    bridge_send_to_game(print_json(json).c_str());
+}
+
+void Chat::tell_game_messages(const std::string& uuid) {
+    if (!game_ || uuid != game_open_) return;
+    const Conversation& conversation = conversations_[uuid];
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "conversation");
+    cJSON_AddStringToObject(json.get(), "uuid", uuid.c_str());
+    cJSON_AddBoolToObject(json.get(), "loaded", conversation.loaded);
+    cJSON_AddBoolToObject(json.get(), "complete", conversation.complete);
+    cJSON_AddBoolToObject(json.get(), "sending", conversation.sending);
+    cJSON* list = cJSON_AddArrayToObject(json.get(), "messages");
+    for (const Message& message : conversation.messages) {
+        cJSON* item = cJSON_CreateObject();
+        cJSON_AddNumberToObject(item, "id", message.id);
+        cJSON_AddNumberToObject(item, "sent", message.sent);
+        cJSON_AddBoolToObject(item, "mine", message.mine);
+        cJSON_AddBoolToObject(item, "edited", message.edited);
+        cJSON_AddStringToObject(item, "text", message.text.c_str());
+        cJSON* files = cJSON_AddArrayToObject(item, "files");
+        for (const File& file : message.files) cJSON_AddItemToArray(files, cJSON_CreateString(file.name.c_str()));
+        cJSON_AddItemToArray(list, item);
+    }
+    bridge_send_to_game(print_json(json).c_str());
+}
+
+void Chat::tell_game_new(const std::string& uuid, const Message& message) {
+    if (!game_) return;
+    for (const Friends::Friend& one : app_.friends().list()) {
+        if (one.uuid != uuid) continue;
+        Json json(cJSON_CreateObject());
+        cJSON_AddStringToObject(json.get(), "type", "message");
+        cJSON_AddStringToObject(json.get(), "uuid", uuid.c_str());
+        cJSON_AddStringToObject(json.get(), "name", one.name.c_str());
+        cJSON_AddStringToObject(json.get(), "text", (message.text.empty() && !message.files.empty() ? message.files.front().name : message.text).c_str());
+        bridge_send_to_game(print_json(json).c_str());
+    }
+}
+
+void Chat::tell_game_failure(const std::string& uuid, const std::string& text, const std::string& error) {
+    if (!game_ || uuid != game_open_) return;
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "failed");
+    cJSON_AddStringToObject(json.get(), "uuid", uuid.c_str());
+    cJSON_AddStringToObject(json.get(), "text", text.c_str());
+    cJSON_AddStringToObject(json.get(), "error", app_.ui.tr(error).c_str());
+    bridge_send_to_game(print_json(json).c_str());
 }

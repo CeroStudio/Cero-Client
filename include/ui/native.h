@@ -9,6 +9,8 @@ extern "C" {
 int native_ui_run(void);
 /* Brings the window back, from any thread. */
 void native_ui_show(void);
+/* What the game asks about the friends, in JSON. NULL when it stops. From any thread. */
+void native_ui_game(const char* request);
 
 #ifdef __cplusplus
 }

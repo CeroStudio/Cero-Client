@@ -183,6 +183,8 @@ public:
     void attach(const std::string& name, const std::string& content);
     void cancel();
     void refresh_text();
+    // Request of the menu in the game. Empty when the game stops.
+    void from_game(const std::string& request);
 
 private:
     struct File {
@@ -242,12 +244,20 @@ private:
     void show_uploads();
     void show_state();
     void show_unread();
+    // Nothing happens without a game.
+    void tell_game_people();
+    void tell_game_messages(const std::string& uuid);
+    void tell_game_new(const std::string& uuid, const Message& message);
+    void tell_game_failure(const std::string& uuid, const std::string& text, const std::string& error);
+    void send_from_game(const std::string& uuid, const std::string& text);
     void fail(const std::string& error);
 
     App& app_;
     unsigned session_ = 0; // changes with the account
     std::map<std::string, Conversation> conversations_;
     std::string open_, editing_, viewing_, last_day_;
+    bool game_ = false;
+    std::string game_open_; // conversation shown in the game
     std::map<std::string, bool> pictures_; // false: cannot be shown
     bool loading_picture_ = false;
     int uploads_ = 0;

@@ -2,7 +2,6 @@ package fr.cerostudio.core.module;
 
 import fr.cerostudio.api.module.ModuleApi;
 import fr.cerostudio.core.module.game.BrightnessModule;
-import fr.cerostudio.core.module.game.TitleScreenModule;
 import fr.cerostudio.core.module.game.ToggleSprintModule;
 import fr.cerostudio.core.module.game.ZoomModule;
 import fr.cerostudio.core.module.hud.ArmorModule;
@@ -29,6 +28,5 @@ public final class Modules {
         modules.register(new ZoomModule());
         modules.register(new ToggleSprintModule());
         modules.register(new BrightnessModule());
-        modules.register(new TitleScreenModule());
     }
 }

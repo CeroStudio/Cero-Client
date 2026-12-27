@@ -13,6 +13,7 @@ import fr.cerostudio.api.module.HudModule;
 import fr.cerostudio.api.module.Module;
 import fr.cerostudio.api.module.ModuleApi;
 import fr.cerostudio.core.module.Modules;
+import fr.cerostudio.core.social.Social;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,9 +32,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -99,6 +102,7 @@ class UiTest {
     @AfterEach
     void stop() throws Exception {
         HudModule.setEditing(false);
+        Social.connect(null);
         for (String field : new String[]{"eventBus", "configApi", "langApi", "launcherSettings", "moduleApi", "gameApi"}) set(field, null);
     }
 
@@ -112,6 +116,7 @@ class UiTest {
         canvas.begin(width, height, 1);
         ui.begin(draw, width, height, 1 / GAME_SCALE, mouse[0], mouse[1]);
         screen.render(ui);
+        Notices.render(ui);
         ui.end();
         Graphics2D pixels = window.createGraphics();
         painted = canvas.end(new Surface() {
@@ -202,6 +207,131 @@ class UiTest {
         assertEquals(0xFF112233, ((HudModule) module("fps")).textColor.get());
         click("back");
         assertNotNull(ui.find("setting:text-color"));
+    }
+
+    /** A launcher that only notes what the game asks. */
+    private static List<String> launcher() {
+        List<String> asked = new ArrayList<>();
+        Social.connect(new Social.Link() {
+            @Override
+            public boolean isConnected() {
+                return true;
+            }
+
+            @Override
+            public void send(String json) {
+                asked.add(json);
+            }
+        });
+        return asked;
+    }
+
+    private static void friends(int unread) {
+        Social.receive("{\"type\":\"friends\",\"reachable\":true,\"loaded\":true,\"friends\":["
+                + "{\"uuid\":\"a\",\"name\":\"Alice\",\"status\":\"ingame\",\"unread\":" + unread + "},"
+                + "{\"uuid\":\"b\",\"name\":\"Bruno\",\"status\":\"online\",\"unread\":0},"
+                + "{\"uuid\":\"c\",\"name\":\"Chloe\",\"status\":\"offline\",\"unread\":0}]}");
+    }
+
+    private static void conversation(int first, int last, boolean complete) {
+        StringBuilder messages = new StringBuilder();
+        for (int id = first; id <= last; id++) {
+            String text = id % 5 == 0 ? "Un message bien plus long, pour voir comment il est coupé quand il ne tient pas sur une seule ligne" : "Message " + id;
+            messages.append(id == first ? "" : ",").append("{\"id\":").append(id).append(",\"sent\":").append(1798300000000L + id * 60000L)
+                    .append(",\"mine\":").append(id % 3 == 0).append(",\"edited\":").append(id == last).append(",\"text\":\"").append(text)
+                    .append("\",\"files\":[").append(id == last ? "\"capture.png\"" : "").append("]}");
+        }
+        Social.receive("{\"type\":\"conversation\",\"uuid\":\"a\",\"loaded\":true,\"complete\":" + complete + ",\"sending\":false,\"messages\":[" + messages + "]}");
+    }
+
+    @Test
+    void friendsAndMessages() throws Exception {
+        frame();
+        click("page:friends"); // without the launcher
+        assertNull(ui.find("friend:a"));
+        List<String> asked = launcher();
+        assertEquals("{\"type\":\"hello\"}", asked.get(0));
+        friends(2);
+        frame();
+        picture("friends");
+        click("friend:a");
+        assertEquals("{\"type\":\"open\",\"uuid\":\"a\"}", asked.get(1));
+        friends(0);
+        conversation(21, 70, false);
+        picture("conversation");
+        assertNotNull(ui.find("message:70"), "le dernier message n'est pas affiché");
+
+        // The list opened the field: the player can write at once.
+        type("Salut é");
+        ui.key(Key.ENTER);
+        frame();
+        assertEquals("{\"type\":\"send\",\"text\":\"Salut é\"}", asked.get(2));
+        type("encore");
+        ui.key(Key.ENTER);
+        frame();
+        assertEquals(3, asked.size(), "deux envois en même temps");
+        conversation(21, 71, false);
+        settle();
+        assertNotNull(ui.find("message:71"));
+        ui.key(Key.ENTER);
+        frame();
+        assertEquals("{\"type\":\"send\",\"text\":\"encore\"}", asked.get(3));
+        Social.receive("{\"type\":\"failed\",\"uuid\":\"a\",\"text\":\"encore\",\"error\":\"Refusé\"}");
+        picture("refused");
+        ui.key(Key.ENTER); // it is still there
+        frame();
+        assertEquals(5, asked.size());
+
+        // Older messages arrive without moving those on the screen.
+        point("message:71");
+        ui.scroll(1000);
+        settle();
+        assertEquals("{\"type\":\"older\"}", asked.get(5));
+        int[] before = ui.find("message:21");
+        conversation(1, 71, true);
+        frame();
+        assertTrue(Arrays.equals(before, ui.find("message:21")), "la lecture saute");
+        settle();
+        assertEquals(6, asked.size());
+
+        click("page:all");
+        assertEquals("{\"type\":\"close\"}", asked.get(6));
+        Social.receive("{\"type\":\"message\",\"uuid\":\"b\",\"name\":\"Bruno\",\"text\":\"On joue ?\"}");
+        frame();
+        picture("notice");
+        assertNotNull(ui.find("notice"));
+    }
+
+    @Test
+    void friendsInASmallWindow() throws Exception {
+        width = 480;
+        height = 600;
+        List<String> asked = launcher();
+        friends(0);
+        frame();
+        click("page:friends");
+        click("friend:a");
+        conversation(1, 6, true);
+        picture("narrow-conversation");
+        assertTrue(ui.find("close")[0] * GAME_SCALE < width - 30, "le bouton fermer sort du cadre");
+        assertNull(ui.find("friend:a"));
+        screen.onEscape();
+        frame();
+        assertNotNull(ui.find("friend:a"));
+        assertEquals("{\"type\":\"close\"}", asked.get(2));
+        // A friend removed meanwhile.
+        click("friend:b");
+        Social.receive("{\"type\":\"friends\",\"reachable\":true,\"loaded\":true,\"friends\":[]}");
+        frame();
+        assertNull(Social.opened());
+    }
+
+    @Test
+    void longTexts() {
+        for (String line : ui.wrap("Un texte normal\nhttps://" + String.join("", java.util.Collections.nCopies(60, "abcdef")), 200)) {
+            assertTrue(ui.textWidth(line) <= 200, line);
+        }
+        assertEquals(Arrays.asList("a", "", "b"), ui.wrap("a\n\nb", 200));
     }
 
     @Test

@@ -19,6 +19,10 @@ final class MenuCheck {
         /** Center of a control of the interface, or null. */
         int[] find(String id) throws Exception;
         String screen();
+        /** As if the launcher had sent it. */
+        void launcher(String json) throws Exception;
+        /** The game gave its key to the launcher. */
+        boolean linked() throws Exception;
         /** Null before 26.1, where the characters always arrive. */
         Boolean canWrite();
     }
@@ -27,6 +31,7 @@ final class MenuCheck {
     static final int[] BACKSPACE = {14, 259, 42};
     static final int[] KEY_K = {37, 75, 14};
     static final int[] MENU = {54, 344, 229};
+    private static final String BRUNO = "11111111-1111-4111-1111-111111111111";
     private static final String OURS = "GeneratedScreen";
 
     private final Hands hands;
@@ -182,16 +187,55 @@ final class MenuCheck {
             case 69: hands.key(ESCAPE); break; // back to the menu
             case 70:
                 expect(hands.screen().equals(OURS), "l'éditeur ne revient pas au menu");
+                expect(hands.linked(), "le jeu n'a pas la clé du launcher");
+                friends(1);
+                point("page:friends");
+                break;
+            case 71: click(); break;
+            case 72: point("friend:" + BRUNO); break;
+            case 73: click(); break;
+            case 74:
+                expect(!Boolean.FALSE.equals(hands.canWrite()), "saisie de texte inactive dans la conversation");
+                friends(0);
+                conversation("");
+                hands.type("Salut Bruno");
+                break;
+            case 75: hands.screenshot("friends"); break;
+            case 76: point("send"); break;
+            case 77: click(); break;
+            case 78:
+                conversation("," + message(3, true, "Salut Bruno"));
+                break;
+            case 79:
+                expect(hands.find("message:3") != null, "le message envoyé n'est pas affiché");
                 hands.key(ESCAPE);
                 break;
-            case 71:
+            case 80:
+                hands.launcher("{\"type\":\"message\",\"uuid\":\"" + BRUNO + "\",\"name\":\"Bruno\",\"text\":\"Tu viens ?\"}");
                 break;
+            case 81: hands.screenshot("notice"); break;
             default:
                 expect(hands.screen().equals("none"), "Échap laisse l'écran " + hands.screen());
                 for (Module module : CeroApi.modules().all()) expect(module.isEnabled(), module.id() + " éteint à la fin");
                 return true;
         }
         return false;
+    }
+
+    private void friends(int unread) throws Exception {
+        hands.launcher("{\"type\":\"friends\",\"reachable\":true,\"loaded\":true,\"friends\":["
+                + "{\"uuid\":\"" + BRUNO + "\",\"name\":\"Bruno\",\"status\":\"ingame\",\"unread\":" + unread + "},"
+                + "{\"uuid\":\"c\",\"name\":\"Chloe\",\"status\":\"offline\",\"unread\":0}]}");
+    }
+
+    private static String message(int id, boolean mine, String text) {
+        return "{\"id\":" + id + ",\"sent\":" + (System.currentTimeMillis() - 60000 * (10 - id)) + ",\"mine\":" + mine
+                + ",\"edited\":false,\"text\":\"" + text + "\",\"files\":[]}";
+    }
+
+    private void conversation(String more) throws Exception {
+        hands.launcher("{\"type\":\"conversation\",\"uuid\":\"" + BRUNO + "\",\"loaded\":true,\"complete\":true,\"sending\":false,\"messages\":["
+                + message(1, false, "Salut, tu joues ?") + "," + message(2, false, "On est sur le serveur habituel") + more + "]}");
     }
 
     private void click() throws Exception {

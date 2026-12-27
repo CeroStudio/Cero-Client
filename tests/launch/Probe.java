@@ -470,6 +470,20 @@ public class Probe {
         }
 
         @Override
+        public void launcher(String json) throws Exception {
+            social("receive", new Class<?>[]{String.class}, json);
+        }
+
+        @Override
+        public boolean linked() throws Exception {
+            return System.getenv("CEROCLIENT_KEY") != null && (Boolean) social("isConnected", new Class<?>[0]);
+        }
+
+        private Object social(String method, Class<?>[] types, Object... args) throws Exception {
+            return Class.forName("fr.cerostudio.core.social.Social", true, gameLoader).getMethod(method, types).invoke(null, args);
+        }
+
+        @Override
         public String screen() {
             return lastScreen;
         }

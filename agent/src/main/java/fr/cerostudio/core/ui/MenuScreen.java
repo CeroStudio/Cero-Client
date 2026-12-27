@@ -7,6 +7,7 @@ import fr.cerostudio.api.module.ModuleApi;
 import fr.cerostudio.api.module.ModuleCategory;
 import fr.cerostudio.api.module.setting.Setting;
 import fr.cerostudio.core.game.ScreenHost;
+import fr.cerostudio.core.social.Social;
 import org.w3c.dom.Element;
 
 import java.text.Normalizer;
@@ -36,7 +37,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private static final int BRAND_SIZE = 28;
 
     private enum Page {
-        ALL, HUD, GAME, PROFILES, THEMES
+        ALL, HUD, GAME, FRIENDS, PROFILES, THEMES
     }
 
     private Ui ui;
@@ -45,6 +46,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private boolean settingsOpen;     // in the content, when the layout has no room for the settings
     private boolean settingsBeside;
     private final SettingsPanel settings = new SettingsPanel();
+    private final FriendsPanel friends = new FriendsPanel();
     private String search = "";
     private String profileName;       // null when no profile is being created
     private String deleting;          // profile waiting for a second click
@@ -62,10 +64,17 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
         if (profileName != null) profileName = null;
         else if (settings.back()) return;
         else if (settingsOpen && !settingsBeside) settingsOpen = false;
+        else if (page == Page.FRIENDS && friends.back()) return;
         else super.onEscape();
     }
 
+    @Override
+    public void onClose() {
+        friends.close();
+    }
+
     private void open(Page target) {
+        if (target != Page.FRIENDS) friends.close();
         page = target;
         settingsOpen = false;
         deleting = null;
@@ -85,8 +94,9 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
         Theme theme = ui.theme();
         ui.canvas().fill(0, 0, ui.width(), ui.height(), 0, CeroApi.game().inWorld() ? theme.veil : theme.background);
         Layout layout = ui.themes().layout();
-        settingsBeside = layout.shows("settings", ui.width());
-        layout.render(this, ui.width(), ui.height());
+        String shown = page.name().toLowerCase(Locale.ROOT);
+        settingsBeside = layout.shows("settings", shown, ui.width());
+        layout.render(this, shown, ui.width(), ui.height());
     }
 
     // --- Parts of the layout ---
@@ -102,7 +112,8 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private static String label(Element part) {
         String text = part.getAttribute("text");
         if (part.getTagName().equals("tab") && text.isEmpty()) text = "menu.page." + part.getAttribute("page");
-        return tr(text);
+        int unread = part.getAttribute("page").equals("friends") ? Social.unread() : 0;
+        return unread > 0 ? tr(text) + " (" + unread + ")" : tr(text);
     }
 
     @Override
@@ -224,11 +235,12 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private void searchField(int x, int y, int width) {
         String before = search;
         search = ui.field("search", search, tr("menu.search"), x, y, width, 32);
-        if (!search.equals(before) && (page == Page.PROFILES || page == Page.THEMES || settingsOpen)) open(Page.ALL);
+        if (!search.equals(before) && (page == Page.FRIENDS || page == Page.PROFILES || page == Page.THEMES || settingsOpen)) open(Page.ALL);
     }
 
     private void content(int x, int y, int width, int height) {
         if (settingsOpen && !settingsBeside) settings.render(ui, module, () -> settingsOpen = false, x, y, width, height);
+        else if (page == Page.FRIENDS) friends.render(ui, x, y, width, height);
         else if (page == Page.PROFILES) profiles(x, y, width, height);
         else if (page == Page.THEMES) themes(x, y, width, height);
         else modules(x, y, width, height);
