@@ -145,7 +145,7 @@ public class Probe {
             case 0:
                 if (count("WorldJoin") == 0) {
                     if (title && titleStep < 5) {
-                        checkTitle();
+                        checkTitle(screen);
                         break;
                     }
                     click(screen, "Create New World", "Singleplayer");
@@ -275,10 +275,11 @@ public class Probe {
     }
 
     /** Our title screen, and the menu opened from it. */
-    private static void checkTitle() throws Exception {
+    private static void checkTitle(Object screen) throws Exception {
         if (shooting) return;
         switch (titleStep++) {
             case 0:
+                pointAtIcon(screen);
                 wait = 20;
                 break;
             case 1:
@@ -291,6 +292,23 @@ public class Probe {
                 break;
             default:
         }
+    }
+
+    /** The button of the friends if there is one, or the first icon: its name must appear. */
+    private static void pointAtIcon(Object screen) throws Exception {
+        List<Object> widgets = new ArrayList<>();
+        collect(screen, widgets, new IdentityHashMap<>());
+        Object icon = null;
+        for (Object widget : widgets) {
+            Object width = first(get(widget, "width"), get(widget, "field_146120_f"));
+            if (width == null || !width.equals(first(get(widget, "height"), get(widget, "field_146121_g")))) continue;
+            if (icon == null || widget.getClass().getSimpleName().equals("FriendsButton")) icon = widget;
+        }
+        if (icon == null) {
+            report.println("PROBLEM titre : aucun bouton à icône");
+            return;
+        }
+        moveMouse((Integer) first(get(icon, "x"), get(icon, "field_146128_h")) + 10, (Integer) first(get(icon, "y"), get(icon, "field_146129_i")) + 10);
     }
 
     private static void join(Object screen, boolean title) throws Exception {

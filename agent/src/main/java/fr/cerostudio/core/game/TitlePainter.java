@@ -36,6 +36,9 @@ final class TitlePainter {
     private final Method children;      // later
     private final Method focused;       // null if the version has none
     private final Method render;
+    private final Method translate;     // null up to 1.12.2
+    private Field friendRequests;       // from 26.2
+    private final Method setTooltip;    // from 1.19.4
     private Method messageText;
     private boolean clicked;
     private Ui ui;
@@ -55,6 +58,10 @@ final class TitlePainter {
         buttons = Reflect.findField(screen, "field_146292_n");
         children = buttons != null ? null : Reflect.method(screen, "children");
         render = findRender();
+        Class<?> tooltip = Reflect.findType(game.loader, "net.minecraft.client.gui.components.Tooltip");
+        setTooltip = tooltip == null ? null : Reflect.findMethod(widgetType, new Class<?>[]{tooltip}, "setTooltip");
+        Class<?> language = Reflect.findType(game.loader, "net.minecraft.client.resources.language.I18n");
+        translate = language == null ? null : Reflect.findMethod(language, new Class<?>[]{String.class, Object[].class}, "get");
         CeroApi.events().register(MouseButtonEvent.class, event -> {
             if (event.getButton() == MouseButtonEvent.LEFT && event.isPressed()) clicked = true;
         });
@@ -77,10 +84,10 @@ final class TitlePainter {
         for (Object widget : all) if (widgetType.isInstance(widget) && (Boolean) Reflect.get(visible, widget)) widgets.add(widget);
         if (ui == null) ui = ScreenHost.createUi();
         ScreenHost.paint(game, draw, ui, target -> paint(widgets));
-        // The icons of the game (language, accessibility) are drawn by the game, above.
+        // An icon we do not know is drawn by the game, above.
         draw.pushFront();
         for (Object widget : widgets) {
-            if (isIcon(widget)) original(context, widget, game.mouseX(draw.screenWidth()), game.mouseY(draw.screenHeight()));
+            if (isIcon(widget) && icon(widget) == null) original(context, widget, game.mouseX(draw.screenWidth()), game.mouseY(draw.screenHeight()));
         }
         draw.pop();
         clicked = false;
@@ -98,7 +105,11 @@ final class TitlePainter {
             else firstButton = Math.min(firstButton, unit(y, widget));
         }
         brand(canvas, theme, firstButton);
-        for (Object widget : widgets) if (!isIcon(widget)) widget(canvas, theme, widget);
+        Object named = null;
+        for (Object widget : widgets) {
+            if (!isIcon(widget)) widget(canvas, theme, widget);
+            else if (icon(widget) != null && iconWidget(canvas, theme, widget)) named = widget;
+        }
 
         String menu = CeroApi.lang().get("title.menu");
         int menuWidth = ui.buttonWidth(menu);
@@ -109,6 +120,7 @@ final class TitlePainter {
         int bottom = ui.height() - 24;
         canvas.text("Minecraft " + CeroApi.minecraftVersion(), 12, bottom, SMALL, false, theme.muted);
         if (!copyrightShown) canvas.text(COPYRIGHT, ui.width() - canvas.textWidth(COPYRIGHT, SMALL, false) - 12, bottom, SMALL, false, theme.muted);
+        if (named != null) name(canvas, theme, named);
     }
 
     /** Centered between the top of the window and the first button. */
@@ -128,6 +140,69 @@ final class TitlePainter {
 
     private boolean isIcon(Object widget) {
         return (Integer) Reflect.get(width, widget) <= (Integer) Reflect.get(height, widget);
+    }
+
+    /** Name of our icon for a button of the game, or null. */
+    private String icon(Object widget) {
+        String type = widget.getClass().getSimpleName();
+        if (type.equals("GuiButtonLanguage")) return "language";
+        if (type.equals("FriendsButton")) return "friends";
+        if (translate == null) return null;
+        String label = text(widget);
+        if (says(label, "narrator.button.language", "options.language")) return "language";
+        if (says(label, "narrator.button.accessibility", "options.accessibility", "accessibility.onboarding.accessibility.button")) return "accessibility";
+        return null;
+    }
+
+    private boolean says(String label, String... keys) {
+        for (String key : keys) if (label.equals(Reflect.call(translate, null, key, new Object[0]))) return true;
+        return false;
+    }
+
+    /** Returns true if the player points at it. */
+    private boolean iconWidget(Canvas canvas, Theme theme, Object widget) {
+        int left = unit(x, widget);
+        int top = unit(y, widget);
+        int w = unit(width, widget);
+        int h = unit(height, widget);
+        boolean pointed = ui.hover(left, top, w, h) || focused != null && (Boolean) Reflect.call(focused, widget);
+        boolean enabled = (Boolean) Reflect.get(active, widget);
+        // We write the name ourselves.
+        if (setTooltip != null) Reflect.call(setTooltip, widget, (Object) null);
+        float hover = ui.animate("title " + left + " " + top, enabled && pointed);
+        canvas.fill(left, top, w, h, theme.controlRadius, Theme.mix(theme.raised, theme.text, hover));
+        float size = Math.min(w, h) * 0.5f;
+        int color = enabled ? Theme.mix(theme.text, Theme.on(theme.text), hover) : theme.muted;
+        canvas.icon(icon(widget), false, left + (w - size) / 2, top + (h - size) / 2, size, color);
+        int requests = enabled ? friendRequests(widget) : 0;
+        if (requests > 0) badge(canvas, theme, left + w, top, requests);
+        return pointed;
+    }
+
+    /** Requests of Minecraft friends waiting for an answer. */
+    private int friendRequests(Object widget) {
+        if (!widget.getClass().getSimpleName().equals("FriendsButton")) return 0;
+        if (friendRequests == null) friendRequests = Reflect.findField(widget.getClass(), "incomingRequestCount");
+        return friendRequests == null ? 0 : (Integer) Reflect.get(friendRequests, widget);
+    }
+
+    private void badge(Canvas canvas, Theme theme, int right, int top, int count) {
+        String label = count > 9 ? "9+" : String.valueOf(count);
+        float w = Math.max(16, canvas.textWidth(label, 10, true) + 8);
+        canvas.fill(right - w * 0.7f, top - 6, w, 16, 8, theme.accent);
+        canvas.text(label, right - w * 0.7f + (w - canvas.textWidth(label, 10, true)) / 2, top - 4.4f, 10, true, Theme.on(theme.accent));
+    }
+
+    /** What an icon means, above it. */
+    private void name(Canvas canvas, Theme theme, Object widget) {
+        String label = CeroApi.lang().get("title." + icon(widget));
+        float w = canvas.textWidth(label, SMALL, false) + 16;
+        float left = unit(x, widget) + (unit(width, widget) - w) / 2;
+        left = Math.max(8, Math.min(left, ui.width() - w - 8));
+        float top = unit(y, widget) - 30;
+        canvas.fill(left, top, w, 24, theme.controlRadius, theme.panel | 0xFF000000);
+        canvas.outline(left, top, w, 24, theme.controlRadius, 1, theme.line);
+        canvas.text(label, left + 8, top + (24 - SMALL * 1.28f) / 2, SMALL, false, theme.text);
     }
 
     private void widget(Canvas canvas, Theme theme, Object widget) {
