@@ -23,6 +23,7 @@ class LauncherSettingsTest {
         LauncherSettings settings = read("{\"lang\":\"de-de\",\"accentColor\":\"#12ab34\",\"ram\":4}");
         assertEquals("de", settings.language());
         assertEquals(0xFF12AB34, settings.accentColor());
+        assertEquals("zh", read("{\"lang\":\"zh-cn\"}").language());
     }
 
     @Test

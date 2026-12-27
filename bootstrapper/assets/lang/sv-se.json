@@ -1,0 +1,30 @@
+{
+  "name": "Svenska (Sverige)",
+  "step": {
+    "check": "Söker efter uppdateringar",
+    "download": "Laddar ner",
+    "install": "Installerar",
+    "start": "Startar CeroClient"
+  },
+  "title": {
+    "update": "Uppdateringen misslyckades",
+    "first": "CeroClient kunde inte installeras",
+    "libraries": "Några komponenter saknas"
+  },
+  "problem": {
+    "network": "Nedladdningsservern svarar inte. Kontrollera din internetanslutning.",
+    "damaged": "Den mottagna filen är skadad. Försök igen om en stund.",
+    "files": "Filerna kunde inte skrivas. Kontrollera det lediga utrymmet på disken.",
+    "libraries": "CeroClient behöver dessa bibliotek för att starta. Ditt lösenord kan behövas.",
+    "libraries-manual": "CeroClient behöver dessa bibliotek för att starta. Installera dem och försök igen.",
+    "start": "Launchern kunde inte startas."
+  },
+  "action": {
+    "retry": "Försök igen",
+    "skip": "Starta utan att uppdatera",
+    "quit": "Avsluta",
+    "install": "Installera"
+  },
+  "size": "{done} av {total} MB",
+  "decimal": ","
+}

@@ -63,20 +63,17 @@
                         </row>
                     </row>
                     <stack class="separator"/>
-                    <column padding="12 16 16" gap="12">
-                        <column gap="2">
+                    <row class="setting">
+                        <column gap="2" grow="1">
                             <text tr="settings.appearance.lang.label" size="12"/>
                             <text tr="settings.appearance.lang.desc" class="hint"/>
                         </column>
-                        <grid id="languages" cell="180" gap="8">
-                            <template id="language">
-                                <row height="40" padding="0 14" radius="8" border="line" justify="between" click="true"
-                                     color="muted" hover-color="text" active-color="text" hover-background="hover" active-border="accent">
-                                    <text id="name" size="12" grow="1"/>
-                                </row>
-                            </template>
-                        </grid>
-                    </column>
+                        <button id="choose-language" width="240" height="36" padding="0 12" radius="8" border="line" justify="between"
+                                hover-background="hover">
+                            <text id="language" size="12" grow="1"/>
+                            <icon name="down" width="10"/>
+                        </button>
+                    </row>
                 </column>
             </column>
 

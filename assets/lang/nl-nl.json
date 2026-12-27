@@ -1,0 +1,278 @@
+{
+  "name": "Nederlands (Nederland)",
+  "nav": {
+    "play": "Spelen",
+    "instances": "Instanties",
+    "message": "Chat",
+    "settings": "Instellingen",
+    "skins": "Skins"
+  },
+  "closeMenu": {
+    "hide": "Launcher verbergen",
+    "quit": "Launcher afsluiten"
+  },
+  "common": {
+    "save": "Opslaan",
+    "cancel": "Annuleren"
+  },
+  "settings": {
+    "title": "Instellingen",
+    "nav": {
+      "game": "Spel",
+      "interface": "Interface",
+      "account": "Account",
+      "about": "Over"
+    },
+    "performance": {
+      "title": "Prestaties"
+    },
+    "ram": {
+      "label": "Toegewezen RAM",
+      "desc": "Maximaal geheugen voor Minecraft",
+      "detected": "{size} gevonden op deze computer"
+    },
+    "launch": {
+      "title": "Starten",
+      "hide": {
+        "label": "Launcher sluiten bij het starten",
+        "desc": "Verbergt het venster als Minecraft start"
+      },
+      "reopen": {
+        "label": "Opnieuw openen na afsluiten",
+        "desc": "Toont de launcher weer als Minecraft sluit"
+      }
+    },
+    "appearance": {
+      "title": "Uiterlijk",
+      "theme": {
+        "label": "Thema",
+        "desc": "Hoofdkleur van de interface"
+      },
+      "lang": {
+        "label": "Taal",
+        "desc": "Taal van de interface"
+      }
+    },
+    "account": {
+      "active": "Actief account",
+      "connected": "Verbonden",
+      "logout": {
+        "label": "Uitloggen",
+        "desc": "Verwijdert het account uit deze launcher",
+        "button": "Uitloggen"
+      }
+    },
+    "data": {
+      "title": "Gegevens",
+      "reset": {
+        "label": "Instellingen herstellen",
+        "desc": "Zet alle instellingen terug op de standaardwaarden",
+        "button": "Herstellen",
+        "title": "Instellingen herstellen?",
+        "confirm": "De taal, de kleur, het RAM en de startopties krijgen hun oorspronkelijke waarden terug. Je account, instanties en skins veranderen niet."
+      }
+    },
+    "about": {
+      "version": "Versie van de launcher",
+      "licenses": "Licenties",
+      "uses": "CeroClient gebruikt deze projecten:"
+    },
+    "logoutModal": {
+      "confirm": "Uitloggen bij dit account?",
+      "warning": "Je moet dan opnieuw inloggen met Microsoft om te spelen."
+    }
+  },
+  "play": {
+    "version": "Versie",
+    "launch": "Spelen",
+    "close": "Sluiten",
+    "search": "Zoeken...",
+    "friends": "Vrienden",
+    "online": "online",
+    "requests": "Verzoeken",
+    "addFriend": "Vriend toevoegen"
+  },
+  "instances": {
+    "title": "Mijn instanties",
+    "subtitle": "Elke instantie heeft een eigen versie, loader, mods en werelden.",
+    "new": "Nieuwe instantie",
+    "empty": "Nog geen instanties",
+    "emptyHint": "Maak je eerste instantie om met een loader te spelen.",
+    "play": "Spelen",
+    "launching": "Bezig met starten...",
+    "running": "In het spel",
+    "never": "Nooit gespeeld",
+    "lastPlayed": "Laatst gespeeld: {date}",
+    "delete": "Verwijderen",
+    "createTitle": "Nieuwe instantie",
+    "editTitle": "Instantie bewerken",
+    "deleteTitle": "Instantie verwijderen",
+    "name": "Naam",
+    "namePlaceholder": "Mijn instantie",
+    "gameVersion": "Spelversie",
+    "loaderVersion": "Loaderversie",
+    "showSnapshots": "Snapshots en oudere versies tonen",
+    "loaderAuto": "Automatisch (nieuwste)",
+    "loadingVersions": "Laden...",
+    "stable": "stabiel",
+    "recommended": "aanbevolen",
+    "fetchError": "De versies konden niet worden geladen.",
+    "noLoaderVersion": "{loader} is niet beschikbaar voor Minecraft {version}.",
+    "create": "Maken",
+    "ram": "Geheugen (RAM)",
+    "ramUseDefault": "Standaardwaarde gebruiken",
+    "ramDefault": "Standaard",
+    "deleteConfirm": "\"{name}\" uit de lijst verwijderen? De bestanden (werelden, mods) blijven op de schijf staan.",
+    "errName": "Geef de instantie een naam.",
+    "errGeneric": "Er is iets misgegaan.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Bezig met sluiten...",
+    "noMatch": "Geen versie gevonden",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Server onbereikbaar, er wordt automatisch opnieuw geprobeerd..."
+  },
+  "friends": {
+    "empty": "Nog geen vrienden",
+    "ingame": "In het spel",
+    "online": "Online",
+    "offline": "Offline",
+    "loading": "Laden...",
+    "noRequests": "Geen verzoeken",
+    "received": "Ontvangen",
+    "sent": "Verzonden",
+    "username": "Minecraft-gebruikersnaam",
+    "send": "Versturen",
+    "remove": "Verwijderen",
+    "removeTitle": "Deze vriend verwijderen?",
+    "removeHint": "{name} ziet niet meer wanneer je online bent.",
+    "error": {
+      "notFound": "Deze speler heeft nooit ingelogd bij CeroClient.",
+      "self": "Je kunt jezelf niet toevoegen.",
+      "already": "Jullie zijn al vrienden.",
+      "requested": "Verzoek al verzonden.",
+      "blocked": "Je kunt deze speler niet toevoegen.",
+      "name": "Ongeldige gebruikersnaam."
+    }
+  },
+  "tray": {
+    "show": "CeroClient tonen"
+  },
+  "login": {
+    "title": "Welkom",
+    "hint": "Log in met je Minecraft-account.",
+    "button": "Inloggen met Microsoft",
+    "progress": "Bezig met inloggen...",
+    "failed": "Inloggen mislukt, probeer het opnieuw."
+  },
+  "launch": {
+    "title": "Starten",
+    "init": "Voorbereiden...",
+    "phase": {
+      "account": "Account",
+      "manifest": "Versie",
+      "client": "Spel",
+      "libraries": "Bibliotheken",
+      "natives": "Systeembestanden",
+      "assets": "Spelbestanden",
+      "java": "Java",
+      "start": "Starten"
+    },
+    "step": {
+      "account": "Account laden...",
+      "token": "Sessie vernieuwen...",
+      "manifest": "Versielijst ophalen...",
+      "metadata": "Metadata downloaden...",
+      "client": "Spel downloaden...",
+      "remap": "Spel voorbereiden...",
+      "libraries": "Bibliotheken downloaden...",
+      "natives": "Systeembestanden uitpakken...",
+      "assets": "Spelbestanden downloaden...",
+      "java": "Java controleren...",
+      "prepare": "Start voorbereiden...",
+      "start": "Daar gaan we!",
+      "fabric_profile": "Fabric-profiel downloaden...",
+      "fabric_libraries": "Fabric-bibliotheken downloaden...",
+      "quilt_profile": "Quilt-profiel downloaden...",
+      "forge_find": "Forge-versie zoeken...",
+      "forge_installer": "Forge-installer downloaden...",
+      "forge_libraries": "Forge-bibliotheken downloaden...",
+      "forge_install": "Forge installeren...",
+      "neoforge_find": "NeoForge-versie zoeken...",
+      "neoforge_installer": "NeoForge-installer downloaden...",
+      "neoforge_libraries": "NeoForge-bibliotheken downloaden...",
+      "neoforge_install": "NeoForge installeren...",
+      "waiting": "Wachten op de andere start..."
+    },
+    "error": {
+      "account": "Ongeldig account, log opnieuw in.",
+      "version": "Versie niet gevonden.",
+      "client": "Het spel kon niet worden gedownload.",
+      "client_hash": "Het spelbestand is beschadigd of gewijzigd.",
+      "java": "Java is niet gevonden.",
+      "remap": "Het voorbereiden van het spel is mislukt.",
+      "version_file": "Het versiebestand kan niet worden gelezen.",
+      "instance": "Instantie niet gevonden.",
+      "start": "Het spel kon niet worden gestart.",
+      "fabric": "Fabric installeren is mislukt.",
+      "quilt": "Quilt installeren is mislukt.",
+      "forge": "Forge installeren is mislukt.",
+      "neoforge": "NeoForge installeren is mislukt."
+    }
+  },
+  "skins": {
+    "import": "Importeren",
+    "importing": "Uploaden...",
+    "choose": "Kies een skin",
+    "all": "Alle",
+    "favorites": "Favorieten",
+    "current": "Huidige skin",
+    "worn": "In gebruik",
+    "wear": "Deze skin dragen",
+    "wearing": "Wijzigen...",
+    "delete": "Verwijderen",
+    "deleteTitle": "Deze skin verwijderen?",
+    "deleteHint": "Hij wordt uit je bibliotheek verwijderd. Je Minecraft-skin verandert niet.",
+    "slim": "Smalle armen",
+    "classic": "Klassieke armen",
+    "empty": "Hier zijn nog geen skins. Importeer een PNG-bestand van 64 × 64 pixels.",
+    "noFavorite": "Nog geen favorieten.",
+    "error": {
+      "offline": "De server is niet bereikbaar. Probeer het later opnieuw.",
+      "session": "Sessie verlopen, log opnieuw in.",
+      "file": "Dit bestand is geen geldige Minecraft-skin.",
+      "size": "Dit bestand is groter dan 1 MB.",
+      "quota": "Uploadlimiet voor vandaag bereikt.",
+      "generic": "Er is iets misgegaan."
+    }
+  },
+  "chat": {
+    "title": "Gesprekken",
+    "choose": "Kies een vriend om mee te chatten",
+    "nothing": "Nog geen berichten",
+    "write": "Schrijf een bericht...",
+    "send": "Versturen",
+    "me": "Ik",
+    "edited": "bewerkt",
+    "today": "Vandaag",
+    "date": "{day}-{month}-{year}",
+    "attach": "Bestand bijvoegen",
+    "size": "{size} MB",
+    "quota": "{used} MB van {limit} MB per dag verzonden",
+    "deleteTitle": "Dit bericht verwijderen?",
+    "deleteHint": "Het verdwijnt ook bij je vriend.",
+    "error": {
+      "friends": "Jullie zijn geen vrienden meer.",
+      "long": "Dit bericht is te lang.",
+      "fast": "Te veel berichten tegelijk. Probeer het over een paar seconden opnieuw.",
+      "size": "Dit bestand is groter dan 25 MB.",
+      "quota": "Bestandslimiet voor vandaag bereikt.",
+      "type": "Alleen afbeeldingen, geluiden en video's worden geaccepteerd."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient kan zijn interface niet tonen. Voer de installer opnieuw uit om de bestanden te herstellen.\n\n{error}"
+  }
+}

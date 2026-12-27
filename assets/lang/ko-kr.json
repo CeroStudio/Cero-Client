@@ -1,0 +1,278 @@
+{
+  "name": "한국어 (대한민국)",
+  "nav": {
+    "play": "플레이",
+    "instances": "인스턴스",
+    "message": "채팅",
+    "settings": "설정",
+    "skins": "스킨"
+  },
+  "closeMenu": {
+    "hide": "런처 숨기기",
+    "quit": "런처 종료"
+  },
+  "common": {
+    "save": "저장",
+    "cancel": "취소"
+  },
+  "settings": {
+    "title": "설정",
+    "nav": {
+      "game": "게임",
+      "interface": "인터페이스",
+      "account": "계정",
+      "about": "정보"
+    },
+    "performance": {
+      "title": "성능"
+    },
+    "ram": {
+      "label": "할당된 RAM",
+      "desc": "Minecraft가 사용할 최대 메모리",
+      "detected": "이 컴퓨터에서 {size} 감지됨"
+    },
+    "launch": {
+      "title": "실행",
+      "hide": {
+        "label": "시작 시 런처 닫기",
+        "desc": "Minecraft가 시작되면 창을 숨깁니다"
+      },
+      "reopen": {
+        "label": "종료 시 다시 열기",
+        "desc": "Minecraft가 닫히면 런처를 다시 표시합니다"
+      }
+    },
+    "appearance": {
+      "title": "모양",
+      "theme": {
+        "label": "테마",
+        "desc": "인터페이스의 기본 색상"
+      },
+      "lang": {
+        "label": "언어",
+        "desc": "인터페이스 언어"
+      }
+    },
+    "account": {
+      "active": "활성 계정",
+      "connected": "연결됨",
+      "logout": {
+        "label": "로그아웃",
+        "desc": "이 런처에서 계정을 제거합니다",
+        "button": "로그아웃"
+      }
+    },
+    "data": {
+      "title": "데이터",
+      "reset": {
+        "label": "설정 초기화",
+        "desc": "모든 설정을 기본값으로 되돌립니다",
+        "button": "초기화",
+        "title": "설정을 초기화할까요?",
+        "confirm": "언어, 색상, RAM, 실행 옵션이 원래 값으로 돌아갑니다. 계정, 인스턴스, 스킨은 바뀌지 않습니다."
+      }
+    },
+    "about": {
+      "version": "런처 버전",
+      "licenses": "라이선스",
+      "uses": "CeroClient가 사용하는 프로젝트:"
+    },
+    "logoutModal": {
+      "confirm": "이 계정에서 로그아웃할까요?",
+      "warning": "플레이하려면 Microsoft로 다시 로그인해야 합니다."
+    }
+  },
+  "play": {
+    "version": "버전",
+    "launch": "플레이",
+    "close": "닫기",
+    "search": "검색...",
+    "friends": "친구",
+    "online": "온라인",
+    "requests": "요청",
+    "addFriend": "친구 추가"
+  },
+  "instances": {
+    "title": "내 인스턴스",
+    "subtitle": "인스턴스마다 버전, 로더, 모드, 세계가 따로 있습니다.",
+    "new": "새 인스턴스",
+    "empty": "아직 인스턴스가 없습니다",
+    "emptyHint": "첫 인스턴스를 만들어 로더로 플레이하세요.",
+    "play": "플레이",
+    "launching": "실행 중...",
+    "running": "게임 중",
+    "never": "플레이한 적 없음",
+    "lastPlayed": "마지막 플레이: {date}",
+    "delete": "삭제",
+    "createTitle": "새 인스턴스",
+    "editTitle": "인스턴스 편집",
+    "deleteTitle": "인스턴스 삭제",
+    "name": "이름",
+    "namePlaceholder": "내 인스턴스",
+    "gameVersion": "게임 버전",
+    "loaderVersion": "로더 버전",
+    "showSnapshots": "스냅샷 및 이전 버전 표시",
+    "loaderAuto": "자동 (최신)",
+    "loadingVersions": "불러오는 중...",
+    "stable": "안정",
+    "recommended": "권장",
+    "fetchError": "버전을 불러올 수 없습니다.",
+    "noLoaderVersion": "{loader}은(는) Minecraft {version}에서 사용할 수 없습니다.",
+    "create": "만들기",
+    "ram": "메모리 (RAM)",
+    "ramUseDefault": "기본값 사용",
+    "ramDefault": "기본값",
+    "deleteConfirm": "목록에서 \"{name}\"을(를) 제거할까요? 파일(세계, 모드)은 디스크에 남습니다.",
+    "errName": "인스턴스 이름을 입력하세요.",
+    "errGeneric": "문제가 발생했습니다.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "닫는 중...",
+    "noMatch": "버전을 찾을 수 없음",
+    "decimal": "."
+  },
+  "maintenance": {
+    "desc": "서버에 연결할 수 없어 자동으로 다시 시도하는 중..."
+  },
+  "friends": {
+    "empty": "아직 친구가 없습니다",
+    "ingame": "게임 중",
+    "online": "온라인",
+    "offline": "오프라인",
+    "loading": "불러오는 중...",
+    "noRequests": "요청 없음",
+    "received": "받은 요청",
+    "sent": "보낸 요청",
+    "username": "Minecraft 사용자 이름",
+    "send": "보내기",
+    "remove": "제거",
+    "removeTitle": "이 친구를 제거할까요?",
+    "removeHint": "{name} 님은 이제 내가 온라인인지 볼 수 없습니다.",
+    "error": {
+      "notFound": "이 플레이어는 CeroClient에 로그인한 적이 없습니다.",
+      "self": "자기 자신은 추가할 수 없습니다.",
+      "already": "이미 친구입니다.",
+      "requested": "이미 요청을 보냈습니다.",
+      "blocked": "이 플레이어는 추가할 수 없습니다.",
+      "name": "잘못된 사용자 이름입니다."
+    }
+  },
+  "tray": {
+    "show": "CeroClient 표시"
+  },
+  "login": {
+    "title": "환영합니다",
+    "hint": "Minecraft 계정으로 로그인하세요.",
+    "button": "Microsoft로 로그인",
+    "progress": "로그인 중...",
+    "failed": "로그인하지 못했습니다. 다시 시도하세요."
+  },
+  "launch": {
+    "title": "실행 중",
+    "init": "준비 중...",
+    "phase": {
+      "account": "계정",
+      "manifest": "버전",
+      "client": "게임",
+      "libraries": "라이브러리",
+      "natives": "시스템 파일",
+      "assets": "에셋",
+      "java": "Java",
+      "start": "실행"
+    },
+    "step": {
+      "account": "계정을 불러오는 중...",
+      "token": "세션을 갱신하는 중...",
+      "manifest": "버전 목록을 가져오는 중...",
+      "metadata": "메타데이터 다운로드 중...",
+      "client": "게임 다운로드 중...",
+      "remap": "게임 준비 중...",
+      "libraries": "라이브러리 다운로드 중...",
+      "natives": "시스템 파일 압축 해제 중...",
+      "assets": "에셋 다운로드 중...",
+      "java": "Java 확인 중...",
+      "prepare": "실행 준비 중...",
+      "start": "시작합니다!",
+      "fabric_profile": "Fabric 프로필 다운로드 중...",
+      "fabric_libraries": "Fabric 라이브러리 다운로드 중...",
+      "quilt_profile": "Quilt 프로필 다운로드 중...",
+      "forge_find": "Forge 버전을 찾는 중...",
+      "forge_installer": "Forge 설치 프로그램 다운로드 중...",
+      "forge_libraries": "Forge 라이브러리 다운로드 중...",
+      "forge_install": "Forge 설치 중...",
+      "neoforge_find": "NeoForge 버전을 찾는 중...",
+      "neoforge_installer": "NeoForge 설치 프로그램 다운로드 중...",
+      "neoforge_libraries": "NeoForge 라이브러리 다운로드 중...",
+      "neoforge_install": "NeoForge 설치 중...",
+      "waiting": "다른 실행을 기다리는 중..."
+    },
+    "error": {
+      "account": "잘못된 계정입니다. 다시 로그인하세요.",
+      "version": "버전을 찾을 수 없습니다.",
+      "client": "게임을 다운로드할 수 없습니다.",
+      "client_hash": "게임 파일이 손상되었거나 변경되었습니다.",
+      "java": "Java를 찾을 수 없습니다.",
+      "remap": "게임을 준비하지 못했습니다.",
+      "version_file": "버전 파일을 읽을 수 없습니다.",
+      "instance": "인스턴스를 찾을 수 없습니다.",
+      "start": "게임을 시작할 수 없습니다.",
+      "fabric": "Fabric을 설치하지 못했습니다.",
+      "quilt": "Quilt를 설치하지 못했습니다.",
+      "forge": "Forge를 설치하지 못했습니다.",
+      "neoforge": "NeoForge를 설치하지 못했습니다."
+    }
+  },
+  "skins": {
+    "import": "가져오기",
+    "importing": "업로드 중...",
+    "choose": "스킨 선택",
+    "all": "전체",
+    "favorites": "즐겨찾기",
+    "current": "현재 스킨",
+    "worn": "사용 중",
+    "wear": "이 스킨 사용",
+    "wearing": "변경 중...",
+    "delete": "삭제",
+    "deleteTitle": "이 스킨을 삭제할까요?",
+    "deleteHint": "라이브러리에서 제거됩니다. Minecraft 스킨은 바뀌지 않습니다.",
+    "slim": "얇은 팔",
+    "classic": "기본 팔",
+    "empty": "아직 스킨이 없습니다. 64 × 64 픽셀 PNG 파일을 가져오세요.",
+    "noFavorite": "아직 즐겨찾기가 없습니다.",
+    "error": {
+      "offline": "서버에 연결할 수 없습니다. 나중에 다시 시도하세요.",
+      "session": "세션이 만료되었습니다. 다시 로그인하세요.",
+      "file": "이 파일은 올바른 Minecraft 스킨이 아닙니다.",
+      "size": "이 파일은 1 MB보다 큽니다.",
+      "quota": "오늘 업로드 한도에 도달했습니다.",
+      "generic": "문제가 발생했습니다."
+    }
+  },
+  "chat": {
+    "title": "대화",
+    "choose": "대화할 친구를 선택하세요",
+    "nothing": "아직 메시지가 없습니다",
+    "write": "메시지 입력...",
+    "send": "보내기",
+    "me": "나",
+    "edited": "수정됨",
+    "today": "오늘",
+    "date": "{year}. {month}. {day}.",
+    "attach": "파일 첨부",
+    "size": "{size} MB",
+    "quota": "하루 {limit} MB 중 {used} MB 전송됨",
+    "deleteTitle": "이 메시지를 삭제할까요?",
+    "deleteHint": "친구에게서도 사라집니다.",
+    "error": {
+      "friends": "더 이상 친구가 아닙니다.",
+      "long": "메시지가 너무 깁니다.",
+      "fast": "한 번에 메시지를 너무 많이 보냈습니다. 몇 초 후 다시 시도하세요.",
+      "size": "이 파일은 25 MB보다 큽니다.",
+      "quota": "오늘 파일 한도에 도달했습니다.",
+      "type": "이미지, 소리, 동영상만 보낼 수 있습니다."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient의 인터페이스를 표시할 수 없습니다. 설치 프로그램을 다시 실행하여 파일을 복구하세요.\n\n{error}"
+  }
+}

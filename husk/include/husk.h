@@ -52,7 +52,7 @@ int husk_load(const Husk* husk, const char* path);
 int husk_add(const Husk* husk, const char* parent, const char* template_id, const char* key);
 int husk_remove(const Husk* husk, const char* id);
 int husk_clear(const Husk* husk, const char* id);
-/* "text", "hidden", "active", "disabled", "value", "src", "focus", "scroll" ("start" or "end"),
+/* "text", "hidden", "active", "disabled", "value", "src", "focus", "scroll" ("start", "end" or the id of an element),
  * "submit" (like the Enter key), or any attribute of the XML. */
 int husk_set(const Husk* husk, const char* id, const char* name, const char* value);
 int husk_value(const Husk* husk, const char* id, HuskGive give, void* target);

@@ -1,0 +1,278 @@
+{
+  "name": "Polski (Polska)",
+  "nav": {
+    "play": "Graj",
+    "instances": "Instancje",
+    "message": "Czat",
+    "settings": "Ustawienia",
+    "skins": "Skiny"
+  },
+  "closeMenu": {
+    "hide": "Ukryj launcher",
+    "quit": "Zamknij launcher"
+  },
+  "common": {
+    "save": "Zapisz",
+    "cancel": "Anuluj"
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "nav": {
+      "game": "Gra",
+      "interface": "Interfejs",
+      "account": "Konto",
+      "about": "Informacje"
+    },
+    "performance": {
+      "title": "Wydajność"
+    },
+    "ram": {
+      "label": "Przydzielona pamięć RAM",
+      "desc": "Maksymalna pamięć dla Minecrafta",
+      "detected": "Wykryto {size} na tym komputerze"
+    },
+    "launch": {
+      "title": "Uruchamianie",
+      "hide": {
+        "label": "Zamykaj launcher po starcie gry",
+        "desc": "Ukrywa okno, gdy Minecraft się uruchamia"
+      },
+      "reopen": {
+        "label": "Otwieraj ponownie po wyjściu",
+        "desc": "Pokazuje launcher, gdy Minecraft się zamknie"
+      }
+    },
+    "appearance": {
+      "title": "Wygląd",
+      "theme": {
+        "label": "Motyw",
+        "desc": "Główny kolor interfejsu"
+      },
+      "lang": {
+        "label": "Język",
+        "desc": "Język interfejsu"
+      }
+    },
+    "account": {
+      "active": "Aktywne konto",
+      "connected": "Połączono",
+      "logout": {
+        "label": "Wyloguj",
+        "desc": "Usuwa konto z tego launchera",
+        "button": "Wyloguj"
+      }
+    },
+    "data": {
+      "title": "Dane",
+      "reset": {
+        "label": "Przywróć ustawienia",
+        "desc": "Przywraca wszystkie ustawienia domyślne",
+        "button": "Przywróć",
+        "title": "Przywrócić ustawienia?",
+        "confirm": "Język, kolor, pamięć RAM i opcje uruchamiania wrócą do wartości początkowych. Konto, instancje i skiny się nie zmienią."
+      }
+    },
+    "about": {
+      "version": "Wersja launchera",
+      "licenses": "Licencje",
+      "uses": "CeroClient korzysta z tych projektów:"
+    },
+    "logoutModal": {
+      "confirm": "Wylogować się z tego konta?",
+      "warning": "Aby grać, trzeba będzie ponownie zalogować się przez Microsoft."
+    }
+  },
+  "play": {
+    "version": "Wersja",
+    "launch": "Graj",
+    "close": "Zamknij",
+    "search": "Szukaj...",
+    "friends": "Znajomi",
+    "online": "online",
+    "requests": "Zaproszenia",
+    "addFriend": "Dodaj znajomego"
+  },
+  "instances": {
+    "title": "Moje instancje",
+    "subtitle": "Każda instancja ma własną wersję, loader, mody i światy.",
+    "new": "Nowa instancja",
+    "empty": "Nie ma jeszcze instancji",
+    "emptyHint": "Utwórz pierwszą instancję, aby grać z loaderem.",
+    "play": "Graj",
+    "launching": "Uruchamianie...",
+    "running": "W grze",
+    "never": "Nigdy nie grano",
+    "lastPlayed": "Ostatnia gra: {date}",
+    "delete": "Usuń",
+    "createTitle": "Nowa instancja",
+    "editTitle": "Edytuj instancję",
+    "deleteTitle": "Usuń instancję",
+    "name": "Nazwa",
+    "namePlaceholder": "Moja instancja",
+    "gameVersion": "Wersja gry",
+    "loaderVersion": "Wersja loadera",
+    "showSnapshots": "Pokaż snapshoty i starsze wersje",
+    "loaderAuto": "Automatycznie (najnowsza)",
+    "loadingVersions": "Wczytywanie...",
+    "stable": "stabilna",
+    "recommended": "zalecana",
+    "fetchError": "Nie udało się wczytać wersji.",
+    "noLoaderVersion": "{loader} nie jest dostępny dla Minecrafta {version}.",
+    "create": "Utwórz",
+    "ram": "Pamięć (RAM)",
+    "ramUseDefault": "Użyj wartości domyślnej",
+    "ramDefault": "Domyślna",
+    "deleteConfirm": "Usunąć „{name}” z listy? Pliki (światy, mody) zostaną na dysku.",
+    "errName": "Nadaj instancji nazwę.",
+    "errGeneric": "Coś poszło nie tak.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Zamykanie...",
+    "noMatch": "Nie znaleziono wersji",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Serwer jest niedostępny, trwa automatyczne ponawianie..."
+  },
+  "friends": {
+    "empty": "Nie ma jeszcze znajomych",
+    "ingame": "W grze",
+    "online": "Online",
+    "offline": "Offline",
+    "loading": "Wczytywanie...",
+    "noRequests": "Brak zaproszeń",
+    "received": "Otrzymane",
+    "sent": "Wysłane",
+    "username": "Nazwa w Minecrafcie",
+    "send": "Wyślij",
+    "remove": "Usuń",
+    "removeTitle": "Usunąć tego znajomego?",
+    "removeHint": "{name} nie zobaczy już, kiedy jesteś online.",
+    "error": {
+      "notFound": "Ten gracz nigdy nie logował się w CeroClient.",
+      "self": "Nie możesz dodać siebie.",
+      "already": "Jesteście już znajomymi.",
+      "requested": "Zaproszenie zostało już wysłane.",
+      "blocked": "Nie możesz dodać tego gracza.",
+      "name": "Nieprawidłowa nazwa."
+    }
+  },
+  "tray": {
+    "show": "Pokaż CeroClient"
+  },
+  "login": {
+    "title": "Witamy",
+    "hint": "Zaloguj się na swoje konto Minecraft.",
+    "button": "Zaloguj się przez Microsoft",
+    "progress": "Logowanie...",
+    "failed": "Logowanie nie powiodło się, spróbuj ponownie."
+  },
+  "launch": {
+    "title": "Uruchamianie",
+    "init": "Przygotowywanie...",
+    "phase": {
+      "account": "Konto",
+      "manifest": "Wersja",
+      "client": "Gra",
+      "libraries": "Biblioteki",
+      "natives": "Pliki systemowe",
+      "assets": "Zasoby",
+      "java": "Java",
+      "start": "Uruchamianie"
+    },
+    "step": {
+      "account": "Wczytywanie konta...",
+      "token": "Odświeżanie sesji...",
+      "manifest": "Pobieranie listy wersji...",
+      "metadata": "Pobieranie metadanych...",
+      "client": "Pobieranie gry...",
+      "remap": "Przygotowywanie gry...",
+      "libraries": "Pobieranie bibliotek...",
+      "natives": "Rozpakowywanie plików systemowych...",
+      "assets": "Pobieranie zasobów...",
+      "java": "Sprawdzanie Javy...",
+      "prepare": "Przygotowywanie do startu...",
+      "start": "Start!",
+      "fabric_profile": "Pobieranie profilu Fabric...",
+      "fabric_libraries": "Pobieranie bibliotek Fabric...",
+      "quilt_profile": "Pobieranie profilu Quilt...",
+      "forge_find": "Szukanie wersji Forge...",
+      "forge_installer": "Pobieranie instalatora Forge...",
+      "forge_libraries": "Pobieranie bibliotek Forge...",
+      "forge_install": "Instalowanie Forge...",
+      "neoforge_find": "Szukanie wersji NeoForge...",
+      "neoforge_installer": "Pobieranie instalatora NeoForge...",
+      "neoforge_libraries": "Pobieranie bibliotek NeoForge...",
+      "neoforge_install": "Instalowanie NeoForge...",
+      "waiting": "Oczekiwanie na drugie uruchomienie..."
+    },
+    "error": {
+      "account": "Nieprawidłowe konto, zaloguj się ponownie.",
+      "version": "Nie znaleziono wersji.",
+      "client": "Nie udało się pobrać gry.",
+      "client_hash": "Plik gry jest uszkodzony lub zmieniony.",
+      "java": "Nie znaleziono Javy.",
+      "remap": "Nie udało się przygotować gry.",
+      "version_file": "Nie można odczytać pliku wersji.",
+      "instance": "Nie znaleziono instancji.",
+      "start": "Nie udało się uruchomić gry.",
+      "fabric": "Nie udało się zainstalować Fabric.",
+      "quilt": "Nie udało się zainstalować Quilt.",
+      "forge": "Nie udało się zainstalować Forge.",
+      "neoforge": "Nie udało się zainstalować NeoForge."
+    }
+  },
+  "skins": {
+    "import": "Importuj",
+    "importing": "Wysyłanie...",
+    "choose": "Wybierz skin",
+    "all": "Wszystkie",
+    "favorites": "Ulubione",
+    "current": "Obecny skin",
+    "worn": "Założony",
+    "wear": "Załóż ten skin",
+    "wearing": "Zmienianie...",
+    "delete": "Usuń",
+    "deleteTitle": "Usunąć ten skin?",
+    "deleteHint": "Zostanie usunięty z biblioteki. Twój skin w Minecrafcie się nie zmieni.",
+    "slim": "Wąskie ramiona",
+    "classic": "Klasyczne ramiona",
+    "empty": "Nie ma tu jeszcze skinów. Zaimportuj plik PNG o wymiarach 64 × 64 piksele.",
+    "noFavorite": "Nie ma jeszcze ulubionych.",
+    "error": {
+      "offline": "Nie można połączyć się z serwerem. Spróbuj później.",
+      "session": "Sesja wygasła, zaloguj się ponownie.",
+      "file": "Ten plik nie jest prawidłowym skinem do Minecrafta.",
+      "size": "Ten plik ma ponad 1 MB.",
+      "quota": "Osiągnięto dzisiejszy limit wysyłania.",
+      "generic": "Coś poszło nie tak."
+    }
+  },
+  "chat": {
+    "title": "Rozmowy",
+    "choose": "Wybierz znajomego, aby porozmawiać",
+    "nothing": "Nie ma jeszcze wiadomości",
+    "write": "Napisz wiadomość...",
+    "send": "Wyślij",
+    "me": "Ja",
+    "edited": "edytowano",
+    "today": "Dzisiaj",
+    "date": "{day}.{month}.{year}",
+    "attach": "Załącz plik",
+    "size": "{size} MB",
+    "quota": "Wysłano {used} MB z {limit} MB na dzień",
+    "deleteTitle": "Usunąć tę wiadomość?",
+    "deleteHint": "Zniknie też u znajomego.",
+    "error": {
+      "friends": "Nie jesteście już znajomymi.",
+      "long": "Ta wiadomość jest za długa.",
+      "fast": "Zbyt wiele wiadomości naraz. Spróbuj ponownie za kilka sekund.",
+      "size": "Ten plik ma ponad 25 MB.",
+      "quota": "Osiągnięto dzisiejszy limit plików.",
+      "type": "Można wysyłać tylko obrazy, dźwięki i filmy."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient nie może wyświetlić interfejsu. Uruchom ponownie instalator, aby naprawić pliki.\n\n{error}"
+  }
+}

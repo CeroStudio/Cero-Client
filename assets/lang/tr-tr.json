@@ -1,0 +1,278 @@
+{
+  "name": "Türkçe (Türkiye)",
+  "nav": {
+    "play": "Oyna",
+    "instances": "Kurulumlar",
+    "message": "Sohbet",
+    "settings": "Ayarlar",
+    "skins": "Görünümler"
+  },
+  "closeMenu": {
+    "hide": "Başlatıcıyı gizle",
+    "quit": "Başlatıcıdan çık"
+  },
+  "common": {
+    "save": "Kaydet",
+    "cancel": "İptal"
+  },
+  "settings": {
+    "title": "Ayarlar",
+    "nav": {
+      "game": "Oyun",
+      "interface": "Arayüz",
+      "account": "Hesap",
+      "about": "Hakkında"
+    },
+    "performance": {
+      "title": "Performans"
+    },
+    "ram": {
+      "label": "Ayrılan RAM",
+      "desc": "Minecraft için en fazla bellek",
+      "detected": "Bu bilgisayarda {size} algılandı"
+    },
+    "launch": {
+      "title": "Başlatma",
+      "hide": {
+        "label": "Oyun başlayınca başlatıcıyı kapat",
+        "desc": "Minecraft başladığında pencereyi gizler"
+      },
+      "reopen": {
+        "label": "Çıkışta yeniden aç",
+        "desc": "Minecraft kapandığında başlatıcıyı yeniden gösterir"
+      }
+    },
+    "appearance": {
+      "title": "Görünüm",
+      "theme": {
+        "label": "Tema",
+        "desc": "Arayüzün ana rengi"
+      },
+      "lang": {
+        "label": "Dil",
+        "desc": "Arayüz dili"
+      }
+    },
+    "account": {
+      "active": "Etkin hesap",
+      "connected": "Bağlı",
+      "logout": {
+        "label": "Çıkış yap",
+        "desc": "Hesabı bu başlatıcıdan kaldırır",
+        "button": "Çıkış yap"
+      }
+    },
+    "data": {
+      "title": "Veriler",
+      "reset": {
+        "label": "Ayarları sıfırla",
+        "desc": "Tüm ayarları varsayılan değerlerine döndürür",
+        "button": "Sıfırla",
+        "title": "Ayarlar sıfırlansın mı?",
+        "confirm": "Dil, renk, RAM ve başlatma seçenekleri ilk değerlerine döner. Hesabınız, kurulumlarınız ve görünümleriniz değişmez."
+      }
+    },
+    "about": {
+      "version": "Başlatıcı sürümü",
+      "licenses": "Lisanslar",
+      "uses": "CeroClient şu projeleri kullanır:"
+    },
+    "logoutModal": {
+      "confirm": "Bu hesaptan çıkılsın mı?",
+      "warning": "Oynamak için Microsoft ile yeniden giriş yapmanız gerekecek."
+    }
+  },
+  "play": {
+    "version": "Sürüm",
+    "launch": "Oyna",
+    "close": "Kapat",
+    "search": "Ara...",
+    "friends": "Arkadaşlar",
+    "online": "çevrimiçi",
+    "requests": "İstekler",
+    "addFriend": "Arkadaş ekle"
+  },
+  "instances": {
+    "title": "Kurulumlarım",
+    "subtitle": "Her kurulumun kendi sürümü, yükleyicisi, modları ve dünyaları vardır.",
+    "new": "Yeni kurulum",
+    "empty": "Henüz kurulum yok",
+    "emptyHint": "Mod yükleyicisiyle oynamak için ilk kurulumunuzu oluşturun.",
+    "play": "Oyna",
+    "launching": "Başlatılıyor...",
+    "running": "Oyunda",
+    "never": "Hiç oynanmadı",
+    "lastPlayed": "Son oynama: {date}",
+    "delete": "Sil",
+    "createTitle": "Yeni kurulum",
+    "editTitle": "Kurulumu düzenle",
+    "deleteTitle": "Kurulumu sil",
+    "name": "Ad",
+    "namePlaceholder": "Kurulumum",
+    "gameVersion": "Oyun sürümü",
+    "loaderVersion": "Yükleyici sürümü",
+    "showSnapshots": "Anlık sürümleri ve eski sürümleri göster",
+    "loaderAuto": "Otomatik (en yeni)",
+    "loadingVersions": "Yükleniyor...",
+    "stable": "kararlı",
+    "recommended": "önerilen",
+    "fetchError": "Sürümler yüklenemedi.",
+    "noLoaderVersion": "{loader}, Minecraft {version} için mevcut değil.",
+    "create": "Oluştur",
+    "ram": "Bellek (RAM)",
+    "ramUseDefault": "Varsayılan değeri kullan",
+    "ramDefault": "Varsayılan",
+    "deleteConfirm": "\"{name}\" listeden kaldırılsın mı? Dosyaları (dünyalar, modlar) diskte kalır.",
+    "errName": "Kuruluma bir ad verin.",
+    "errGeneric": "Bir şeyler ters gitti.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Kapatılıyor...",
+    "noMatch": "Sürüm bulunamadı",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Sunucuya ulaşılamıyor, otomatik olarak yeniden deneniyor..."
+  },
+  "friends": {
+    "empty": "Henüz arkadaş yok",
+    "ingame": "Oyunda",
+    "online": "Çevrimiçi",
+    "offline": "Çevrimdışı",
+    "loading": "Yükleniyor...",
+    "noRequests": "İstek yok",
+    "received": "Gelen",
+    "sent": "Gönderilen",
+    "username": "Minecraft kullanıcı adı",
+    "send": "Gönder",
+    "remove": "Kaldır",
+    "removeTitle": "Bu arkadaş kaldırılsın mı?",
+    "removeHint": "{name} artık çevrimiçi olduğunuzu göremeyecek.",
+    "error": {
+      "notFound": "Bu oyuncu CeroClient'a hiç giriş yapmadı.",
+      "self": "Kendinizi ekleyemezsiniz.",
+      "already": "Zaten arkadaşsınız.",
+      "requested": "İstek zaten gönderildi.",
+      "blocked": "Bu oyuncuyu ekleyemezsiniz.",
+      "name": "Geçersiz kullanıcı adı."
+    }
+  },
+  "tray": {
+    "show": "CeroClient'ı göster"
+  },
+  "login": {
+    "title": "Hoş geldiniz",
+    "hint": "Minecraft hesabınıza giriş yapın.",
+    "button": "Microsoft ile giriş yap",
+    "progress": "Giriş yapılıyor...",
+    "failed": "Giriş başarısız, yeniden deneyin."
+  },
+  "launch": {
+    "title": "Başlatılıyor",
+    "init": "Hazırlanıyor...",
+    "phase": {
+      "account": "Hesap",
+      "manifest": "Sürüm",
+      "client": "Oyun",
+      "libraries": "Kitaplıklar",
+      "natives": "Sistem dosyaları",
+      "assets": "Oyun varlıkları",
+      "java": "Java",
+      "start": "Başlatma"
+    },
+    "step": {
+      "account": "Hesap yükleniyor...",
+      "token": "Oturum yenileniyor...",
+      "manifest": "Sürüm listesi alınıyor...",
+      "metadata": "Meta veriler indiriliyor...",
+      "client": "Oyun indiriliyor...",
+      "remap": "Oyun hazırlanıyor...",
+      "libraries": "Kitaplıklar indiriliyor...",
+      "natives": "Sistem dosyaları çıkarılıyor...",
+      "assets": "Oyun varlıkları indiriliyor...",
+      "java": "Java denetleniyor...",
+      "prepare": "Başlatma hazırlanıyor...",
+      "start": "Başlıyor!",
+      "fabric_profile": "Fabric profili indiriliyor...",
+      "fabric_libraries": "Fabric kitaplıkları indiriliyor...",
+      "quilt_profile": "Quilt profili indiriliyor...",
+      "forge_find": "Forge sürümü aranıyor...",
+      "forge_installer": "Forge yükleyicisi indiriliyor...",
+      "forge_libraries": "Forge kitaplıkları indiriliyor...",
+      "forge_install": "Forge kuruluyor...",
+      "neoforge_find": "NeoForge sürümü aranıyor...",
+      "neoforge_installer": "NeoForge yükleyicisi indiriliyor...",
+      "neoforge_libraries": "NeoForge kitaplıkları indiriliyor...",
+      "neoforge_install": "NeoForge kuruluyor...",
+      "waiting": "Diğer başlatma bekleniyor..."
+    },
+    "error": {
+      "account": "Geçersiz hesap, yeniden giriş yapın.",
+      "version": "Sürüm bulunamadı.",
+      "client": "Oyun indirilemedi.",
+      "client_hash": "Oyun dosyası bozuk veya değiştirilmiş.",
+      "java": "Java bulunamadı.",
+      "remap": "Oyun hazırlanamadı.",
+      "version_file": "Sürüm dosyası okunamıyor.",
+      "instance": "Kurulum bulunamadı.",
+      "start": "Oyun başlatılamadı.",
+      "fabric": "Fabric kurulamadı.",
+      "quilt": "Quilt kurulamadı.",
+      "forge": "Forge kurulamadı.",
+      "neoforge": "NeoForge kurulamadı."
+    }
+  },
+  "skins": {
+    "import": "İçe aktar",
+    "importing": "Yükleniyor...",
+    "choose": "Görünüm seç",
+    "all": "Tümü",
+    "favorites": "Favoriler",
+    "current": "Geçerli görünüm",
+    "worn": "Kullanılıyor",
+    "wear": "Bu görünümü kullan",
+    "wearing": "Değiştiriliyor...",
+    "delete": "Sil",
+    "deleteTitle": "Bu görünüm silinsin mi?",
+    "deleteHint": "Kitaplığınızdan kaldırılacak. Minecraft görünümünüz değişmez.",
+    "slim": "İnce kollar",
+    "classic": "Klasik kollar",
+    "empty": "Burada henüz görünüm yok. 64 × 64 piksel bir PNG dosyası içe aktarın.",
+    "noFavorite": "Henüz favori yok.",
+    "error": {
+      "offline": "Sunucuya ulaşılamıyor. Daha sonra yeniden deneyin.",
+      "session": "Oturumun süresi doldu, yeniden giriş yapın.",
+      "file": "Bu dosya geçerli bir Minecraft görünümü değil.",
+      "size": "Bu dosya 1 MB'tan büyük.",
+      "quota": "Bugünkü yükleme sınırına ulaşıldı.",
+      "generic": "Bir şeyler ters gitti."
+    }
+  },
+  "chat": {
+    "title": "Konuşmalar",
+    "choose": "Sohbet etmek için bir arkadaş seçin",
+    "nothing": "Henüz mesaj yok",
+    "write": "Mesaj yazın...",
+    "send": "Gönder",
+    "me": "Ben",
+    "edited": "düzenlendi",
+    "today": "Bugün",
+    "date": "{day}.{month}.{year}",
+    "attach": "Dosya ekle",
+    "size": "{size} MB",
+    "quota": "Günlük {limit} MB'ın {used} MB'ı gönderildi",
+    "deleteTitle": "Bu mesaj silinsin mi?",
+    "deleteHint": "Arkadaşınızda da kaybolacak.",
+    "error": {
+      "friends": "Artık arkadaş değilsiniz.",
+      "long": "Bu mesaj çok uzun.",
+      "fast": "Aynı anda çok fazla mesaj. Birkaç saniye sonra yeniden deneyin.",
+      "size": "Bu dosya 25 MB'tan büyük.",
+      "quota": "Bugünkü dosya sınırına ulaşıldı.",
+      "type": "Yalnızca görüntü, ses ve video kabul edilir."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient arayüzünü gösteremiyor. Dosyaları onarmak için kurulum programını yeniden çalıştırın.\n\n{error}"
+  }
+}

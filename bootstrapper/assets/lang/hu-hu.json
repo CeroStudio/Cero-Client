@@ -1,0 +1,30 @@
+{
+  "name": "Magyar (Magyarország)",
+  "step": {
+    "check": "Frissítések keresése",
+    "download": "Letöltés",
+    "install": "Telepítés",
+    "start": "A CeroClient indítása"
+  },
+  "title": {
+    "update": "A frissítés nem sikerült",
+    "first": "A CeroClient telepítése nem sikerült",
+    "libraries": "Néhány összetevő hiányzik"
+  },
+  "problem": {
+    "network": "A letöltési kiszolgáló nem válaszol. Ellenőrizze az internetkapcsolatot.",
+    "damaged": "A kapott fájl sérült. Próbálja újra egy pillanat múlva.",
+    "files": "A fájlok írása nem sikerült. Ellenőrizze a szabad helyet a lemezen.",
+    "libraries": "A CeroClient indításához ezek a könyvtárak kellenek. Lehet, hogy meg kell adnia a jelszavát.",
+    "libraries-manual": "A CeroClient indításához ezek a könyvtárak kellenek. Telepítse őket, majd próbálja újra.",
+    "start": "Az indító nem indult el."
+  },
+  "action": {
+    "retry": "Újra",
+    "skip": "Indítás frissítés nélkül",
+    "quit": "Kilépés",
+    "install": "Telepítés"
+  },
+  "size": "{done} / {total} MB",
+  "decimal": ","
+}

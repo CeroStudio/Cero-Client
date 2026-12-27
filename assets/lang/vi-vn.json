@@ -1,0 +1,278 @@
+{
+  "name": "Tiếng Việt (Việt Nam)",
+  "nav": {
+    "play": "Chơi",
+    "instances": "Phiên bản riêng",
+    "message": "Trò chuyện",
+    "settings": "Cài đặt",
+    "skins": "Skin"
+  },
+  "closeMenu": {
+    "hide": "Ẩn launcher",
+    "quit": "Thoát launcher"
+  },
+  "common": {
+    "save": "Lưu",
+    "cancel": "Hủy"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "nav": {
+      "game": "Trò chơi",
+      "interface": "Giao diện",
+      "account": "Tài khoản",
+      "about": "Giới thiệu"
+    },
+    "performance": {
+      "title": "Hiệu năng"
+    },
+    "ram": {
+      "label": "RAM được cấp",
+      "desc": "Bộ nhớ tối đa cho Minecraft",
+      "detected": "Phát hiện {size} trên máy tính này"
+    },
+    "launch": {
+      "title": "Khởi chạy",
+      "hide": {
+        "label": "Đóng launcher khi vào trò chơi",
+        "desc": "Ẩn cửa sổ khi Minecraft khởi động"
+      },
+      "reopen": {
+        "label": "Mở lại khi thoát",
+        "desc": "Hiện lại launcher khi Minecraft đóng"
+      }
+    },
+    "appearance": {
+      "title": "Hình thức",
+      "theme": {
+        "label": "Chủ đề",
+        "desc": "Màu chính của giao diện"
+      },
+      "lang": {
+        "label": "Ngôn ngữ",
+        "desc": "Ngôn ngữ giao diện"
+      }
+    },
+    "account": {
+      "active": "Tài khoản đang dùng",
+      "connected": "Đã kết nối",
+      "logout": {
+        "label": "Đăng xuất",
+        "desc": "Xóa tài khoản khỏi launcher này",
+        "button": "Đăng xuất"
+      }
+    },
+    "data": {
+      "title": "Dữ liệu",
+      "reset": {
+        "label": "Đặt lại cài đặt",
+        "desc": "Đưa mọi cài đặt về giá trị mặc định",
+        "button": "Đặt lại",
+        "title": "Đặt lại các cài đặt?",
+        "confirm": "Ngôn ngữ, màu sắc, RAM và tùy chọn khởi chạy trở về giá trị ban đầu. Tài khoản, phiên bản riêng và skin của bạn không thay đổi."
+      }
+    },
+    "about": {
+      "version": "Phiên bản launcher",
+      "licenses": "Giấy phép",
+      "uses": "CeroClient sử dụng các dự án này:"
+    },
+    "logoutModal": {
+      "confirm": "Đăng xuất khỏi tài khoản này?",
+      "warning": "Bạn sẽ phải đăng nhập lại bằng Microsoft để chơi."
+    }
+  },
+  "play": {
+    "version": "Phiên bản",
+    "launch": "Chơi",
+    "close": "Đóng",
+    "search": "Tìm kiếm...",
+    "friends": "Bạn bè",
+    "online": "trực tuyến",
+    "requests": "Lời mời",
+    "addFriend": "Thêm bạn"
+  },
+  "instances": {
+    "title": "Phiên bản riêng của tôi",
+    "subtitle": "Mỗi phiên bản riêng có phiên bản trò chơi, loader, mod và thế giới của nó.",
+    "new": "Phiên bản riêng mới",
+    "empty": "Chưa có phiên bản riêng nào",
+    "emptyHint": "Tạo phiên bản riêng đầu tiên để chơi với loader.",
+    "play": "Chơi",
+    "launching": "Đang khởi chạy...",
+    "running": "Trong trò chơi",
+    "never": "Chưa từng chơi",
+    "lastPlayed": "Chơi lần cuối: {date}",
+    "delete": "Xóa",
+    "createTitle": "Phiên bản riêng mới",
+    "editTitle": "Sửa phiên bản riêng",
+    "deleteTitle": "Xóa phiên bản riêng",
+    "name": "Tên",
+    "namePlaceholder": "Phiên bản của tôi",
+    "gameVersion": "Phiên bản trò chơi",
+    "loaderVersion": "Phiên bản loader",
+    "showSnapshots": "Hiện snapshot và các phiên bản cũ",
+    "loaderAuto": "Tự động (mới nhất)",
+    "loadingVersions": "Đang tải...",
+    "stable": "ổn định",
+    "recommended": "khuyên dùng",
+    "fetchError": "Không thể tải danh sách phiên bản.",
+    "noLoaderVersion": "{loader} không có cho Minecraft {version}.",
+    "create": "Tạo",
+    "ram": "Bộ nhớ (RAM)",
+    "ramUseDefault": "Dùng giá trị mặc định",
+    "ramDefault": "Mặc định",
+    "deleteConfirm": "Xóa \"{name}\" khỏi danh sách? Các tệp (thế giới, mod) vẫn còn trên ổ đĩa.",
+    "errName": "Hãy đặt tên cho phiên bản riêng.",
+    "errGeneric": "Đã xảy ra lỗi.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Đang đóng...",
+    "noMatch": "Không tìm thấy phiên bản",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Không thể kết nối máy chủ, đang tự động thử lại..."
+  },
+  "friends": {
+    "empty": "Chưa có bạn bè",
+    "ingame": "Trong trò chơi",
+    "online": "Trực tuyến",
+    "offline": "Ngoại tuyến",
+    "loading": "Đang tải...",
+    "noRequests": "Không có lời mời",
+    "received": "Đã nhận",
+    "sent": "Đã gửi",
+    "username": "Tên trong Minecraft",
+    "send": "Gửi",
+    "remove": "Xóa",
+    "removeTitle": "Xóa người bạn này?",
+    "removeHint": "{name} sẽ không còn thấy khi bạn trực tuyến.",
+    "error": {
+      "notFound": "Người chơi này chưa từng đăng nhập CeroClient.",
+      "self": "Bạn không thể thêm chính mình.",
+      "already": "Hai bạn đã là bạn bè.",
+      "requested": "Đã gửi lời mời rồi.",
+      "blocked": "Bạn không thể thêm người chơi này.",
+      "name": "Tên không hợp lệ."
+    }
+  },
+  "tray": {
+    "show": "Hiện CeroClient"
+  },
+  "login": {
+    "title": "Chào mừng",
+    "hint": "Đăng nhập vào tài khoản Minecraft của bạn.",
+    "button": "Đăng nhập bằng Microsoft",
+    "progress": "Đang đăng nhập...",
+    "failed": "Đăng nhập thất bại, hãy thử lại."
+  },
+  "launch": {
+    "title": "Đang khởi chạy",
+    "init": "Đang chuẩn bị...",
+    "phase": {
+      "account": "Tài khoản",
+      "manifest": "Phiên bản",
+      "client": "Trò chơi",
+      "libraries": "Thư viện",
+      "natives": "Tệp hệ thống",
+      "assets": "Tài nguyên",
+      "java": "Java",
+      "start": "Khởi chạy"
+    },
+    "step": {
+      "account": "Đang tải tài khoản...",
+      "token": "Đang làm mới phiên đăng nhập...",
+      "manifest": "Đang lấy danh sách phiên bản...",
+      "metadata": "Đang tải siêu dữ liệu...",
+      "client": "Đang tải trò chơi...",
+      "remap": "Đang chuẩn bị trò chơi...",
+      "libraries": "Đang tải thư viện...",
+      "natives": "Đang giải nén tệp hệ thống...",
+      "assets": "Đang tải tài nguyên...",
+      "java": "Đang kiểm tra Java...",
+      "prepare": "Đang chuẩn bị khởi chạy...",
+      "start": "Bắt đầu!",
+      "fabric_profile": "Đang tải hồ sơ Fabric...",
+      "fabric_libraries": "Đang tải thư viện Fabric...",
+      "quilt_profile": "Đang tải hồ sơ Quilt...",
+      "forge_find": "Đang tìm phiên bản Forge...",
+      "forge_installer": "Đang tải trình cài đặt Forge...",
+      "forge_libraries": "Đang tải thư viện Forge...",
+      "forge_install": "Đang cài đặt Forge...",
+      "neoforge_find": "Đang tìm phiên bản NeoForge...",
+      "neoforge_installer": "Đang tải trình cài đặt NeoForge...",
+      "neoforge_libraries": "Đang tải thư viện NeoForge...",
+      "neoforge_install": "Đang cài đặt NeoForge...",
+      "waiting": "Đang chờ lần khởi chạy khác..."
+    },
+    "error": {
+      "account": "Tài khoản không hợp lệ, hãy đăng nhập lại.",
+      "version": "Không tìm thấy phiên bản.",
+      "client": "Không thể tải trò chơi.",
+      "client_hash": "Tệp trò chơi bị hỏng hoặc bị thay đổi.",
+      "java": "Không tìm thấy Java.",
+      "remap": "Chuẩn bị trò chơi thất bại.",
+      "version_file": "Không thể đọc tệp phiên bản.",
+      "instance": "Không tìm thấy phiên bản riêng.",
+      "start": "Không thể khởi động trò chơi.",
+      "fabric": "Cài đặt Fabric thất bại.",
+      "quilt": "Cài đặt Quilt thất bại.",
+      "forge": "Cài đặt Forge thất bại.",
+      "neoforge": "Cài đặt NeoForge thất bại."
+    }
+  },
+  "skins": {
+    "import": "Nhập",
+    "importing": "Đang tải lên...",
+    "choose": "Chọn skin",
+    "all": "Tất cả",
+    "favorites": "Yêu thích",
+    "current": "Skin hiện tại",
+    "worn": "Đang dùng",
+    "wear": "Dùng skin này",
+    "wearing": "Đang thay đổi...",
+    "delete": "Xóa",
+    "deleteTitle": "Xóa skin này?",
+    "deleteHint": "Skin sẽ bị xóa khỏi thư viện của bạn. Skin Minecraft của bạn không thay đổi.",
+    "slim": "Tay mảnh",
+    "classic": "Tay cổ điển",
+    "empty": "Chưa có skin nào ở đây. Hãy nhập một tệp PNG 64 × 64 pixel.",
+    "noFavorite": "Chưa có mục yêu thích.",
+    "error": {
+      "offline": "Không thể kết nối máy chủ. Hãy thử lại sau.",
+      "session": "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.",
+      "file": "Tệp này không phải là skin Minecraft hợp lệ.",
+      "size": "Tệp này lớn hơn 1 MB.",
+      "quota": "Đã đạt giới hạn tải lên hôm nay.",
+      "generic": "Đã xảy ra lỗi."
+    }
+  },
+  "chat": {
+    "title": "Cuộc trò chuyện",
+    "choose": "Chọn một người bạn để trò chuyện",
+    "nothing": "Chưa có tin nhắn",
+    "write": "Viết tin nhắn...",
+    "send": "Gửi",
+    "me": "Tôi",
+    "edited": "đã sửa",
+    "today": "Hôm nay",
+    "date": "{day}/{month}/{year}",
+    "attach": "Đính kèm tệp",
+    "size": "{size} MB",
+    "quota": "Đã gửi {used} MB trên {limit} MB mỗi ngày",
+    "deleteTitle": "Xóa tin nhắn này?",
+    "deleteHint": "Tin nhắn cũng sẽ biến mất ở phía bạn của bạn.",
+    "error": {
+      "friends": "Hai bạn không còn là bạn bè.",
+      "long": "Tin nhắn này quá dài.",
+      "fast": "Quá nhiều tin nhắn cùng lúc. Hãy thử lại sau vài giây.",
+      "size": "Tệp này lớn hơn 25 MB.",
+      "quota": "Đã đạt giới hạn tệp hôm nay.",
+      "type": "Chỉ chấp nhận hình ảnh, âm thanh và video."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient không thể hiện giao diện. Hãy chạy lại trình cài đặt để sửa các tệp.\n\n{error}"
+  }
+}

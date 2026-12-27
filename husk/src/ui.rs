@@ -556,7 +556,19 @@ impl Ui {
                 return Ok(());
             }
             ("scroll", Tag::Scroll) => {
-                let place = if value == "end" { node.scroll.hidden } else { 0.0 };
+                let place = match value {
+                    "start" => 0.0,
+                    "end" => node.scroll.hidden,
+                    _ => {
+                        let shown = self.find(value)?;
+                        // It can have just appeared.
+                        self.layout();
+                        let (list, wanted) = (self.node(index).rect, self.node(shown).rect);
+                        let scroll = &self.node(index).scroll;
+                        (scroll.shown + wanted.y + wanted.h / 2.0 - list.y - list.h / 2.0).clamp(0.0, scroll.hidden)
+                    }
+                };
+                let node = self.node_mut(index);
                 (node.scroll.shown, node.scroll.target) = (place, place);
                 if value == "start" {
                     self.emit("top", index, String::new());
@@ -603,7 +615,8 @@ impl Ui {
     }
 
     pub fn set_language(&mut self, code: &str) {
-        self.languages.choose(code);
+        let chosen = self.languages.choose(code);
+        self.texts.set_language(chosen);
         self.moved = true;
     }
 
@@ -1468,6 +1481,13 @@ mod tests {
         ui.set("list", "scroll", "end").unwrap();
         ui.frame();
         assert_eq!(rect(&ui, "n29").1, 70.0);
+        // Or on one of its elements, in the middle if possible.
+        for (id, y) in [("n10", 35.0), ("n0", 0.0), ("n29", 70.0)] {
+            ui.set("list", "scroll", id).unwrap();
+            ui.frame();
+            assert_eq!(rect(&ui, id).1, y);
+        }
+        assert!(ui.set("list", "scroll", "nobody").is_err());
     }
 
     #[test]

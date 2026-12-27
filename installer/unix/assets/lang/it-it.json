@@ -1,0 +1,35 @@
+{
+  "name": "Italiano (Italia)",
+  "comment": "Launcher per Minecraft",
+  "title": {
+    "install": "Installa CeroClient",
+    "installed": "CeroClient è già installato",
+    "remove": "Disinstallare CeroClient?",
+    "removed": "CeroClient è stato disinstallato",
+    "problem": "Installazione non riuscita"
+  },
+  "text": {
+    "install": "CeroClient verrà installato solo per il tuo utente, senza password di amministratore.",
+    "installed": "Puoi reinstallarlo se qualcosa non funziona più, oppure disinstallarlo.",
+    "remove": "Gli account, le impostazioni e le istanze saranno conservati.",
+    "removed": "Gli account, le impostazioni e le istanze sono ancora in questa cartella:"
+  },
+  "problem": {
+    "system": "CeroClient non esiste per questo sistema.",
+    "network": "Il server di download non risponde. Controlla la connessione a Internet.",
+    "damaged": "Il file ricevuto è danneggiato. Riprova tra un momento.",
+    "files": "Impossibile modificare i file. Controlla lo spazio libero sul disco."
+  },
+  "step": {
+    "download": "Download in corso",
+    "install": "Installazione in corso"
+  },
+  "action": {
+    "quit": "Esci",
+    "cancel": "Annulla",
+    "install": "Installa",
+    "reinstall": "Reinstalla",
+    "uninstall": "Disinstalla",
+    "retry": "Riprova"
+  }
+}

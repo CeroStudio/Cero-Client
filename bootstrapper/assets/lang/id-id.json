@@ -1,0 +1,30 @@
+{
+  "name": "Indonesia (Indonesia)",
+  "step": {
+    "check": "Memeriksa pembaruan",
+    "download": "Mengunduh",
+    "install": "Menginstal",
+    "start": "Memulai CeroClient"
+  },
+  "title": {
+    "update": "Pembaruan gagal",
+    "first": "CeroClient tidak dapat diinstal",
+    "libraries": "Beberapa komponen tidak ada"
+  },
+  "problem": {
+    "network": "Server unduhan tidak menjawab. Periksa koneksi Internet Anda.",
+    "damaged": "File yang diterima rusak. Coba lagi sebentar lagi.",
+    "files": "File tidak dapat ditulis. Periksa sisa ruang di disk.",
+    "libraries": "CeroClient memerlukan pustaka ini untuk memulai. Kata sandi Anda mungkin diminta.",
+    "libraries-manual": "CeroClient memerlukan pustaka ini untuk memulai. Instal pustaka tersebut, lalu coba lagi.",
+    "start": "Launcher tidak dapat dimulai."
+  },
+  "action": {
+    "retry": "Coba lagi",
+    "skip": "Mulai tanpa memperbarui",
+    "quit": "Keluar",
+    "install": "Instal"
+  },
+  "size": "{done} dari {total} MB",
+  "decimal": ","
+}

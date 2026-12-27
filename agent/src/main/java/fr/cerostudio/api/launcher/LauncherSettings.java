@@ -37,7 +37,9 @@ public final class LauncherSettings {
         // Until the player chooses, the launcher also follows the language of the system.
         String language = text(json, "lang", Locale.getDefault().getLanguage());
         // The launcher also names the region: "fr-fr".
-        return new LauncherSettings(language.split("-")[0],
+        String code = language.split("-")[0];
+        // Old name of Indonesian, that Java 8 still gives.
+        return new LauncherSettings("in".equals(code) ? "id" : code,
                 color(text(json, "accentColor", "")));
     }
 

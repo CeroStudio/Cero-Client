@@ -1,0 +1,35 @@
+{
+  "name": "Čeština (Česko)",
+  "comment": "Launcher pro Minecraft",
+  "title": {
+    "install": "Nainstalovat CeroClient",
+    "installed": "CeroClient už je nainstalovaný",
+    "remove": "Odinstalovat CeroClient?",
+    "removed": "CeroClient byl odinstalován",
+    "problem": "Instalace se nezdařila"
+  },
+  "text": {
+    "install": "CeroClient se nainstaluje jen pro vašeho uživatele, bez hesla správce.",
+    "installed": "Pokud něco přestalo fungovat, můžete ho přeinstalovat, nebo ho odinstalovat.",
+    "remove": "Vaše účty, nastavení a instance zůstanou zachovány.",
+    "removed": "Vaše účty, nastavení a instance jsou stále v této složce:"
+  },
+  "problem": {
+    "system": "CeroClient pro tento systém neexistuje.",
+    "network": "Server pro stahování neodpovídá. Zkontrolujte připojení k internetu.",
+    "damaged": "Přijatý soubor je poškozený. Zkuste to za chvíli znovu.",
+    "files": "Soubory se nepodařilo změnit. Zkontrolujte volné místo na disku."
+  },
+  "step": {
+    "download": "Stahování",
+    "install": "Instalace"
+  },
+  "action": {
+    "quit": "Ukončit",
+    "cancel": "Zrušit",
+    "install": "Nainstalovat",
+    "reinstall": "Přeinstalovat",
+    "uninstall": "Odinstalovat",
+    "retry": "Zkusit znovu"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Română (România)",
+  "step": {
+    "check": "Se caută actualizări",
+    "download": "Se descarcă",
+    "install": "Se instalează",
+    "start": "Se pornește CeroClient"
+  },
+  "title": {
+    "update": "Actualizarea a eșuat",
+    "first": "CeroClient nu a putut fi instalat",
+    "libraries": "Lipsesc unele componente"
+  },
+  "problem": {
+    "network": "Serverul de descărcare nu răspunde. Verifică conexiunea la Internet.",
+    "damaged": "Fișierul primit este deteriorat. Încearcă din nou peste puțin timp.",
+    "files": "Fișierele nu au putut fi scrise. Verifică spațiul liber de pe disc.",
+    "libraries": "CeroClient are nevoie de aceste biblioteci ca să pornească. Ți se poate cere parola.",
+    "libraries-manual": "CeroClient are nevoie de aceste biblioteci ca să pornească. Instalează-le, apoi încearcă din nou.",
+    "start": "Launcherul nu a putut porni."
+  },
+  "action": {
+    "retry": "Încearcă din nou",
+    "skip": "Pornește fără actualizare",
+    "quit": "Închide",
+    "install": "Instalează"
+  },
+  "size": "{done} din {total} MB",
+  "decimal": ","
+}

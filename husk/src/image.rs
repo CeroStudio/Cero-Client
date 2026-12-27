@@ -12,7 +12,7 @@ const MAX_BYTES: u64 = 100 * 1024 * 1024;
 
 /// PNG, JPEG, GIF (first image), WebP or BMP. Reduced if a side is longer than `max`, unless it is 0.
 pub fn decode(data: &[u8], max: u32) -> Result<Pixmap, String> {
-    let error = |e: image::ImageError| format!("image illisible : {e}");
+    let error = |e: image::ImageError| format!("unreadable image: {e}");
     let mut reader = image::ImageReader::new(Cursor::new(data)).with_guessed_format().map_err(|e| e.to_string())?;
     let mut limits = image::Limits::default();
     (limits.max_image_width, limits.max_image_height) = (Some(MAX_SIDE), Some(MAX_SIDE));

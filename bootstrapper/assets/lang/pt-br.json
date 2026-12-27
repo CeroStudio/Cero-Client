@@ -1,0 +1,30 @@
+{
+  "name": "Português (Brasil)",
+  "step": {
+    "check": "Procurando atualizações",
+    "download": "Baixando",
+    "install": "Instalando",
+    "start": "Iniciando o CeroClient"
+  },
+  "title": {
+    "update": "A atualização falhou",
+    "first": "Não foi possível instalar o CeroClient",
+    "libraries": "Faltam alguns componentes"
+  },
+  "problem": {
+    "network": "O servidor de download não responde. Verifique sua conexão com a Internet.",
+    "damaged": "O arquivo recebido está danificado. Tente de novo daqui a pouco.",
+    "files": "Não foi possível gravar os arquivos. Verifique o espaço livre no disco.",
+    "libraries": "O CeroClient precisa destas bibliotecas para iniciar. Sua senha poderá ser pedida.",
+    "libraries-manual": "O CeroClient precisa destas bibliotecas para iniciar. Instale-as e tente de novo.",
+    "start": "Não foi possível iniciar o launcher."
+  },
+  "action": {
+    "retry": "Tentar de novo",
+    "skip": "Iniciar sem atualizar",
+    "quit": "Sair",
+    "install": "Instalar"
+  },
+  "size": "{done} de {total} MB",
+  "decimal": ","
+}

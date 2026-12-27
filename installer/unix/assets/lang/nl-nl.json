@@ -1,0 +1,35 @@
+{
+  "name": "Nederlands (Nederland)",
+  "comment": "Minecraft-launcher",
+  "title": {
+    "install": "CeroClient installeren",
+    "installed": "CeroClient is al geïnstalleerd",
+    "remove": "CeroClient verwijderen?",
+    "removed": "CeroClient is verwijderd",
+    "problem": "De installatie is mislukt"
+  },
+  "text": {
+    "install": "CeroClient wordt alleen voor jouw gebruiker geïnstalleerd, zonder beheerderswachtwoord.",
+    "installed": "Je kunt het opnieuw installeren als iets niet meer werkt, of het verwijderen.",
+    "remove": "Je accounts, instellingen en instanties blijven bewaard.",
+    "removed": "Je accounts, instellingen en instanties staan nog in deze map:"
+  },
+  "problem": {
+    "system": "CeroClient bestaat niet voor dit systeem.",
+    "network": "De downloadserver antwoordt niet. Controleer je internetverbinding.",
+    "damaged": "Het ontvangen bestand is beschadigd. Probeer het zo meteen opnieuw.",
+    "files": "De bestanden konden niet worden gewijzigd. Controleer de vrije ruimte op de schijf."
+  },
+  "step": {
+    "download": "Downloaden",
+    "install": "Installeren"
+  },
+  "action": {
+    "quit": "Afsluiten",
+    "cancel": "Annuleren",
+    "install": "Installeren",
+    "reinstall": "Herinstalleren",
+    "uninstall": "Verwijderen",
+    "retry": "Opnieuw proberen"
+  }
+}

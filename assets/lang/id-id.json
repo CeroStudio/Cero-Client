@@ -1,0 +1,278 @@
+{
+  "name": "Indonesia (Indonesia)",
+  "nav": {
+    "play": "Main",
+    "instances": "Instance",
+    "message": "Obrolan",
+    "settings": "Pengaturan",
+    "skins": "Skin"
+  },
+  "closeMenu": {
+    "hide": "Sembunyikan launcher",
+    "quit": "Keluar dari launcher"
+  },
+  "common": {
+    "save": "Simpan",
+    "cancel": "Batal"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "nav": {
+      "game": "Game",
+      "interface": "Antarmuka",
+      "account": "Akun",
+      "about": "Tentang"
+    },
+    "performance": {
+      "title": "Performa"
+    },
+    "ram": {
+      "label": "RAM yang dialokasikan",
+      "desc": "Memori maksimum untuk Minecraft",
+      "detected": "{size} terdeteksi di komputer ini"
+    },
+    "launch": {
+      "title": "Peluncuran",
+      "hide": {
+        "label": "Tutup launcher saat mulai",
+        "desc": "Menyembunyikan jendela saat Minecraft dimulai"
+      },
+      "reopen": {
+        "label": "Buka lagi saat keluar",
+        "desc": "Menampilkan launcher lagi saat Minecraft ditutup"
+      }
+    },
+    "appearance": {
+      "title": "Tampilan",
+      "theme": {
+        "label": "Tema",
+        "desc": "Warna utama antarmuka"
+      },
+      "lang": {
+        "label": "Bahasa",
+        "desc": "Bahasa antarmuka"
+      }
+    },
+    "account": {
+      "active": "Akun aktif",
+      "connected": "Terhubung",
+      "logout": {
+        "label": "Keluar",
+        "desc": "Menghapus akun dari launcher ini",
+        "button": "Keluar"
+      }
+    },
+    "data": {
+      "title": "Data",
+      "reset": {
+        "label": "Atur ulang pengaturan",
+        "desc": "Mengembalikan semua pengaturan ke nilai bawaan",
+        "button": "Atur ulang",
+        "title": "Atur ulang pengaturan?",
+        "confirm": "Bahasa, warna, RAM, dan opsi peluncuran kembali ke nilai awal. Akun, instance, dan skin Anda tidak berubah."
+      }
+    },
+    "about": {
+      "version": "Versi launcher",
+      "licenses": "Lisensi",
+      "uses": "CeroClient menggunakan proyek-proyek ini:"
+    },
+    "logoutModal": {
+      "confirm": "Keluar dari akun ini?",
+      "warning": "Anda harus masuk lagi dengan Microsoft untuk bermain."
+    }
+  },
+  "play": {
+    "version": "Versi",
+    "launch": "Main",
+    "close": "Tutup",
+    "search": "Cari...",
+    "friends": "Teman",
+    "online": "online",
+    "requests": "Permintaan",
+    "addFriend": "Tambah teman"
+  },
+  "instances": {
+    "title": "Instance saya",
+    "subtitle": "Setiap instance punya versi, loader, mod, dan dunianya sendiri.",
+    "new": "Instance baru",
+    "empty": "Belum ada instance",
+    "emptyHint": "Buat instance pertama Anda untuk bermain dengan loader.",
+    "play": "Main",
+    "launching": "Meluncurkan...",
+    "running": "Dalam game",
+    "never": "Belum pernah dimainkan",
+    "lastPlayed": "Terakhir dimainkan: {date}",
+    "delete": "Hapus",
+    "createTitle": "Instance baru",
+    "editTitle": "Edit instance",
+    "deleteTitle": "Hapus instance",
+    "name": "Nama",
+    "namePlaceholder": "Instance saya",
+    "gameVersion": "Versi game",
+    "loaderVersion": "Versi loader",
+    "showSnapshots": "Tampilkan snapshot dan versi lama",
+    "loaderAuto": "Otomatis (terbaru)",
+    "loadingVersions": "Memuat...",
+    "stable": "stabil",
+    "recommended": "disarankan",
+    "fetchError": "Tidak dapat memuat versi.",
+    "noLoaderVersion": "{loader} tidak tersedia untuk Minecraft {version}.",
+    "create": "Buat",
+    "ram": "Memori (RAM)",
+    "ramUseDefault": "Gunakan nilai bawaan",
+    "ramDefault": "Bawaan",
+    "deleteConfirm": "Hapus \"{name}\" dari daftar? File-nya (dunia, mod) tetap ada di disk.",
+    "errName": "Beri nama instance ini.",
+    "errGeneric": "Terjadi kesalahan.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Menutup...",
+    "noMatch": "Versi tidak ditemukan",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Server tidak dapat dijangkau, mencoba lagi secara otomatis..."
+  },
+  "friends": {
+    "empty": "Belum ada teman",
+    "ingame": "Dalam game",
+    "online": "Online",
+    "offline": "Offline",
+    "loading": "Memuat...",
+    "noRequests": "Tidak ada permintaan",
+    "received": "Diterima",
+    "sent": "Terkirim",
+    "username": "Nama pengguna Minecraft",
+    "send": "Kirim",
+    "remove": "Hapus",
+    "removeTitle": "Hapus teman ini?",
+    "removeHint": "{name} tidak akan lagi melihat saat Anda online.",
+    "error": {
+      "notFound": "Pemain ini belum pernah masuk ke CeroClient.",
+      "self": "Anda tidak dapat menambahkan diri sendiri.",
+      "already": "Kalian sudah berteman.",
+      "requested": "Permintaan sudah dikirim.",
+      "blocked": "Anda tidak dapat menambahkan pemain ini.",
+      "name": "Nama pengguna tidak valid."
+    }
+  },
+  "tray": {
+    "show": "Tampilkan CeroClient"
+  },
+  "login": {
+    "title": "Selamat datang",
+    "hint": "Masuk ke akun Minecraft Anda.",
+    "button": "Masuk dengan Microsoft",
+    "progress": "Sedang masuk...",
+    "failed": "Gagal masuk, coba lagi."
+  },
+  "launch": {
+    "title": "Meluncurkan",
+    "init": "Menyiapkan...",
+    "phase": {
+      "account": "Akun",
+      "manifest": "Versi",
+      "client": "Game",
+      "libraries": "Pustaka",
+      "natives": "File sistem",
+      "assets": "Aset",
+      "java": "Java",
+      "start": "Peluncuran"
+    },
+    "step": {
+      "account": "Memuat akun...",
+      "token": "Memperbarui sesi...",
+      "manifest": "Mengambil daftar versi...",
+      "metadata": "Mengunduh metadata...",
+      "client": "Mengunduh game...",
+      "remap": "Menyiapkan game...",
+      "libraries": "Mengunduh pustaka...",
+      "natives": "Mengekstrak file sistem...",
+      "assets": "Mengunduh aset...",
+      "java": "Memeriksa Java...",
+      "prepare": "Menyiapkan peluncuran...",
+      "start": "Meluncur!",
+      "fabric_profile": "Mengunduh profil Fabric...",
+      "fabric_libraries": "Mengunduh pustaka Fabric...",
+      "quilt_profile": "Mengunduh profil Quilt...",
+      "forge_find": "Mencari versi Forge...",
+      "forge_installer": "Mengunduh penginstal Forge...",
+      "forge_libraries": "Mengunduh pustaka Forge...",
+      "forge_install": "Menginstal Forge...",
+      "neoforge_find": "Mencari versi NeoForge...",
+      "neoforge_installer": "Mengunduh penginstal NeoForge...",
+      "neoforge_libraries": "Mengunduh pustaka NeoForge...",
+      "neoforge_install": "Menginstal NeoForge...",
+      "waiting": "Menunggu peluncuran lain..."
+    },
+    "error": {
+      "account": "Akun tidak valid, masuk lagi.",
+      "version": "Versi tidak ditemukan.",
+      "client": "Tidak dapat mengunduh game.",
+      "client_hash": "File game rusak atau diubah.",
+      "java": "Java tidak ditemukan.",
+      "remap": "Gagal menyiapkan game.",
+      "version_file": "File versi tidak dapat dibaca.",
+      "instance": "Instance tidak ditemukan.",
+      "start": "Tidak dapat memulai game.",
+      "fabric": "Gagal menginstal Fabric.",
+      "quilt": "Gagal menginstal Quilt.",
+      "forge": "Gagal menginstal Forge.",
+      "neoforge": "Gagal menginstal NeoForge."
+    }
+  },
+  "skins": {
+    "import": "Impor",
+    "importing": "Mengunggah...",
+    "choose": "Pilih skin",
+    "all": "Semua",
+    "favorites": "Favorit",
+    "current": "Skin saat ini",
+    "worn": "Dipakai",
+    "wear": "Pakai skin ini",
+    "wearing": "Mengubah...",
+    "delete": "Hapus",
+    "deleteTitle": "Hapus skin ini?",
+    "deleteHint": "Skin ini akan dihapus dari pustaka Anda. Skin Minecraft Anda tidak berubah.",
+    "slim": "Lengan ramping",
+    "classic": "Lengan klasik",
+    "empty": "Belum ada skin di sini. Impor file PNG berukuran 64 × 64 piksel.",
+    "noFavorite": "Belum ada favorit.",
+    "error": {
+      "offline": "Server tidak dapat dijangkau. Coba lagi nanti.",
+      "session": "Sesi berakhir, masuk lagi.",
+      "file": "File ini bukan skin Minecraft yang valid.",
+      "size": "File ini lebih besar dari 1 MB.",
+      "quota": "Batas unggahan hari ini sudah tercapai.",
+      "generic": "Terjadi kesalahan."
+    }
+  },
+  "chat": {
+    "title": "Percakapan",
+    "choose": "Pilih teman untuk mengobrol",
+    "nothing": "Belum ada pesan",
+    "write": "Tulis pesan...",
+    "send": "Kirim",
+    "me": "Saya",
+    "edited": "diedit",
+    "today": "Hari ini",
+    "date": "{day}/{month}/{year}",
+    "attach": "Lampirkan file",
+    "size": "{size} MB",
+    "quota": "{used} MB terkirim dari {limit} MB per hari",
+    "deleteTitle": "Hapus pesan ini?",
+    "deleteHint": "Pesan ini juga akan hilang bagi teman Anda.",
+    "error": {
+      "friends": "Kalian bukan teman lagi.",
+      "long": "Pesan ini terlalu panjang.",
+      "fast": "Terlalu banyak pesan sekaligus. Coba lagi dalam beberapa detik.",
+      "size": "File ini lebih besar dari 25 MB.",
+      "quota": "Batas file hari ini sudah tercapai.",
+      "type": "Hanya gambar, suara, dan video yang diterima."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient tidak dapat menampilkan antarmukanya. Jalankan penginstal lagi untuk memperbaiki file.\n\n{error}"
+  }
+}

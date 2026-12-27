@@ -138,6 +138,7 @@ def screens(exe):
 
     one.click("tab:settings")
     one.click("section:interface")
+    one.click("choose-language")
     one.click("language:en-us")
     one.click("tab:instances")
     check(one.shows(f"instance:{first['id']}/last", "Never played"), "in English")

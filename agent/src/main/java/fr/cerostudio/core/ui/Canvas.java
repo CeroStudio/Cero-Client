@@ -306,7 +306,7 @@ public final class Canvas {
         try (InputStream in = CeroApi.class.getResourceAsStream("/cero/fonts/PlusJakartaSans-" + weight + ".ttf")) {
             return Font.createFont(Font.TRUETYPE_FONT, in);
         } catch (Exception e) {
-            System.err.println("[CeroClient] Police illisible : " + e);
+            System.err.println("[CeroClient] Unreadable font: " + e);
             return new Font(Font.SANS_SERIF, Font.BOLD, 1);
         }
     }
@@ -316,7 +316,7 @@ public final class Canvas {
             try (InputStream in = CeroApi.class.getResourceAsStream("/cero/ui/logo.png")) {
                 logo = ImageIO.read(in);
             } catch (IOException | IllegalArgumentException e) {
-                System.err.println("[CeroClient] Logo illisible : " + e);
+                System.err.println("[CeroClient] Unreadable logo: " + e);
                 logo = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
             }
         }

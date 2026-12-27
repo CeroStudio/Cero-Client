@@ -1,0 +1,35 @@
+{
+  "name": "Indonesia (Indonesia)",
+  "comment": "Launcher Minecraft",
+  "title": {
+    "install": "Instal CeroClient",
+    "installed": "CeroClient sudah terinstal",
+    "remove": "Copot CeroClient?",
+    "removed": "CeroClient telah dicopot",
+    "problem": "Instalasi gagal"
+  },
+  "text": {
+    "install": "CeroClient akan diinstal hanya untuk pengguna Anda, tanpa kata sandi administrator.",
+    "installed": "Anda dapat menginstalnya ulang jika ada yang tidak berfungsi lagi, atau mencopotnya.",
+    "remove": "Akun, pengaturan, dan instance Anda akan disimpan.",
+    "removed": "Akun, pengaturan, dan instance Anda masih ada di folder ini:"
+  },
+  "problem": {
+    "system": "CeroClient tidak tersedia untuk sistem ini.",
+    "network": "Server unduhan tidak menjawab. Periksa koneksi Internet Anda.",
+    "damaged": "File yang diterima rusak. Coba lagi sebentar lagi.",
+    "files": "File tidak dapat diubah. Periksa sisa ruang di disk."
+  },
+  "step": {
+    "download": "Mengunduh",
+    "install": "Menginstal"
+  },
+  "action": {
+    "quit": "Keluar",
+    "cancel": "Batal",
+    "install": "Instal",
+    "reinstall": "Instal ulang",
+    "uninstall": "Copot",
+    "retry": "Coba lagi"
+  }
+}

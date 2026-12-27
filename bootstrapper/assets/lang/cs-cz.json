@@ -1,0 +1,30 @@
+{
+  "name": "Čeština (Česko)",
+  "step": {
+    "check": "Hledání aktualizací",
+    "download": "Stahování",
+    "install": "Instalace",
+    "start": "Spouštění CeroClient"
+  },
+  "title": {
+    "update": "Aktualizace se nezdařila",
+    "first": "CeroClient se nepodařilo nainstalovat",
+    "libraries": "Některé součásti chybí"
+  },
+  "problem": {
+    "network": "Server pro stahování neodpovídá. Zkontrolujte připojení k internetu.",
+    "damaged": "Přijatý soubor je poškozený. Zkuste to za chvíli znovu.",
+    "files": "Soubory se nepodařilo zapsat. Zkontrolujte volné místo na disku.",
+    "libraries": "CeroClient ke spuštění potřebuje tyto knihovny. Může být vyžadováno vaše heslo.",
+    "libraries-manual": "CeroClient ke spuštění potřebuje tyto knihovny. Nainstalujte je a zkuste to znovu.",
+    "start": "Launcher se nepodařilo spustit."
+  },
+  "action": {
+    "retry": "Zkusit znovu",
+    "skip": "Spustit bez aktualizace",
+    "quit": "Ukončit",
+    "install": "Nainstalovat"
+  },
+  "size": "{done} z {total} MB",
+  "decimal": ","
+}

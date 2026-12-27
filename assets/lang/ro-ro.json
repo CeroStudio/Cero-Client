@@ -1,0 +1,278 @@
+{
+  "name": "Română (România)",
+  "nav": {
+    "play": "Joacă",
+    "instances": "Instanțe",
+    "message": "Chat",
+    "settings": "Setări",
+    "skins": "Skinuri"
+  },
+  "closeMenu": {
+    "hide": "Ascunde launcherul",
+    "quit": "Închide launcherul"
+  },
+  "common": {
+    "save": "Salvează",
+    "cancel": "Anulează"
+  },
+  "settings": {
+    "title": "Setări",
+    "nav": {
+      "game": "Joc",
+      "interface": "Interfață",
+      "account": "Cont",
+      "about": "Despre"
+    },
+    "performance": {
+      "title": "Performanță"
+    },
+    "ram": {
+      "label": "Memorie RAM alocată",
+      "desc": "Memoria maximă pentru Minecraft",
+      "detected": "{size} detectați pe acest computer"
+    },
+    "launch": {
+      "title": "Pornire",
+      "hide": {
+        "label": "Închide launcherul la pornire",
+        "desc": "Ascunde fereastra când pornește Minecraft"
+      },
+      "reopen": {
+        "label": "Redeschide la ieșire",
+        "desc": "Arată din nou launcherul când se închide Minecraft"
+      }
+    },
+    "appearance": {
+      "title": "Aspect",
+      "theme": {
+        "label": "Temă",
+        "desc": "Culoarea principală a interfeței"
+      },
+      "lang": {
+        "label": "Limbă",
+        "desc": "Limba interfeței"
+      }
+    },
+    "account": {
+      "active": "Cont activ",
+      "connected": "Conectat",
+      "logout": {
+        "label": "Deconectare",
+        "desc": "Elimină contul din acest launcher",
+        "button": "Deconectare"
+      }
+    },
+    "data": {
+      "title": "Date",
+      "reset": {
+        "label": "Resetează setările",
+        "desc": "Readuce toate setările la valorile implicite",
+        "button": "Resetează",
+        "title": "Resetezi setările?",
+        "confirm": "Limba, culoarea, memoria RAM și opțiunile de pornire revin la valorile inițiale. Contul, instanțele și skinurile nu se schimbă."
+      }
+    },
+    "about": {
+      "version": "Versiunea launcherului",
+      "licenses": "Licențe",
+      "uses": "CeroClient folosește aceste proiecte:"
+    },
+    "logoutModal": {
+      "confirm": "Te deconectezi de la acest cont?",
+      "warning": "Va trebui să te conectezi din nou cu Microsoft ca să joci."
+    }
+  },
+  "play": {
+    "version": "Versiune",
+    "launch": "Joacă",
+    "close": "Închide",
+    "search": "Caută...",
+    "friends": "Prieteni",
+    "online": "online",
+    "requests": "Cereri",
+    "addFriend": "Adaugă un prieten"
+  },
+  "instances": {
+    "title": "Instanțele mele",
+    "subtitle": "Fiecare instanță are propria versiune, propriul loader, propriile moduri și lumi.",
+    "new": "Instanță nouă",
+    "empty": "Nicio instanță încă",
+    "emptyHint": "Creează prima instanță ca să joci cu un loader.",
+    "play": "Joacă",
+    "launching": "Se pornește...",
+    "running": "În joc",
+    "never": "Nejucată",
+    "lastPlayed": "Ultima dată: {date}",
+    "delete": "Șterge",
+    "createTitle": "Instanță nouă",
+    "editTitle": "Editează instanța",
+    "deleteTitle": "Șterge instanța",
+    "name": "Nume",
+    "namePlaceholder": "Instanța mea",
+    "gameVersion": "Versiunea jocului",
+    "loaderVersion": "Versiunea loaderului",
+    "showSnapshots": "Arată snapshoturile și versiunile vechi",
+    "loaderAuto": "Automată (cea mai recentă)",
+    "loadingVersions": "Se încarcă...",
+    "stable": "stabilă",
+    "recommended": "recomandată",
+    "fetchError": "Versiunile nu au putut fi încărcate.",
+    "noLoaderVersion": "{loader} nu este disponibil pentru Minecraft {version}.",
+    "create": "Creează",
+    "ram": "Memorie (RAM)",
+    "ramUseDefault": "Folosește valoarea implicită",
+    "ramDefault": "Implicită",
+    "deleteConfirm": "Elimini „{name}” din listă? Fișierele (lumi, moduri) rămân pe disc.",
+    "errName": "Dă-i un nume instanței.",
+    "errGeneric": "Ceva nu a mers bine.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Se închide...",
+    "noMatch": "Nicio versiune găsită",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Server inaccesibil, se reîncearcă automat..."
+  },
+  "friends": {
+    "empty": "Niciun prieten încă",
+    "ingame": "În joc",
+    "online": "Online",
+    "offline": "Offline",
+    "loading": "Se încarcă...",
+    "noRequests": "Nicio cerere",
+    "received": "Primite",
+    "sent": "Trimise",
+    "username": "Numele din Minecraft",
+    "send": "Trimite",
+    "remove": "Elimină",
+    "removeTitle": "Elimini acest prieten?",
+    "removeHint": "{name} nu va mai vedea când ești online.",
+    "error": {
+      "notFound": "Acest jucător nu s-a conectat niciodată la CeroClient.",
+      "self": "Nu te poți adăuga pe tine.",
+      "already": "Sunteți deja prieteni.",
+      "requested": "Cerere deja trimisă.",
+      "blocked": "Nu poți adăuga acest jucător.",
+      "name": "Nume nevalid."
+    }
+  },
+  "tray": {
+    "show": "Arată CeroClient"
+  },
+  "login": {
+    "title": "Bun venit",
+    "hint": "Conectează-te la contul tău Minecraft.",
+    "button": "Conectare cu Microsoft",
+    "progress": "Se conectează...",
+    "failed": "Conectarea a eșuat, încearcă din nou."
+  },
+  "launch": {
+    "title": "Pornire",
+    "init": "Se pregătește...",
+    "phase": {
+      "account": "Cont",
+      "manifest": "Versiune",
+      "client": "Joc",
+      "libraries": "Biblioteci",
+      "natives": "Fișiere de sistem",
+      "assets": "Resurse",
+      "java": "Java",
+      "start": "Pornire"
+    },
+    "step": {
+      "account": "Se încarcă contul...",
+      "token": "Se reînnoiește sesiunea...",
+      "manifest": "Se obține lista versiunilor...",
+      "metadata": "Se descarcă metadatele...",
+      "client": "Se descarcă jocul...",
+      "remap": "Se pregătește jocul...",
+      "libraries": "Se descarcă bibliotecile...",
+      "natives": "Se extrag fișierele de sistem...",
+      "assets": "Se descarcă resursele...",
+      "java": "Se verifică Java...",
+      "prepare": "Se pregătește pornirea...",
+      "start": "Pornim!",
+      "fabric_profile": "Se descarcă profilul Fabric...",
+      "fabric_libraries": "Se descarcă bibliotecile Fabric...",
+      "quilt_profile": "Se descarcă profilul Quilt...",
+      "forge_find": "Se caută versiunea Forge...",
+      "forge_installer": "Se descarcă programul de instalare Forge...",
+      "forge_libraries": "Se descarcă bibliotecile Forge...",
+      "forge_install": "Se instalează Forge...",
+      "neoforge_find": "Se caută versiunea NeoForge...",
+      "neoforge_installer": "Se descarcă programul de instalare NeoForge...",
+      "neoforge_libraries": "Se descarcă bibliotecile NeoForge...",
+      "neoforge_install": "Se instalează NeoForge...",
+      "waiting": "Se așteaptă cealaltă pornire..."
+    },
+    "error": {
+      "account": "Cont nevalid, conectează-te din nou.",
+      "version": "Versiunea nu a fost găsită.",
+      "client": "Jocul nu a putut fi descărcat.",
+      "client_hash": "Fișierul jocului este deteriorat sau modificat.",
+      "java": "Java nu a fost găsit.",
+      "remap": "Pregătirea jocului a eșuat.",
+      "version_file": "Fișierul versiunii nu poate fi citit.",
+      "instance": "Instanța nu a fost găsită.",
+      "start": "Jocul nu a putut fi pornit.",
+      "fabric": "Instalarea Fabric a eșuat.",
+      "quilt": "Instalarea Quilt a eșuat.",
+      "forge": "Instalarea Forge a eșuat.",
+      "neoforge": "Instalarea NeoForge a eșuat."
+    }
+  },
+  "skins": {
+    "import": "Importă",
+    "importing": "Se încarcă...",
+    "choose": "Alege un skin",
+    "all": "Toate",
+    "favorites": "Favorite",
+    "current": "Skinul actual",
+    "worn": "Purtat",
+    "wear": "Poartă acest skin",
+    "wearing": "Se schimbă...",
+    "delete": "Șterge",
+    "deleteTitle": "Ștergi acest skin?",
+    "deleteHint": "Va fi eliminat din biblioteca ta. Skinul tău din Minecraft nu se schimbă.",
+    "slim": "Brațe subțiri",
+    "classic": "Brațe clasice",
+    "empty": "Niciun skin aici încă. Importă un fișier PNG de 64 × 64 pixeli.",
+    "noFavorite": "Niciun favorit încă.",
+    "error": {
+      "offline": "Serverul nu poate fi accesat. Încearcă mai târziu.",
+      "session": "Sesiune expirată, conectează-te din nou.",
+      "file": "Acest fișier nu este un skin Minecraft valid.",
+      "size": "Acest fișier depășește 1 MB.",
+      "quota": "Limita de încărcări pentru azi a fost atinsă.",
+      "generic": "Ceva nu a mers bine."
+    }
+  },
+  "chat": {
+    "title": "Conversații",
+    "choose": "Alege un prieten cu care să vorbești",
+    "nothing": "Niciun mesaj încă",
+    "write": "Scrie un mesaj...",
+    "send": "Trimite",
+    "me": "Eu",
+    "edited": "editat",
+    "today": "Azi",
+    "date": "{day}.{month}.{year}",
+    "attach": "Atașează un fișier",
+    "size": "{size} MB",
+    "quota": "{used} MB trimiși din {limit} MB pe zi",
+    "deleteTitle": "Ștergi acest mesaj?",
+    "deleteHint": "Va dispărea și pentru prietenul tău.",
+    "error": {
+      "friends": "Nu mai sunteți prieteni.",
+      "long": "Acest mesaj este prea lung.",
+      "fast": "Prea multe mesaje deodată. Încearcă din nou în câteva secunde.",
+      "size": "Acest fișier depășește 25 MB.",
+      "quota": "Limita de fișiere pentru azi a fost atinsă.",
+      "type": "Sunt acceptate doar imagini, sunete și videoclipuri."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient nu își poate afișa interfața. Rulează din nou programul de instalare ca să repari fișierele.\n\n{error}"
+  }
+}

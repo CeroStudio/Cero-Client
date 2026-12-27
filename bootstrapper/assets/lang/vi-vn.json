@@ -1,0 +1,30 @@
+{
+  "name": "Tiếng Việt (Việt Nam)",
+  "step": {
+    "check": "Đang kiểm tra bản cập nhật",
+    "download": "Đang tải xuống",
+    "install": "Đang cài đặt",
+    "start": "Đang khởi động CeroClient"
+  },
+  "title": {
+    "update": "Cập nhật thất bại",
+    "first": "Không thể cài đặt CeroClient",
+    "libraries": "Thiếu một số thành phần"
+  },
+  "problem": {
+    "network": "Máy chủ tải xuống không trả lời. Hãy kiểm tra kết nối Internet.",
+    "damaged": "Tệp nhận được bị hỏng. Hãy thử lại sau giây lát.",
+    "files": "Không thể ghi các tệp. Hãy kiểm tra dung lượng trống trên ổ đĩa.",
+    "libraries": "CeroClient cần các thư viện này để khởi động. Bạn có thể được hỏi mật khẩu.",
+    "libraries-manual": "CeroClient cần các thư viện này để khởi động. Hãy cài đặt chúng rồi thử lại.",
+    "start": "Không thể khởi động launcher."
+  },
+  "action": {
+    "retry": "Thử lại",
+    "skip": "Khởi động không cập nhật",
+    "quit": "Thoát",
+    "install": "Cài đặt"
+  },
+  "size": "{done} / {total} MB",
+  "decimal": ","
+}

@@ -10,6 +10,14 @@ when systemCurl:
 else:
   import std/httpclient
 
+const codes = [
+    "cs-cz", "de-de", "en-us", "es-es", "fr-fr", "hu-hu", "id-id", "it-it", "ja-jp", "ko-kr", "nl-nl",
+    "pl-pl", "pt-br", "ro-ro", "ru-ru", "sv-se", "tr-tr", "uk-ua", "vi-vn", "zh-cn"]
+
+proc translations(): seq[(string, string)] {.compileTime.} =
+  for code in codes:
+    result.add((code, staticRead("../assets/lang/" & code & ".json")))
+
 const
   releases {.strdefine.} = "https://github.com/CeroStudio/Cero-Client/releases/latest/download"
   system = when defined(linux): "linux" elif defined(freebsd): "freebsd" elif defined(macosx): "macos" else: ""
@@ -19,11 +27,7 @@ const
   bootstrapper = "ceroclient-bootstrapper"
   executable = {fpUserRead, fpUserWrite, fpUserExec, fpGroupRead, fpGroupExec, fpOthersRead, fpOthersExec}
   icon = staticRead("../assets/logo.png")
-  languages* = {
-    "de-de": staticRead("../assets/lang/de-de.json"),
-    "en-us": staticRead("../assets/lang/en-us.json"),
-    "es-es": staticRead("../assets/lang/es-es.json"),
-    "fr-fr": staticRead("../assets/lang/fr-fr.json")}
+  languages* = translations()
 
 type
   NetworkError* = object of CatchableError

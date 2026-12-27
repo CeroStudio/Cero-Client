@@ -54,6 +54,17 @@
         </column>
     </stack>
 
+    <!-- Under the button of the settings. -->
+    <stack id="language-veil" hidden="true" click="true">
+        <column place="right top" margin="252 60 0 0" width="240" height="280" class="menu" block="true">
+            <scroll id="languages" grow="1">
+                <template id="language-row">
+                    <row class="item" click="true"><text id="name" size="12"/></row>
+                </template>
+            </scroll>
+        </column>
+    </stack>
+
     <stack id="close-veil" hidden="true" click="true">
         <column place="right top" margin="58 24 0 0" width="200" class="menu" block="true">
             <button id="menu-hide" class="item"><text tr="closeMenu.hide" size="12"/></button>

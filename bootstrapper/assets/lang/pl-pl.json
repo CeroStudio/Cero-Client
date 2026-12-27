@@ -1,0 +1,30 @@
+{
+  "name": "Polski (Polska)",
+  "step": {
+    "check": "Szukanie aktualizacji",
+    "download": "Pobieranie",
+    "install": "Instalowanie",
+    "start": "Uruchamianie CeroClient"
+  },
+  "title": {
+    "update": "Aktualizacja nie powiodła się",
+    "first": "Nie udało się zainstalować CeroClient",
+    "libraries": "Brakuje niektórych składników"
+  },
+  "problem": {
+    "network": "Serwer pobierania nie odpowiada. Sprawdź połączenie z Internetem.",
+    "damaged": "Otrzymany plik jest uszkodzony. Spróbuj ponownie za chwilę.",
+    "files": "Nie udało się zapisać plików. Sprawdź wolne miejsce na dysku.",
+    "libraries": "CeroClient potrzebuje tych bibliotek do działania. Może być wymagane hasło.",
+    "libraries-manual": "CeroClient potrzebuje tych bibliotek do działania. Zainstaluj je i spróbuj ponownie.",
+    "start": "Nie udało się uruchomić launchera."
+  },
+  "action": {
+    "retry": "Spróbuj ponownie",
+    "skip": "Uruchom bez aktualizacji",
+    "quit": "Zamknij",
+    "install": "Zainstaluj"
+  },
+  "size": "{done} z {total} MB",
+  "decimal": ","
+}

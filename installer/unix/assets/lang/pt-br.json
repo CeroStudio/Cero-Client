@@ -1,0 +1,35 @@
+{
+  "name": "Português (Brasil)",
+  "comment": "Launcher de Minecraft",
+  "title": {
+    "install": "Instalar o CeroClient",
+    "installed": "O CeroClient já está instalado",
+    "remove": "Desinstalar o CeroClient?",
+    "removed": "O CeroClient foi desinstalado",
+    "problem": "A instalação falhou"
+  },
+  "text": {
+    "install": "O CeroClient será instalado só para o seu usuário, sem senha de administrador.",
+    "installed": "Você pode reinstalar se algo não funcionar mais, ou desinstalar.",
+    "remove": "Suas contas, configurações e instâncias serão mantidas.",
+    "removed": "Suas contas, configurações e instâncias continuam nesta pasta:"
+  },
+  "problem": {
+    "system": "O CeroClient não existe para este sistema.",
+    "network": "O servidor de download não responde. Verifique sua conexão com a Internet.",
+    "damaged": "O arquivo recebido está danificado. Tente de novo daqui a pouco.",
+    "files": "Não foi possível alterar os arquivos. Verifique o espaço livre no disco."
+  },
+  "step": {
+    "download": "Baixando",
+    "install": "Instalando"
+  },
+  "action": {
+    "quit": "Sair",
+    "cancel": "Cancelar",
+    "install": "Instalar",
+    "reinstall": "Reinstalar",
+    "uninstall": "Desinstalar",
+    "retry": "Tentar de novo"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Magyar (Magyarország)",
+  "comment": "Minecraft-indító",
+  "title": {
+    "install": "A CeroClient telepítése",
+    "installed": "A CeroClient már telepítve van",
+    "remove": "Eltávolítja: CeroClient?",
+    "removed": "A CeroClient el lett távolítva",
+    "problem": "A telepítés nem sikerült"
+  },
+  "text": {
+    "install": "A CeroClient csak az Ön felhasználójának lesz telepítve, rendszergazdai jelszó nélkül.",
+    "installed": "Újratelepítheti, ha valami már nem működik, vagy eltávolíthatja.",
+    "remove": "A fiókok, a beállítások és a példányok megmaradnak.",
+    "removed": "A fiókok, a beállítások és a példányok még ebben a mappában vannak:"
+  },
+  "problem": {
+    "system": "A CeroClient nem létezik ehhez a rendszerhez.",
+    "network": "A letöltési kiszolgáló nem válaszol. Ellenőrizze az internetkapcsolatot.",
+    "damaged": "A kapott fájl sérült. Próbálja újra egy pillanat múlva.",
+    "files": "A fájlok módosítása nem sikerült. Ellenőrizze a szabad helyet a lemezen."
+  },
+  "step": {
+    "download": "Letöltés",
+    "install": "Telepítés"
+  },
+  "action": {
+    "quit": "Kilépés",
+    "cancel": "Mégse",
+    "install": "Telepítés",
+    "reinstall": "Újratelepítés",
+    "uninstall": "Eltávolítás",
+    "retry": "Újra"
+  }
+}

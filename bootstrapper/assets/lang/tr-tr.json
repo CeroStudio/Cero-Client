@@ -1,0 +1,30 @@
+{
+  "name": "Türkçe (Türkiye)",
+  "step": {
+    "check": "Güncellemeler denetleniyor",
+    "download": "İndiriliyor",
+    "install": "Kuruluyor",
+    "start": "CeroClient başlatılıyor"
+  },
+  "title": {
+    "update": "Güncelleme başarısız oldu",
+    "first": "CeroClient kurulamadı",
+    "libraries": "Bazı bileşenler eksik"
+  },
+  "problem": {
+    "network": "İndirme sunucusu yanıt vermiyor. İnternet bağlantınızı denetleyin.",
+    "damaged": "Alınan dosya hasarlı. Birazdan yeniden deneyin.",
+    "files": "Dosyalar yazılamadı. Diskteki boş alanı denetleyin.",
+    "libraries": "CeroClient'ın başlaması için bu kitaplıklar gerekli. Parolanız istenebilir.",
+    "libraries-manual": "CeroClient'ın başlaması için bu kitaplıklar gerekli. Bunları kurup yeniden deneyin.",
+    "start": "Başlatıcı çalıştırılamadı."
+  },
+  "action": {
+    "retry": "Yeniden dene",
+    "skip": "Güncellemeden başlat",
+    "quit": "Çık",
+    "install": "Kur"
+  },
+  "size": "{done} / {total} MB",
+  "decimal": ","
+}

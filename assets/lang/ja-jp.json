@@ -1,0 +1,278 @@
+{
+  "name": "日本語 (日本)",
+  "nav": {
+    "play": "プレイ",
+    "instances": "インスタンス",
+    "message": "チャット",
+    "settings": "設定",
+    "skins": "スキン"
+  },
+  "closeMenu": {
+    "hide": "ランチャーを隠す",
+    "quit": "ランチャーを終了"
+  },
+  "common": {
+    "save": "保存",
+    "cancel": "キャンセル"
+  },
+  "settings": {
+    "title": "設定",
+    "nav": {
+      "game": "ゲーム",
+      "interface": "インターフェース",
+      "account": "アカウント",
+      "about": "情報"
+    },
+    "performance": {
+      "title": "パフォーマンス"
+    },
+    "ram": {
+      "label": "割り当てる RAM",
+      "desc": "Minecraft が使う最大メモリ",
+      "detected": "このコンピューターで {size} を検出"
+    },
+    "launch": {
+      "title": "起動",
+      "hide": {
+        "label": "起動時にランチャーを閉じる",
+        "desc": "Minecraft が起動するとウィンドウを隠します"
+      },
+      "reopen": {
+        "label": "終了時に再び開く",
+        "desc": "Minecraft が閉じるとランチャーを再び表示します"
+      }
+    },
+    "appearance": {
+      "title": "外観",
+      "theme": {
+        "label": "テーマ",
+        "desc": "インターフェースのメインカラー"
+      },
+      "lang": {
+        "label": "言語",
+        "desc": "インターフェースの言語"
+      }
+    },
+    "account": {
+      "active": "使用中のアカウント",
+      "connected": "接続済み",
+      "logout": {
+        "label": "ログアウト",
+        "desc": "このランチャーからアカウントを削除します",
+        "button": "ログアウト"
+      }
+    },
+    "data": {
+      "title": "データ",
+      "reset": {
+        "label": "設定をリセット",
+        "desc": "すべての設定を初期値に戻します",
+        "button": "リセット",
+        "title": "設定をリセットしますか？",
+        "confirm": "言語、色、RAM、起動オプションは初期値に戻ります。アカウント、インスタンス、スキンは変わりません。"
+      }
+    },
+    "about": {
+      "version": "ランチャーのバージョン",
+      "licenses": "ライセンス",
+      "uses": "CeroClient が使用しているプロジェクト:"
+    },
+    "logoutModal": {
+      "confirm": "このアカウントからログアウトしますか？",
+      "warning": "プレイするには Microsoft で再度サインインする必要があります。"
+    }
+  },
+  "play": {
+    "version": "バージョン",
+    "launch": "プレイ",
+    "close": "閉じる",
+    "search": "検索...",
+    "friends": "フレンド",
+    "online": "オンライン",
+    "requests": "申請",
+    "addFriend": "フレンドを追加"
+  },
+  "instances": {
+    "title": "マイインスタンス",
+    "subtitle": "インスタンスごとにバージョン、ローダー、Mod、ワールドが分かれています。",
+    "new": "新しいインスタンス",
+    "empty": "インスタンスはまだありません",
+    "emptyHint": "最初のインスタンスを作成して、ローダーを使ってプレイしましょう。",
+    "play": "プレイ",
+    "launching": "起動中...",
+    "running": "プレイ中",
+    "never": "未プレイ",
+    "lastPlayed": "最終プレイ: {date}",
+    "delete": "削除",
+    "createTitle": "新しいインスタンス",
+    "editTitle": "インスタンスを編集",
+    "deleteTitle": "インスタンスを削除",
+    "name": "名前",
+    "namePlaceholder": "マイインスタンス",
+    "gameVersion": "ゲームのバージョン",
+    "loaderVersion": "ローダーのバージョン",
+    "showSnapshots": "スナップショットと古いバージョンを表示",
+    "loaderAuto": "自動 (最新)",
+    "loadingVersions": "読み込み中...",
+    "stable": "安定版",
+    "recommended": "推奨",
+    "fetchError": "バージョンを読み込めませんでした。",
+    "noLoaderVersion": "{loader} は Minecraft {version} に対応していません。",
+    "create": "作成",
+    "ram": "メモリ (RAM)",
+    "ramUseDefault": "初期値を使う",
+    "ramDefault": "初期値",
+    "deleteConfirm": "「{name}」をリストから削除しますか？ファイル (ワールド、Mod) はディスクに残ります。",
+    "errName": "インスタンスに名前を付けてください。",
+    "errGeneric": "問題が発生しました。",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "終了中...",
+    "noMatch": "バージョンが見つかりません",
+    "decimal": "."
+  },
+  "maintenance": {
+    "desc": "サーバーに接続できません。自動的に再試行しています..."
+  },
+  "friends": {
+    "empty": "フレンドはまだいません",
+    "ingame": "プレイ中",
+    "online": "オンライン",
+    "offline": "オフライン",
+    "loading": "読み込み中...",
+    "noRequests": "申請はありません",
+    "received": "受信",
+    "sent": "送信済み",
+    "username": "Minecraft のユーザー名",
+    "send": "送信",
+    "remove": "削除",
+    "removeTitle": "このフレンドを削除しますか？",
+    "removeHint": "{name} にはあなたのオンライン状態が見えなくなります。",
+    "error": {
+      "notFound": "このプレイヤーは CeroClient にサインインしたことがありません。",
+      "self": "自分自身は追加できません。",
+      "already": "すでにフレンドです。",
+      "requested": "申請は送信済みです。",
+      "blocked": "このプレイヤーは追加できません。",
+      "name": "ユーザー名が無効です。"
+    }
+  },
+  "tray": {
+    "show": "CeroClient を表示"
+  },
+  "login": {
+    "title": "ようこそ",
+    "hint": "Minecraft アカウントにサインインしてください。",
+    "button": "Microsoft でサインイン",
+    "progress": "サインイン中...",
+    "failed": "サインインできませんでした。もう一度お試しください。"
+  },
+  "launch": {
+    "title": "起動中",
+    "init": "準備中...",
+    "phase": {
+      "account": "アカウント",
+      "manifest": "バージョン",
+      "client": "ゲーム",
+      "libraries": "ライブラリ",
+      "natives": "システムファイル",
+      "assets": "アセット",
+      "java": "Java",
+      "start": "起動"
+    },
+    "step": {
+      "account": "アカウントを読み込み中...",
+      "token": "セッションを更新中...",
+      "manifest": "バージョン一覧を取得中...",
+      "metadata": "メタデータをダウンロード中...",
+      "client": "ゲームをダウンロード中...",
+      "remap": "ゲームを準備中...",
+      "libraries": "ライブラリをダウンロード中...",
+      "natives": "システムファイルを展開中...",
+      "assets": "アセットをダウンロード中...",
+      "java": "Java を確認中...",
+      "prepare": "起動を準備中...",
+      "start": "起動します！",
+      "fabric_profile": "Fabric のプロファイルをダウンロード中...",
+      "fabric_libraries": "Fabric のライブラリをダウンロード中...",
+      "quilt_profile": "Quilt のプロファイルをダウンロード中...",
+      "forge_find": "Forge のバージョンを検索中...",
+      "forge_installer": "Forge のインストーラーをダウンロード中...",
+      "forge_libraries": "Forge のライブラリをダウンロード中...",
+      "forge_install": "Forge をインストール中...",
+      "neoforge_find": "NeoForge のバージョンを検索中...",
+      "neoforge_installer": "NeoForge のインストーラーをダウンロード中...",
+      "neoforge_libraries": "NeoForge のライブラリをダウンロード中...",
+      "neoforge_install": "NeoForge をインストール中...",
+      "waiting": "別の起動を待っています..."
+    },
+    "error": {
+      "account": "アカウントが無効です。もう一度サインインしてください。",
+      "version": "バージョンが見つかりません。",
+      "client": "ゲームをダウンロードできませんでした。",
+      "client_hash": "ゲームファイルが破損または変更されています。",
+      "java": "Java が見つかりませんでした。",
+      "remap": "ゲームの準備に失敗しました。",
+      "version_file": "バージョンファイルを読み取れません。",
+      "instance": "インスタンスが見つかりません。",
+      "start": "ゲームを起動できませんでした。",
+      "fabric": "Fabric のインストールに失敗しました。",
+      "quilt": "Quilt のインストールに失敗しました。",
+      "forge": "Forge のインストールに失敗しました。",
+      "neoforge": "NeoForge のインストールに失敗しました。"
+    }
+  },
+  "skins": {
+    "import": "インポート",
+    "importing": "アップロード中...",
+    "choose": "スキンを選択",
+    "all": "すべて",
+    "favorites": "お気に入り",
+    "current": "現在のスキン",
+    "worn": "使用中",
+    "wear": "このスキンを使う",
+    "wearing": "変更中...",
+    "delete": "削除",
+    "deleteTitle": "このスキンを削除しますか？",
+    "deleteHint": "ライブラリから削除されます。Minecraft のスキンは変わりません。",
+    "slim": "細い腕",
+    "classic": "通常の腕",
+    "empty": "スキンはまだありません。64 × 64 ピクセルの PNG ファイルをインポートしてください。",
+    "noFavorite": "お気に入りはまだありません。",
+    "error": {
+      "offline": "サーバーに接続できません。後でもう一度お試しください。",
+      "session": "セッションの期限が切れました。もう一度サインインしてください。",
+      "file": "このファイルは有効な Minecraft スキンではありません。",
+      "size": "このファイルは 1 MB を超えています。",
+      "quota": "本日のアップロード上限に達しました。",
+      "generic": "問題が発生しました。"
+    }
+  },
+  "chat": {
+    "title": "会話",
+    "choose": "チャットするフレンドを選んでください",
+    "nothing": "メッセージはまだありません",
+    "write": "メッセージを入力...",
+    "send": "送信",
+    "me": "自分",
+    "edited": "編集済み",
+    "today": "今日",
+    "date": "{year}/{month}/{day}",
+    "attach": "ファイルを添付",
+    "size": "{size} MB",
+    "quota": "1 日 {limit} MB のうち {used} MB を送信済み",
+    "deleteTitle": "このメッセージを削除しますか？",
+    "deleteHint": "フレンド側からも消えます。",
+    "error": {
+      "friends": "すでにフレンドではありません。",
+      "long": "このメッセージは長すぎます。",
+      "fast": "メッセージが多すぎます。数秒後にもう一度お試しください。",
+      "size": "このファイルは 25 MB を超えています。",
+      "quota": "本日のファイル上限に達しました。",
+      "type": "送信できるのは画像、音声、動画だけです。"
+    }
+  },
+  "startup": {
+    "failed": "CeroClient のインターフェースを表示できません。インストーラーをもう一度実行してファイルを修復してください。\n\n{error}"
+  }
+}

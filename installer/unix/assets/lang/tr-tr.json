@@ -1,0 +1,35 @@
+{
+  "name": "Türkçe (Türkiye)",
+  "comment": "Minecraft başlatıcısı",
+  "title": {
+    "install": "CeroClient'ı kur",
+    "installed": "CeroClient zaten kurulu",
+    "remove": "CeroClient kaldırılsın mı?",
+    "removed": "CeroClient kaldırıldı",
+    "problem": "Kurulum başarısız oldu"
+  },
+  "text": {
+    "install": "CeroClient, yönetici parolası olmadan yalnızca sizin kullanıcınız için kurulacak.",
+    "installed": "Bir şey artık çalışmıyorsa yeniden kurabilir veya kaldırabilirsiniz.",
+    "remove": "Hesaplarınız, ayarlarınız ve kurulumlarınız korunacak.",
+    "removed": "Hesaplarınız, ayarlarınız ve kurulumlarınız hâlâ bu klasörde:"
+  },
+  "problem": {
+    "system": "CeroClient bu sistem için mevcut değil.",
+    "network": "İndirme sunucusu yanıt vermiyor. İnternet bağlantınızı denetleyin.",
+    "damaged": "Alınan dosya hasarlı. Birazdan yeniden deneyin.",
+    "files": "Dosyalar değiştirilemedi. Diskteki boş alanı denetleyin."
+  },
+  "step": {
+    "download": "İndiriliyor",
+    "install": "Kuruluyor"
+  },
+  "action": {
+    "quit": "Çık",
+    "cancel": "İptal",
+    "install": "Kur",
+    "reinstall": "Yeniden kur",
+    "uninstall": "Kaldır",
+    "retry": "Yeniden dene"
+  }
+}

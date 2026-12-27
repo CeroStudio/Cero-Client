@@ -100,6 +100,9 @@ int main(int, char** argv) {
         check(click("section:interface"), "opens a section");
         for (const auto& [code, name] : ui.languages()) {
             click("tab:settings");
+            click("choose-language");
+            if (code == "vi-vn") shot("languages");
+            ui.set("languages", "scroll", "language:" + code);
             check(click("language:" + code), name.c_str());
             pause(150);
             shot(("settings-" + code).c_str());

@@ -1,0 +1,35 @@
+{
+  "name": "한국어 (대한민국)",
+  "comment": "Minecraft 런처",
+  "title": {
+    "install": "CeroClient 설치",
+    "installed": "CeroClient가 이미 설치되어 있습니다",
+    "remove": "CeroClient를 제거할까요?",
+    "removed": "CeroClient가 제거되었습니다",
+    "problem": "설치하지 못했습니다"
+  },
+  "text": {
+    "install": "CeroClient는 관리자 비밀번호 없이 현재 사용자에게만 설치됩니다.",
+    "installed": "제대로 작동하지 않으면 다시 설치하거나 제거할 수 있습니다.",
+    "remove": "계정, 설정, 인스턴스는 유지됩니다.",
+    "removed": "계정, 설정, 인스턴스는 이 폴더에 남아 있습니다:"
+  },
+  "problem": {
+    "system": "CeroClient는 이 시스템을 지원하지 않습니다.",
+    "network": "다운로드 서버가 응답하지 않습니다. 인터넷 연결을 확인하세요.",
+    "damaged": "받은 파일이 손상되었습니다. 잠시 후 다시 시도하세요.",
+    "files": "파일을 변경할 수 없습니다. 디스크의 남은 공간을 확인하세요."
+  },
+  "step": {
+    "download": "다운로드 중",
+    "install": "설치 중"
+  },
+  "action": {
+    "quit": "종료",
+    "cancel": "취소",
+    "install": "설치",
+    "reinstall": "다시 설치",
+    "uninstall": "제거",
+    "retry": "다시 시도"
+  }
+}

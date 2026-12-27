@@ -1,0 +1,30 @@
+{
+  "name": "简体中文 (中国)",
+  "step": {
+    "check": "正在检查更新",
+    "download": "正在下载",
+    "install": "正在安装",
+    "start": "正在启动 CeroClient"
+  },
+  "title": {
+    "update": "更新失败",
+    "first": "无法安装 CeroClient",
+    "libraries": "缺少一些组件"
+  },
+  "problem": {
+    "network": "下载服务器没有响应。请检查您的网络连接。",
+    "damaged": "收到的文件已损坏。请稍后重试。",
+    "files": "无法写入文件。请检查磁盘剩余空间。",
+    "libraries": "CeroClient 需要这些库才能启动。可能会要求输入您的密码。",
+    "libraries-manual": "CeroClient 需要这些库才能启动。请安装后重试。",
+    "start": "无法启动启动器。"
+  },
+  "action": {
+    "retry": "重试",
+    "skip": "不更新直接启动",
+    "quit": "退出",
+    "install": "安装"
+  },
+  "size": "{done} / {total} MB",
+  "decimal": "."
+}

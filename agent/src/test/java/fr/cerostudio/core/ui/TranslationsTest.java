@@ -57,8 +57,8 @@ class TranslationsTest {
     }
 
     @Test
-    void unknownLanguageFallsBackToFrench() {
-        assertEquals("Armure", new LangApi("xx").get("module.armor"));
+    void unknownLanguageFallsBackToEnglish() {
+        assertEquals("Armor", new LangApi("xx").get("module.armor"));
         assertEquals("Rüstung", new LangApi("de").get("module.armor"));
         assertEquals("absent", new LangApi("de").get("absent"));
     }

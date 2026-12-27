@@ -1,0 +1,30 @@
+{
+  "name": "Nederlands (Nederland)",
+  "step": {
+    "check": "Zoeken naar updates",
+    "download": "Downloaden",
+    "install": "Installeren",
+    "start": "CeroClient starten"
+  },
+  "title": {
+    "update": "De update is mislukt",
+    "first": "CeroClient kon niet worden geïnstalleerd",
+    "libraries": "Er ontbreken onderdelen"
+  },
+  "problem": {
+    "network": "De downloadserver antwoordt niet. Controleer je internetverbinding.",
+    "damaged": "Het ontvangen bestand is beschadigd. Probeer het zo meteen opnieuw.",
+    "files": "De bestanden konden niet worden geschreven. Controleer de vrije ruimte op de schijf.",
+    "libraries": "CeroClient heeft deze bibliotheken nodig om te starten. Je wachtwoord kan worden gevraagd.",
+    "libraries-manual": "CeroClient heeft deze bibliotheken nodig om te starten. Installeer ze en probeer het opnieuw.",
+    "start": "De launcher kon niet worden gestart."
+  },
+  "action": {
+    "retry": "Opnieuw proberen",
+    "skip": "Starten zonder update",
+    "quit": "Afsluiten",
+    "install": "Installeren"
+  },
+  "size": "{done} van {total} MB",
+  "decimal": ","
+}

@@ -1,0 +1,278 @@
+{
+  "name": "Magyar (Magyarország)",
+  "nav": {
+    "play": "Játék",
+    "instances": "Példányok",
+    "message": "Csevegés",
+    "settings": "Beállítások",
+    "skins": "Skinek"
+  },
+  "closeMenu": {
+    "hide": "Indító elrejtése",
+    "quit": "Kilépés az indítóból"
+  },
+  "common": {
+    "save": "Mentés",
+    "cancel": "Mégse"
+  },
+  "settings": {
+    "title": "Beállítások",
+    "nav": {
+      "game": "Játék",
+      "interface": "Felület",
+      "account": "Fiók",
+      "about": "Névjegy"
+    },
+    "performance": {
+      "title": "Teljesítmény"
+    },
+    "ram": {
+      "label": "Lefoglalt RAM",
+      "desc": "Legfeljebb ennyi memória a Minecraft számára",
+      "detected": "{size} található ezen a számítógépen"
+    },
+    "launch": {
+      "title": "Indítás",
+      "hide": {
+        "label": "Indító bezárása a játék indulásakor",
+        "desc": "Elrejti az ablakot, amikor a Minecraft elindul"
+      },
+      "reopen": {
+        "label": "Újranyitás kilépéskor",
+        "desc": "Újra megjeleníti az indítót, amikor a Minecraft bezárul"
+      }
+    },
+    "appearance": {
+      "title": "Megjelenés",
+      "theme": {
+        "label": "Téma",
+        "desc": "A felület fő színe"
+      },
+      "lang": {
+        "label": "Nyelv",
+        "desc": "A felület nyelve"
+      }
+    },
+    "account": {
+      "active": "Aktív fiók",
+      "connected": "Csatlakozva",
+      "logout": {
+        "label": "Kijelentkezés",
+        "desc": "Eltávolítja a fiókot ebből az indítóból",
+        "button": "Kijelentkezés"
+      }
+    },
+    "data": {
+      "title": "Adatok",
+      "reset": {
+        "label": "Beállítások visszaállítása",
+        "desc": "Minden beállítást visszaállít az alapértékre",
+        "button": "Visszaállítás",
+        "title": "Visszaállítja a beállításokat?",
+        "confirm": "A nyelv, a szín, a RAM és az indítási beállítások visszakapják az eredeti értéküket. A fiók, a példányok és a skinek nem változnak."
+      }
+    },
+    "about": {
+      "version": "Az indító verziója",
+      "licenses": "Licencek",
+      "uses": "A CeroClient ezeket a projekteket használja:"
+    },
+    "logoutModal": {
+      "confirm": "Kijelentkezik ebből a fiókból?",
+      "warning": "A játékhoz újra be kell majd jelentkezni a Microsoft fiókkal."
+    }
+  },
+  "play": {
+    "version": "Verzió",
+    "launch": "Játék",
+    "close": "Bezárás",
+    "search": "Keresés...",
+    "friends": "Barátok",
+    "online": "elérhető",
+    "requests": "Kérelmek",
+    "addFriend": "Barát hozzáadása"
+  },
+  "instances": {
+    "title": "Saját példányok",
+    "subtitle": "Minden példánynak saját verziója, betöltője, modjai és világai vannak.",
+    "new": "Új példány",
+    "empty": "Még nincsenek példányok",
+    "emptyHint": "Hozza létre az első példányt, hogy modbetöltővel játsszon.",
+    "play": "Játék",
+    "launching": "Indítás...",
+    "running": "Játékban",
+    "never": "Még nem játszott vele",
+    "lastPlayed": "Utolsó játék: {date}",
+    "delete": "Törlés",
+    "createTitle": "Új példány",
+    "editTitle": "Példány szerkesztése",
+    "deleteTitle": "Példány törlése",
+    "name": "Név",
+    "namePlaceholder": "Saját példány",
+    "gameVersion": "A játék verziója",
+    "loaderVersion": "A betöltő verziója",
+    "showSnapshots": "Előzetes és régebbi verziók megjelenítése",
+    "loaderAuto": "Automatikus (legújabb)",
+    "loadingVersions": "Betöltés...",
+    "stable": "stabil",
+    "recommended": "ajánlott",
+    "fetchError": "Nem sikerült betölteni a verziókat.",
+    "noLoaderVersion": "A {loader} nem érhető el a Minecraft {version} verzióhoz.",
+    "create": "Létrehozás",
+    "ram": "Memória (RAM)",
+    "ramUseDefault": "Alapérték használata",
+    "ramDefault": "Alapérték",
+    "deleteConfirm": "Eltávolítja a listából: „{name}”? A fájljai (világok, modok) a lemezen maradnak.",
+    "errName": "Adjon nevet a példánynak.",
+    "errGeneric": "Valami hiba történt.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Bezárás...",
+    "noMatch": "Nem található verzió",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "A kiszolgáló nem érhető el, automatikus újrapróbálás..."
+  },
+  "friends": {
+    "empty": "Még nincsenek barátok",
+    "ingame": "Játékban",
+    "online": "Elérhető",
+    "offline": "Nem elérhető",
+    "loading": "Betöltés...",
+    "noRequests": "Nincsenek kérelmek",
+    "received": "Kapott",
+    "sent": "Elküldött",
+    "username": "Minecraft-felhasználónév",
+    "send": "Küldés",
+    "remove": "Eltávolítás",
+    "removeTitle": "Eltávolítja ezt a barátot?",
+    "removeHint": "{name} többé nem látja, amikor Ön elérhető.",
+    "error": {
+      "notFound": "Ez a játékos még sosem jelentkezett be a CeroClient alkalmazásba.",
+      "self": "Saját magát nem adhatja hozzá.",
+      "already": "Már barátok.",
+      "requested": "A kérelem már el lett küldve.",
+      "blocked": "Ezt a játékost nem adhatja hozzá.",
+      "name": "Érvénytelen felhasználónév."
+    }
+  },
+  "tray": {
+    "show": "CeroClient megjelenítése"
+  },
+  "login": {
+    "title": "Üdvözöljük",
+    "hint": "Jelentkezzen be a Minecraft-fiókjába.",
+    "button": "Bejelentkezés Microsoft-fiókkal",
+    "progress": "Bejelentkezés...",
+    "failed": "A bejelentkezés nem sikerült, próbálja újra."
+  },
+  "launch": {
+    "title": "Indítás",
+    "init": "Előkészítés...",
+    "phase": {
+      "account": "Fiók",
+      "manifest": "Verzió",
+      "client": "Játék",
+      "libraries": "Könyvtárak",
+      "natives": "Rendszerfájlok",
+      "assets": "Játékfájlok",
+      "java": "Java",
+      "start": "Indítás"
+    },
+    "step": {
+      "account": "Fiók betöltése...",
+      "token": "Munkamenet frissítése...",
+      "manifest": "Verziólista lekérése...",
+      "metadata": "Metaadatok letöltése...",
+      "client": "Játék letöltése...",
+      "remap": "Játék előkészítése...",
+      "libraries": "Könyvtárak letöltése...",
+      "natives": "Rendszerfájlok kibontása...",
+      "assets": "Játékfájlok letöltése...",
+      "java": "Java ellenőrzése...",
+      "prepare": "Indítás előkészítése...",
+      "start": "Indul!",
+      "fabric_profile": "Fabric-profil letöltése...",
+      "fabric_libraries": "Fabric-könyvtárak letöltése...",
+      "quilt_profile": "Quilt-profil letöltése...",
+      "forge_find": "Forge-verzió keresése...",
+      "forge_installer": "Forge-telepítő letöltése...",
+      "forge_libraries": "Forge-könyvtárak letöltése...",
+      "forge_install": "Forge telepítése...",
+      "neoforge_find": "NeoForge-verzió keresése...",
+      "neoforge_installer": "NeoForge-telepítő letöltése...",
+      "neoforge_libraries": "NeoForge-könyvtárak letöltése...",
+      "neoforge_install": "NeoForge telepítése...",
+      "waiting": "Várakozás a másik indításra..."
+    },
+    "error": {
+      "account": "Érvénytelen fiók, jelentkezzen be újra.",
+      "version": "A verzió nem található.",
+      "client": "Nem sikerült letölteni a játékot.",
+      "client_hash": "A játékfájl sérült vagy módosított.",
+      "java": "A Java nem található.",
+      "remap": "Nem sikerült előkészíteni a játékot.",
+      "version_file": "A verziófájl nem olvasható.",
+      "instance": "A példány nem található.",
+      "start": "Nem sikerült elindítani a játékot.",
+      "fabric": "Nem sikerült telepíteni: Fabric.",
+      "quilt": "Nem sikerült telepíteni: Quilt.",
+      "forge": "Nem sikerült telepíteni: Forge.",
+      "neoforge": "Nem sikerült telepíteni: NeoForge."
+    }
+  },
+  "skins": {
+    "import": "Importálás",
+    "importing": "Feltöltés...",
+    "choose": "Skin kiválasztása",
+    "all": "Összes",
+    "favorites": "Kedvencek",
+    "current": "Jelenlegi skin",
+    "worn": "Viselt",
+    "wear": "Skin viselése",
+    "wearing": "Módosítás...",
+    "delete": "Törlés",
+    "deleteTitle": "Törli ezt a skint?",
+    "deleteHint": "Lekerül a könyvtárából. A Minecraft-skinje nem változik.",
+    "slim": "Vékony karok",
+    "classic": "Klasszikus karok",
+    "empty": "Itt még nincsenek skinek. Importáljon egy 64 × 64 képpontos PNG-fájlt.",
+    "noFavorite": "Még nincsenek kedvencek.",
+    "error": {
+      "offline": "A kiszolgáló nem érhető el. Próbálja újra később.",
+      "session": "A munkamenet lejárt, jelentkezzen be újra.",
+      "file": "Ez a fájl nem érvényes Minecraft-skin.",
+      "size": "Ez a fájl nagyobb, mint 1 MB.",
+      "quota": "Elérte a mai feltöltési korlátot.",
+      "generic": "Valami hiba történt."
+    }
+  },
+  "chat": {
+    "title": "Beszélgetések",
+    "choose": "Válasszon egy barátot a csevegéshez",
+    "nothing": "Még nincsenek üzenetek",
+    "write": "Írjon üzenetet...",
+    "send": "Küldés",
+    "me": "Én",
+    "edited": "szerkesztve",
+    "today": "Ma",
+    "date": "{year}. {month}. {day}.",
+    "attach": "Fájl csatolása",
+    "size": "{size} MB",
+    "quota": "Elküldve {used} MB a napi {limit} MB-ból",
+    "deleteTitle": "Törli ezt az üzenetet?",
+    "deleteHint": "A barátjánál is el fog tűnni.",
+    "error": {
+      "friends": "Már nem barátok.",
+      "long": "Ez az üzenet túl hosszú.",
+      "fast": "Túl sok üzenet egyszerre. Próbálja újra néhány másodperc múlva.",
+      "size": "Ez a fájl nagyobb, mint 25 MB.",
+      "quota": "Elérte a mai fájlkorlátot.",
+      "type": "Csak képek, hangok és videók küldhetők."
+    }
+  },
+  "startup": {
+    "failed": "A CeroClient nem tudja megjeleníteni a felületét. Futtassa újra a telepítőt a fájlok javításához.\n\n{error}"
+  }
+}

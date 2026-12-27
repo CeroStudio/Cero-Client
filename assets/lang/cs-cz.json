@@ -1,0 +1,278 @@
+{
+  "name": "Čeština (Česko)",
+  "nav": {
+    "play": "Hrát",
+    "instances": "Instance",
+    "message": "Chat",
+    "settings": "Nastavení",
+    "skins": "Skiny"
+  },
+  "closeMenu": {
+    "hide": "Skrýt launcher",
+    "quit": "Ukončit launcher"
+  },
+  "common": {
+    "save": "Uložit",
+    "cancel": "Zrušit"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "nav": {
+      "game": "Hra",
+      "interface": "Rozhraní",
+      "account": "Účet",
+      "about": "O aplikaci"
+    },
+    "performance": {
+      "title": "Výkon"
+    },
+    "ram": {
+      "label": "Přidělená paměť RAM",
+      "desc": "Maximální paměť pro Minecraft",
+      "detected": "Na tomto počítači zjištěno {size}"
+    },
+    "launch": {
+      "title": "Spuštění",
+      "hide": {
+        "label": "Zavřít launcher při spuštění hry",
+        "desc": "Skryje okno, když se spustí Minecraft"
+      },
+      "reopen": {
+        "label": "Znovu otevřít po ukončení",
+        "desc": "Znovu zobrazí launcher, když se Minecraft zavře"
+      }
+    },
+    "appearance": {
+      "title": "Vzhled",
+      "theme": {
+        "label": "Motiv",
+        "desc": "Hlavní barva rozhraní"
+      },
+      "lang": {
+        "label": "Jazyk",
+        "desc": "Jazyk rozhraní"
+      }
+    },
+    "account": {
+      "active": "Aktivní účet",
+      "connected": "Připojeno",
+      "logout": {
+        "label": "Odhlásit se",
+        "desc": "Odebere účet z tohoto launcheru",
+        "button": "Odhlásit se"
+      }
+    },
+    "data": {
+      "title": "Data",
+      "reset": {
+        "label": "Obnovit nastavení",
+        "desc": "Vrátí všechna nastavení na výchozí hodnoty",
+        "button": "Obnovit",
+        "title": "Obnovit nastavení?",
+        "confirm": "Jazyk, barva, paměť RAM a možnosti spuštění se vrátí na původní hodnoty. Účet, instance a skiny se nezmění."
+      }
+    },
+    "about": {
+      "version": "Verze launcheru",
+      "licenses": "Licence",
+      "uses": "CeroClient používá tyto projekty:"
+    },
+    "logoutModal": {
+      "confirm": "Odhlásit se z tohoto účtu?",
+      "warning": "Pro hraní se bude třeba znovu přihlásit přes Microsoft."
+    }
+  },
+  "play": {
+    "version": "Verze",
+    "launch": "Hrát",
+    "close": "Zavřít",
+    "search": "Hledat...",
+    "friends": "Přátelé",
+    "online": "online",
+    "requests": "Žádosti",
+    "addFriend": "Přidat přítele"
+  },
+  "instances": {
+    "title": "Moje instance",
+    "subtitle": "Každá instance má vlastní verzi, loader, módy a světy.",
+    "new": "Nová instance",
+    "empty": "Zatím žádné instance",
+    "emptyHint": "Vytvořte první instanci a hrajte s loaderem.",
+    "play": "Hrát",
+    "launching": "Spouštění...",
+    "running": "Ve hře",
+    "never": "Nikdy nehráno",
+    "lastPlayed": "Naposledy hráno: {date}",
+    "delete": "Smazat",
+    "createTitle": "Nová instance",
+    "editTitle": "Upravit instanci",
+    "deleteTitle": "Smazat instanci",
+    "name": "Název",
+    "namePlaceholder": "Moje instance",
+    "gameVersion": "Verze hry",
+    "loaderVersion": "Verze loaderu",
+    "showSnapshots": "Zobrazit snapshoty a starší verze",
+    "loaderAuto": "Automaticky (nejnovější)",
+    "loadingVersions": "Načítání...",
+    "stable": "stabilní",
+    "recommended": "doporučená",
+    "fetchError": "Verze se nepodařilo načíst.",
+    "noLoaderVersion": "{loader} není pro Minecraft {version} k dispozici.",
+    "create": "Vytvořit",
+    "ram": "Paměť (RAM)",
+    "ramUseDefault": "Použít výchozí hodnotu",
+    "ramDefault": "Výchozí",
+    "deleteConfirm": "Odebrat „{name}“ ze seznamu? Soubory (světy, módy) zůstanou na disku.",
+    "errName": "Zadejte název instance.",
+    "errGeneric": "Něco se pokazilo.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Zavírání...",
+    "noMatch": "Žádná verze nenalezena",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Server je nedostupný, automaticky to zkoušíme znovu..."
+  },
+  "friends": {
+    "empty": "Zatím žádní přátelé",
+    "ingame": "Ve hře",
+    "online": "Online",
+    "offline": "Offline",
+    "loading": "Načítání...",
+    "noRequests": "Žádné žádosti",
+    "received": "Přijaté",
+    "sent": "Odeslané",
+    "username": "Jméno v Minecraft",
+    "send": "Odeslat",
+    "remove": "Odebrat",
+    "removeTitle": "Odebrat tohoto přítele?",
+    "removeHint": "{name} už neuvidí, kdy jste online.",
+    "error": {
+      "notFound": "Tento hráč se do CeroClient nikdy nepřihlásil.",
+      "self": "Nemůžete přidat sami sebe.",
+      "already": "Už jste přátelé.",
+      "requested": "Žádost už byla odeslána.",
+      "blocked": "Tohoto hráče nelze přidat.",
+      "name": "Neplatné jméno."
+    }
+  },
+  "tray": {
+    "show": "Zobrazit CeroClient"
+  },
+  "login": {
+    "title": "Vítejte",
+    "hint": "Přihlaste se ke svému účtu Minecraft.",
+    "button": "Přihlásit se přes Microsoft",
+    "progress": "Přihlašování...",
+    "failed": "Přihlášení se nezdařilo, zkuste to znovu."
+  },
+  "launch": {
+    "title": "Spouštění",
+    "init": "Příprava...",
+    "phase": {
+      "account": "Účet",
+      "manifest": "Verze",
+      "client": "Hra",
+      "libraries": "Knihovny",
+      "natives": "Systémové soubory",
+      "assets": "Herní data",
+      "java": "Java",
+      "start": "Spuštění"
+    },
+    "step": {
+      "account": "Načítání účtu...",
+      "token": "Obnovování relace...",
+      "manifest": "Získávání seznamu verzí...",
+      "metadata": "Stahování metadat...",
+      "client": "Stahování hry...",
+      "remap": "Příprava hry...",
+      "libraries": "Stahování knihoven...",
+      "natives": "Rozbalování systémových souborů...",
+      "assets": "Stahování herních dat...",
+      "java": "Kontrola prostředí Java...",
+      "prepare": "Příprava spuštění...",
+      "start": "Jdeme na to!",
+      "fabric_profile": "Stahování profilu Fabric...",
+      "fabric_libraries": "Stahování knihoven Fabric...",
+      "quilt_profile": "Stahování profilu Quilt...",
+      "forge_find": "Hledání verze Forge...",
+      "forge_installer": "Stahování instalátoru Forge...",
+      "forge_libraries": "Stahování knihoven Forge...",
+      "forge_install": "Instalace Forge...",
+      "neoforge_find": "Hledání verze NeoForge...",
+      "neoforge_installer": "Stahování instalátoru NeoForge...",
+      "neoforge_libraries": "Stahování knihoven NeoForge...",
+      "neoforge_install": "Instalace NeoForge...",
+      "waiting": "Čekání na druhé spuštění..."
+    },
+    "error": {
+      "account": "Neplatný účet, přihlaste se znovu.",
+      "version": "Verze nenalezena.",
+      "client": "Hru se nepodařilo stáhnout.",
+      "client_hash": "Soubor hry je poškozený nebo změněný.",
+      "java": "Java nebyla nalezena.",
+      "remap": "Příprava hry se nezdařila.",
+      "version_file": "Soubor verze nelze přečíst.",
+      "instance": "Instance nenalezena.",
+      "start": "Hru se nepodařilo spustit.",
+      "fabric": "Instalace Fabric se nezdařila.",
+      "quilt": "Instalace Quilt se nezdařila.",
+      "forge": "Instalace Forge se nezdařila.",
+      "neoforge": "Instalace NeoForge se nezdařila."
+    }
+  },
+  "skins": {
+    "import": "Importovat",
+    "importing": "Nahrávání...",
+    "choose": "Vybrat skin",
+    "all": "Všechny",
+    "favorites": "Oblíbené",
+    "current": "Současný skin",
+    "worn": "Použitý",
+    "wear": "Použít tento skin",
+    "wearing": "Měnění...",
+    "delete": "Smazat",
+    "deleteTitle": "Smazat tento skin?",
+    "deleteHint": "Bude odebrán z vaší knihovny. Váš skin v Minecraft se nezmění.",
+    "slim": "Tenké paže",
+    "classic": "Klasické paže",
+    "empty": "Zatím tu nejsou žádné skiny. Importujte soubor PNG o velikosti 64 × 64 pixelů.",
+    "noFavorite": "Zatím žádné oblíbené.",
+    "error": {
+      "offline": "Server není dostupný. Zkuste to později.",
+      "session": "Relace vypršela, přihlaste se znovu.",
+      "file": "Tento soubor není platný skin pro Minecraft.",
+      "size": "Tento soubor je větší než 1 MB.",
+      "quota": "Dnešní limit nahrávání byl vyčerpán.",
+      "generic": "Něco se pokazilo."
+    }
+  },
+  "chat": {
+    "title": "Konverzace",
+    "choose": "Vyberte přítele, se kterým chcete mluvit",
+    "nothing": "Zatím žádné zprávy",
+    "write": "Napište zprávu...",
+    "send": "Odeslat",
+    "me": "Já",
+    "edited": "upraveno",
+    "today": "Dnes",
+    "date": "{day}. {month}. {year}",
+    "attach": "Přiložit soubor",
+    "size": "{size} MB",
+    "quota": "Odesláno {used} MB z {limit} MB na den",
+    "deleteTitle": "Smazat tuto zprávu?",
+    "deleteHint": "Zmizí i vašemu příteli.",
+    "error": {
+      "friends": "Už nejste přátelé.",
+      "long": "Tato zpráva je příliš dlouhá.",
+      "fast": "Příliš mnoho zpráv najednou. Zkuste to za pár sekund.",
+      "size": "Tento soubor je větší než 25 MB.",
+      "quota": "Dnešní limit souborů byl vyčerpán.",
+      "type": "Lze posílat jen obrázky, zvuky a videa."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient nemůže zobrazit své rozhraní. Spusťte znovu instalátor a opravte soubory.\n\n{error}"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "Tiếng Việt (Việt Nam)",
+  "comment": "Launcher Minecraft",
+  "title": {
+    "install": "Cài đặt CeroClient",
+    "installed": "CeroClient đã được cài đặt",
+    "remove": "Gỡ cài đặt CeroClient?",
+    "removed": "Đã gỡ cài đặt CeroClient",
+    "problem": "Cài đặt thất bại"
+  },
+  "text": {
+    "install": "CeroClient sẽ chỉ được cài đặt cho người dùng của bạn, không cần mật khẩu quản trị.",
+    "installed": "Bạn có thể cài đặt lại nếu có gì đó không hoạt động, hoặc gỡ cài đặt.",
+    "remove": "Tài khoản, cài đặt và phiên bản riêng của bạn sẽ được giữ lại.",
+    "removed": "Tài khoản, cài đặt và phiên bản riêng của bạn vẫn còn trong thư mục này:"
+  },
+  "problem": {
+    "system": "CeroClient không có cho hệ thống này.",
+    "network": "Máy chủ tải xuống không trả lời. Hãy kiểm tra kết nối Internet.",
+    "damaged": "Tệp nhận được bị hỏng. Hãy thử lại sau giây lát.",
+    "files": "Không thể thay đổi các tệp. Hãy kiểm tra dung lượng trống trên ổ đĩa."
+  },
+  "step": {
+    "download": "Đang tải xuống",
+    "install": "Đang cài đặt"
+  },
+  "action": {
+    "quit": "Thoát",
+    "cancel": "Hủy",
+    "install": "Cài đặt",
+    "reinstall": "Cài đặt lại",
+    "uninstall": "Gỡ cài đặt",
+    "retry": "Thử lại"
+  }
+}

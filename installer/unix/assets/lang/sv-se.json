@@ -1,0 +1,35 @@
+{
+  "name": "Svenska (Sverige)",
+  "comment": "Launcher för Minecraft",
+  "title": {
+    "install": "Installera CeroClient",
+    "installed": "CeroClient är redan installerat",
+    "remove": "Avinstallera CeroClient?",
+    "removed": "CeroClient är avinstallerat",
+    "problem": "Installationen misslyckades"
+  },
+  "text": {
+    "install": "CeroClient installeras bara för din användare, utan administratörslösenord.",
+    "installed": "Du kan installera om det om något inte längre fungerar, eller avinstallera det.",
+    "remove": "Dina konton, inställningar och instanser behålls.",
+    "removed": "Dina konton, inställningar och instanser finns kvar i den här mappen:"
+  },
+  "problem": {
+    "system": "CeroClient finns inte för det här systemet.",
+    "network": "Nedladdningsservern svarar inte. Kontrollera din internetanslutning.",
+    "damaged": "Den mottagna filen är skadad. Försök igen om en stund.",
+    "files": "Filerna kunde inte ändras. Kontrollera det lediga utrymmet på disken."
+  },
+  "step": {
+    "download": "Laddar ner",
+    "install": "Installerar"
+  },
+  "action": {
+    "quit": "Avsluta",
+    "cancel": "Avbryt",
+    "install": "Installera",
+    "reinstall": "Installera om",
+    "uninstall": "Avinstallera",
+    "retry": "Försök igen"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "日本語 (日本)",
+  "comment": "Minecraft ランチャー",
+  "title": {
+    "install": "CeroClient をインストール",
+    "installed": "CeroClient はインストール済みです",
+    "remove": "CeroClient をアンインストールしますか？",
+    "removed": "CeroClient をアンインストールしました",
+    "problem": "インストールに失敗しました"
+  },
+  "text": {
+    "install": "CeroClient は管理者パスワードなしで、現在のユーザーにのみインストールされます。",
+    "installed": "正常に動作しない場合は再インストールできます。アンインストールもできます。",
+    "remove": "アカウント、設定、インスタンスは保持されます。",
+    "removed": "アカウント、設定、インスタンスはこのフォルダーに残っています:"
+  },
+  "problem": {
+    "system": "CeroClient はこのシステムに対応していません。",
+    "network": "ダウンロードサーバーが応答しません。インターネット接続を確認してください。",
+    "damaged": "受信したファイルが破損しています。しばらくしてからもう一度お試しください。",
+    "files": "ファイルを変更できませんでした。ディスクの空き容量を確認してください。"
+  },
+  "step": {
+    "download": "ダウンロード中",
+    "install": "インストール中"
+  },
+  "action": {
+    "quit": "終了",
+    "cancel": "キャンセル",
+    "install": "インストール",
+    "reinstall": "再インストール",
+    "uninstall": "アンインストール",
+    "retry": "再試行"
+  }
+}

@@ -17,13 +17,17 @@ macro_rules! shared {
     };
 }
 
-macro_rules! language {
-    ($code:literal) => {
-        (concat!("lang/", $code, ".json"), include_bytes!(concat!("../assets/lang/", $code, ".json")))
+macro_rules! languages {
+    ($($code:literal),*) => {
+        const LANGUAGES: &[&str] = &[$($code),*];
+        const TRANSLATIONS: &[(&str, &[u8])] = &[$((concat!("lang/", $code, ".json"), include_bytes!(concat!("../assets/lang/", $code, ".json")))),*];
     };
 }
 
-const LANGUAGES: [&str; 4] = ["de-de", "en-us", "es-es", "fr-fr"];
+languages!(
+    "cs-cz", "de-de", "en-us", "es-es", "fr-fr", "hu-hu", "id-id", "it-it", "ja-jp", "ko-kr", "nl-nl",
+    "pl-pl", "pt-br", "ro-ro", "ru-ru", "sv-se", "tr-tr", "uk-ua", "vi-vn", "zh-cn"
+);
 const FILES: &[(&str, &[u8])] = &[
     shared!("ui/theme.xml"),
     shared!("ui/fonts/PlusJakartaSans-SemiBold.ttf"),
@@ -31,10 +35,6 @@ const FILES: &[(&str, &[u8])] = &[
     shared!("ui/icons/minus.svg"),
     shared!("ui/icons/close.svg"),
     ("window.xml", include_bytes!("../assets/window.xml")),
-    language!("de-de"),
-    language!("en-us"),
-    language!("es-es"),
-    language!("fr-fr"),
 ];
 const PICTURES: [(&str, &[u8]); 3] = [
     ("logo-tint", include_bytes!("../../assets/ui/img/logo-tint-mask.png")),
@@ -254,7 +254,7 @@ unsafe extern "C" fn take(target: *mut c_void, data: *const u8, size: usize) {
 }
 
 unsafe extern "C" fn read(_: *mut c_void, path: *const c_char, give: Give, target: *mut c_void) -> c_int {
-    let Some((_, content)) = FILES.iter().find(|(name, _)| *name == text(path)) else { return 0 };
+    let Some((_, content)) = FILES.iter().chain(TRANSLATIONS).find(|(name, _)| *name == text(path)) else { return 0 };
     give(target, content.as_ptr(), content.len());
     1
 }

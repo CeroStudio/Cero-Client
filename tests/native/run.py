@@ -77,7 +77,7 @@ def main():
     api = server.start(data)
     threading.Thread(target=api.serve_forever, daemon=True).start()
     proxy = f"http://127.0.0.1:{api.server_port}"
-    env = {**os.environ, "HOME": home, "XDG_RUNTIME_DIR": runtime, "http_proxy": proxy, "https_proxy": proxy, "no_proxy": ""}
+    env = {**os.environ, "HOME": home, "XDG_RUNTIME_DIR": runtime, "http_proxy": proxy, "https_proxy": proxy, "no_proxy": "", "CERO_API": proxy}
     for name in ("WAYLAND_DISPLAY", "DISPLAY"):
         env.pop(name, None)
     assets = os.path.join(ROOT, "bin", "assets", "assets.dat")

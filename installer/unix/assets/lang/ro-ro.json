@@ -1,0 +1,35 @@
+{
+  "name": "Română (România)",
+  "comment": "Launcher pentru Minecraft",
+  "title": {
+    "install": "Instalează CeroClient",
+    "installed": "CeroClient este deja instalat",
+    "remove": "Dezinstalezi CeroClient?",
+    "removed": "CeroClient a fost dezinstalat",
+    "problem": "Instalarea a eșuat"
+  },
+  "text": {
+    "install": "CeroClient va fi instalat doar pentru utilizatorul tău, fără parolă de administrator.",
+    "installed": "Îl poți reinstala dacă ceva nu mai merge sau îl poți dezinstala.",
+    "remove": "Conturile, setările și instanțele tale vor fi păstrate.",
+    "removed": "Conturile, setările și instanțele tale sunt încă în acest dosar:"
+  },
+  "problem": {
+    "system": "CeroClient nu există pentru acest sistem.",
+    "network": "Serverul de descărcare nu răspunde. Verifică conexiunea la Internet.",
+    "damaged": "Fișierul primit este deteriorat. Încearcă din nou peste puțin timp.",
+    "files": "Fișierele nu au putut fi modificate. Verifică spațiul liber de pe disc."
+  },
+  "step": {
+    "download": "Se descarcă",
+    "install": "Se instalează"
+  },
+  "action": {
+    "quit": "Închide",
+    "cancel": "Anulează",
+    "install": "Instalează",
+    "reinstall": "Reinstalează",
+    "uninstall": "Dezinstalează",
+    "retry": "Încearcă din nou"
+  }
+}

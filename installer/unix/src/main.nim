@@ -110,7 +110,7 @@ proc close() =
     husk_quit(window)
 
 proc read(user: pointer, path: cstring, give: Give, target: pointer): cint {.cdecl.} =
-  for group in [@files, @languages]:
+  for group in [@files, languages]:
     for (name, content) in group:
       if name == $path or "lang/" & name & ".json" == $path:
         give(target, content.cstring, content.len.csize_t)

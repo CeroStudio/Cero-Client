@@ -1,0 +1,35 @@
+{
+  "name": "简体中文 (中国)",
+  "comment": "Minecraft 启动器",
+  "title": {
+    "install": "安装 CeroClient",
+    "installed": "CeroClient 已安装",
+    "remove": "要卸载 CeroClient 吗？",
+    "removed": "CeroClient 已卸载",
+    "problem": "安装失败"
+  },
+  "text": {
+    "install": "CeroClient 仅为您的用户安装，无需管理员密码。",
+    "installed": "如果无法正常使用，可以重新安装，也可以卸载。",
+    "remove": "您的账号、设置和实例将会保留。",
+    "removed": "您的账号、设置和实例仍在此文件夹中:"
+  },
+  "problem": {
+    "system": "CeroClient 不支持此系统。",
+    "network": "下载服务器没有响应。请检查您的网络连接。",
+    "damaged": "收到的文件已损坏。请稍后重试。",
+    "files": "无法更改文件。请检查磁盘剩余空间。"
+  },
+  "step": {
+    "download": "正在下载",
+    "install": "正在安装"
+  },
+  "action": {
+    "quit": "退出",
+    "cancel": "取消",
+    "install": "安装",
+    "reinstall": "重新安装",
+    "uninstall": "卸载",
+    "retry": "重试"
+  }
+}

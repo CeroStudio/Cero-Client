@@ -1,0 +1,278 @@
+{
+  "name": "Svenska (Sverige)",
+  "nav": {
+    "play": "Spela",
+    "instances": "Instanser",
+    "message": "Chatt",
+    "settings": "Inställningar",
+    "skins": "Skins"
+  },
+  "closeMenu": {
+    "hide": "Dölj launchern",
+    "quit": "Avsluta launchern"
+  },
+  "common": {
+    "save": "Spara",
+    "cancel": "Avbryt"
+  },
+  "settings": {
+    "title": "Inställningar",
+    "nav": {
+      "game": "Spel",
+      "interface": "Gränssnitt",
+      "account": "Konto",
+      "about": "Om"
+    },
+    "performance": {
+      "title": "Prestanda"
+    },
+    "ram": {
+      "label": "Tilldelat RAM",
+      "desc": "Högsta mängd minne för Minecraft",
+      "detected": "{size} hittades på den här datorn"
+    },
+    "launch": {
+      "title": "Start",
+      "hide": {
+        "label": "Stäng launchern vid start",
+        "desc": "Döljer fönstret när Minecraft startar"
+      },
+      "reopen": {
+        "label": "Öppna igen vid avslut",
+        "desc": "Visar launchern igen när Minecraft stängs"
+      }
+    },
+    "appearance": {
+      "title": "Utseende",
+      "theme": {
+        "label": "Tema",
+        "desc": "Gränssnittets huvudfärg"
+      },
+      "lang": {
+        "label": "Språk",
+        "desc": "Gränssnittets språk"
+      }
+    },
+    "account": {
+      "active": "Aktivt konto",
+      "connected": "Ansluten",
+      "logout": {
+        "label": "Logga ut",
+        "desc": "Tar bort kontot från den här launchern",
+        "button": "Logga ut"
+      }
+    },
+    "data": {
+      "title": "Data",
+      "reset": {
+        "label": "Återställ inställningarna",
+        "desc": "Återställer alla inställningar till standardvärdena",
+        "button": "Återställ",
+        "title": "Återställa inställningarna?",
+        "confirm": "Språket, färgen, RAM och startalternativen får tillbaka sina ursprungliga värden. Ditt konto, dina instanser och dina skins ändras inte."
+      }
+    },
+    "about": {
+      "version": "Launcherns version",
+      "licenses": "Licenser",
+      "uses": "CeroClient använder dessa projekt:"
+    },
+    "logoutModal": {
+      "confirm": "Logga ut från det här kontot?",
+      "warning": "Du måste logga in med Microsoft igen för att spela."
+    }
+  },
+  "play": {
+    "version": "Version",
+    "launch": "Spela",
+    "close": "Stäng",
+    "search": "Sök...",
+    "friends": "Vänner",
+    "online": "online",
+    "requests": "Förfrågningar",
+    "addFriend": "Lägg till en vän"
+  },
+  "instances": {
+    "title": "Mina instanser",
+    "subtitle": "Varje instans har sin egen version, loader, moddar och världar.",
+    "new": "Ny instans",
+    "empty": "Inga instanser än",
+    "emptyHint": "Skapa din första instans för att spela med en loader.",
+    "play": "Spela",
+    "launching": "Startar...",
+    "running": "I spelet",
+    "never": "Aldrig spelad",
+    "lastPlayed": "Senast spelad: {date}",
+    "delete": "Ta bort",
+    "createTitle": "Ny instans",
+    "editTitle": "Redigera instansen",
+    "deleteTitle": "Ta bort instansen",
+    "name": "Namn",
+    "namePlaceholder": "Min instans",
+    "gameVersion": "Spelversion",
+    "loaderVersion": "Loaderversion",
+    "showSnapshots": "Visa snapshots och äldre versioner",
+    "loaderAuto": "Automatisk (senaste)",
+    "loadingVersions": "Läser in...",
+    "stable": "stabil",
+    "recommended": "rekommenderad",
+    "fetchError": "Versionerna kunde inte läsas in.",
+    "noLoaderVersion": "{loader} finns inte för Minecraft {version}.",
+    "create": "Skapa",
+    "ram": "Minne (RAM)",
+    "ramUseDefault": "Använd standardvärdet",
+    "ramDefault": "Standard",
+    "deleteConfirm": "Ta bort \"{name}\" från listan? Filerna (världar, moddar) finns kvar på disken.",
+    "errName": "Ge instansen ett namn.",
+    "errGeneric": "Något gick fel.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Stänger...",
+    "noMatch": "Ingen version hittades",
+    "decimal": ","
+  },
+  "maintenance": {
+    "desc": "Servern kan inte nås, försöker igen automatiskt..."
+  },
+  "friends": {
+    "empty": "Inga vänner än",
+    "ingame": "I spelet",
+    "online": "Online",
+    "offline": "Offline",
+    "loading": "Läser in...",
+    "noRequests": "Inga förfrågningar",
+    "received": "Mottagna",
+    "sent": "Skickade",
+    "username": "Användarnamn i Minecraft",
+    "send": "Skicka",
+    "remove": "Ta bort",
+    "removeTitle": "Ta bort den här vännen?",
+    "removeHint": "{name} kommer inte längre att se när du är online.",
+    "error": {
+      "notFound": "Den här spelaren har aldrig loggat in i CeroClient.",
+      "self": "Du kan inte lägga till dig själv.",
+      "already": "Ni är redan vänner.",
+      "requested": "Förfrågan har redan skickats.",
+      "blocked": "Du kan inte lägga till den här spelaren.",
+      "name": "Ogiltigt användarnamn."
+    }
+  },
+  "tray": {
+    "show": "Visa CeroClient"
+  },
+  "login": {
+    "title": "Välkommen",
+    "hint": "Logga in på ditt Minecraft-konto.",
+    "button": "Logga in med Microsoft",
+    "progress": "Loggar in...",
+    "failed": "Inloggningen misslyckades, försök igen."
+  },
+  "launch": {
+    "title": "Startar",
+    "init": "Förbereder...",
+    "phase": {
+      "account": "Konto",
+      "manifest": "Version",
+      "client": "Spel",
+      "libraries": "Bibliotek",
+      "natives": "Systemfiler",
+      "assets": "Spelresurser",
+      "java": "Java",
+      "start": "Start"
+    },
+    "step": {
+      "account": "Läser in kontot...",
+      "token": "Förnyar sessionen...",
+      "manifest": "Hämtar versionslistan...",
+      "metadata": "Laddar ner metadata...",
+      "client": "Laddar ner spelet...",
+      "remap": "Förbereder spelet...",
+      "libraries": "Laddar ner biblioteken...",
+      "natives": "Packar upp systemfilerna...",
+      "assets": "Laddar ner spelresurserna...",
+      "java": "Kontrollerar Java...",
+      "prepare": "Förbereder starten...",
+      "start": "Nu kör vi!",
+      "fabric_profile": "Laddar ner Fabric-profilen...",
+      "fabric_libraries": "Laddar ner Fabric-biblioteken...",
+      "quilt_profile": "Laddar ner Quilt-profilen...",
+      "forge_find": "Söker efter Forge-versionen...",
+      "forge_installer": "Laddar ner Forge-installationsprogrammet...",
+      "forge_libraries": "Laddar ner Forge-biblioteken...",
+      "forge_install": "Installerar Forge...",
+      "neoforge_find": "Söker efter NeoForge-versionen...",
+      "neoforge_installer": "Laddar ner NeoForge-installationsprogrammet...",
+      "neoforge_libraries": "Laddar ner NeoForge-biblioteken...",
+      "neoforge_install": "Installerar NeoForge...",
+      "waiting": "Väntar på den andra starten..."
+    },
+    "error": {
+      "account": "Ogiltigt konto, logga in igen.",
+      "version": "Versionen hittades inte.",
+      "client": "Spelet kunde inte laddas ner.",
+      "client_hash": "Spelfilen är skadad eller ändrad.",
+      "java": "Java hittades inte.",
+      "remap": "Spelet kunde inte förberedas.",
+      "version_file": "Versionsfilen kan inte läsas.",
+      "instance": "Instansen hittades inte.",
+      "start": "Spelet kunde inte startas.",
+      "fabric": "Fabric kunde inte installeras.",
+      "quilt": "Quilt kunde inte installeras.",
+      "forge": "Forge kunde inte installeras.",
+      "neoforge": "NeoForge kunde inte installeras."
+    }
+  },
+  "skins": {
+    "import": "Importera",
+    "importing": "Laddar upp...",
+    "choose": "Välj ett skin",
+    "all": "Alla",
+    "favorites": "Favoriter",
+    "current": "Nuvarande skin",
+    "worn": "Används",
+    "wear": "Använd detta skin",
+    "wearing": "Ändrar...",
+    "delete": "Ta bort",
+    "deleteTitle": "Ta bort detta skin?",
+    "deleteHint": "Det tas bort från ditt bibliotek. Ditt skin i Minecraft ändras inte.",
+    "slim": "Smala armar",
+    "classic": "Klassiska armar",
+    "empty": "Inga skins här än. Importera en PNG-fil på 64 × 64 pixlar.",
+    "noFavorite": "Inga favoriter än.",
+    "error": {
+      "offline": "Servern kan inte nås. Försök igen senare.",
+      "session": "Sessionen har gått ut, logga in igen.",
+      "file": "Den här filen är inte ett giltigt Minecraft-skin.",
+      "size": "Den här filen är större än 1 MB.",
+      "quota": "Dagens uppladdningsgräns är nådd.",
+      "generic": "Något gick fel."
+    }
+  },
+  "chat": {
+    "title": "Konversationer",
+    "choose": "Välj en vän att chatta med",
+    "nothing": "Inga meddelanden än",
+    "write": "Skriv ett meddelande...",
+    "send": "Skicka",
+    "me": "Jag",
+    "edited": "redigerat",
+    "today": "I dag",
+    "date": "{year}-{month}-{day}",
+    "attach": "Bifoga en fil",
+    "size": "{size} MB",
+    "quota": "{used} MB skickat av {limit} MB per dag",
+    "deleteTitle": "Ta bort det här meddelandet?",
+    "deleteHint": "Det försvinner även för din vän.",
+    "error": {
+      "friends": "Ni är inte längre vänner.",
+      "long": "Det här meddelandet är för långt.",
+      "fast": "För många meddelanden på en gång. Försök igen om några sekunder.",
+      "size": "Den här filen är större än 25 MB.",
+      "quota": "Dagens filgräns är nådd.",
+      "type": "Bara bilder, ljud och videor godtas."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient kan inte visa sitt gränssnitt. Kör installationsprogrammet igen för att reparera filerna.\n\n{error}"
+  }
+}

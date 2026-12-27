@@ -13,8 +13,10 @@ import java.util.Properties;
 /** Texts of cero/lang/&lt;language&gt;.properties. */
 public final class LangApi {
 
-    /** The same as in the launcher. */
-    public static final List<String> LANGUAGES = Collections.unmodifiableList(Arrays.asList("fr", "en", "de", "es"));
+    /** The same as in the launcher. The first one replaces an unknown language. */
+    public static final List<String> LANGUAGES = Collections.unmodifiableList(Arrays.asList(
+            "en", "cs", "de", "es", "fr", "hu", "id", "it", "ja", "ko", "nl", "pl", "pt", "ro", "ru", "sv",
+            "tr", "uk", "vi", "zh"));
 
     private final String language;
     private final Properties texts = new Properties();
@@ -26,7 +28,7 @@ public final class LangApi {
             Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8);
             texts.load(reader);
         } catch (IOException e) {
-            System.err.println("[CeroApi] Traduction illisible (" + this.language + ") : " + e);
+            System.err.println("[CeroApi] Unreadable translation (" + this.language + "): " + e);
         }
     }
 

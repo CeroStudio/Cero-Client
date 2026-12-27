@@ -41,8 +41,14 @@ void Settings::start() {
         app_.ui.set_color("accent", color);
         show();
     });
+    ui.on_click("choose-language", [this] {
+        app_.ui.set_hidden("language-veil", false);
+        app_.ui.set("languages", "scroll", "language:" + app_.ui.language());
+    });
+    ui.on_click("language-veil", [this] { app_.ui.set_hidden("language-veil", true); });
     ui.on_row("click", "language", [this](const std::string& code, const std::string&) {
         storage::set_setting("lang", cJSON_CreateString(code.c_str()));
+        app_.ui.set_hidden("language-veil", true);
         app_.ui.set_language(code);
         app_.refresh_text();
         show();
@@ -54,7 +60,7 @@ void Settings::start() {
         app_.confirm("settings.data.reset.title", "settings.data.reset.confirm", "settings.data.reset.button", [this] { reset(); });
     });
     for (const auto& [code, name] : ui.languages()) {
-        ui.add("languages", "language", "language:" + code);
+        ui.add("languages", "language-row", "language:" + code);
         ui.set_text("language:" + code + "/name", name);
     }
     for (const std::string color : kAccents) {
@@ -84,7 +90,10 @@ void Settings::show() {
     }
     const std::string chosen = accent();
     for (const std::string color : kAccents) ui.set_active("accent:" + color, color == chosen);
-    for (const auto& [code, name] : ui.languages()) ui.set_active("language:" + code, code == ui.language());
+    for (const auto& [code, name] : ui.languages()) {
+        ui.set_active("language:" + code, code == ui.language());
+        if (code == ui.language()) ui.set_text("language", name);
+    }
     ui.set_text("account-name", app_.account().name);
     ui.set_text("account-uuid", app_.account().uuid);
 }
