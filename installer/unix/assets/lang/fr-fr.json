@@ -1,0 +1,35 @@
+{
+  "name": "Français (France)",
+  "comment": "Launcher Minecraft",
+  "title": {
+    "install": "Installer CeroClient",
+    "installed": "CeroClient est déjà installé",
+    "remove": "Désinstaller CeroClient ?",
+    "removed": "CeroClient est désinstallé",
+    "problem": "L'installation a échoué"
+  },
+  "text": {
+    "install": "CeroClient sera installé pour votre session, sans mot de passe administrateur.",
+    "installed": "Vous pouvez le réinstaller si quelque chose ne marche plus, ou le désinstaller.",
+    "remove": "Vos comptes, vos réglages et vos instances seront gardés.",
+    "removed": "Vos comptes, vos réglages et vos instances sont toujours dans ce dossier :"
+  },
+  "problem": {
+    "system": "CeroClient n'existe pas pour ce système.",
+    "network": "Le serveur de téléchargement ne répond pas. Vérifiez votre connexion à Internet.",
+    "damaged": "Le fichier reçu est abîmé. Réessayez dans un instant.",
+    "files": "Les fichiers n'ont pas pu être modifiés. Vérifiez la place sur le disque."
+  },
+  "step": {
+    "download": "Téléchargement",
+    "install": "Installation"
+  },
+  "action": {
+    "quit": "Quitter",
+    "cancel": "Annuler",
+    "install": "Installer",
+    "reinstall": "Réinstaller",
+    "uninstall": "Désinstaller",
+    "retry": "Réessayer"
+  }
+}

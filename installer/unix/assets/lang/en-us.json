@@ -1,0 +1,35 @@
+{
+  "name": "English (US)",
+  "comment": "Minecraft launcher",
+  "title": {
+    "install": "Install CeroClient",
+    "installed": "CeroClient is already installed",
+    "remove": "Uninstall CeroClient?",
+    "removed": "CeroClient is uninstalled",
+    "problem": "The installation failed"
+  },
+  "text": {
+    "install": "CeroClient will be installed for your user only, without administrator password.",
+    "installed": "You can reinstall it if something no longer works, or uninstall it.",
+    "remove": "Your accounts, settings and instances will be kept.",
+    "removed": "Your accounts, settings and instances are still in this folder:"
+  },
+  "problem": {
+    "system": "CeroClient does not exist for this system.",
+    "network": "The download server does not answer. Check your Internet connection.",
+    "damaged": "The file received is damaged. Try again in a moment.",
+    "files": "The files could not be changed. Check the space left on the disk."
+  },
+  "step": {
+    "download": "Downloading",
+    "install": "Installing"
+  },
+  "action": {
+    "quit": "Quit",
+    "cancel": "Cancel",
+    "install": "Install",
+    "reinstall": "Reinstall",
+    "uninstall": "Uninstall",
+    "retry": "Try again"
+  }
+}

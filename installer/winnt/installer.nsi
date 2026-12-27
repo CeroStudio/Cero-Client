@@ -5,7 +5,7 @@
 !define APP_EXE         "ceroclient-bootstrapper.exe"
 !define APP_ICON        "assets\favicon.ico"
 !define INSTALL_DIR     "$LOCALAPPDATA\CeroClient"
-!define CDN_URL         "https://github.com/CeroWorks/Cero-Client/releases/latest/download/CeroClient-bootstrapper-windows-x86_64.zip"
+!define CDN_URL         "https://github.com/CeroStudio/Cero-Client/releases/latest/download/CeroClient-bootstrapper-windows-x86_64.zip"
 !define UNINST_KEY      "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 
 !include "MUI2.nsh"

@@ -15,7 +15,7 @@ CeroClient is made up of several distinct pieces:
 | `server/` | Go | Auth, friends, WebSocket messaging — built/deployed via Docker, independent of everything else |
 | `assets/` | XML / JSON | Interface (screens, theme, languages), packaged into a `.dat` bundle |
 | `tools/`, `build.py`, `run.py` | Python (≥ 3.9) | Build orchestration, asset packaging |
-| `installer/unix/` | Nim | Linux/BSD/macOS installer (uses **GTK4**, distinct from the client's GTK3) |
+| `installer/unix/` | Nim | Linux/FreeBSD installer (its window is drawn by Husk, linked inside) |
 | `installer/winnt/` | NSIS | Windows installer |
 
 The full pipeline (`python3 build.py`) runs, in order: dependency check →
@@ -215,7 +215,7 @@ Supported and built in CI on FreeBSD 14.2:
 ```sh
 env IGNORE_OSVERSION=yes pkg install -y \
     python3 pkgconf gtk3 curl git openjdk17 \
-    gmake bzip2 rust gtk4 nim zip
+    gmake bzip2 rust nim zip
 
 printf "Name: bzip2\nDescription: bzip2\nVersion: 1.0.8\nLibs: -lbz2\n" \
     > /usr/local/libdata/pkgconfig/bzip2.pc
@@ -235,16 +235,17 @@ python3 installer/unix/build_installer.py
 ## Unix-like installer (Linux / FreeBSD / macOS)
 
 `installer/unix/build_installer.py` compiles an installer written in
-**Nim**. Unlike the client (GTK3), it requires **GTK4**:
+**Nim**. Husk is linked inside it, so that players only have one file to run:
 
 ```sh
 python3 installer/unix/build_installer.py
 ```
 
-Prerequisites checked by the script itself:
-- `nim` on `PATH`
-- `pkg-config` available
-- `gtk4` detected via `pkg-config --exists gtk4`
+It needs `nim` on `PATH`, and `husk/target/release/libhusk.a`, which `build.py` leaves there (it is built if
+it is missing). Its window and its languages are in `installer/unix/assets/`. On macOS it is built too, but only
+says that the system is not supported.
+
+`python3 tests/installer/run.py` tests it on Linux, with a fake release server.
 
 On Linux x86_64, CI installs Nim **2.0.16** from the official tarball; on
 ARM64/FreeBSD/macOS it uses the system package manager (`apt`/`pkg`/`brew`).

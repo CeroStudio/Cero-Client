@@ -34,8 +34,7 @@ permissions:
 jobs:
 
   build-linux:
-    # Pinned: a newer image would raise the glibc required by the released
-    # binaries, and its GCC (>= 14) rejects the installer's GTK pointer types.
+    # Pinned: a newer image would raise the glibc required by the released binaries.
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -43,7 +42,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libcurl4-openssl-dev git libgtk-4-dev xz-utils
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libcurl4-openssl-dev git xz-utils
 
       - uses: actions/setup-python@v5
         with:
@@ -91,7 +90,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libcurl4-openssl-dev git libgtk-4-dev nim
+          sudo apt-get install -y build-essential pkg-config libgtk-3-dev libcurl4-openssl-dev git nim
 
       - uses: actions/setup-python@v5
         with:
@@ -141,7 +140,7 @@ jobs:
 
       - name: Install Homebrew dependencies
         run: |
-          brew install python@3.12 curl pkg-config git gtk4 nim
+          brew install python@3.12 curl pkg-config git nim
           brew link --force python@3.12
 
       - uses: actions/setup-java@v4
@@ -318,7 +317,7 @@ jobs:
             env IGNORE_OSVERSION=yes pkg update -f
             env IGNORE_OSVERSION=yes pkg install -y \
               python3 pkgconf gtk3 curl git openjdk8 \
-              gmake bzip2 rust gtk4 nim zip
+              gmake bzip2 rust nim zip
             printf "Name: bzip2\nDescription: bzip2\nVersion: 1.0.8\nLibs: -lbz2\n" \
               > /usr/local/libdata/pkgconfig/bzip2.pc
             ln -sf /usr/local/bin/pkg-config /usr/bin/pkg-config
@@ -405,7 +404,7 @@ jobs:
             find "$dir" -maxdepth 1 -type f \( -iname "ceroclient-bootstrapper*" -o -name "libhusk.*" -o -name "husk.dll" \) -exec cp {} "pkg/$target/bootstrapper/" \;
             (cd "pkg/$target/bootstrapper" && zip -r "../../../release/CeroClient-bootstrapper-${target}.zip" .)
 
-            find "$dir" -maxdepth 1 -type f -iname "cero-installer*" -exec cp {} "pkg/$target/installer/" \;
+            find "$dir" -maxdepth 1 -type f \( -iname "cero-installer*" -o -name "*LICENSE*" \) -exec cp {} "pkg/$target/installer/" \;
             (cd "pkg/$target/installer" && zip -r "../../../release/CeroClient-installer-${target}.zip" .)
 
             if [ "$target" = "windows-x86_64" ]; then

@@ -1,85 +1,54 @@
-import subprocess
+#!/usr/bin/env python3
+"""Builds installer/unix/cero-installer, a single file that contains Husk.
+
+python3 installer/unix/build_installer.py [release|debug] [-d:releases=ADDRESS]   (another address: for the tests)
+"""
 import os
-import sys
-import platform
 import shutil
+import subprocess
+import sys
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-SOURCE_FILE = os.path.join(SCRIPT_DIR, "src", "main.nim")
-OUTPUT_NAME = os.path.join(SCRIPT_DIR, "cero-installer")
+HERE = os.path.dirname(os.path.abspath(__file__))
+HUSK = os.path.join(os.path.dirname(os.path.dirname(HERE)), "husk")
+LIBRARY = os.path.join(HUSK, "target", "release", "libhusk.a")
+OUTPUT = os.path.join(HERE, "cero-installer")
 
-def check_command_exists(cmd):
-    path = shutil.which(cmd)
-    if path:
-        return True
+# What a Rust library needs from the system.
+if sys.platform == "darwin":
+    FRAMEWORKS = ("AppKit", "ApplicationServices", "Carbon", "CoreFoundation", "CoreGraphics", "CoreServices",
+                  "CoreVideo", "Foundation", "QuartzCore")
+    SYSTEM = ["-lobjc", "-liconv", *(f"-framework {name}" for name in FRAMEWORKS), "-Wl,-dead_strip"]
+elif sys.platform.startswith("freebsd"):
+    SYSTEM = ["-lpthread", "-lm", "-lrt", "-lutil", "-lexecinfo", "-lkvm", "-lmemstat", "-lprocstat", "-ldevstat",
+              "-lgcc_s", "-Wl,--gc-sections"]
+else:
+    SYSTEM = ["-lpthread", "-lm", "-ldl", "-lrt", "-lutil", "-lgcc_s", "-Wl,--gc-sections"]
 
-    common_paths = ["/usr/local/bin", "/usr/bin", "/opt/local/bin", "/bin"]
-    for p in common_paths:
-        full_path = os.path.join(p, cmd)
-        if os.path.exists(full_path):
-            return True
 
-    return False
+def main():
+    mode = "release"
+    options = []
+    for argument in sys.argv[1:]:
+        if argument in ("release", "debug"):
+            mode = argument
+        elif argument.startswith("-d:"):
+            options.append(argument)
+        else:
+            sys.exit(__doc__)
+    if not shutil.which("nim"):
+        sys.exit("Error: the Nim compiler is not in the PATH.")
+    # Already there after build.py.
+    if not os.path.exists(LIBRARY):
+        subprocess.run(["cargo", "build", "--release", "--locked"], cwd=HUSK, check=True)
 
-def check_dependencies():
-    if not check_command_exists("nim"):
-        print("Error: Nim compiler not found. Please install Nim and ensure it is in your PATH.")
-        sys.exit(1)
+    command = ["nim", "c", "--mm:arc", "--threads:on", "-d:ssl", "--hints:off", f"-o:{OUTPUT}",
+               f"--passL:{LIBRARY}", *(f"--passL:{flag}" for flag in SYSTEM), *options]
+    command += ["-d:release", "--opt:size", "-d:strip"] if mode == "release" else ["--debuginfo", "--lineTrace:on"]
+    command.append(os.path.join(HERE, "src", "main.nim"))
+    if subprocess.run(command).returncode != 0:
+        sys.exit("Error: the installer could not be built.")
+    print(f"Installer built: {OUTPUT}")
 
-    if not check_command_exists("pkg-config"):
-        print("Error: pkg-config not found. It is required to link GTK4.")
-        sys.exit(1)
-
-    try:
-        subprocess.run(["pkg-config", "--exists", "gtk4"], check=True)
-    except subprocess.CalledProcessError:
-        print("Error: GTK4 development libraries not found. Please install them (e.g., 'sudo apt install libgtk-4-dev').")
-        sys.exit(1)
-
-def build(mode="release"):
-    output_file = OUTPUT_NAME
-    if platform.system() == "Windows":
-        output_file += ".exe"
-
-    flags = [
-        "c",
-        f"-o:{output_file}",
-        "--mm:arc",
-        "--threads:on",
-        "-d:ssl",
-    ]
-
-    if mode == "release":
-        flags.extend(["-d:release", "--opt:speed", "-d:strip"])
-        print("Building in RELEASE mode...")
-    elif mode == "debug":
-        flags.extend(["-d:debug", "--debuginfo", "--lineTrace"])
-        print("Building in DEBUG mode...")
-    else:
-        print(f"Unknown mode: {mode}")
-        sys.exit(1)
-
-    flags.append(SOURCE_FILE)
-
-    command = ["nim"] + flags
-    print(f"Running: {' '.join(command)}")
-
-    try:
-        subprocess.run(command, check=True)
-        print(f"\nBuild successful! Binary created: {output_file}")
-    except subprocess.CalledProcessError:
-        print("\nBuild failed. Check the compiler output above.")
-        sys.exit(1)
 
 if __name__ == "__main__":
-    check_dependencies()
-
-    mode = "release"
-    if len(sys.argv) > 1:
-        mode = sys.argv[1].lower()
-
-    if mode not in ["release", "debug"]:
-        print("Usage: python build_installer.py [release|debug]")
-        sys.exit(1)
-
-    build(mode)
+    main()

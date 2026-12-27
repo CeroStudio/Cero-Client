@@ -1,0 +1,35 @@
+{
+  "name": "Deutsch (Deutschland)",
+  "comment": "Minecraft-Launcher",
+  "title": {
+    "install": "CeroClient installieren",
+    "installed": "CeroClient ist bereits installiert",
+    "remove": "CeroClient deinstallieren?",
+    "removed": "CeroClient ist deinstalliert",
+    "problem": "Die Installation ist fehlgeschlagen"
+  },
+  "text": {
+    "install": "CeroClient wird nur für Ihren Benutzer installiert, ohne Administratorpasswort.",
+    "installed": "Sie können es neu installieren, wenn etwas nicht mehr funktioniert, oder deinstallieren.",
+    "remove": "Ihre Konten, Einstellungen und Instanzen bleiben erhalten.",
+    "removed": "Ihre Konten, Einstellungen und Instanzen liegen weiterhin in diesem Ordner:"
+  },
+  "problem": {
+    "system": "CeroClient gibt es für dieses System nicht.",
+    "network": "Der Download-Server antwortet nicht. Prüfen Sie Ihre Internetverbindung.",
+    "damaged": "Die empfangene Datei ist beschädigt. Versuchen Sie es gleich noch einmal.",
+    "files": "Die Dateien konnten nicht geändert werden. Prüfen Sie den freien Speicherplatz."
+  },
+  "step": {
+    "download": "Wird heruntergeladen",
+    "install": "Wird installiert"
+  },
+  "action": {
+    "quit": "Beenden",
+    "cancel": "Abbrechen",
+    "install": "Installieren",
+    "reinstall": "Neu installieren",
+    "uninstall": "Deinstallieren",
+    "retry": "Erneut versuchen"
+  }
+}
