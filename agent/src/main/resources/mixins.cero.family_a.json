@@ -16,6 +16,7 @@
     "MixinFov$Legacy",
     "MixinGamma$Legacy",
     "MixinTitle$Legacy",
+    "MixinSessionLog",
     "MixinName$OldList",
     "MixinName$LegacyList",
     "MixinName$LegacyDrawing",

@@ -1,4 +1,5 @@
 #include "../../include/net/ms_auth.h"
+#include "../../include/launch/account_store.h"
 #include "../../include/core/logger.h"
 #include "../../include/vendor/cJSON.h"
 
@@ -35,44 +36,6 @@
 #define REDIRECT_PORT   43219
 #define REDIRECT_URI    "http://127.0.0.1:43219/"
 #define MC_TOKEN_MAX_AGE_SECONDS (23 * 3600)
-
-static void mkdir_parent(const char* path) {
-#ifdef _WIN32
-
-#else
-    char tmp[4096];
-    strncpy(tmp, path, sizeof(tmp) - 1);
-    tmp[sizeof(tmp)-1] = '\0';
-    char* dir = dirname(tmp);
-    mkdir(dir, 0755);
-#endif
-}
-
-static int write_file(const char* path, const char* data) {
-    mkdir_parent(path);
-    FILE* f = fopen(path, "wb");
-    if (!f) {
-        log_msg("error", "write_file: impossible d'écrire dans %s\n", path);
-        return -1;
-    }
-    fwrite(data, 1, strlen(data), f);
-    fclose(f);
-    return 0;
-}
-
-static char* read_file(const char* path) {
-    FILE* f = fopen(path, "rb");
-    if (!f) return NULL;
-    fseek(f, 0, SEEK_END);
-    long sz = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    char* buf = (char*)malloc(sz + 1);
-    if (!buf) { fclose(f); return NULL; }
-    fread(buf, 1, sz, f);
-    buf[sz] = 0;
-    fclose(f);
-    return buf;
-}
 
 #define OAUTH_WAIT_TIMEOUT_SEC 180
 
@@ -567,12 +530,8 @@ static char* mc_profile(const char* access_token, int* http_status) {
 }
 
 int ms_auth_validate(const char* save_path) {
-    char* data = read_file(save_path);
-    if (!data) return -1;
-
-    cJSON* j = cJSON_Parse(data);
-    free(data);
-    if (!j) return -2;
+    cJSON* j = account_load(save_path);
+    if (!j) return -1;
 
     cJSON* tok      = cJSON_GetObjectItem(j, "mc_token");
     cJSON* saved_at = cJSON_GetObjectItem(j, "saved_at");
@@ -673,16 +632,8 @@ int ms_auth_login(const char* save_path) {
         cJSON_Delete(pj);
     }
 
-    cJSON* j = cJSON_CreateObject();
-    cJSON_AddStringToObject(j, "uuid", uuid);
-    cJSON_AddStringToObject(j, "name", name);
-    cJSON_AddStringToObject(j, "mc_token", mc);
-    cJSON_AddStringToObject(j, "ms_refresh", ms_refresh);
-    cJSON_AddNumberToObject(j, "saved_at", (double)time(NULL));
-    char* out = cJSON_Print(j);
-    write_file(save_path, out);
-    free(out);
-    cJSON_Delete(j);
+    /* This session goes on even if nothing could be written. */
+    account_save(save_path, account_generation(), uuid, name, mc, ms_refresh);
 
     log_msg("info", "Login OK: %s\n", name);
 
@@ -739,15 +690,12 @@ static int refresh_ms_token(const char* refresh_token,
 }
 
 int ms_auth_refresh(const char* path) {
-    char* data = read_file(path);
-    if (!data) {
+    const unsigned generation = account_generation();
+    cJSON* j = account_load(path);
+    if (!j) {
         log_msg("warn", "ms_auth_refresh: pas de compte sauvegardé\n");
         return -1;
     }
-
-    cJSON* j = cJSON_Parse(data);
-    free(data);
-    if (!j) return -2;
 
     cJSON* jrt = cJSON_GetObjectItem(j, "ms_refresh");
     if (!jrt || !jrt->valuestring) {
@@ -823,17 +771,7 @@ int ms_auth_refresh(const char* path) {
         cJSON_Delete(pj);
     }
 
-    cJSON* out_j = cJSON_CreateObject();
-    cJSON_AddStringToObject(out_j, "uuid",       uuid);
-    cJSON_AddStringToObject(out_j, "name",       name);
-    cJSON_AddStringToObject(out_j, "mc_token",   mc);
-    cJSON_AddStringToObject(out_j, "ms_refresh", ms_refresh_new);
-    cJSON_AddNumberToObject(out_j, "saved_at",   (double)time(NULL));
-
-    char* out_str = cJSON_Print(out_j);
-    write_file(path, out_str);
-    free(out_str);
-    cJSON_Delete(out_j);
+    account_save(path, generation, uuid, name, mc, ms_refresh_new);
 
     log_msg("info", "ms_auth_refresh: OK, compte rafraichi pour %s\n", name);
 

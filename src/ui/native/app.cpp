@@ -11,6 +11,7 @@ extern "C" {
 #include "../../../include/app/assets_loader.h"
 #include "../../../include/core/logger.h"
 #include "../../../include/discord/rpc_helpers.h"
+#include "../../../include/launch/account_store.h"
 #include "../../../include/launch/game_registry.h"
 #include "../../../include/net/ms_auth.h"
 #include "../../../include/platform/paths.h"
@@ -241,7 +242,8 @@ void App::sign_in() {
 }
 
 void App::sign_out() {
-    remove(storage::account_path().c_str());
+    account_remove(storage::account_path().c_str());
+    work([] { account_forget_secret(); });
     remove(storage::path("skin.png").c_str());
     ui.set_picture("player", "");
     chat_.sign_out();

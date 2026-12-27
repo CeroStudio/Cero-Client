@@ -3,11 +3,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <mutex>
 
 extern "C" {
 #include "../../../include/config/config.h"
-#include "../../../include/net/ms_auth.h"
+#include "../../../include/launch/account_store.h"
 #include "../../../include/platform/paths.h"
 #include "../../../include/platform/platform_defines.h"
 }
@@ -102,14 +101,10 @@ Account account() {
 }
 
 std::string token() {
-    // Two renewals at the same time would cancel each other.
-    static std::mutex mutex;
-    std::lock_guard<std::mutex> lock(mutex);
-    const std::string path = account_path();
-    if (ms_auth_validate(path.c_str()) != 0 && ms_auth_refresh(path.c_str()) != 0) return "";
-    std::string content;
-    if (!read(path, content)) return "";
-    return text_of(parse_json(content).get(), "mc_token");
+    char* found = account_token(account_path().c_str());
+    const std::string token = found ? found : "";
+    free(found);
+    return token;
 }
 
 std::string last_version() {
