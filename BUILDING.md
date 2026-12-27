@@ -188,9 +188,31 @@ only, no Intel/x86_64 release) — **no GTK on the macOS client side**.
 - Minecraft **1.18 and older on Apple Silicon**: Mojang ships no arm64 LWJGL
   natives for those versions, so they need an x64 JRE (Rosetta 2) plus x64
   natives. Not implemented yet (needs a per-architecture runtime directory).
-- The client is distributed as a bare binary, not a `.app` bundle: no proper
-  Dock name/icon at launch and Gatekeeper will quarantine downloads until the
-  binary is signed and notarized (needs an Apple Developer ID).
+- Without signature, macOS refuses to open the `.dmg` of a release: the player has to allow it in System Settings,
+  Privacy & Security, "Open Anyway". The one-line command of the README does not have this problem.
+- The account tokens are not in the macOS keychain yet, but in a file that only the player can read.
+
+### Signing the macOS release
+
+It needs the Apple Developer Program (99 USD a year). No Mac is needed: the CI signs.
+
+1. Make a key and a request, and give `cero.csr` to https://developer.apple.com/account/resources/certificates
+   ("Developer ID Application"), which gives `developerID_application.cer`:
+   ```sh
+   openssl req -new -newkey rsa:2048 -nodes -keyout cero.key -out cero.csr -subj "/CN=CeroClient"
+   ```
+2. Put the key and the certificate in one file, with a password (`-legacy`: macOS does not read the new format):
+   ```sh
+   openssl x509 -inform DER -in developerID_application.cer -out cero.pem
+   openssl pkcs12 -export -legacy -inkey cero.key -in cero.pem -out cero.p12
+   ```
+3. In App Store Connect, Users and Access, Integrations, create a team key with the "Developer" role, and download
+   its `.p8` file.
+4. In the settings of the repository, Secrets and variables, Actions, add `MACOS_CERTIFICATE`
+   (`base64 -w0 cero.p12`), `MACOS_CERTIFICATE_PASSWORD`, `MACOS_NOTARY_KEY` (`base64 -w0` of the `.p8`),
+   `MACOS_NOTARY_KEY_ID` and `MACOS_NOTARY_ISSUER`.
+
+Never commit these files. The next release is signed and sent to Apple by `installer/unix/macos/signing.py`.
 
 ```sh
 brew install python@3.12 curl pkg-config git nim
@@ -238,13 +260,16 @@ python3 installer/unix/build_installer.py
 ```
 
 It needs `nim` on `PATH`, and `husk/target/release/libhusk.a`, which `build.py` leaves there (it is built if
-it is missing). Its window and its languages are in `installer/unix/assets/`. On macOS it is built too, but only
-says that the system is not supported.
+it is missing). Its window and its languages are in `installer/unix/assets/`. On macOS,
+`python3 installer/unix/macos/build_dmg.py` builds it and puts it in an application, in `cero-installer.dmg`. It
+installs `~/Applications/CeroClient.app`, which only starts the bootstrapper of `~/.ceroclient`: the updates do
+not touch the application, so its signature stays valid.
 
 `installer/unix/install.sh` is the one-line command of the README: it downloads the `.tar.gz` of the installer
 from the latest release, checks it and runs it.
 
-`python3 tests/installer/run.py` tests it on Linux, with a fake release server.
+`python3 tests/installer/run.py` tests it on Linux, with a fake release server. `tests/installer/macos.py` does it
+on the macOS runner of the CI: its results are in the summary of the run, its pictures in `macos-smoke-test`.
 
 On Linux x86_64, CI installs Nim **2.0.16** from the official tarball; on
 ARM64/FreeBSD/macOS it uses the system package manager (`apt`/`pkg`/`brew`).

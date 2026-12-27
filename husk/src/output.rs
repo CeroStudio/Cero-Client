@@ -63,3 +63,21 @@ pub fn round_corners(window: &Window, radius: f32) {
         }
     }
 }
+
+/// The programs of macOS have their icon in their bundle, but the launcher is a file alone.
+#[cfg(target_os = "macos")]
+pub fn set_dock_icon(png: &[u8]) {
+    use objc2::runtime::AnyObject;
+    use objc2::{class, msg_send};
+    // On the main thread, once the application is started. The application keeps the picture.
+    unsafe {
+        let data: *mut AnyObject = msg_send![class!(NSData), dataWithBytes: png.as_ptr().cast::<std::ffi::c_void>(), length: png.len()];
+        let picture: *mut AnyObject = msg_send![class!(NSImage), alloc];
+        let picture: *mut AnyObject = msg_send![picture, initWithData: data];
+        if !picture.is_null() {
+            let application: *mut AnyObject = msg_send![class!(NSApplication), sharedApplication];
+            let _: () = msg_send![application, setApplicationIconImage: picture];
+            let _: () = msg_send![picture, release];
+        }
+    }
+}

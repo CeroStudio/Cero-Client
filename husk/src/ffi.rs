@@ -71,7 +71,7 @@ impl Shared {
         unsafe { (self.host.log)(self.host.user, c_string(message).as_ptr()) }
     }
 
-    fn read(&self, path: &str) -> Option<Vec<u8>> {
+    pub fn read(&self, path: &str) -> Option<Vec<u8>> {
         unsafe extern "C" fn give(target: *mut c_void, data: *const u8, size: usize) {
             if !data.is_null() {
                 (*(target as *mut Vec<u8>)).extend_from_slice(std::slice::from_raw_parts(data, size));

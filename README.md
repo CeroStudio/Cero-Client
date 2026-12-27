@@ -66,7 +66,7 @@
 
 ## Installation
 
-On Linux (x86_64, ARM64), run this command in a terminal, without `sudo`:
+On Linux (x86_64, ARM64) or macOS (Apple Silicon), run this command in a terminal, without `sudo`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/unix/install.sh | sh

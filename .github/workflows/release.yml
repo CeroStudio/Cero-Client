@@ -10,6 +10,7 @@ on:
       - 'include/**'
       - 'assets/**'
       - 'installer/**'
+      - 'tests/installer/**'
       - 'bootstrapper/**'
       - 'agent/**'
       - 'tools/**'
@@ -24,6 +25,7 @@ on:
       - 'include/**'
       - 'assets/**'
       - 'installer/**'
+      - 'tests/installer/**'
       - 'bootstrapper/**'
       - 'agent/**'
       - 'tools/**'
@@ -171,7 +173,14 @@ jobs:
         run: python3 build.py
 
       - name: Build Installer
-        run: python3 installer/unix/build_installer.py
+        # Signed when the repository has these secrets: see BUILDING.md.
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}
+        run: python3 installer/unix/macos/build_dmg.py
 
       - name: Stage release files
         run: |
@@ -181,7 +190,7 @@ jobs:
           cp bin/macos/bootstrapper/ceroclient-bootstrapper stage/
           cp bin/assets/assets.dat stage/
           cp LICENSE THIRD_PARTY_LICENSES.txt stage/
-          cp installer/unix/cero-installer stage/
+          cp installer/unix/cero-installer installer/unix/cero-installer.dmg stage/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -206,6 +215,12 @@ jobs:
             echo "::error::the interface has errors"; exit 1
           fi
 
+      - name: Test the installer (installs, starts and removes CeroClient)
+        # Same remark. What it found is in the summary of the run.
+        if: always()
+        continue-on-error: true
+        run: python3 tests/installer/macos.py
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -213,6 +228,7 @@ jobs:
           path: |
             smoke.log
             smoke.png
+            tests/out/macos
           if-no-files-found: ignore
 
   build-windows:
@@ -446,10 +462,15 @@ jobs:
             (cd "pkg/$target/bootstrapper" && zip -r "../../../release/CeroClient-bootstrapper-${target}.zip" .)
 
             find "$dir" -maxdepth 1 -type f \( -iname "cero-installer*" -o -name "*LICENSE*" \) -exec cp {} "pkg/$target/installer/" \;
-            (cd "pkg/$target/installer" && zip -r "../../../release/CeroClient-installer-${target}.zip" .)
+            if [ -f "$dir/cero-installer.dmg" ]; then
+              rm "pkg/$target/installer/cero-installer.dmg"
+              cp "$dir/cero-installer.dmg" "release/CeroClient-installer-${target}.dmg"
+            else
+              (cd "pkg/$target/installer" && zip -r "../../../release/CeroClient-installer-${target}.zip" .)
+            fi
 
             # For installer/unix/install.sh: tar is everywhere, unlike unzip.
-            case "$target" in linux-* | freebsd-*)
+            case "$target" in linux-* | macos-* | freebsd-*)
               chmod +x "pkg/$target/installer/cero-installer"
               tar -czf "release/CeroClient-installer-${target}.tar.gz" -C "pkg/$target/installer" .
             esac
@@ -467,7 +488,7 @@ jobs:
       - name: Generate checksums.txt
         run: |
           cd release
-          sha256sum *.zip *.tar.gz > checksums.txt
+          sha256sum *.zip *.tar.gz *.dmg > checksums.txt
           cat checksums.txt
 
       - name: Create GitHub Release
@@ -479,6 +500,7 @@ jobs:
           files: |
             release/*.zip
             release/*.tar.gz
+            release/*.dmg
             release/checksums.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

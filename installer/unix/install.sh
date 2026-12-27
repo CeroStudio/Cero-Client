@@ -1,5 +1,5 @@
 #!/bin/sh
-# Downloads the CeroClient installer for Linux or FreeBSD, checks it and opens it:
+# Downloads the CeroClient installer for Linux, macOS or FreeBSD, checks it and opens it:
 #   curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/unix/install.sh | sh
 # Without curl: wget -qO- ADDRESS | sh, or on FreeBSD: fetch -qo - ADDRESS | sh
 set -eu
@@ -71,8 +71,10 @@ hash() {
         sha256sum <"$1" | cut -d ' ' -f 1
     elif has sha256; then
         sha256 -q "$1"
+    elif has shasum; then
+        shasum -a 256 <"$1" | cut -d ' ' -f 1
     else
-        fail "$tool sha256sum, sha256"
+        fail "$tool sha256sum, sha256, shasum"
     fi
 }
 
@@ -83,6 +85,7 @@ main() {
     Linux-x86_64) target=linux-x86_64 ;;
     Linux-aarch64 | Linux-arm64) target=linux-arm64 ;;
     FreeBSD-amd64) target=freebsd-x86_64 ;;
+    Darwin-arm64) target=macos-arm64 ;;
     *) fail "$system $(uname -s) $(uname -m)" ;;
     esac
 

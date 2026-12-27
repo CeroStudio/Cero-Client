@@ -284,6 +284,10 @@ impl Host {
 impl ApplicationHandler<Message> for Host {
     fn resumed(&mut self, events: &ActiveEventLoop) {
         if self.screen.is_none() && !self.hidden {
+            #[cfg(target_os = "macos")]
+            if let Some(png) = self.shared.read("logo.png") {
+                crate::output::set_dock_icon(&png);
+            }
             if let Err(error) = self.open(events) {
                 self.shared.log(&error);
                 events.exit();
