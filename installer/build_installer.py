@@ -34,7 +34,8 @@ else:
     SYSTEM = ["-lpthread", "-lm", "-ldl", "-lrt", "-lutil", "-lgcc_s", "-Wl,--gc-sections"]
 
 WINDOWS_SYSTEM = [f"-l{name}" for name in ("kernel32", "ntdll", "userenv", "ws2_32", "dbghelp", "gdi32", "user32", "imm32", "dwmapi",
-                                           "uxtheme", "ole32", "oleaut32", "shell32", "uuid", "propsys", "winmm")] + ["-Wl,--gc-sections"]
+                                           "uxtheme", "ole32", "oleaut32", "shell32", "uuid", "propsys", "winmm",
+                                           "synchronization")] + ["-Wl,--gc-sections"]
 
 
 def resources(folder):
