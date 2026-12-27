@@ -747,12 +747,14 @@ void Chat::from_game(const std::string& request) {
     if (request.empty()) {
         game_ = false;
         game_open_.clear();
+        app_.friends().set_client(false);
         return;
     }
     Json json = parse_json(request);
     const std::string type = text_of(json.get(), "type");
     if (type == "hello") {
         game_ = true;
+        app_.friends().set_client(true);
         tell_game_people();
     } else if (type == "open") {
         const std::string uuid = text_of(json.get(), "uuid");
@@ -766,11 +768,30 @@ void Chat::from_game(const std::string& request) {
         tell_game_messages(uuid);
     } else if (type == "close") {
         game_open_.clear();
+    } else if (type == "players") {
+        ask_players(cJSON_GetObjectItemCaseSensitive(json.get(), "players"));
     } else if (type == "older") {
         if (!game_open_.empty() && !conversations_[game_open_].complete) load(game_open_, true);
     } else if (type == "send" && !game_open_.empty()) {
         send_from_game(game_open_, trimmed(text_of(json.get(), "text")));
     }
+}
+
+// Those of the server where the player is: which ones use CeroClient too. Without an answer, the game asks again later.
+void Chat::ask_players(const cJSON* ids) {
+    if (!cJSON_IsArray(ids) || !app_.friends().reachable()) return;
+    Json json(cJSON_CreateObject());
+    cJSON_AddItemToObject(json.get(), "players", cJSON_Duplicate(ids, true));
+    ask("POST", "/api/players", print_json(json), [this, asked = print_json(json)](const net::Reply& reply) {
+        const Json question = parse_json(asked), answer = parse_json(reply.body);
+        const cJSON* using_it = cJSON_GetObjectItemCaseSensitive(answer.get(), "players");
+        if (!reply.ok() || !game_ || !using_it) return;
+        Json out(cJSON_CreateObject());
+        cJSON_AddStringToObject(out.get(), "type", "players");
+        cJSON_AddItemToObject(out.get(), "asked", cJSON_Duplicate(cJSON_GetObjectItemCaseSensitive(question.get(), "players"), true));
+        cJSON_AddItemToObject(out.get(), "players", cJSON_Duplicate(using_it, true));
+        bridge_send_to_game(print_json(out).c_str());
+    });
 }
 
 // What is being written in the launcher stays there.

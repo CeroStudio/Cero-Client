@@ -194,7 +194,7 @@ def run_version(version, roles, tools, timeout):
                 shutil.copy(report, os.path.join(OUT, "logs", f"{version}-{role}.probe.txt"))
             for name, suffix in (("screen", ""), ("modules", "-modules"), ("zoom", "-zoom"),
                                  ("title", "-title"), ("menu", "-menu"), ("editor", "-editor"), ("move", "-move"), ("themes", "-themes"), ("braise", "-braise"),
-                                 ("color", "-color"), ("friends", "-friends"), ("notice", "-notice")):
+                                 ("color", "-color"), ("friends", "-friends"), ("notice", "-notice"), ("logo", "-logo")):
                 screen = os.path.join(shared, name + ".png")
                 if role in ("host", "quick") and os.path.exists(screen):
                     shutil.copy(screen, os.path.join(OUT, "logs", f"{version}{suffix}.png"))

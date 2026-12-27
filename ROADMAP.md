@@ -137,6 +137,7 @@ L'interface est dessinée par le client à la taille exacte de la fenêtre, puis
 ## Étape 6 — Social et cosmétiques
 
 - [x] Amis et messages en jeu, via le launcher et le serveur existants
+- [x] Logo CeroClient avant le pseudo de ses joueurs, dans le tab et au-dessus de la tête
 - [ ] Invitation dans un monde
 - [ ] Capes, puis autres cosmétiques
 - [ ] API pour les serveurs : modules interdits, waypoints

@@ -15,6 +15,9 @@
     "MixinChat$Sourced",
     "MixinFov$InCamera",
     "MixinGamma$Extracted",
-    "MixinTitle$Extract"
+    "MixinTitle$Extract",
+    "MixinName$ModernList",
+    "MixinName$NameTag",
+    "MixinName$OpenedPacks"
   ]
 }

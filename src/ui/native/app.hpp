@@ -122,6 +122,8 @@ public:
     void refresh_text();
     // What the friends see: "online" or "ingame". From any thread.
     void set_status(const std::string& status);
+    // A game with CeroClient runs: its other players may show the logo next to the name.
+    void set_client(bool running);
 
     struct Friend {
         std::string name, uuid, status;
@@ -163,6 +165,7 @@ private:
     unsigned session_ = 0; // changes with the account
     bool signed_in_ = false;
     std::string status_ = "online";
+    bool client_ = false;
 };
 
 // Messages between friends, with files. The events of the server come from Friends.
@@ -249,6 +252,7 @@ private:
     void tell_game_messages(const std::string& uuid);
     void tell_game_new(const std::string& uuid, const Message& message);
     void tell_game_failure(const std::string& uuid, const std::string& text, const std::string& error);
+    void ask_players(const cJSON* ids);
     void send_from_game(const std::string& uuid, const std::string& text);
     void fail(const std::string& error);
 

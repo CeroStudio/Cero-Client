@@ -16,6 +16,10 @@
     "MixinChat$Modern",
     "MixinFov$Modern",
     "MixinGamma$Direct",
-    "MixinTitle$Direct"
+    "MixinTitle$Direct",
+    "MixinName$ModernList",
+    "MixinName$ModernDrawing",
+    "MixinName$ModernPlayer",
+    "MixinName$GivenPacks"
   ]
 }

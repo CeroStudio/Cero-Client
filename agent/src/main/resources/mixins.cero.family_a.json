@@ -15,6 +15,11 @@
     "MixinChat$Legacy",
     "MixinFov$Legacy",
     "MixinGamma$Legacy",
-    "MixinTitle$Legacy"
+    "MixinTitle$Legacy",
+    "MixinName$OldList",
+    "MixinName$LegacyList",
+    "MixinName$LegacyDrawing",
+    "MixinName$LegacyPlayer",
+    "MixinName$LegacyFont"
   ]
 }

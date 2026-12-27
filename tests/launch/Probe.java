@@ -42,6 +42,7 @@ public class Probe {
 
     /** The same key for LWJGL 2, GLFW and SDL. */
     private static final int[] KEY_K = {37, 75, 14};
+    private static final int[] TAB = {15, 258, 43};
     private static final int[] ZOOM = {46, 67, 6}; // C
 
     public static void premain(String args) {
@@ -176,7 +177,7 @@ public class Probe {
                 if (shooting) break;
                 check.stopDrawing();
                 modules.enableAll();
-                command("time set 18000");
+                command("time set 18000", "gamemode " + (isOld() ? "1 " : "creative ") + GameCheck.PLAYER); // it once drowned
                 CeroApi.game().setDown(GameKey.SPRINT, true);
                 next(5);
                 break;
@@ -236,6 +237,35 @@ public class Probe {
                 if (hasFlag("joined")) next(0);
                 break;
             case 12:
+                // Face to face in the sky, both with CeroClient.
+                if (screen != null) {
+                    click(screen, "Respawn");
+                    break;
+                }
+                int x = (int) Math.floor(CeroApi.game().x()), z = (int) Math.floor(CeroApi.game().z());
+                String turn = CeroApi.minecraftVersion().equals("1.7.10") ? "" : " 0 0";
+                command("time set 6000", "setblock " + x + " 199 " + z + " minecraft:stone", "setblock " + x + " 199 " + (z + 3) + " minecraft:stone",
+                        "tp Cerohost " + (x + 0.5) + " 201 " + (z + 0.5) + turn, "tp Cerojoin " + (x + 0.5) + " 201 " + (z + 3.5) + turn);
+                next(60);
+                break;
+            case 13:
+                holdTab(true);
+                next(20);
+                break;
+            case 14:
+                bothUseClient(); // the names were on the screen: the game knows about whom it asks
+                next(5);
+                break;
+            case 15:
+                screenshot("logo");
+                next(0);
+                break;
+            case 16:
+                if (shooting) break;
+                holdTab(false);
+                next(5);
+                break;
+            case 17:
                 if (screen == null) pause(); else click(screen, "Save and Quit to Title", "Respawn");
                 if (count("WorldLeave") > 0) next(20);
                 break;
@@ -504,6 +534,17 @@ public class Probe {
             if (isOld()) sendKey(codes, action == 1);
             else send(get(mc, "keyboardHandler"), "keyPress", isSdl() ? codes[2] : codes[1], action, window());
         }
+    }
+
+    /** As if the launcher had answered. */
+    private static void bothUseClient() throws Exception {
+        Class.forName("fr.cerostudio.core.social.Social", true, gameLoader).getMethod("receive", String.class).invoke(null,
+                        "{\"type\":\"players\",\"asked\":[\"Cerohost\",\"Cerojoin\"],\"players\":[\"Cerohost\",\"Cerojoin\"]}");
+    }
+
+    private static void holdTab(boolean down) throws Exception {
+        if (isOld()) sendKey(TAB, down);
+        else send(get(mc, "keyboardHandler"), "keyPress", isSdl() ? TAB[2] : TAB[1], down ? 1 : 0, window());
     }
 
     private static void typeChar(char c) throws Exception {

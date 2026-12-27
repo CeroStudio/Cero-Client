@@ -85,6 +85,25 @@ def messages(server, start):
     check(wait(lambda: game.texts() == ["Secret", "Secret", "Salut"]), "it opens a conversation")
     check(wait(lambda: not game.friend("Bruno")["unread"] and not unread(server, "Alice")), "read in the game: read everywhere")
 
+    # Who uses CeroClient on the server where she plays.
+    def using(*ids):
+        before = len(game.lines)
+        game.ask("players", players=list(ids))
+        wait(lambda: any(line["type"] == "players" for line in game.lines[before:]))
+        return game.last("players").get("players")
+
+    check(wait(lambda: using(dashed("Alice"), dashed("Bruno"), dashed("Chloe")) == [dashed("Alice")] and len(game.last("players")["asked"]) == 3), "only Alice plays with CeroClient")
+    check(using("ALICE", "Bruno", "'; x") == ["ALICE"], "by name too")
+    other = Game(bruno)
+    check(wait(lambda: using(dashed("Bruno"), dashed("Chloe")) == [dashed("Bruno")]), "Bruno starts a game: Alice sees it")
+    other.close()
+    check(wait(lambda: using(dashed("Bruno"), dashed("Alice")) == [dashed("Alice")]), "he stops")
+    bruno.do("playing", "yes")
+    time.sleep(1.5)
+    check(using(dashed("Bruno")) == [], "a game without CeroClient does not count")
+    bruno.do("playing", "no")
+    check(server.ask("Alice", "POST", "/api/players", {"players": ["x"] * 101})[0] == 400, "at most 100 players at once")
+
     # What is being written in the launcher stays there.
     chat_with(alice, "Chloe")
     alice.do("type", "chat-input", "pas fini")

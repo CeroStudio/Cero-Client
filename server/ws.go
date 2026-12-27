@@ -25,6 +25,10 @@ type wsConn struct {
 	conn *websocket.Conn
 	send chan []byte
 	mu   sync.Mutex
+
+	// Under the lock of the hub.
+	name    string
+	playing bool // in a game with CeroClient
 }
 
 func (c *wsConn) writeJSON(v any) {
@@ -185,7 +189,7 @@ func (h *Hub) handleWS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	uuid := profile.UUID
-	c := &wsConn{conn: conn, send: make(chan []byte, 32)}
+	c := &wsConn{conn: conn, send: make(chan []byte, 32), name: profile.Username}
 
 	wasOffline, sessions := h.add(uuid, c)
 	log.Printf("[WS %s] CONNECT %s (%s) from %s - sessions: %d - total online: %d",
@@ -263,6 +267,9 @@ func (h *Hub) readPump(c *wsConn, uuid string, profile *Profile) {
 		if err := json.Unmarshal(raw, &data); err != nil {
 			log.Printf("[WS %s] BAD_MESSAGE from %s (%s): %v", ts(), profile.Username, uuid, err)
 			continue
+		}
+		if data.Type == "client" {
+			h.setPlaying(c, data.Value == "on")
 		}
 		if data.Type == "status" && (data.Value == "online" || data.Value == "ingame" || data.Value == "away") {
 			_, _ = db.Exec(`UPDATE users SET status = ?, last_seen = ? WHERE uuid = ?`,

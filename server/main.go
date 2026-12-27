@@ -31,6 +31,8 @@ func main() {
 
 	mux.HandleFunc("/ws", hub.handleWS)
 
+	mux.HandleFunc("POST /api/players", authMiddleware(handlePlayers))
+
 	mux.HandleFunc("GET /api/friends", authMiddleware(handleFriendsList))
 	mux.HandleFunc("GET /api/friends/requests", authMiddleware(handleFriendRequests))
 	mux.HandleFunc("POST /api/friends/add", authMiddleware(handleFriendAdd))

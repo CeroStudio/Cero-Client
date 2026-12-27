@@ -171,12 +171,33 @@ public final class Social {
                 failure = refused;
                 sending = false;
                 break;
+            case "players":
+                Players.answer(strings(json, "asked"), strings(json, "players"));
+                break;
             case "message":
                 NOTICES.add(new Notice(json));
                 if (NOTICES.size() > MAX_NOTICES) NOTICES.remove(0);
                 break;
             default: // from a more recent launcher
         }
+    }
+
+    private static List<String> strings(JsonObject json, String key) {
+        List<String> all = new ArrayList<>();
+        for (JsonElement value : json.getAsJsonArray(key)) all.add(value.getAsString());
+        return all;
+    }
+
+    /** False without the launcher or its server. */
+    static synchronized boolean askPlayers(List<String> players) {
+        if (link == null || !link.isConnected() || !loaded || !reachable) return false;
+        JsonObject json = new JsonObject();
+        json.addProperty("type", "players");
+        JsonArray list = new JsonArray();
+        for (String player : players) list.add(player);
+        json.add("players", list);
+        link.send(json.toString());
+        return true;
     }
 
     private static void request(String type, String key, String value) {

@@ -16,6 +16,10 @@
     "MixinChat$Modern",
     "MixinFov$Modern",
     "MixinGamma$FieldOrOption",
-    "MixinTitle$Pose"
+    "MixinTitle$Pose",
+    "MixinName$ModernList",
+    "MixinName$ModernDrawing",
+    "MixinName$ModernPlayer",
+    "MixinName$OpenedPacks"
   ]
 }

@@ -108,6 +108,11 @@ void Friends::set_status(const std::string& status) {
     status_ = status;
 }
 
+void Friends::set_client(bool running) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    client_ = running;
+}
+
 unsigned Friends::session() {
     std::lock_guard<std::mutex> lock(mutex_);
     return session_;
@@ -142,6 +147,7 @@ void Friends::live() {
 // Until the connection stops or the player signs out.
 void Friends::listen(net::Socket& socket, unsigned session) {
     std::string sent, text;
+    bool client_sent = false;
     auto last = Clock::now();
     update();
     app_.ui.post([this, session] {
@@ -149,10 +155,16 @@ void Friends::listen(net::Socket& socket, unsigned session) {
     });
     for (;;) {
         std::string status;
+        bool client;
         {
             std::lock_guard<std::mutex> lock(mutex_);
             if (session_ != session) return;
             status = status_;
+            client = client_;
+        }
+        if (client != client_sent) {
+            if (!socket.send(std::string("{\"type\":\"client\",\"value\":\"") + (client ? "on" : "off") + "\"}")) return;
+            client_sent = client;
         }
         if (status != sent) {
             if (!socket.send("{\"type\":\"status\",\"value\":\"" + status + "\"}")) return;
