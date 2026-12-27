@@ -66,6 +66,20 @@
 
 ## Installation
 
+Sous Linux (x86_64, ARM64), lancez cette commande dans un terminal, sans `sudo` :
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/unix/install.sh | sh
+```
+
+Sous FreeBSD :
+
+```sh
+fetch -qo - https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/unix/install.sh | sh
+```
+
+Elle ouvre l'installeur. Relancez-la pour réinstaller ou désinstaller CeroClient.
+
 Tous les téléchargements et instructions pour CeroClient sont disponibles sur notre [Site Web](https://cerostudio.fr/ceroclient) (pas encore à jour) ou depuis les releases.
 
 *Note : macOS est largement non testé — nous n'avons actuellement aucun testeur sur macOS.*

@@ -407,6 +407,12 @@ jobs:
             find "$dir" -maxdepth 1 -type f \( -iname "cero-installer*" -o -name "*LICENSE*" \) -exec cp {} "pkg/$target/installer/" \;
             (cd "pkg/$target/installer" && zip -r "../../../release/CeroClient-installer-${target}.zip" .)
 
+            # For installer/unix/install.sh: tar is everywhere, unlike unzip.
+            case "$target" in linux-* | freebsd-*)
+              chmod +x "pkg/$target/installer/cero-installer"
+              tar -czf "release/CeroClient-installer-${target}.tar.gz" -C "pkg/$target/installer" .
+            esac
+
             if [ "$target" = "windows-x86_64" ]; then
               mkdir -p "pkg/$target/dlls"
               find "$dir" -maxdepth 1 -type f -iname "*.dll" -exec cp {} "pkg/$target/dlls/" \;
@@ -420,7 +426,7 @@ jobs:
       - name: Generate checksums.txt
         run: |
           cd release
-          sha256sum *.zip > checksums.txt
+          sha256sum *.zip *.tar.gz > checksums.txt
           cat checksums.txt
 
       - name: Create GitHub Release
@@ -431,6 +437,7 @@ jobs:
           make_latest: true
           files: |
             release/*.zip
+            release/*.tar.gz
             release/checksums.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

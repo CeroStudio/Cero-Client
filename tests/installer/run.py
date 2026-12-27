@@ -4,11 +4,14 @@
 Like the test of the bootstrapper, whose fake release server and virtual screen it uses. The bootstrapper is
 replaced by a script. The pictures go to tests/out/installer.
 """
+import hashlib
 import importlib.util
+import io
 import os
 import shutil
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 
@@ -19,6 +22,7 @@ spec.loader.exec_module(common)
 common.OUT = os.path.join(ROOT, "tests", "out", "installer")
 check, picture, window = common.check, common.picture, common.window
 
+SCRIPT = os.path.join(ROOT, "installer", "unix", "install.sh")
 STAMP = common.OWN + ".sha256"
 Y, MIDDLE, LEFT, RIGHT = 419, 400, 340, 450
 
@@ -37,7 +41,7 @@ class User:
         env = {**os.environ, "HOME": self.home, "DISPLAY": common.SCREEN, "LANG": self.language, "LC_ALL": self.language}
         for variable in ("WAYLAND_DISPLAY", "WAYLAND_SOCKET", "XDG_DATA_HOME", *([] if screen else ["DISPLAY"])):
             env.pop(variable, None)
-        self.process = subprocess.Popen([self.exe], env=env, stdout=open(os.path.join(common.OUT, name + ".log"), "w"), stderr=subprocess.STDOUT)
+        self.process = subprocess.Popen(self.exe if isinstance(self.exe, list) else [self.exe], env=env, stdout=open(os.path.join(common.OUT, name + ".log"), "w"), stderr=subprocess.STDOUT)
         time.sleep(1.2)
         picture(name)
 
@@ -145,6 +149,18 @@ def scenarios(folder, exe, releases, mouse):
     mouse.click(*common.CLOSE)
     check(chloe.end() == 0 and not chloe.content() and not chloe.started(), f"closed during the download: nothing installed {chloe.content()}")
     releases.slow = False
+
+    # The one-line command.
+    with tarfile.open(fileobj=(data := io.BytesIO()), mode="w:gz") as tar:
+        tar.add(exe, "./cero-installer")
+    name = "CeroClient-installer-linux-x86_64.tar.gz"
+    releases.files[name] = data.getvalue()
+    releases.files["checksums.txt"] += f"{hashlib.sha256(data.getvalue()).hexdigest()}  {name}\n".encode()
+    dario = User(folder, "dario", ["sh", "-c", f'cat "{SCRIPT}" | CERO_RELEASES=http://127.0.0.1:{common.PORT} sh'])
+    dario.open("command")
+    check(window(), "the command opens the installer")
+    mouse.click(MIDDLE, Y)
+    check(dario.end() == 0 and dario.started() == ["2"] and dario.content() == expected, "which installs")
 
     chloe.open("noscreen", screen=False)
     check(chloe.end() == 1, "without screen: says it")

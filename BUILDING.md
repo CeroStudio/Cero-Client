@@ -245,6 +245,9 @@ It needs `nim` on `PATH`, and `husk/target/release/libhusk.a`, which `build.py` 
 it is missing). Its window and its languages are in `installer/unix/assets/`. On macOS it is built too, but only
 says that the system is not supported.
 
+`installer/unix/install.sh` is the one-line command of the README: it downloads the `.tar.gz` of the installer
+from the latest release, checks it and runs it.
+
 `python3 tests/installer/run.py` tests it on Linux, with a fake release server.
 
 On Linux x86_64, CI installs Nim **2.0.16** from the official tarball; on
