@@ -340,6 +340,7 @@ jobs:
         with:
           rust: freebsd-${{ hashFiles('.github/workflows/release.yml') }}
           cargo-home: .cargo-home
+          gradle-home: .gradle-home
 
       - name: Run build inside FreeBSD VM
         uses: vmactions/freebsd-vm@v1
@@ -383,6 +384,7 @@ jobs:
             set -e
             export PATH="/usr/local/bin:/usr/bin:$PATH"
             export CARGO_HOME="$PWD/.cargo-home"
+            export GRADLE_USER_HOME="$PWD/.gradle-home"
             export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/local/libdata/pkgconfig
 
             command -v nim || { echo "nim still not on PATH"; exit 1; }

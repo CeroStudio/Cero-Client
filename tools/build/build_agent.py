@@ -2,6 +2,7 @@ import os
 import re
 import sys
 import glob
+import time
 import shutil
 import hashlib
 import subprocess
@@ -363,6 +364,26 @@ def build_env(jdk):
     ]
     return env, gradle_args
 
+# Maven Central turns the machines of GitHub away when they ask for too much.
+DOWNLOAD_ERRORS = re.compile(rb"Received status code (429|5\d\d)|Could not (GET|HEAD) |Read timed out|Connection reset")
+
+
+def run_gradle(cmd, agent_dir, env):
+    """Returns the exit code. On the CI, a download that fails is tried again."""
+    if not os.environ.get("CI"):
+        return subprocess.run(cmd, cwd=agent_dir, env=env).returncode
+    for wait in (30, 90, 0):
+        result = subprocess.run(cmd, cwd=agent_dir, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        sys.stdout.flush()
+        sys.stdout.buffer.write(result.stdout)
+        sys.stdout.flush()
+        if result.returncode == 0 or not wait or not DOWNLOAD_ERRORS.search(result.stdout):
+            break
+        warn_(f"A download failed, trying again in {wait} s.")
+        time.sleep(wait)
+    return result.returncode
+
+
 def run():
     step("Building Minecraft Agent (Java)...")
 
@@ -401,11 +422,11 @@ def run():
     env, gradle_args = build_env(jdk)
     cmd = [gradlew_path, *gradle_args, "build", "--no-daemon"]
     try:
-        result = subprocess.run(cmd, cwd=agent_dir, env=env)
+        code = run_gradle(cmd, agent_dir, env)
     except OSError as e:
         fail_(f"Cannot run {gradlew_name}: {e}")
 
-    if result.returncode != 0:
+    if code != 0:
         fail_(f"Agent build failed with Java {jdk['major']} ({jdk['home']}). "
               f"Run again with: cd agent && JAVA_HOME={jdk['home']} ./{gradlew_name} build --stacktrace")
 

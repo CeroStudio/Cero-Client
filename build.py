@@ -26,10 +26,9 @@ def run_together(*names):
         output = tempfile.TemporaryFile()
         process = subprocess.Popen([sys.executable, "-u", "-c", code, tools, name], stdout=output, stderr=subprocess.STDOUT)
         started.append((name, process, output))
-    failed = []
-    for name, process, output in started:
-        if process.wait() != 0:
-            failed.append(name)
+    failed = [name for name, process, _ in started if process.wait() != 0]
+    # Those that failed come last, so that the end of the log says why.
+    for name, _, output in sorted(started, key=lambda part: part[0] in failed):
         sys.stdout.flush()
         output.seek(0)
         sys.stdout.buffer.write(output.read())

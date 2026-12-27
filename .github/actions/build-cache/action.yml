@@ -8,6 +8,9 @@ inputs:
   cargo-home:
     description: Where cargo keeps the sources it downloads
     default: ~/.cargo
+  gradle-home:
+    description: Where Gradle keeps what it downloads
+    default: ~/.gradle
 
 runs:
   using: composite
@@ -45,8 +48,19 @@ runs:
       run: find bootstrapper assets/ui -path bootstrapper/target -prune -o -type f -exec touch -t 202001010000 {} +
 
     # The same file for every system. build_agent.py takes it as it is.
-    - uses: actions/cache@v4
+    - id: agent
+      uses: actions/cache@v4
       with:
         path: agent/build/libs/CeroClient-MC.jar
         key: agent-${{ hashFiles('agent/**') }}
         enableCrossOsArchive: true
+
+    # Gradle and the Java libraries, only needed when the agent has to be built.
+    - if: steps.agent.outputs.cache-hit != 'true'
+      uses: actions/cache@v4
+      with:
+        path: |
+          ${{ inputs.gradle-home }}/wrapper/dists
+          ${{ inputs.gradle-home }}/caches/modules-2
+        key: gradle-${{ runner.os }}-${{ inputs.gradle-home }}-${{ hashFiles('agent/*.kts', 'agent/gradle/wrapper/*') }}
+        restore-keys: gradle-${{ runner.os }}-${{ inputs.gradle-home }}-
