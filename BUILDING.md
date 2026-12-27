@@ -272,6 +272,8 @@ published as a Docker image via `server/Dockerfile` by a dedicated CI
 workflow (`.github/workflows/server.yml`) — entirely independent from the
 client/installer pipeline described above.
 
+How to run it: [server/README.md](server/README.md).
+
 ---
 
 ## Troubleshooting

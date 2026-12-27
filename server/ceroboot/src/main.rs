@@ -14,6 +14,7 @@ const DEFAULT_NAME: &str = "ceroclient-server";
 const DEFAULT_PORT: u16 = 3134;
 const DEFAULT_DATA_VOLUME: &str = "ceroclient-data";
 const DEFAULT_DATA_MOUNT: &str = "/data";
+const LETSENCRYPT: &str = "/etc/letsencrypt";
 
 const FAST_CRASH_WINDOW: Duration = Duration::from_secs(15);
 const FAST_CRASH_LIMIT: u32 = 3;
@@ -61,6 +62,7 @@ struct Config {
     assume_current: bool,
     data: Option<DataVol>,
     data_mount: String,
+    tls: String,
     args: Vec<String>,
 }
 
@@ -299,12 +301,23 @@ fn bootstrap(
                 "installation depuis {}:{}",
                 cfg.image, cfg.tag
             ));
-            pull_tag(cfg)?;
             let tag_ref = format!("{}:{}", cfg.image, cfg.tag);
-            let digest = repo_digest(cfg, &tag_ref)?;
-            {
+            let (installed, bad) = {
+                let s = lock(st);
+                (s.installed.clone(), s.bad.clone())
+            };
+            let digest = match pull_tag(cfg).and_then(|_| repo_digest(cfg, &tag_ref)) {
+                Ok(d) if d != bad || installed.is_empty() => d,
+                Err(e) if installed.is_empty() => return Err(e),
+                Ok(_) => installed.clone(),
+                Err(e) => {
+                    log(&format!("{} — je garde la version installée", e));
+                    installed.clone()
+                }
+            };
+            if digest != installed {
                 let mut s = lock(st);
-                s.previous = s.installed.clone();
+                s.previous = installed;
                 s.installed = digest.clone();
                 if let Err(e) = save_state(&cfg.state_path, &s) {
                     log(&format!("état non sauvegardé : {}", e));
@@ -365,6 +378,17 @@ fn start(
             run_cmd
                 .arg("-p")
                 .arg(format!("{}:{}/tcp", cfg.port, cfg.port));
+        }
+        if !cfg.tls.is_empty() {
+            // Le dossier entier : les certificats de live/ sont des liens vers archive/.
+            let folder = format!("{}/live/{}", LETSENCRYPT, cfg.tls);
+            run_cmd
+                .arg("-v")
+                .arg(format!("{0}:{0}:ro", LETSENCRYPT))
+                .arg("-e")
+                .arg(format!("TLS_CERT={}/fullchain.pem", folder))
+                .arg("-e")
+                .arg(format!("TLS_KEY={}/privkey.pem", folder));
         }
         for extra in &cfg.docker_args {
             run_cmd.arg(extra);
@@ -736,6 +760,7 @@ fn parse_args() -> Result<Config, String> {
     let mut assume_current = false;
     let mut data: Option<String> = Some(DEFAULT_DATA_VOLUME.to_string());
     let mut data_mount = DEFAULT_DATA_MOUNT.to_string();
+    let mut tls = String::new();
     let mut server_args: Vec<String> = Vec::new();
     let mut i = 0usize;
     while i < argv.len() {
@@ -795,6 +820,7 @@ fn parse_args() -> Result<Config, String> {
                 data = if v.is_empty() { None } else { Some(v) };
             }
             "data-mount" => data_mount = v,
+            "tls" => tls = v,
             "no-data" => {
                 if v == "true" || v == "1" {
                     data = None;
@@ -832,6 +858,7 @@ fn parse_args() -> Result<Config, String> {
         assume_current,
         data,
         data_mount,
+        tls,
         args: server_args,
     })
 }
@@ -854,6 +881,7 @@ fn usage() {
     eprintln!("                        chemin     => dossier de l'hôte (ex. -data ./monde)");
     eprintln!("                        -data= (vide) ou -no-data pour désactiver");
     eprintln!("  -data-mount CHEMIN    point de montage dans le conteneur (défaut : {})", DEFAULT_DATA_MOUNT);
+    eprintln!("  -tls DOMAINE          HTTPS avec le certificat Let's Encrypt de l'hôte pour ce domaine");
     eprintln!("  -interval DUREE       intervalle entre deux vérifications (défaut : 30s)");
     eprintln!("  -stop-timeout DUREE   délai accordé à `docker stop` (défaut : 30s)");
     eprintln!("  -state FICHIER        fichier d'état (défaut : .ceroboot.json)");

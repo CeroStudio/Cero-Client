@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"crypto/tls"
 	"log"
 	"net/http"
 	"os"
@@ -75,10 +76,21 @@ func main() {
 		IdleTimeout:  60 * time.Second,
 	}
 
-	go func() {
-		log.Printf("CeroClient server on http://localhost:%s", port)
+	// Without a certificate, only for a server on the same computer.
+	listen, scheme := srv.ListenAndServe, "http"
+	if certFile := os.Getenv("TLS_CERT"); certFile != "" {
+		cert, err := loadCertificate(certFile, os.Getenv("TLS_KEY"))
+		if err != nil {
+			log.Fatalf("certificate: %v", err)
+		}
+		srv.TLSConfig = &tls.Config{MinVersion: tls.VersionTLS12, GetCertificate: cert.get}
+		listen, scheme = func() error { return srv.ListenAndServeTLS("", "") }, "https"
+	}
 
-		if err := srv.ListenAndServe(); err != nil &&
+	go func() {
+		log.Printf("CeroClient server on %s://localhost:%s", scheme, port)
+
+		if err := listen(); err != nil &&
 			err != http.ErrServerClosed {
 			log.Fatalf("listen: %v", err)
 		}

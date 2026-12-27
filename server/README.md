@@ -1,0 +1,40 @@
+# CeroClient server
+
+Friends, messages and skin library. The launcher talks to it in HTTPS on port 3134.
+
+## Start it
+
+Once, on a machine with Docker, where the domain of the launcher points:
+
+1. A Let's Encrypt certificate for this domain, in `/etc/letsencrypt`. With Apache already on the machine:
+
+   ```bash
+   sudo certbot certonly --apache -d www.arcadiafr.fr
+   ```
+
+2. The server:
+
+   ```bash
+   docker run -d -i --name ceroboot --restart unless-stopped --stop-timeout 40 -v /var/run/docker.sock:/var/run/docker.sock -v ceroboot-state:/state ghcr.io/cerostudio/ceroclient-server:main ceroboot -state /state/ceroboot.json -tls www.arcadiafr.fr
+   ```
+
+`ceroboot` starts the server in a second container, `ceroclient-server`, and starts again with the machine. It looks for
+a new image every 30 seconds, installs it, and goes back to the previous one if the new one crashes at startup. The
+server reads a renewed certificate by itself.
+
+`ceroboot` does not update itself: `docker rm -f ceroboot`, `docker pull` the image, then the command above.
+It controls Docker, so it has the rights of an administrator of the machine.
+
+## Use it
+
+| | |
+|---|---|
+| Logs | `docker logs -f ceroclient-server` |
+| Commands (`help`) | `docker attach --sig-proxy=false ceroclient-server`, Ctrl+C to leave |
+| Stop | `docker stop ceroboot` |
+| Data | the volume `ceroclient-data`, kept by the updates |
+
+## On your computer
+
+Without `TLS_CERT` and `TLS_KEY`, the server speaks HTTP. The launcher only accepts that from this computer:
+`CERO_API=http://localhost:3134`.

@@ -8,7 +8,7 @@ Objectif : offrir en jeu une expérience proche de Lunar Client (HUD, modules, m
 |---|---|---|
 | Versions | Les 19 versions ci-dessous | Toutes, sans limite |
 | Loader | Loader maison | Vanilla, Fabric, Forge, NeoForge ou Quilt |
-| CeroClient | Intégré | À venir sous forme de mod Fabric (étape 5) |
+| CeroClient | Intégré | Non intégré |
 
 ## Versions prises en charge
 
@@ -32,7 +32,7 @@ Java, fenêtre et mappings ont été vérifiés dans les métadonnées Mojang le
 - [x] Limiter le menu Play aux 19 versions (`playVersions` dans `src/ui/native/play.cpp`)
 - [x] Aligner `testVersions` dans `agent/build.gradle.kts`
 - [x] Laisser toutes les versions disponibles dans les instances
-- [x] Choisir le loader : maison pour Play, Fabric pour CeroClient dans les instances
+- [x] Choisir le loader : maison pour Play, CeroClient n'est pas un mod Fabric
 - [x] Proposer 26.4 et son correctif 26.4.1
 
 **Terminé quand :** le menu Play propose exactement les versions voulues.
@@ -127,15 +127,12 @@ L'interface est dessinée par le client à la taille exacte de la fenêtre, puis
 - **Versions vérifiées :** 1.7.10, 1.8.9, 1.14.4, 1.15.2, 1.16.5, 1.18.2, 1.21.4, 1.21.11 et 26.4.1. Le nouveau style n'a pas été essayé sur les autres.
 - **Coût mesuré, menu ouvert (fenêtre 854 × 480) :** environ 0,4 ms par image au repos et 3 ms quand un contrôle change. Tout repeindre prend environ 27 ms en 1080p et 79 ms en 4K : cela arrive à l'ouverture, et en partie pendant le défilement.
 
-## Étape 5 — Instances et performances
+## Étape 5 — Performances
 
-- [ ] Instances Fabric (familles B à F) : fournir CeroClient sous forme de mod Fabric
-- [ ] Instances Fabric : tester la cohabitation avec Sodium et Iris
 - [ ] Menu Play : optimisations propres au loader maison, qui ne charge pas les mods Fabric
-- [ ] Décider du sort des instances Forge, NeoForge et Quilt
 - [ ] Mesurer FPS, mémoire et temps de démarrage face au jeu d'origine
 
-**Terminé quand :** CeroClient et Sodium tournent ensemble dans une instance 1.21.11.
+**Terminé quand :** les mesures sont faites sur les deux pilotes.
 
 ## Étape 6 — Social et cosmétiques
 
@@ -150,7 +147,3 @@ L'interface est dessinée par le client à la taille exacte de la fenêtre, puis
 2. **Familles proches :** 1.7.10 et 1.12.2, puis D
 3. **Version actuelle :** famille F
 4. **Le reste :** C, puis B
-
-## Compatibilité entre loaders
-
-Les adaptateurs doivent fonctionner avec les deux loaders. Point d'attention : le loader maison utilise les noms Mojang, alors que Fabric utilise ses noms « intermediary » jusqu'à la famille E ; il faudra donc remapper le mod. Fabric existe pour les 16 versions des familles B à F, mais pas officiellement pour la famille A.

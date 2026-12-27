@@ -36,6 +36,22 @@ PLAYERS = {
 failures = 0
 
 
+def certificate():
+    """For the local servers. Trusted by the launchers of the test only."""
+    folder = os.path.join(OUT, "tls")
+    os.makedirs(folder)
+    key, cert = os.path.join(folder, "key.pem"), os.path.join(folder, "cert.pem")
+    openssl("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-keyout", key, "-out", cert,
+            "-subj", "/CN=CeroClient test", "-addext", "subjectAltName=IP:127.0.0.1")
+    os.environ["SSL_CERT_FILE"] = cert
+    # The launcher reads the authorities next to its program.
+    with open(os.path.join(OUT, "cacert.pem"), "w") as out:
+        for path in (os.path.join(run.ROOT, "bin", "linux", "client", "cacert.pem"), cert):
+            if os.path.exists(path):
+                with open(path) as f:
+                    out.write(f.read() + "\n")
+
+
 def token(name):
     return f"fake-token-of-the-player-{name}"
 
@@ -116,9 +132,10 @@ class Server:
         self.name = f"cero-friends-test-{os.getpid()}-{name}"
         with socket.create_server(("127.0.0.1", 0)) as free:
             self.port = free.getsockname()[1]
-        self.url = f"http://127.0.0.1:{self.port}"
+        self.url = f"https://127.0.0.1:{self.port}"
         subprocess.run(["docker", "run", "--detach", "--name", self.name, "--publish", f"127.0.0.1:{self.port}:3134",
-                        "--volume", f"{folder}/cert.pem:/cert.pem:ro", "--env", "SSL_CERT_FILE=/cert.pem",
+                        "--volume", f"{folder}/cert.pem:/cert.pem:ro", "--volume", f"{OUT}/tls:/tls:ro",
+                        "--env", "TLS_CERT=/tls/cert.pem", "--env", "TLS_KEY=/tls/key.pem", "--env", "SSL_CERT_FILE=/cert.pem",
                         "--env", f"HTTPS_PROXY=http://{gateway}:{accounts.port}", image], check=True, capture_output=True)
 
     def ready(self):
@@ -361,6 +378,7 @@ def main(stories):
     shutil.rmtree(OUT, ignore_errors=True)
     folder = os.path.join(OUT, "server")
     os.makedirs(folder)
+    certificate()
     if not image:
         image = "cero-friends-test"
         subprocess.run(["docker", "build", "--quiet", "--tag", image, os.path.join(run.ROOT, "server")], check=True, stdout=subprocess.DEVNULL)
