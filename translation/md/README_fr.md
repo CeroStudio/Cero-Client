@@ -69,13 +69,13 @@
 Sous Linux (x86_64, ARM64) ou macOS (Apple Silicon), lancez cette commande dans un terminal, sans `sudo` :
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/unix/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/install.sh | sh
 ```
 
 Sous FreeBSD :
 
 ```sh
-fetch -qo - https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/unix/install.sh | sh
+fetch -qo - https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/install.sh | sh
 ```
 
 Elle ouvre l'installeur. Relancez-la pour réinstaller ou désinstaller CeroClient.

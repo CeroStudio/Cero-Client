@@ -275,7 +275,7 @@ it is missing). Its window and its languages are in `installer/assets/`. On macO
 installs `~/Applications/CeroClient.app`, which only starts the bootstrapper of `~/.ceroclient`: the updates do
 not touch the application, so its signature stays valid.
 
-`installer/unix/install.sh` is the one-line command of the README: it downloads the `.tar.gz` of the installer
+`installer/install.sh` is the one-line command of the README: it downloads the `.tar.gz` of the installer
 from the latest release, checks it and runs it.
 
 `python3 tests/installer/run.py` tests it on Linux, with a fake release server. `tests/installer/macos.py` does it

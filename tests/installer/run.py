@@ -22,7 +22,7 @@ spec.loader.exec_module(common)
 common.OUT = os.path.join(ROOT, "tests", "out", "installer")
 check, picture, window = common.check, common.picture, common.window
 
-SCRIPT = os.path.join(ROOT, "installer", "unix", "install.sh")
+SCRIPT = os.path.join(ROOT, "installer", "install.sh")
 STAMP = common.OWN + ".sha256"
 Y, MIDDLE, LEFT, RIGHT = 419, 400, 340, 450
 

@@ -449,7 +449,7 @@ jobs:
               (cd "pkg/$target/installer" && zip -r "../../../release/CeroClient-installer-${target}.zip" .)
             fi
 
-            # For installer/unix/install.sh: tar is everywhere, unlike unzip.
+            # For installer/install.sh: tar is everywhere, unlike unzip.
             case "$target" in linux-* | macos-* | freebsd-*)
               chmod +x "pkg/$target/installer/cero-installer"
               tar -czf "release/CeroClient-installer-${target}.tar.gz" -C "pkg/$target/installer" .

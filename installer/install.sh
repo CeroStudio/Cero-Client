@@ -1,6 +1,6 @@
 #!/bin/sh
 # Downloads the CeroClient installer for Linux, macOS or FreeBSD, checks it and opens it:
-#   curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/unix/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/install.sh | sh
 # Without curl: wget -qO- ADDRESS | sh, or on FreeBSD: fetch -qo - ADDRESS | sh
 set -eu
 
