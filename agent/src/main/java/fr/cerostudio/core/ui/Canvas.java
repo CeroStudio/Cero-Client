@@ -9,9 +9,11 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.TexturePaint;
 import java.awt.font.FontRenderContext;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -37,7 +39,7 @@ public final class Canvas {
     private static final FontRenderContext METRICS = new FontRenderContext(null, true, true);
 
     private enum Kind {
-        FILL, OUTLINE, TEXT, ICON, LOGO
+        FILL, OUTLINE, TEXT, ICON, LOGO, PICTURE
     }
 
     /** One drawing, in real pixels. */
@@ -92,7 +94,7 @@ public final class Canvas {
     private final Map<String, Font> sized = new HashMap<>();
     private Font regular;
     private Font strong;
-    private BufferedImage logo;
+    private final Map<String, BufferedImage> pictures = new HashMap<>();
 
     private int pixelWidth;
     private int pixelHeight;
@@ -228,8 +230,18 @@ public final class Canvas {
                 place.scale(shape.width, shape.height);
                 graphics.fill(place.createTransformedShape(icon));
                 break;
+            case PICTURE:
+                BufferedImage picture = picture(shape.text);
+                // Fills the area without stretching: what is too much is cut on both sides.
+                double ratio = Math.max((double) shape.width / picture.getWidth(), (double) shape.height / picture.getHeight());
+                double width = picture.getWidth() * ratio;
+                double height = picture.getHeight() * ratio;
+                graphics.setPaint(new TexturePaint(picture, new Rectangle2D.Double(shape.x + (shape.width - width) / 2,
+                        shape.y + (shape.height - height) / 2, width, height)));
+                graphics.fill(new RoundRectangle2D.Float(shape.x, shape.y, shape.width, shape.height, 2 * shape.size, 2 * shape.size));
+                break;
             default:
-                graphics.drawImage(logo(), shape.x, shape.y, shape.width, shape.height, null);
+                graphics.drawImage(picture("logo.png"), shape.x, shape.y, shape.width, shape.height, null);
         }
     }
 
@@ -267,6 +279,11 @@ public final class Canvas {
 
     public void logo(float x, float y, float size) {
         add(Kind.LOGO, x, y, size, size, 0, 0xFFFFFFFF, null, false);
+    }
+
+    /** @param file picture of the folder cero/ui, which fills the area */
+    public void picture(String file, float x, float y, float width, float height, float radius) {
+        add(Kind.PICTURE, x, y, width, height, radius * scale, 0xFFFFFFFF, file, false);
     }
 
     /** Hides what is outside this area until {@link #unclip}. */
@@ -311,15 +328,14 @@ public final class Canvas {
         }
     }
 
-    private BufferedImage logo() {
-        if (logo == null) {
-            try (InputStream in = CeroApi.class.getResourceAsStream("/cero/ui/logo.png")) {
-                logo = ImageIO.read(in);
+    private BufferedImage picture(String file) {
+        return pictures.computeIfAbsent(file, name -> {
+            try (InputStream in = CeroApi.class.getResourceAsStream("/cero/ui/" + name)) {
+                return ImageIO.read(in);
             } catch (IOException | IllegalArgumentException e) {
-                System.err.println("[CeroClient] Unreadable logo: " + e);
-                logo = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+                System.err.println("[CeroClient] Unreadable picture " + name + ": " + e);
+                return new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
             }
-        }
-        return logo;
+        });
     }
 }

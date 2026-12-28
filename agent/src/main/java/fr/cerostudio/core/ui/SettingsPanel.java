@@ -75,10 +75,7 @@ final class SettingsPanel {
     }
 
     private static void preview(Ui ui, HudModule module, int x, int y, int width, int height) {
-        Theme theme = ui.theme();
-        ui.canvas().fill(x, y, width, height, theme.controlRadius, 0xFF6B7F8C);
-        ui.canvas().fill(x, y + height * 0.62f, width, height * 0.38f, theme.controlRadius, 0xFF56713F);
-        ui.canvas().fill(x, y + height * 0.62f, width, height * 0.2f, 0, 0xFF56713F);
+        ui.canvas().picture("preview.jpg", x, y, width, height, ui.theme().controlRadius);
         ui.over(draw -> module.renderSample(draw, ui.toGame(x), ui.toGame(y), ui.toGame(width), ui.toGame(height)));
     }
 
