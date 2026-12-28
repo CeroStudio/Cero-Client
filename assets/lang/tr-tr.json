@@ -198,6 +198,13 @@
     "noMatch": "Sürüm bulunamadı",
     "decimal": ","
   },
+  "time": {
+    "played": "Oynama süresi: {time}",
+    "total": "toplam {time}",
+    "minutes": "{m} dk",
+    "hours": "{h} sa",
+    "hoursMinutes": "{h} sa {m} dk"
+  },
   "maintenance": {
     "desc": "Sunucuya ulaşılamıyor, otomatik olarak yeniden deneniyor..."
   },

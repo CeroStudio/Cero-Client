@@ -22,7 +22,10 @@
                                 <row id="ram" class="tag"><text id="ram-text" size="10" weight="bold"/></row>
                                 <row id="live" class="tag" hidden="true"><text tr="instances.running" size="10" weight="bold" color="online"/></row>
                             </row>
-                            <text id="last" class="hint"/>
+                            <column gap="1">
+                                <text id="last" class="hint"/>
+                                <text id="time" class="hint"/>
+                            </column>
                             <row gap="8">
                                 <stack height="36" grow="1">
                                     <button id="play" class="primary" height="36"><icon name="play-full" width="9"/><text tr="instances.play" class="button-text"/></button>

@@ -198,6 +198,13 @@
     "noMatch": "Geen versie gevonden",
     "decimal": ","
   },
+  "time": {
+    "played": "Speeltijd: {time}",
+    "total": "{time} in totaal",
+    "minutes": "{m} min",
+    "hours": "{h} u",
+    "hoursMinutes": "{h} u {m} min"
+  },
   "maintenance": {
     "desc": "Server onbereikbaar, er wordt automatisch opnieuw geprobeerd..."
   },

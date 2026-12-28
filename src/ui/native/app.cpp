@@ -150,6 +150,7 @@ void App::run() {
         });
     }
     ui.run();
+    playtime_.end_all(); // a game can stay open after the launcher
     desktop::stop_tray();
 }
 

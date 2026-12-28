@@ -198,6 +198,13 @@
     "noMatch": "Versi tidak ditemukan",
     "decimal": ","
   },
+  "time": {
+    "played": "Waktu bermain: {time}",
+    "total": "total {time}",
+    "minutes": "{m} mnt",
+    "hours": "{h} jam",
+    "hoursMinutes": "{h} jam {m} mnt"
+  },
   "maintenance": {
     "desc": "Server tidak dapat dijangkau, mencoba lagi secara otomatis..."
   },

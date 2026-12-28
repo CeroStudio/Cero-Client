@@ -4,6 +4,7 @@
         <column place="left bottom" margin="0 0 16 16" gap="2">
             <text id="version-loader" class="label"/>
             <text id="version" class="title" text="—"/>
+            <text id="version-time" class="hint"/>
         </column>
         <!-- Behind the button, which says what will be started. -->
         <column id="versions-panel" hidden="true" class="card" block="true" padding="16" gap="12">

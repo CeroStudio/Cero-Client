@@ -28,6 +28,7 @@ typedef struct {
     long       ram_mb;             /* 0 = use the global default */
     long       created_at;
     long       last_played;
+    long       play_seconds;       /* total time with the game open */
 } Instance;
 
 const char* loader_type_to_str(LoaderType t);
@@ -48,6 +49,7 @@ int instance_delete(const char* id);
 int instance_rename(const char* id, const char* new_name);
 int instance_set_ram(const char* id, long ram_mb);
 int instance_touch_last_played(const char* id);
+int instance_add_play_time(const char* id, long seconds);
 
 /* Loads a single instance's metadata. Returns 1 if found. */
 int instance_get(const char* id, Instance* out);

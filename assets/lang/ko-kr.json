@@ -198,6 +198,13 @@
     "noMatch": "버전을 찾을 수 없음",
     "decimal": "."
   },
+  "time": {
+    "played": "플레이 시간: {time}",
+    "total": "총 {time}",
+    "minutes": "{m}분",
+    "hours": "{h}시간",
+    "hoursMinutes": "{h}시간 {m}분"
+  },
   "maintenance": {
     "desc": "서버에 연결할 수 없어 자동으로 다시 시도하는 중..."
   },

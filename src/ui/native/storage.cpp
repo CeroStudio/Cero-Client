@@ -1,6 +1,7 @@
 #include "storage.hpp"
 
 #include <cstdio>
+#include <mutex>
 #include <cstdlib>
 #include <filesystem>
 #include <set>
@@ -129,6 +130,42 @@ bool last_vanilla() { return saved("lastLoader") == "vanilla"; }
 void set_last_played(const std::string& version, bool vanilla) {
     config_set("lastVersion", ("\"" + version + "\"").c_str());
     config_set("lastLoader", vanilla ? "\"vanilla\"" : "\"cero\"");
+}
+
+namespace {
+
+std::mutex g_play_time; // a game that runs adds to it while the player looks at another version
+
+Json play_times() {
+    std::string content;
+    Json json = read(path("playtime.json"), content) ? parse_json(content) : nullptr;
+    return cJSON_IsObject(json.get()) ? std::move(json) : Json(cJSON_CreateObject());
+}
+
+} // namespace
+
+PlayTime play_time(const std::string& version) {
+    const std::lock_guard<std::mutex> lock(g_play_time);
+    const Json json = play_times();
+    PlayTime time;
+    const cJSON* item;
+    cJSON_ArrayForEach(item, json.get()) {
+        if (!cJSON_IsNumber(item)) continue;
+        time.total += static_cast<long>(item->valuedouble);
+        if (version == item->string) time.version = static_cast<long>(item->valuedouble);
+    }
+    return time;
+}
+
+void add_play_time(const std::string& version, long seconds) {
+    const std::lock_guard<std::mutex> lock(g_play_time);
+    Json json = play_times();
+    const cJSON* before = cJSON_GetObjectItemCaseSensitive(json.get(), version.c_str());
+    const double total = (cJSON_IsNumber(before) ? before->valuedouble : 0) + static_cast<double>(seconds);
+    cJSON_DeleteItemFromObjectCaseSensitive(json.get(), version.c_str());
+    cJSON_AddNumberToObject(json.get(), version.c_str(), total);
+    const std::string text = print_json(json);
+    if (!text.empty()) write(path("playtime.json"), text);
 }
 
 } // namespace storage

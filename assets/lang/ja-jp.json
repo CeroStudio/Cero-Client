@@ -198,6 +198,13 @@
     "noMatch": "バージョンが見つかりません",
     "decimal": "."
   },
+  "time": {
+    "played": "プレイ時間: {time}",
+    "total": "合計 {time}",
+    "minutes": "{m}分",
+    "hours": "{h}時間",
+    "hoursMinutes": "{h}時間 {m}分"
+  },
   "maintenance": {
     "desc": "サーバーに接続できません。自動的に再試行しています..."
   },

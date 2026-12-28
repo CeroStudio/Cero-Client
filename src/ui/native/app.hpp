@@ -8,6 +8,7 @@
 #include "content.hpp"
 #include "desktop.hpp"
 #include "modpack.hpp"
+#include "playtime.hpp"
 #include "storage.hpp"
 #include "tunnel.hpp"
 
@@ -63,9 +64,11 @@ private:
     void list_releases();
     void save() const;
     void close_progress();
+    void show_time();
 
     App& app_;
     std::string version_;
+    std::string started_; // version of the game that runs
     bool vanilla_ = false, choosing_ = false, pictures_ = false, running_ = false;
     std::vector<std::string> released_; // by Mojang, when it is known
     unsigned launch_ = 0;
@@ -78,6 +81,7 @@ public:
     struct Instance {
         std::string id, name, game, loader, build; // no build: the latest
         long ram = 0, created = 0, played = 0;     // no ram: the one of the settings
+        long time = 0;                             // in the game, in seconds
     };
     void start();
     void open();
@@ -498,6 +502,7 @@ public:
     Worlds& worlds() { return worlds_; }
     Play& play() { return play_; }
     Catalog& catalog() { return catalog_; }
+    Playtime& playtime() { return playtime_; }
 
 private:
     void bind();
@@ -509,6 +514,7 @@ private:
     std::function<void()> confirmed_;
     bool tray_ = false, hidden_ = false;
     std::vector<desktop::Line> tray_lines_;
+    Playtime playtime_;
     Settings settings_{*this};
     Play play_{*this};
     Instances instances_{*this};

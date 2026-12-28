@@ -198,6 +198,13 @@
     "noMatch": "Ninguna versión encontrada",
     "decimal": ","
   },
+  "time": {
+    "played": "Tiempo de juego: {time}",
+    "total": "{time} en total",
+    "minutes": "{m} min",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min"
+  },
   "maintenance": {
     "desc": "Servidor no disponible, reintentando automáticamente..."
   },

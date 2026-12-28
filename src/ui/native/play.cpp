@@ -1,5 +1,6 @@
 #include "app.hpp"
 #include "net.hpp"
+#include "text.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -156,7 +157,17 @@ std::vector<std::string> Play::versions() const {
 
 void Play::refresh_text() {
     app_.ui.set_text("play-text", label());
+    show_time();
     app_.refresh_tray();
+}
+
+// In this version, then in all of them if there are others.
+void Play::show_time() {
+    husk::Window& ui = app_.ui;
+    const storage::PlayTime time = storage::play_time(version_);
+    std::string text = filled(ui.tr("time.played"), "{time}", written_duration(ui, time.version));
+    if (time.total > time.version) text += " · " + filled(ui.tr("time.total"), "{time}", written_duration(ui, time.total));
+    ui.set_text("version-time", text);
 }
 
 std::string Play::label() const { return app_.ui.tr("play.launch") + " " + version_; }
@@ -265,6 +276,7 @@ void Play::launch() {
     const unsigned game = game_registry_begin("play");
     if (!game) return;
     ++launch_;
+    started_ = version_;
     show_versions(false);
     husk::Window& ui = app_.ui;
     ui.set_disabled("play-group", true);
@@ -332,6 +344,11 @@ void Play::close_progress() {
 }
 
 void Play::game(bool running) {
+    if (!running) app_.playtime().end("play");
+    else app_.playtime().begin("play", [this, version = started_](long seconds) {
+        storage::add_play_time(version, seconds);
+        app_.ui.post([this] { show_time(); });
+    });
     app_.ui.post([this, running] {
         running_ = running;
         app_.refresh_tray();

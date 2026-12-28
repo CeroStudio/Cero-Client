@@ -45,4 +45,11 @@ std::string last_version();
 bool last_vanilla();
 void set_last_played(const std::string& version, bool vanilla);
 
+// Time spent in the games of the "Play" screen, in seconds. The instances keep their own.
+struct PlayTime {
+    long version = 0, total = 0;
+};
+PlayTime play_time(const std::string& version);
+void add_play_time(const std::string& version, long seconds);
+
 } // namespace storage

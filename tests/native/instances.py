@@ -147,10 +147,12 @@ def screens(exe):
 
 def offline(exe):
     many = [{"id": f"17000000000{i:03}", "name": f"Instance {i}", "mcVersion": "1.20.1", "loader": ("vanilla", "fabric", "forge", "neoforge", "quilt")[i % 5],
-             "loaderVersion": "", "ramMb": 0, "createdAt": 1700000000 + i, "lastPlayed": 1700000000 if i == 7 else 0} for i in range(500)]
+             "loaderVersion": "", "ramMb": 0, "createdAt": 1700000000 + i, "lastPlayed": 1700000000 if i == 7 else 0,
+             **({"playSeconds": 45000} if i == 7 else {})} for i in range(500)]
     one = Launcher("Offline", exe, False, {"instances/instances.json": json.dumps(many)})
     check(one.shows("instance:17000000000499/name", "Instance 499"), "500 instances")
     check(one.shows("instance:17000000000007/last", "Dernière partie : 14/11/2023") or "2023" in one.do("value", "instance:17000000000007/last"), "date")
+    check(one.shows("instance:17000000000007/time", "Temps de jeu : 12 h 30 min") and one.shows("instance:17000000000499/time", "Temps de jeu : 0 min"), "time played")
     one.picture("many")
     one.click("instance-create")
     check(one.shows("games-empty", "Impossible de charger les versions.", 20), "no connection: the player is told")
@@ -218,6 +220,11 @@ def games(name, loaders):
             check(one.click(key + "/stop"), f"{loader}: close")
             check(wait(lambda: one.click(key + "/edit"), 20) and one.click("instance-edit-cancel"), f"{loader}: closed")
             check(one.do("value", key + "/last").startswith("Dernière partie"), f"{loader}: date of the last game")
+            played = lambda: next(o for o in one.saved() if o["id"] == instance["id"]).get("playSeconds", 0)
+            wait(lambda: played() > 0 and not one.do("value", key + "/time").endswith(" 0 min"), 20) # saved once the game is closed
+            seconds = played()
+            check(0 < seconds < 120 and "min" in one.do("value", key + "/time") and not one.do("value", key + "/time").endswith(" 0 min"),
+                  f"{loader}: time played ({seconds} s)")
             time.sleep(1)
             for part in ("assets", "libraries", "versions", "runtime"):
                 os.rename(os.path.join(folder, part), os.path.join(shared, part))
@@ -228,7 +235,7 @@ def games(name, loaders):
 
 def play_page(exe):
     """The game from the first page, without CeroClient then with it."""
-    one = Launcher("Play", exe)
+    one = Launcher("Play", exe, files={"playtime.json": json.dumps({"1.21.4": 7200, GAME: 11520})})
     seed(one.root)
     with open(os.path.join(one.root, "options.txt"), "w") as f:
         f.write("onboardAccessibility:false\nnarrator:0\nmaxFps:30\nsoundCategory_master:0.0\n")
@@ -242,6 +249,7 @@ def play_page(exe):
         check(wait(lambda: one.click("family:1.21"), 20) or loader == "cero", f"{loader}: card")
         check(wait(lambda: one.click("release:" + GAME), 20), f"{loader}: version")
         one.picture("play-" + loader)
+        check("3 h 12 min · 5 h" in one.do("value", "version-time"), f"{loader}: time played ({one.do('value', 'version-time')})")
         begin = len(one.log())
         check(one.click("play"), f"{loader}: play")
         check(wait(lambda: "textures/atlas/gui.png-atlas" in one.log()[begin:], 240), f"{loader}: the game reaches its title")
@@ -249,6 +257,9 @@ def play_page(exe):
         check(program in log and ("remap" in log or "[Cero" in log) == (loader == "cero"), f"{loader}: the right program")
         check(wait(lambda: one.click("stop"), 20) and wait(lambda: one.click("choose-version"), 30), f"{loader}: closed")
         one.click("versions-close")
+        with open(os.path.join(one.root, "playtime.json")) as f:
+            check(11520 < json.load(f)[GAME] < 11520 + 300, f"{loader}: the game was counted")
+        one.picture("play-time")
         time.sleep(1)
     one.quit()
 

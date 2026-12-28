@@ -198,6 +198,13 @@
     "noMatch": "Версій не знайдено",
     "decimal": ","
   },
+  "time": {
+    "played": "Час у грі: {time}",
+    "total": "усього {time}",
+    "minutes": "{m} хв",
+    "hours": "{h} год",
+    "hoursMinutes": "{h} год {m} хв"
+  },
   "maintenance": {
     "desc": "Сервер недоступний, автоматично пробуємо знову..."
   },

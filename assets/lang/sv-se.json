@@ -198,6 +198,13 @@
     "noMatch": "Ingen version hittades",
     "decimal": ","
   },
+  "time": {
+    "played": "Speltid: {time}",
+    "total": "{time} totalt",
+    "minutes": "{m} min",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min"
+  },
   "maintenance": {
     "desc": "Servern kan inte nås, försöker igen automatiskt..."
   },

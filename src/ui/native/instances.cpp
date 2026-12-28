@@ -137,6 +137,7 @@ void Instances::load() {
         one.ram = number(item, "ramMb");
         one.created = number(item, "createdAt");
         one.played = number(item, "lastPlayed");
+        one.time = number(item, "playSeconds");
         if (!one.id.empty()) instances_.push_back(std::move(one));
     }
     std::stable_sort(instances_.begin(), instances_.end(), [](const Instance& a, const Instance& b) {
@@ -192,6 +193,7 @@ void Instances::show_state(const std::string& id) {
     if (!launch.error.empty()) ui.set_tr(key + "/last", launch.error);
     else if (one->played <= 0) ui.set_tr(key + "/last", "instances.never");
     else ui.set_text(key + "/last", filled(ui.tr("instances.lastPlayed"), "{date}", written_date(ui, local_time(one->played))));
+    ui.set_text(key + "/time", filled(ui.tr("time.played"), "{time}", written_duration(ui, one->time)));
 }
 
 // --- Game ---
@@ -237,6 +239,17 @@ void Instances::progress(const std::string& id, const std::string& step, int per
 }
 
 void Instances::game(const std::string& id, bool running) {
+    if (!running) app_.playtime().end(id);
+    else app_.playtime().begin(id, [this, id](long seconds) {
+        instance_add_play_time(id.c_str(), seconds);
+        app_.ui.post([this, id] {
+            ::Instance saved;
+            if (!instance_get(id.c_str(), &saved)) return;
+            for (Instance& one : instances_)
+                if (one.id == id) one.time = saved.play_seconds;
+            show_state(id);
+        });
+    });
     app_.ui.post([this, id, running] {
         launches_[id].state = running ? State::running : State::idle;
         load(); // the date changed

@@ -120,6 +120,7 @@ static cJSON* instance_to_json(const Instance* inst) {
     cJSON_AddNumberToObject(o, "ramMb", (double)inst->ram_mb);
     cJSON_AddNumberToObject(o, "createdAt", (double)inst->created_at);
     cJSON_AddNumberToObject(o, "lastPlayed", (double)inst->last_played);
+    cJSON_AddNumberToObject(o, "playSeconds", (double)inst->play_seconds);
     return o;
 }
 
@@ -150,6 +151,9 @@ static void json_to_instance(cJSON* o, Instance* out) {
 
     v = cJSON_GetObjectItem(o, "lastPlayed");
     out->last_played = cJSON_IsNumber(v) ? (long)v->valuedouble : 0;
+
+    v = cJSON_GetObjectItem(o, "playSeconds");
+    out->play_seconds = cJSON_IsNumber(v) ? (long)v->valuedouble : 0;
 }
 
 int instances_init(void) {
@@ -284,6 +288,28 @@ int instance_touch_last_played(const char* id) {
         if (cJSON_IsString(jid) && strcmp(jid->valuestring, id) == 0) {
             cJSON_DeleteItemFromObject(item, "lastPlayed");
             cJSON_AddNumberToObject(item, "lastPlayed", (double)time(NULL));
+            found = 1;
+            break;
+        }
+    }
+    int ok = found && save_index(root);
+    INDEX_UNLOCK();
+    cJSON_Delete(root);
+    return ok;
+}
+
+int instance_add_play_time(const char* id, long seconds) {
+    INDEX_LOCK();
+    cJSON* root = load_index();
+    int found = 0;
+    cJSON* item = NULL;
+    cJSON_ArrayForEach(item, root) {
+        cJSON* jid = cJSON_GetObjectItem(item, "id");
+        if (cJSON_IsString(jid) && strcmp(jid->valuestring, id) == 0) {
+            cJSON* before = cJSON_GetObjectItem(item, "playSeconds");
+            double total = (cJSON_IsNumber(before) ? before->valuedouble : 0) + (double)seconds;
+            cJSON_DeleteItemFromObject(item, "playSeconds");
+            cJSON_AddNumberToObject(item, "playSeconds", total);
             found = 1;
             break;
         }

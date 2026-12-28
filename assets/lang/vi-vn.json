@@ -198,6 +198,13 @@
     "noMatch": "Không tìm thấy phiên bản",
     "decimal": ","
   },
+  "time": {
+    "played": "Thời gian chơi: {time}",
+    "total": "tổng {time}",
+    "minutes": "{m} phút",
+    "hours": "{h} giờ",
+    "hoursMinutes": "{h} giờ {m} phút"
+  },
   "maintenance": {
     "desc": "Không thể kết nối máy chủ, đang tự động thử lại..."
   },

@@ -198,6 +198,13 @@
     "noMatch": "未找到版本",
     "decimal": "."
   },
+  "time": {
+    "played": "游戏时间: {time}",
+    "total": "共 {time}",
+    "minutes": "{m} 分钟",
+    "hours": "{h} 小时",
+    "hoursMinutes": "{h} 小时 {m} 分钟"
+  },
   "maintenance": {
     "desc": "无法连接服务器，正在自动重试..."
   },

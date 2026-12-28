@@ -198,6 +198,13 @@
     "noMatch": "Nicio versiune găsită",
     "decimal": ","
   },
+  "time": {
+    "played": "Timp de joc: {time}",
+    "total": "{time} în total",
+    "minutes": "{m} min",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min"
+  },
   "maintenance": {
     "desc": "Server inaccesibil, se reîncearcă automat..."
   },

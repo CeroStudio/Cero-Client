@@ -198,6 +198,13 @@
     "noMatch": "Версии не найдены",
     "decimal": ","
   },
+  "time": {
+    "played": "Время в игре: {time}",
+    "total": "всего {time}",
+    "minutes": "{m} мин",
+    "hours": "{h} ч",
+    "hoursMinutes": "{h} ч {m} мин"
+  },
   "maintenance": {
     "desc": "Сервер недоступен, повторяем попытку автоматически..."
   },

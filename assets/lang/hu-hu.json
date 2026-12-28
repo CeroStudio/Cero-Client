@@ -198,6 +198,13 @@
     "noMatch": "Nem található verzió",
     "decimal": ","
   },
+  "time": {
+    "played": "Játékidő: {time}",
+    "total": "összesen {time}",
+    "minutes": "{m} perc",
+    "hours": "{h} óra",
+    "hoursMinutes": "{h} óra {m} perc"
+  },
   "maintenance": {
     "desc": "A kiszolgáló nem érhető el, automatikus újrapróbálás..."
   },

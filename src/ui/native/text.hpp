@@ -55,3 +55,12 @@ inline std::string written_memory(const husk::Window& ui, long mb) {
     if (tenths % 10) size += ui.tr("instances.decimal") + std::to_string(tenths % 10);
     return filled(ui.tr("instances.sizeGb"), "{size}", size);
 }
+
+// "3 h 12 min".
+inline std::string written_duration(const husk::Window& ui, long seconds) {
+    const long minutes = seconds / 60;
+    if (minutes < 60) return filled(ui.tr("time.minutes"), "{m}", seconds > 0 && minutes == 0 ? "< 1" : std::to_string(minutes));
+    const std::string hours = std::to_string(minutes / 60);
+    if (minutes % 60 == 0) return filled(ui.tr("time.hours"), "{h}", hours);
+    return filled(filled(ui.tr("time.hoursMinutes"), "{h}", hours), "{m}", std::to_string(minutes % 60));
+}
