@@ -323,6 +323,8 @@
     "choose": "Pilih skin",
     "all": "Semua",
     "favorites": "Favorit",
+    "history": "Sebelumnya",
+    "noHistory": "laby.net tidak mengenal skin lama untuk akun ini.",
     "capes": "Jubah",
     "noCape": "Tanpa jubah",
     "wornCape": "Dipakai",
@@ -343,6 +345,8 @@
       "file": "File ini bukan skin Minecraft yang valid.",
       "size": "File ini lebih besar dari 1 MB.",
       "quota": "Batas unggahan hari ini sudah tercapai.",
+      "history": "laby.net tidak dapat dihubungi. Coba lagi nanti.",
+      "mojang": "Layanan Minecraft tidak merespons. Coba lagi nanti.",
       "generic": "Terjadi kesalahan."
     }
   },

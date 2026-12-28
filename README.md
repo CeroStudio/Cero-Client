@@ -45,6 +45,7 @@
     - [x] Friends and messages without leaving the game
     - [x] Faster start than the original game on 1.16.5 and 1.21.11
     - [x] First cape, seen by the other players of CeroClient
+    - [x] Capes of Mojang and previous skins (from [laby.net](https://laby.net)) in the launcher
     - [ ] More cosmetics
     - [ ] Neutron, our own rendering optimizations
 - [x] **Play Minecraft**

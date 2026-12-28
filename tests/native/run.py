@@ -82,7 +82,7 @@ def main():
     api = server.start(data)
     threading.Thread(target=api.serve_forever, daemon=True).start()
     proxy = f"http://127.0.0.1:{api.server_port}"
-    env = {**os.environ, "HOME": home, "XDG_RUNTIME_DIR": runtime, "http_proxy": proxy, "https_proxy": proxy, "no_proxy": "", "CERO_API": proxy}
+    env = {**os.environ, "HOME": home, "XDG_RUNTIME_DIR": runtime, "http_proxy": proxy, "https_proxy": proxy, "no_proxy": "", "CERO_API": proxy, "CERO_MOJANG": proxy, "CERO_TEXTURES": proxy, "CERO_LABY": proxy}
     for name in ("WAYLAND_DISPLAY", "DISPLAY"):
         env.pop(name, None)
     assets = os.path.join(ROOT, "bin", "assets", "assets.dat")
@@ -99,6 +99,15 @@ def main():
         lines = f.read().splitlines()
     print("\n".join(line for line in lines if not any(word in line for word in ("[TRAY]", "Assets", "not found"))))
     code = int(open(result).read()) if os.path.exists(result) else 1
+    asked = api.RequestHandlerClass.requests
+    uploads = [one for one in asked if one.startswith("POST /api/library/skins?")]
+    for what, ok in (("the token stays with our server and Mojang", not server.Handler.leaked),
+                     ("laby.net is only asked by the tab, and again after an error", sum("/api/v3/" in one for one in asked) == 2),
+                     ("an old skin of the library is not sent again", uploads == ["POST /api/library/skins?variant=classic"]),
+                     ("the cape changes at Mojang", {"PUT /minecraft/profile/capes/active", "DELETE /minecraft/profile/capes/active"} <= set(asked)),
+                     ("Mojang is not asked too often", asked.count("GET /minecraft/profile") == 1)):
+        print("ok    " if ok else "FAILED", what)
+        code = code or int(not ok)
     sys.exit(code)
 
 

@@ -210,8 +210,10 @@ The traffic of the guests is therefore on this server (`server/README.md`).
 The server keeps the name of the cape of each account, and gives it with the answer that tells who uses CeroClient. The pictures are in the agent.
 The game draws and moves the cape as its own, so its option to hide it still works, and the elytra keep their usual look.
 
-- A new cape: its picture in `agent/src/main/resources/cero/capes` and `assets/ui/img`, its name in `server/capes.go`, `Capes.KNOWN`, `skins.cpp` and `app.cpp`. `tools/cape.py` makes the two pictures of the first one from the logo.
+- A new cape: its picture in `agent/src/main/resources/cero/capes` and `assets/ui/img`, its name in `server/capes.go`, `Capes.KNOWN`, `skins.cpp` and `app.cpp`. `tools/cape.py` makes the picture of the first one from the logo.
 - A cape of CeroClient goes before the one of Mojang.
+- The launcher shows the worn cape on the player, and also changes the one of Mojang. "No cape" takes both off.
+- The old skins come from laby.net, which has no documented API: if it changes, only this tab stops working. Its address is only asked when the player opens the tab. NameMC has no API, and Crafty.gg blocks the applications.
 - A change is seen by the others within a minute.
 - From the launcher of a player to the game of another one, with the real server: `tests/native/game.py`. On a real Minecraft: `tests/launch/run.py --player`.
 - Seen in game on 1.7.10, 1.8.9, 1.12.2, 1.14.4, 1.15.2, 1.16.5, 1.20.1, 1.20.4, 1.21.4, 1.21.11, 26.1 and 26.4.1. The seven others have the same code as one of these.

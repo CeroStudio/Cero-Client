@@ -323,6 +323,8 @@
     "choose": "Chọn skin",
     "all": "Tất cả",
     "favorites": "Yêu thích",
+    "history": "Trước đây",
+    "noHistory": "laby.net không biết skin cũ nào của tài khoản này.",
     "capes": "Áo choàng",
     "noCape": "Không áo choàng",
     "wornCape": "Đang mặc",
@@ -343,6 +345,8 @@
       "file": "Tệp này không phải là skin Minecraft hợp lệ.",
       "size": "Tệp này lớn hơn 1 MB.",
       "quota": "Đã đạt giới hạn tải lên hôm nay.",
+      "history": "Không thể kết nối laby.net. Hãy thử lại sau.",
+      "mojang": "Dịch vụ Minecraft không phản hồi. Hãy thử lại sau.",
       "generic": "Đã xảy ra lỗi."
     }
   },

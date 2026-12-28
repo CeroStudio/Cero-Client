@@ -323,6 +323,8 @@
     "choose": "Görünüm seç",
     "all": "Tümü",
     "favorites": "Favoriler",
+    "history": "Önceki",
+    "noHistory": "laby.net bu hesabın önceki bir skinini bilmiyor.",
     "capes": "Pelerinler",
     "noCape": "Pelerin yok",
     "wornCape": "Takılı",
@@ -343,6 +345,8 @@
       "file": "Bu dosya geçerli bir Minecraft görünümü değil.",
       "size": "Bu dosya 1 MB'tan büyük.",
       "quota": "Bugünkü yükleme sınırına ulaşıldı.",
+      "history": "laby.net'e ulaşılamıyor. Daha sonra tekrar deneyin.",
+      "mojang": "Minecraft hizmetleri yanıt vermiyor. Daha sonra tekrar deneyin.",
       "generic": "Bir şeyler ters gitti."
     }
   },

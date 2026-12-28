@@ -323,6 +323,8 @@
     "choose": "Kies een skin",
     "all": "Alle",
     "favorites": "Favorieten",
+    "history": "Eerdere",
+    "noHistory": "laby.net kent geen eerdere skins van dit account.",
     "capes": "Capes",
     "noCape": "Geen cape",
     "wornCape": "Gedragen",
@@ -343,6 +345,8 @@
       "file": "Dit bestand is geen geldige Minecraft-skin.",
       "size": "Dit bestand is groter dan 1 MB.",
       "quota": "Uploadlimiet voor vandaag bereikt.",
+      "history": "laby.net is niet bereikbaar. Probeer het later opnieuw.",
+      "mojang": "De Minecraft-diensten reageren niet. Probeer het later opnieuw.",
       "generic": "Er is iets misgegaan."
     }
   },

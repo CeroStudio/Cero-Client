@@ -323,6 +323,8 @@
     "choose": "Elegir un skin",
     "all": "Todos",
     "favorites": "Favoritos",
+    "history": "Anteriores",
+    "noHistory": "laby.net no conoce ninguna skin anterior de esta cuenta.",
     "capes": "Capas",
     "noCape": "Sin capa",
     "wornCape": "Puesta",
@@ -343,6 +345,8 @@
       "file": "Este archivo no es un skin de Minecraft válido.",
       "size": "Este archivo supera 1 MB.",
       "quota": "Límite de subida alcanzado por hoy.",
+      "history": "No se puede conectar con laby.net. Inténtelo más tarde.",
+      "mojang": "Los servicios de Minecraft no responden. Inténtelo más tarde.",
       "generic": "Ha ocurrido un error."
     }
   },

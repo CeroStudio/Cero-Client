@@ -323,6 +323,8 @@
     "choose": "选择皮肤",
     "all": "全部",
     "favorites": "收藏",
+    "history": "以往",
+    "noHistory": "laby.net 没有此账户以往的皮肤。",
     "capes": "披风",
     "noCape": "无披风",
     "wornCape": "穿戴中",
@@ -343,6 +345,8 @@
       "file": "此文件不是有效的 Minecraft 皮肤。",
       "size": "此文件超过 1 MB。",
       "quota": "已达到今天的上传上限。",
+      "history": "无法连接 laby.net，请稍后重试。",
+      "mojang": "Minecraft 服务没有响应，请稍后重试。",
       "generic": "出了点问题。"
     }
   },

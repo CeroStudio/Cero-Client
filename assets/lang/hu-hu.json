@@ -323,6 +323,8 @@
     "choose": "Skin kiválasztása",
     "all": "Összes",
     "favorites": "Kedvencek",
+    "history": "Korábbi",
+    "noHistory": "A laby.net nem ismer korábbi skint ehhez a fiókhoz.",
     "capes": "Köpenyek",
     "noCape": "Nincs köpeny",
     "wornCape": "Viselt",
@@ -343,6 +345,8 @@
       "file": "Ez a fájl nem érvényes Minecraft-skin.",
       "size": "Ez a fájl nagyobb, mint 1 MB.",
       "quota": "Elérte a mai feltöltési korlátot.",
+      "history": "A laby.net nem érhető el. Próbálja újra később.",
+      "mojang": "A Minecraft szolgáltatásai nem válaszolnak. Próbálja újra később.",
       "generic": "Valami hiba történt."
     }
   },

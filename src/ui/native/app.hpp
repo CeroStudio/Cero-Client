@@ -14,6 +14,7 @@
 #include "tunnel.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <functional>
 #include <map>
@@ -421,30 +422,57 @@ private:
         std::string id, name;
         bool slim = false, favorite = false, worn = false;
     };
+    // One that the player had, for laby.net.
+    struct Old {
+        std::string hash, day;
+        bool slim = false, worn = false;
+    };
+    struct Cape {
+        std::string id, name;
+    };
+    enum class Tab { all, favorites, history, capes };
+    // Those of CeroClient are only seen by its players, and go before the one of Mojang.
+    struct Worn {
+        std::string cero, mojang;
+        const std::string& shown() const { return cero.empty() ? mojang : cero; }
+    };
+
+    void open_tab(Tab tab);
     void show();
     void show_selected();
     void select(const std::string& id);
     void receive(std::vector<Skin> skins);
     void wear();
+    void wear_old(const Old& old);
+    void worn(const std::string& id, const std::string& old, const std::string& png);
     void toggle_favorite();
     void remove();
     void import();
-    void open_capes();
+    void open_history();
+    void show_history();
+    std::string date_of(const Old& old) const;
+    void load_capes();
     void show_capes();
     void wear_cape(const std::string& cape);
     void fail(const std::string& error);
     void busy(bool busy);
     Skin* selected();
+    const Old* selected_old() const;
 
     App& app_;
     std::vector<Skin> skins_;
     std::map<std::string, std::string> pictures_;
     std::string selected_;
-    std::vector<std::string> capes_;
-    std::string cape_; // worn
-    bool favorites_only_ = false;
-    bool capes_shown_ = false;
+    std::vector<Old> history_;
+    std::string selected_old_;
+    std::vector<Cape> capes_, mojang_capes_;
+    Worn worn_;
+    Tab tab_ = Tab::all;
+    std::string owner_; // the account of all this
+    std::chrono::steady_clock::time_point mojang_asked_;
     bool loaded_ = false;
+    bool history_loaded_ = false, history_asked_ = false;
+    bool cape_busy_ = false;
 };
 
 // Color of the interface, chosen by the player.

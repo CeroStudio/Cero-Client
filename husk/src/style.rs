@@ -154,6 +154,8 @@ pub struct Style {
     pub cover: bool,
     /// With `cover`: the middle of what stays visible, from 0 to 1, then how much closer it is.
     pub crop: Option<[f32; 3]>,
+    /// Only shows this part of the picture: left, top, width and height, for a picture that would have this last width.
+    pub part: Option<[f32; 5]>,
     /// Darkens the bottom of the picture, for a text on it.
     pub fade: f32,
     pub stroke: Option<f32>,
@@ -240,6 +242,10 @@ impl Style {
             "crop" => {
                 let parts: Vec<f32> = value.split(' ').map(|part| part.parse().ok().filter(|n: &f32| n.is_finite())).collect::<Option<_>>()?;
                 self.crop = Some(parts.try_into().ok().filter(|[_, _, closer]: &[f32; 3]| (1.0..=8.0).contains(closer))?);
+            }
+            "part" => {
+                let parts: Vec<f32> = value.split(' ').map(|part| part.parse().ok().filter(|n: &f32| *n >= 0.0 && n.is_finite())).collect::<Option<_>>()?;
+                self.part = Some(parts.try_into().ok().filter(|[x, _, w, h, all]: &[f32; 5]| *w > 0.0 && *h > 0.0 && x + w <= *all)?);
             }
             "fade" => self.fade = number()?.clamp(0.0, 1.0),
             "mask" => self.mask = value == "true",

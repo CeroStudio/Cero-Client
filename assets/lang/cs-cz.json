@@ -323,6 +323,8 @@
     "choose": "Vybrat skin",
     "all": "Všechny",
     "favorites": "Oblíbené",
+    "history": "Dřívější",
+    "noHistory": "laby.net nezná žádné dřívější skiny tohoto účtu.",
     "capes": "Pláště",
     "noCape": "Bez pláště",
     "wornCape": "Nasazený",
@@ -343,6 +345,8 @@
       "file": "Tento soubor není platný skin pro Minecraft.",
       "size": "Tento soubor je větší než 1 MB.",
       "quota": "Dnešní limit nahrávání byl vyčerpán.",
+      "history": "laby.net není dostupný. Zkuste to později.",
+      "mojang": "Služby Minecraftu neodpovídají. Zkuste to později.",
       "generic": "Něco se pokazilo."
     }
   },

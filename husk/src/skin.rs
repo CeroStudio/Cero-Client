@@ -13,6 +13,7 @@ const SAMPLES: usize = 2; // in each direction, for smooth edges: finish() depen
 const PIECE: usize = 16; // pixels drawn without computing the perspective again
 const DISTANCE: f32 = 68.0;
 const MIDDLE: f32 = 16.0; // height of the center of the character
+const CAPE: Vec3 = [10.0, 16.0, 1.0];
 /// Width and height seen at this distance.
 pub const VISIBLE: (f32, f32) = (25.0, 39.0);
 
@@ -157,7 +158,8 @@ impl Skin {
     }
 
     /// Transparent picture of the character. The angles are in radians, the walk is between -1 and 1.
-    pub fn render(&self, width: u32, height: u32, yaw: f32, pitch: f32, walk: f32) -> Option<Pixmap> {
+    /// The cape has the layout of the game: anything else is not drawn.
+    pub fn render(&self, cape: Option<&Pixmap>, width: u32, height: u32, yaw: f32, pitch: f32, walk: f32) -> Option<Pixmap> {
         let mut target = Pixmap::new(width, height)?;
         let (w, h) = (width as usize * SAMPLES, height as usize * SAMPLES);
         // The same memory is used for all the images: asking for it each time is slow.
@@ -201,31 +203,43 @@ impl Skin {
                         let ([x, y, z], [ox, oy, oz]) = (swing(vector), swing([0.0; 3]));
                         turn([x - ox, y - oy, z - oz])
                     };
-                    canvas.face(self, &face, place, direction(face.normal));
+                    canvas.face(&self.picture, &face, place, direction(face.normal));
                 }
+            }
+        }
+        if let Some(cape) = cape.filter(|cape| cape.width() >= 64 && cape.width().is_power_of_two() && cape.width() == cape.height() * 2) {
+            // It hangs from the neck, with its outside to the back.
+            let (sin, cos) = (0.16 + 0.05 * walk).sin_cos();
+            let hang = |[x, y, z]: Vec3| [-x, y * cos + z * sin, y * sin - z * cos];
+            for face in faces(CAPE, (0.0, 0.0), 0.0, false) {
+                let place = |[x, y, z]: Vec3| {
+                    let [x, y, z] = hang([x, y - CAPE[1] / 2.0, z + CAPE[2] / 2.0]);
+                    turn([x, y + 24.0 - MIDDLE, z - 2.3])
+                };
+                canvas.face(cape, &face, place, turn(hang(face.normal)));
             }
         }
         canvas.finish(&mut target);
         BUFFERS.set((canvas.colors, canvas.depths));
         Some(target)
     }
+}
 
-    /// Colors of a face with its light, line by line. 0 is transparent. Returns the number of columns.
-    fn texels(&self, [u, v, w, h]: [f32; 4], light: f32, out: &mut Vec<u32>) -> usize {
-        let scale = self.picture.width() / 64;
-        let columns = w.abs() as u32 * scale;
-        let left = u.min(u + w) as u32 * scale;
-        out.clear();
-        for y in 0..h as u32 * scale {
-            for x in 0..columns {
-                let x = left + if w < 0.0 { columns - 1 - x } else { x };
-                let color = self.picture.pixel(x, v as u32 * scale + y).filter(|color| color.alpha() > 127);
-                let shade = |part: u8| (part as f32 * light) as u32;
-                out.push(color.map_or(0, |c| 0xFF << 24 | shade(c.red()) << 16 | shade(c.green()) << 8 | shade(c.blue())));
-            }
+/// Colors of a face with its light, line by line. 0 is transparent. Returns the number of columns.
+fn texels(picture: &Pixmap, [u, v, w, h]: [f32; 4], light: f32, out: &mut Vec<u32>) -> usize {
+    let scale = picture.width() / 64;
+    let columns = w.abs() as u32 * scale;
+    let left = u.min(u + w) as u32 * scale;
+    out.clear();
+    for y in 0..h as u32 * scale {
+        for x in 0..columns {
+            let x = left + if w < 0.0 { columns - 1 - x } else { x };
+            let color = picture.pixel(x, v as u32 * scale + y).filter(|color| color.alpha() > 127);
+            let shade = |part: u8| (part as f32 * light) as u32;
+            out.push(color.map_or(0, |c| 0xFF << 24 | shade(c.red()) << 16 | shade(c.green()) << 8 | shade(c.blue())));
         }
-        columns as usize
     }
+    columns as usize
 }
 
 thread_local! {
@@ -245,7 +259,7 @@ struct Canvas {
 }
 
 impl Canvas {
-    fn face(&mut self, skin: &Skin, face: &Face, place: impl Fn(Vec3) -> Vec3, normal: Vec3) {
+    fn face(&mut self, picture: &Pixmap, face: &Face, place: impl Fn(Vec3) -> Vec3, normal: Vec3) {
         let sum = |a: Vec3, b: Vec3| [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
         let corners = [
             face.corner,
@@ -264,7 +278,7 @@ impl Canvas {
             let near = 1.0 / (DISTANCE - z);
             [self.width as f32 / 2.0 + x * near * self.zoom, self.height as f32 / 2.0 - y * near * self.zoom, near]
         });
-        let columns = skin.texels(face.texture, light, &mut self.texels);
+        let columns = texels(picture, face.texture, light, &mut self.texels);
         if self.texels.iter().all(|color| *color == 0) {
             return;
         }
@@ -381,15 +395,38 @@ mod tests {
         let skin = Skin::new(plain(64, 64)).unwrap();
         let start = std::time::Instant::now();
         for i in 0..200 {
-            skin.render(280, 437, 0.45, 0.12, (i as f32 / 10.0).sin()).unwrap();
+            skin.render(None, 280, 437, 0.45, 0.12, (i as f32 / 10.0).sin()).unwrap();
         }
         println!("{:.2} ms", start.elapsed().as_secs_f32() * 1000.0 / 200.0);
     }
 
     #[test]
     fn draws_the_character() {
-        let picture = Skin::new(plain(64, 64)).unwrap().render(100, 200, 0.4, 0.1, 0.5).unwrap();
+        let picture = Skin::new(plain(64, 64)).unwrap().render(None, 100, 200, 0.4, 0.1, 0.5).unwrap();
         assert_eq!(picture.pixel(50, 100).unwrap().alpha(), 255);
         assert_eq!(picture.pixel(1, 1).unwrap().alpha(), 0);
+    }
+
+    #[test]
+    fn draws_the_cape() {
+        use std::f32::consts::PI;
+        let skin = Skin::new(plain(64, 64)).unwrap();
+        // The outside is blue and the inside is green, with a red line at the top left of the outside.
+        let mut cape = Pixmap::new(64, 32).unwrap();
+        for (i, pixel) in cape.pixels_mut().iter_mut().enumerate() {
+            let (x, y) = (i % 64, i / 64);
+            let (r, g, b) = if x < 4 && y < 8 { (255, 0, 0) } else if x < 11 { (0, 0, 255) } else { (0, 255, 0) };
+            *pixel = PremultipliedColorU8::from_rgba(r, g, b, 255).unwrap();
+        }
+        let color = |yaw: f32, x: u32, y: u32| {
+            let pixel = skin.render(Some(&cape), 250, 390, yaw, 0.0, 0.0).unwrap().pixel(x, y).unwrap();
+            (pixel.red() > 90, pixel.green() > 90, pixel.blue() > 90)
+        };
+        assert_eq!(color(PI, 140, 200), (false, false, true));
+        assert_eq!(color(PI, 85, 130), (true, false, false));
+        let without = skin.render(None, 250, 390, 0.0, 0.0, 0.0).unwrap();
+        assert_eq!(skin.render(Some(&cape), 250, 390, 0.0, 0.0, 0.0).unwrap().pixel(125, 150), without.pixel(125, 150));
+        let wrong = plain(64, 64);
+        assert_eq!(skin.render(Some(&wrong), 250, 390, PI, 0.0, 0.0).unwrap().data(), skin.render(None, 250, 390, PI, 0.0, 0.0).unwrap().data());
     }
 }

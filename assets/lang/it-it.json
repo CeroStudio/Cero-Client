@@ -323,6 +323,8 @@
     "choose": "Scegli una skin",
     "all": "Tutte",
     "favorites": "Preferite",
+    "history": "Precedenti",
+    "noHistory": "laby.net non conosce skin precedenti di questo account.",
     "capes": "Mantelli",
     "noCape": "Nessun mantello",
     "wornCape": "Indossato",
@@ -343,6 +345,8 @@
       "file": "Questo file non è una skin di Minecraft valida.",
       "size": "Questo file supera 1 MB.",
       "quota": "Limite di invii raggiunto per oggi.",
+      "history": "laby.net non è raggiungibile. Riprova più tardi.",
+      "mojang": "I servizi di Minecraft non rispondono. Riprova più tardi.",
       "generic": "Qualcosa è andato storto."
     }
   },

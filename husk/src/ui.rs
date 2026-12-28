@@ -191,7 +191,7 @@ struct Picture {
     pixels: Rc<Pixmap>,
     /// Already drawn at a size.
     resized: HashMap<(u32, u32), Rc<Pixmap>>,
-    characters: HashMap<(u32, u32), Rc<Pixmap>>,
+    characters: HashMap<(u32, u32), Rc<Pixmap>>, // without a cape
     skin: Option<Skin>,
     /// Only when a scene uses it.
     texture: Option<Rc<Texture>>,
@@ -619,6 +619,8 @@ impl Ui {
             ("src", Tag::Image | Tag::Skin) => {
                 node.text = value.into();
             }
+            // In degrees: 0 is the front.
+            ("yaw", Tag::Skin) => node.view.yaw = value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("invalid number")?.to_radians(),
             ("focus", Tag::Input) => {
                 self.set_focus(Some(index));
                 return Ok(());
@@ -1333,17 +1335,19 @@ impl Ui {
 
     fn paint_skin(&mut self, index: usize, painter: &mut Painter, area: Area, opacity: f32) {
         let node = self.nodes[index].as_ref().expect("removed element");
+        let cape = node.attr("cape").and_then(|name| self.pictures.get(name)).map(|picture| picture.pixels.clone());
         let Some(picture) = self.pictures.get_mut(&node.text) else { return };
         let Some(skin) = &picture.skin else { return };
         let (w, h) = (area.width().max(1) as u32, area.height().max(1) as u32);
         let size = (w.min(character_width(h)), h);
         let view = &node.view;
-        let drawn = if node.turns() {
-            skin.render(size.0, size.1, view.yaw, view.pitch, (view.time * 3.4).sin()).map(Rc::new)
+        let drawn = if node.turns() || cape.is_some() {
+            let walk = if node.turns() { (view.time * 3.4).sin() } else { 0.25 };
+            skin.render(cape.as_deref(), size.0, size.1, view.yaw, view.pitch, walk).map(Rc::new)
         } else {
             if !picture.characters.contains_key(&size) {
                 picture.characters.clear();
-                picture.characters.extend(skin.render(size.0, size.1, view.yaw, view.pitch, 0.25).map(|drawn| (size, Rc::new(drawn))));
+                picture.characters.extend(skin.render(None, size.0, size.1, view.yaw, view.pitch, 0.25).map(|drawn| (size, Rc::new(drawn))));
             }
             picture.characters.get(&size).cloned()
         };
@@ -1422,21 +1426,31 @@ impl Ui {
         let style = &self.node(index).style;
         let (pixelated, cover, mask, multiply, fade) = (style.pixelated, style.cover, style.mask, style.multiply, style.fade);
         let [middle_x, middle_y, closer] = style.crop.unwrap_or([0.5, 0.5, 1.0]);
+        let part = style.part;
         let radius = style.radius.map(|r| r * self.scale);
         let name = self.node(index).text.clone();
         let Some(picture) = self.pictures.get_mut(&name) else { return };
+        let source = match part {
+            None => picture.pixels.clone(),
+            Some([x, y, w, h, all]) => {
+                let unit = picture.pixels.width() as f32 / all;
+                let [x, y, w, h] = [x, y, w, h].map(|side| (side * unit).round() as i32);
+                let Some(pixels) = tiny_skia::IntRect::from_xywh(x, y, w.max(1) as u32, h.max(1) as u32).and_then(|rect| picture.pixels.clone_rect(rect)) else { return };
+                Rc::new(pixels)
+            }
+        };
         // Keeps the proportions.
-        let (across, down) = (area.width() as f32 / picture.pixels.width() as f32, area.height() as f32 / picture.pixels.height() as f32);
+        let (across, down) = (area.width() as f32 / source.width() as f32, area.height() as f32 / source.height() as f32);
         let ratio = if cover { across.max(down) * closer } else { across.min(down) };
         let side = |pixels: u32| ((pixels as f32 * ratio).round() as u32).max(1);
-        let full = (side(picture.pixels.width()), side(picture.pixels.height()));
+        let full = (side(source.width()), side(source.height()));
         let size = if cover { (area.width().max(1) as u32, area.height().max(1) as u32) } else { full };
         if !picture.resized.contains_key(&size) {
             // The same picture can be shown at a few sizes, like the logo.
             if picture.resized.len() > 4 {
                 picture.resized.clear();
             }
-            let Some(mut resized) = resize(&picture.pixels, full.0, full.1, pixelated) else { return };
+            let Some(mut resized) = resize(&source, full.0, full.1, pixelated) else { return };
             if size != full {
                 let whole = Area { x0: 0, y0: 0, x1: size.0 as i32, y1: size.1 as i32 };
                 let Some(pixels) = Pixmap::new(size.0, size.1) else { return };
@@ -1606,6 +1620,22 @@ mod tests {
         let [top, bottom] = shown("1 1 2", "1");
         assert!(top.2 == 255 && bottom.2 < 60);
         assert!(ui.set("i", "crop", "0.5 0.5").is_err() && ui.set("i", "crop", "0 0 0").is_err());
+    }
+
+    #[test]
+    fn part_of_a_picture() {
+        let mut ui = ui(r#"<stack><image id="i" src="p" part="1 0 1 1 2" width="20" height="20" place="left top"/></stack>"#);
+        let mut picture = Pixmap::new(8, 4).unwrap();
+        for (i, pixel) in picture.pixels_mut().iter_mut().enumerate() {
+            *pixel = PremultipliedColorU8::from_rgba(if i % 8 < 4 { 255 } else { 0 }, 0, if i % 8 < 4 { 0 } else { 255 }, 255).unwrap();
+        }
+        ui.set_picture("p", Some(picture));
+        ui.repaint_all();
+        let frame = ui.frame().unwrap().0;
+        for (x, y) in [(1, 1), (18, 18)] {
+            assert_eq!(frame.pixel(x, y).map(|p| (p.red(), p.blue())), Some((0, 255)));
+        }
+        assert!(ui.set("i", "part", "1 0 2 1 2").is_err());
     }
 
     #[test]

@@ -323,6 +323,8 @@
     "choose": "Alege un skin",
     "all": "Toate",
     "favorites": "Favorite",
+    "history": "Anterioare",
+    "noHistory": "laby.net nu cunoaște niciun skin anterior al acestui cont.",
     "capes": "Pelerine",
     "noCape": "Fără pelerină",
     "wornCape": "Purtată",
@@ -343,6 +345,8 @@
       "file": "Acest fișier nu este un skin Minecraft valid.",
       "size": "Acest fișier depășește 1 MB.",
       "quota": "Limita de încărcări pentru azi a fost atinsă.",
+      "history": "laby.net nu poate fi contactat. Încercați mai târziu.",
+      "mojang": "Serviciile Minecraft nu răspund. Încercați mai târziu.",
       "generic": "Ceva nu a mers bine."
     }
   },

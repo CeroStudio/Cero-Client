@@ -323,6 +323,8 @@
     "choose": "Välj ett skin",
     "all": "Alla",
     "favorites": "Favoriter",
+    "history": "Tidigare",
+    "noHistory": "laby.net känner inte till några tidigare skins för kontot.",
     "capes": "Mantlar",
     "noCape": "Ingen mantel",
     "wornCape": "Buren",
@@ -343,6 +345,8 @@
       "file": "Den här filen är inte ett giltigt Minecraft-skin.",
       "size": "Den här filen är större än 1 MB.",
       "quota": "Dagens uppladdningsgräns är nådd.",
+      "history": "laby.net kan inte nås. Försök igen senare.",
+      "mojang": "Minecrafts tjänster svarar inte. Försök igen senare.",
       "generic": "Något gick fel."
     }
   },

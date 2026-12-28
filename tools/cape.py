@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the cape of CeroClient from the logo: the texture for the game, and its back for the launcher.
+"""Makes the cape of CeroClient from the logo: the same texture for the game and the launcher.
 
     python3 tools/cape.py        needs Pillow
 """
@@ -22,5 +22,5 @@ back.alpha_composite(logo, ((back.width - logo.width) // 2, 4 * SCALE))
 cape = Image.new("RGBA", (64 * SCALE, 32 * SCALE), COLOR)
 cape.paste(back, (SCALE, SCALE))
 
-cape.quantize(256).save(os.path.join(ROOT, "agent", "src", "main", "resources", "cero", "capes", "ceroclient.png"), optimize=True)
-back.save(os.path.join(ROOT, "assets", "ui", "img", "cape-ceroclient.png"), optimize=True)
+for path in ("agent/src/main/resources/cero/capes/ceroclient.png", "assets/ui/img/cape-ceroclient.png"):
+    cape.quantize(256).save(os.path.join(ROOT, path), optimize=True)

@@ -1,6 +1,7 @@
 // Goes through the screens of the native interface like a player, with a picture of each of them.
 // Started by run.py, with a fake account and a fake server.
 #include "../../src/ui/native/app.hpp"
+#include "../../src/ui/native/net.hpp"
 
 #include <curl/curl.h>
 #include <chrono>
@@ -141,6 +142,31 @@ int main(int, char** argv) {
         check(click("cape:ceroclient") && !click("cape:from-a-newer-server"), "wears one, without those it does not know");
         pause(300);
         shot("capes");
+        check(text("cape:1a-1/name", "Migrator"), "the capes of Mojang too");
+        check(click("cape:1a-2"), "wears one of Mojang");
+        pause(400);
+        shot("capes-mojang");
+        check(ui.value("skins-message").empty(), "without an error");
+        net::request("GET", net::kApi + "/down/mojang");
+        check(click("cape:1a-1") && text("skins-message", ui.tr("skins.error.mojang")), "Mojang does not answer");
+        check(ui.value("skins-message").size() > 10, "it is said");
+        net::request("GET", net::kApi + "/down/laby");
+        check(click("filter:history") && text("skins-message", ui.tr("skins.error.history")), "laby.net does not answer");
+        net::request("GET", net::kApi + "/down/");
+        click("filter:all");
+        check(click("filter:history") && text("old:0a2/name", "30/11/2024"), "the old skins");
+        pause(500);
+        check(!click("wear"), "none is chosen");
+        check(click("old:0a1") && text("preview-name", "09/03/2021"), "chooses one that is in the library");
+        shot("skins-old");
+        check(click("wear"), "wears it");
+        pause(400);
+        check(text("count-all", "7"), "it is not added again");
+        check(click("old:0a3") && click("wear"), "wears one that is not there");
+        check(text("count-all", "8") && ui.value("skins-message").empty(), "it goes in the library");
+        shot("skins-old-worn");
+        check(click("filter:capes"), "back to the capes");
+        pause(300);
         check(click("cape:none") && click("filter:all") && click("skin:5"), "takes it off");
 
         check(click("tab:settings"), "opens the settings");

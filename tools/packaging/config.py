@@ -1,6 +1,6 @@
 import re
 
-LAUNCHER_VERSION = "4.3.1"
+LAUNCHER_VERSION = "5.0.1"
 
 ASSETS_ROOT = "assets"
 OUT_DAT     = "bin/assets/assets.dat"

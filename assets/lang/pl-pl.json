@@ -323,6 +323,8 @@
     "choose": "Wybierz skin",
     "all": "Wszystkie",
     "favorites": "Ulubione",
+    "history": "Poprzednie",
+    "noHistory": "laby.net nie zna żadnych poprzednich skinów tego konta.",
     "capes": "Peleryny",
     "noCape": "Bez peleryny",
     "wornCape": "Założona",
@@ -343,6 +345,8 @@
       "file": "Ten plik nie jest prawidłowym skinem do Minecrafta.",
       "size": "Ten plik ma ponad 1 MB.",
       "quota": "Osiągnięto dzisiejszy limit wysyłania.",
+      "history": "Nie można połączyć się z laby.net. Spróbuj później.",
+      "mojang": "Usługi Minecrafta nie odpowiadają. Spróbuj później.",
       "generic": "Coś poszło nie tak."
     }
   },
