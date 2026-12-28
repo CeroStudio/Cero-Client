@@ -40,6 +40,7 @@ public final class CapabilitySet {
             case A:
                 caps.add(GameCapability.LWJGL2_DISPLAY);
                 caps.add(GameCapability.MCP_MAPPINGS);
+                if (GameFamily.parse(mcVersion)[1] < 8) caps.add(GameCapability.OLD_SKINS);
                 break;
             case F:
                 // Minecraft replaced GLFW with SDL in 26.3.

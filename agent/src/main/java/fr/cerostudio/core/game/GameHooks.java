@@ -13,11 +13,14 @@ import fr.cerostudio.api.event.client.RenderHudEvent;
 import fr.cerostudio.api.event.client.ScreenCloseEvent;
 import fr.cerostudio.api.event.client.ScreenOpenEvent;
 import fr.cerostudio.api.input.Key;
+import fr.cerostudio.core.player.BodyPart;
+import fr.cerostudio.core.player.SkinHolder;
 import fr.cerostudio.core.social.Players;
 import fr.cerostudio.core.social.Social;
 import fr.cerostudio.core.social.Worlds;
 import fr.cerostudio.core.world.WorldTracker;
 
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -36,7 +39,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER
     }
 
     private interface Action {
@@ -54,6 +57,8 @@ public final class GameHooks {
     private static Field gammaField;
     private static NameLogo nameLogo;
     private static LegacyLogo legacyLogo;
+    private static Object playerRenderer;
+    private static OldPlayer oldPlayer;
     private static Thread nameAboveHead; // thread that draws a player
 
     private GameHooks() {}
@@ -341,6 +346,48 @@ public final class GameHooks {
             width[0] = draw ? legacyLogo.draw(font) : LegacyLogo.WIDTH;
         });
         return width[0];
+    }
+
+    // --- Players of 1.7.10 ---
+
+    public static void playerRenderer(Object renderer) {
+        playerRenderer = renderer;
+        oldPlayer = null;
+    }
+
+    /** The pose is ready. True if the game has nothing left to draw. */
+    public static boolean drawPlayer(Object model, Object entity) {
+        return entity instanceof SkinHolder && drawPlayer(model, entity, null);
+    }
+
+    public static boolean drawArm(Object player) {
+        return drawPlayer(null, player, BodyPart.RIGHT_ARM);
+    }
+
+    private static boolean drawPlayer(Object model, Object player, BodyPart only) {
+        boolean[] drawn = {false};
+        guard(Hook.PLAYER, () -> {
+            if (playerRenderer == null) return;
+            if (oldPlayer == null) oldPlayer = new OldPlayer(GameHooks.class.getClassLoader(), playerRenderer);
+            if (only == null && !oldPlayer.draws(model)) return;
+            oldPlayer.draw(player, only);
+            drawn[0] = true;
+        });
+        return drawn[0];
+    }
+
+    /** On the thread of the download. */
+    public static void skinReceived(BufferedImage sent, BufferedImage kept) {
+        OldPlayer.received(sent, kept);
+    }
+
+    /** @param player who asked for this image, or null */
+    public static void skinDetails(Object texture, Object type, Object player) {
+        if (!(player instanceof SkinHolder) || !"SKIN".equals(String.valueOf(type))) return;
+        guard(Hook.PLAYER, () -> {
+            Method details = Reflect.method(texture.getClass(), new Class<?>[]{String.class}, "getMetadata");
+            ((SkinHolder) player).cero$setSlim("slim".equals(Reflect.call(details, texture, "model")));
+        });
     }
 
     // --- Chat ---

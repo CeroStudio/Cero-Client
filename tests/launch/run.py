@@ -6,6 +6,7 @@
     python3 tests/launch/run.py --menu 1.8.9     only reach the title screen
     python3 tests/launch/run.py --quick 1.8.9    only the title screen and the in-game menu, alone
     python3 tests/launch/run.py --world 1.8.9    only the invitation to a world: one game at a time, the script is the other
+    python3 tests/launch/run.py --player         only the player of 1.7.10: same as the game, then with every layer of a skin
 
 Default scenario: one client creates a world and opens it, a second one joins it, leaves,
 joins again and is disconnected when the world closes. The first one also checks the game API (HUD,
@@ -31,6 +32,7 @@ import sys
 import tempfile
 import threading
 import time
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -49,6 +51,7 @@ EXPECTED = {
     "quick": ["GameStart", "WorldJoin"],
     "invite": ["GameStart", "WorldJoin", "WorldLeave"],
     "visit": ["GameStart"],
+    "player": ["GameStart", "WorldJoin"],
     "host": ["GameStart", "WorldJoin", "WorldLeave"],
     "join": ["GameStart"] + [f"ServerConnect {ADDRESS}", "ServerDisconnect"] * 2,
 }
@@ -279,11 +282,22 @@ def check(role, shared, log):
     return problems
 
 
+def copy_skins(shared):
+    """Skins of Mojang with every layer, from the newest installed version."""
+    jar = sorted(glob.glob(os.path.join(OUT, "homeA", ".ceroclient", "versions", "26.*", "26.*[0-9].jar")))[-1]
+    with zipfile.ZipFile(jar) as z:
+        for shape, name in (("wide", "kai"), ("slim", "makena")):
+            with open(os.path.join(shared, shape + ".png"), "wb") as f:
+                f.write(z.read(f"assets/minecraft/textures/entity/player/{shape}/{name}.png"))
+
+
 def run_version(version, roles, tools, timeout):
     started = time.time()
     with tempfile.TemporaryDirectory(prefix="cero-") as runtime:
         shared = os.path.join(runtime, "shared")
         os.mkdir(shared)
+        if roles == ["player"]:
+            copy_skins(shared)
         games = {role: start_game(version, role, lane, shared, *tools, runtime)
                  for role, lane in zip(roles, "AB")}
         others = []
@@ -314,6 +328,8 @@ def run_version(version, roles, tools, timeout):
                 screen = os.path.join(shared, name + ".png")
                 if role in ("host", "quick", "invite", "visit") and os.path.exists(screen):
                     shutil.copy(screen, os.path.join(OUT, "logs", f"{version}{suffix}.png"))
+            for screen in glob.glob(os.path.join(shared, "player-*.png")):
+                shutil.copy(screen, os.path.join(OUT, "logs", f"{version}-{os.path.basename(screen)}"))
             problems += [f"{role} : {p}" for p in check(role, shared, log)]
     label = version + (" (restarted)" if roles == ["restart"] else f" ({roles[0]})" if roles[0] in ("invite", "visit") else "")
     print(f"{'✗' if problems else '✓'} {label:8} {time.time() - started:4.0f} s", flush=True)
@@ -328,6 +344,7 @@ def main():
     parser.add_argument("--menu", action="store_true", help="stop at the title screen")
     parser.add_argument("--quick", action="store_true", help="only the screens of CeroClient")
     parser.add_argument("--world", action="store_true", help="only the invitation to a world")
+    parser.add_argument("--player", action="store_true", help="only the player of 1.7.10")
     parser.add_argument("--timeout", type=int, default=300, help="secondes par version")
     args = parser.parse_args()
 
@@ -337,15 +354,15 @@ def main():
         sys.exit("Lance d'abord python3 build.py.")
     os.makedirs(os.path.join(OUT, "logs"), exist_ok=True)
 
-    roles = ["menu"] if args.menu else ["quick"] if args.quick else ["invite"] if args.world else ["host", "join"]
+    roles = ["menu"] if args.menu else ["quick"] if args.quick else ["invite"] if args.world else ["player"] if args.player else ["host", "join"]
     with tempfile.TemporaryDirectory(prefix="cero-tools-") as work:
         tools = build_tools(work)
         failed = []
-        for version in args.versions or play_versions():
+        for version in ["1.7.10"] if args.player else args.versions or play_versions():
             ok = run_version(version, roles, tools, args.timeout)
             if ok and args.world:
                 ok = run_version(version, ["visit"], tools, args.timeout)
-            elif ok and not args.menu and not args.quick and version in PILOTS:
+            elif ok and not args.menu and not args.quick and not args.player and version in PILOTS:
                 ok = run_version(version, ["restart"], tools, args.timeout)
             if not ok:
                 failed.append(version)

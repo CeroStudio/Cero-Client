@@ -37,6 +37,7 @@ class CapabilitySetTest {
 
         EnumSet<GameCapability> expected = EnumSet.of(window, names);
         if (family == GameFamily.F && !version.equals("26.1")) expected.add(GameCapability.HUD_CLASS);
+        if (version.equals("1.7.10")) expected.add(GameCapability.OLD_SKINS);
 
         assertEquals(family, capabilities.family());
         assertEquals(expected, capabilities.all());

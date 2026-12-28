@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * Java agent driving the game for run.py, from the CeroClient tick event (so on the game thread).
  * Roles: "menu" stops at the title screen, "host" plays a world and opens it, "join" connects to it twice,
  * "restart" checks the settings kept by "host". "invite" and "visit" are the two sides of an invitation to a world,
- * with run.py in the place of the other game.
+ * with run.py in the place of the other game. "player" looks at the player of 1.7.10.
  */
 public class Probe {
 
@@ -133,6 +133,8 @@ public class Probe {
             invite(screen, title);
         } else if (role.equals("visit")) {
             visit(screen, title);
+        } else if (role.equals("player")) {
+            player(screen);
         } else if (role.equals("host") || quick) {
             host(screen, title);
         } else {
@@ -400,6 +402,116 @@ public class Probe {
         } else if (hasFlag("arrived")) {
             finish("OK");
         }
+    }
+
+    // --- Player of 1.7.10 ---
+
+    /** Name of the picture, camera (0: first person, 1: from behind, 2: from the front), skin if there is one. */
+    private static final String[][] VIEWS = {
+            {"player-game-back", "1"}, {"player-back", "1"}, {"player-game-front", "2"}, {"player-front", "2"},
+            {"player-game-hand", "0"}, {"player-hand", "0"},
+            {"player-game-hurt", "2"}, {"player-hurt", "2"}, {"player-wide-hurt", "2", "wide"},
+            {"player-wide-front", "2", "wide"}, {"player-wide-back", "1", "wide"}, {"player-wide-hand", "0", "wide"},
+            {"player-slim-front", "2", "slim"}, {"player-slim-back", "1", "slim"}, {"player-slim-hand", "0", "slim"}};
+    private static Object playerRenderer;
+
+    private static void player(Object screen) throws Exception {
+        if (shooting) return;
+        Class<?> hooks = Class.forName("fr.cerostudio.core.game.GameHooks", true, gameLoader);
+        Field renderer = hooks.getDeclaredField("playerRenderer");
+        renderer.setAccessible(true);
+        Object self = get(mc, "field_71439_g");
+        Object options = get(mc, "field_71474_y");
+        int part = step - 3;
+        if (step == 0) {
+            if (count("WorldJoin") == 0) click(screen, "Create New World", "Singleplayer");
+            else next(40);
+        } else if (step == 1) {
+            if (screen != null) return;
+            int x = (int) Math.floor(CeroApi.game().x()), z = (int) Math.floor(CeroApi.game().z());
+            command("difficulty peaceful", "gamemode 1 Cerohost", "gamemode 1 Ceroplayer", "time set 6000",
+                    "setblock " + x + " 199 " + z + " minecraft:stone", "tp Ceroplayer " + (x + 0.5) + " 200 " + (z + 0.5));
+            next(60);
+        } else if (step == 2) {
+            // Any screen stops the time: two pictures have the same pose.
+            Object still = Class.forName("net.minecraft.client.gui.GuiScreen", true, gameLoader).getConstructor().newInstance();
+            invoke(mc, new String[]{"func_147108_a"}, new Class<?>[]{still.getClass()}, still);
+            playerRenderer = renderer.get(null);
+            if (playerRenderer == null) report.println("PROBLEM player: its renderer is unknown");
+            set(options, "field_74334_X", 40f);
+            set(self, "field_70125_A", 12f);
+            set(self, "field_70127_C", 12f);
+            next(20);
+        } else if (part / 3 < VIEWS.length) {
+            String[] view = VIEWS[part / 3];
+            if (part % 3 == 0) {
+                set(options, "field_74319_N", view[1].equals("0") ? false : true);
+                set(options, "field_74320_O", Integer.parseInt(view[1]));
+                renderer.set(null, view[0].contains("-game-") ? null : playerRenderer);
+                if (view.length > 2) wear(self, view[2]);
+                boolean hurt = view[0].endsWith("-hurt"); // drawn a second time in red, and sneaking
+                set(self, "field_70737_aN", hurt ? 8 : 0);
+                invoke(self, new String[]{"func_70095_a"}, new Class<?>[]{boolean.class}, hurt);
+                next(10);
+            } else if (part % 3 == 1) {
+                screenshot(view[0]);
+                next(0);
+            } else {
+                if (view.length == 2 && !view[0].contains("-game-")) {
+                    int different = different(view[0], view[0].replace("player-", "player-game-"));
+                    report.println("DIFFERENT " + view[0] + " " + different);
+                    if (different > 0) report.println("PROBLEM " + view[0] + ": " + different + " pixels are not like the game");
+                }
+                next(0);
+            }
+        } else {
+            Object model = get(playerRenderer, "field_77109_a");
+            renderer.set(null, null);
+            double game = drawingTime(model, self);
+            renderer.set(null, playerRenderer);
+            report.println(String.format("COST of a player: %.1f us, %.1f us for the game", drawingTime(model, self), game));
+            finish("OK");
+        }
+    }
+
+    /** In microseconds. The next frame erases what it draws. */
+    private static double drawingTime(Object model, Object self) throws Exception {
+        Method draw = find(model.getClass(), "func_78088_a", Class.forName("net.minecraft.entity.Entity", true, gameLoader),
+                float.class, float.class, float.class, float.class, float.class, float.class);
+        long start = 0;
+        for (int i = 0; i < 30000; i++) {
+            if (i == 20000) start = System.nanoTime(); // the first ones are slower, until Java compiles them
+            draw.invoke(model, self, 0f, 0f, 0f, 0f, 0f, 1 / 16f);
+        }
+        return (System.nanoTime() - start) / 10000 / 1000.0;
+    }
+
+    /** Through the game, which finds the image in its cache instead of the servers of Mojang. */
+    private static void wear(Object self, String shape) throws Exception {
+        Object skins = call(mc, "func_152342_ad");
+        File file = new File((File) get(skins, "field_152796_d"), "ce/cero" + shape);
+        file.getParentFile().mkdirs();
+        java.nio.file.Files.copy(new File(shared, shape + ".png").toPath(), file.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Class<?> texture = Class.forName("com.mojang.authlib.minecraft.MinecraftProfileTexture", true, gameLoader);
+        Class<?> type = Class.forName("com.mojang.authlib.minecraft.MinecraftProfileTexture$Type", true, gameLoader);
+        Object sent = texture.getConstructor(String.class, java.util.Map.class).newInstance("http://127.0.0.1:1/cero" + shape,
+                shape.equals("slim") ? java.util.Collections.singletonMap("model", "slim") : null);
+        invoke(skins, new String[]{"func_152789_a"}, new Class<?>[]{texture, type,
+                Class.forName("net.minecraft.client.resources.SkinManager$SkinAvailableCallback", true, gameLoader)}, sent, type.getField("SKIN").get(null), self);
+    }
+
+    /** Not the top, with the frame rate. The light of the sky goes on changing a little. */
+    private static int different(String one, String other) throws Exception {
+        java.awt.image.BufferedImage a = javax.imageio.ImageIO.read(new File(shared, one + ".png"));
+        java.awt.image.BufferedImage b = javax.imageio.ImageIO.read(new File(shared, other + ".png"));
+        int count = 0;
+        for (int y = 240; y < a.getHeight(); y++) {
+            for (int x = 0; x < a.getWidth(); x++) {
+                java.awt.Color c = new java.awt.Color(a.getRGB(x, y)), d = new java.awt.Color(b.getRGB(x, y));
+                if (Math.abs(c.getRed() - d.getRed()) + Math.abs(c.getGreen() - d.getGreen()) + Math.abs(c.getBlue() - d.getBlue()) > 30) count++;
+            }
+        }
+        return count;
     }
 
     /** Our title screen, and the menu opened from it. */

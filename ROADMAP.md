@@ -139,6 +139,9 @@ The interface is drawn by the client at the exact size of the window, then shown
 - [x] Friends and messages in game, through the existing launcher and server
 - [x] CeroClient logo before the names of its players, in the tab list and above their heads
 - [x] Invitation to a world
+- [x] Our own model of the player (`core/player`), the same for all the versions
+- [x] 1.7.10 drawn with it: every layer of the skins, and slim arms
+- [ ] The same model on the other families, to attach the cosmetics to it
 - [ ] Capes, then other cosmetics
 - [ ] API for the servers: forbidden modules, waypoints
 
@@ -151,6 +154,15 @@ The traffic of the guests is therefore on this server (`server/README.md`).
 - Real Minecraft on 1.8.9, 1.16.5, 1.21.11 and 26.4.1, one side at a time against a script: `tests/launch/run.py --world`.
 - The guest needs the same version, and a real account: the world checks it.
 - Not tested: two real players in the same world, the delay on the Internet, the other versions, Windows and macOS.
+
+### Player of 1.7.10, 2026-12-28 (Linux)
+
+The game computes the pose, the light and the colors; we draw the shape. The texture of the game is not changed: the heads placed in the world use it.
+
+- `tests/launch/run.py --player` compares our drawing with the one of the game for an old skin, then shows two skins with every layer.
+- Cost: 4.5 µs for a player, against 3.1 µs for the game.
+- The heads placed in the world and worn still have a single layer.
+- Not tested: a skin downloaded from Mojang, armor and items in hand, Windows and macOS.
 
 ## Order of the ports
 
