@@ -21,7 +21,9 @@
       "game": "Trò chơi",
       "interface": "Giao diện",
       "account": "Tài khoản",
-      "about": "Giới thiệu"
+      "about": "Giới thiệu",
+      "storage": "Lưu trữ",
+      "network": "Mạng"
     },
     "performance": {
       "title": "Hiệu năng"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Mở lại khi thoát",
         "desc": "Hiện lại launcher khi Minecraft đóng"
+      },
+      "quit": {
+        "label": "Thoát khi đóng cửa sổ",
+        "desc": "Nếu không, launcher vẫn nằm cạnh đồng hồ"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Đưa mọi cài đặt về giá trị mặc định",
         "button": "Đặt lại",
         "title": "Đặt lại các cài đặt?",
-        "confirm": "Ngôn ngữ, màu sắc, RAM và tùy chọn khởi chạy trở về giá trị ban đầu. Tài khoản, phiên bản riêng và skin của bạn không thay đổi."
+        "confirm": "Mọi cài đặt trở về giá trị ban đầu. Tài khoản, phiên bản riêng và skin của bạn không thay đổi."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Đăng xuất khỏi tài khoản này?",
       "warning": "Bạn sẽ phải đăng nhập lại bằng Microsoft để chơi."
+    },
+    "window": {
+      "title": "Cửa sổ trò chơi",
+      "auto": "Tự động",
+      "fullscreen": {
+        "label": "Toàn màn hình",
+        "desc": "Minecraft khởi động ở chế độ toàn màn hình"
+      },
+      "size": {
+        "label": "Độ phân giải",
+        "desc": "Chiều rộng và chiều cao cửa sổ, tính bằng pixel"
+      }
+    },
+    "java": {
+      "label": "Tùy chọn Java",
+      "desc": "Nâng cao: tùy chọn sai có thể khiến trò chơi không khởi động"
+    },
+    "storage": {
+      "open": "Mở",
+      "clear": "Xóa",
+      "free": "Còn trống {size}",
+      "running": "Hãy đóng Minecraft trước",
+      "title": "Xóa các tệp này?",
+      "confirm": "Chúng sẽ được tải lại ở lần khởi chạy sau. Thế giới, phiên bản riêng và ảnh chụp của bạn được giữ lại.",
+      "confirmTemporary": "Nhật ký cũ và tệp tạm sẽ bị xóa. Không có gì khác thay đổi.",
+      "launcher": "Tệp của launcher",
+      "player": "Tệp của bạn",
+      "games": "Phiên bản và thư viện",
+      "assets": "Âm thanh và họa tiết của trò chơi",
+      "java": "Java",
+      "temporary": "Nhật ký và tệp tạm",
+      "worlds": "Thế giới"
+    },
+    "network": {
+      "speed": {
+        "label": "Giới hạn tốc độ",
+        "desc": "Cho việc tải Minecraft và Java"
+      },
+      "none": "Không giới hạn",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Số lượt tải cùng lúc",
+        "desc": "Giảm xuống nếu kết nối bị rớt"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Hiện hoạt động của tôi",
+        "desc": "Bạn bè thấy CeroClient trên hồ sơ của bạn"
+      },
+      "details": {
+        "label": "Chi tiết ván chơi",
+        "desc": "Phiên bản, menu, chơi đơn hoặc nhiều người"
+      },
+      "time": {
+        "label": "Thời gian đã chơi",
+        "desc": "Bạn đã chơi được bao lâu"
+      },
+      "player": {
+        "label": "Tài khoản Minecraft",
+        "desc": "Tên và đầu skin của bạn"
+      }
     }
   },
   "play": {

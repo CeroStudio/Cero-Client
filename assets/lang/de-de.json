@@ -21,7 +21,9 @@
       "game": "Spiel",
       "interface": "Oberfläche",
       "account": "Konto",
-      "about": "Über"
+      "about": "Über",
+      "storage": "Speicherplatz",
+      "network": "Netzwerk"
     },
     "performance": {
       "title": "Leistung"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Beim Beenden erneut öffnen",
         "desc": "Zeigt den Launcher wieder an, wenn Minecraft geschlossen wird"
+      },
+      "quit": {
+        "label": "Beim Schließen des Fensters beenden",
+        "desc": "Sonst bleibt der Launcher neben der Uhr"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Setzt alle Einstellungen auf Standard zurück",
         "button": "Zurücksetzen",
         "title": "Einstellungen zurücksetzen?",
-        "confirm": "Sprache, Farbe, RAM und Startoptionen werden auf die ursprünglichen Werte zurückgesetzt. Konto, Instanzen und Skins bleiben unverändert."
+        "confirm": "Alle Einstellungen werden auf die ursprünglichen Werte zurückgesetzt. Konto, Instanzen und Skins bleiben unverändert."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Von diesem Konto abmelden?",
       "warning": "Du musst dich erneut mit Microsoft anmelden, um zu spielen."
+    },
+    "window": {
+      "title": "Spielfenster",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Vollbild",
+        "desc": "Minecraft startet im Vollbild"
+      },
+      "size": {
+        "label": "Auflösung",
+        "desc": "Breite und Höhe des Fensters in Pixeln"
+      }
+    },
+    "java": {
+      "label": "Java-Optionen",
+      "desc": "Erweitert: Eine falsche Option kann den Spielstart verhindern"
+    },
+    "storage": {
+      "open": "Öffnen",
+      "clear": "Löschen",
+      "free": "{size} frei",
+      "running": "Schließe zuerst Minecraft",
+      "title": "Diese Dateien löschen?",
+      "confirm": "Sie werden beim nächsten Start erneut heruntergeladen. Welten, Instanzen und Screenshots bleiben erhalten.",
+      "confirmTemporary": "Alte Protokolle und temporäre Dateien werden gelöscht. Sonst ändert sich nichts.",
+      "launcher": "Dateien des Launchers",
+      "player": "Deine Dateien",
+      "games": "Versionen und Bibliotheken",
+      "assets": "Sounds und Texturen des Spiels",
+      "java": "Java",
+      "temporary": "Protokolle und temporäre Dateien",
+      "worlds": "Welten"
+    },
+    "network": {
+      "speed": {
+        "label": "Geschwindigkeitslimit",
+        "desc": "Für die Downloads von Minecraft und Java"
+      },
+      "none": "Unbegrenzt",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Gleichzeitige Downloads",
+        "desc": "Verringern, wenn die Verbindung abbricht"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Meine Aktivität anzeigen",
+        "desc": "Deine Freunde sehen CeroClient in deinem Profil"
+      },
+      "details": {
+        "label": "Spieldetails",
+        "desc": "Version, Menüs, Einzel- oder Mehrspieler"
+      },
+      "time": {
+        "label": "Verstrichene Zeit",
+        "desc": "Wie lange du schon spielst"
+      },
+      "player": {
+        "label": "Minecraft-Konto",
+        "desc": "Dein Name und der Kopf deines Skins"
+      }
     }
   },
   "play": {

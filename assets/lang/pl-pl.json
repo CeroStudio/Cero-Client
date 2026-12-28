@@ -21,7 +21,9 @@
       "game": "Gra",
       "interface": "Interfejs",
       "account": "Konto",
-      "about": "Informacje"
+      "about": "Informacje",
+      "storage": "Pamięć masowa",
+      "network": "Sieć"
     },
     "performance": {
       "title": "Wydajność"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Otwieraj ponownie po wyjściu",
         "desc": "Pokazuje launcher, gdy Minecraft się zamknie"
+      },
+      "quit": {
+        "label": "Zakończ po zamknięciu okna",
+        "desc": "W przeciwnym razie launcher zostaje obok zegara"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Przywraca wszystkie ustawienia domyślne",
         "button": "Przywróć",
         "title": "Przywrócić ustawienia?",
-        "confirm": "Język, kolor, pamięć RAM i opcje uruchamiania wrócą do wartości początkowych. Konto, instancje i skiny się nie zmienią."
+        "confirm": "Wszystkie ustawienia wrócą do wartości początkowych. Konto, instancje i skiny się nie zmienią."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Wylogować się z tego konta?",
       "warning": "Aby grać, trzeba będzie ponownie zalogować się przez Microsoft."
+    },
+    "window": {
+      "title": "Okno gry",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Pełny ekran",
+        "desc": "Minecraft uruchamia się na pełnym ekranie"
+      },
+      "size": {
+        "label": "Rozdzielczość",
+        "desc": "Szerokość i wysokość okna w pikselach"
+      }
+    },
+    "java": {
+      "label": "Opcje Javy",
+      "desc": "Zaawansowane: zła opcja może uniemożliwić start gry"
+    },
+    "storage": {
+      "open": "Otwórz",
+      "clear": "Usuń",
+      "free": "{size} wolne",
+      "running": "Najpierw zamknij Minecrafta",
+      "title": "Usunąć te pliki?",
+      "confirm": "Zostaną pobrane ponownie przy następnym uruchomieniu. Światy, instancje i zrzuty ekranu zostają.",
+      "confirmTemporary": "Stare dzienniki i pliki tymczasowe zostaną usunięte. Nic więcej się nie zmieni.",
+      "launcher": "Pliki launchera",
+      "player": "Twoje pliki",
+      "games": "Wersje i biblioteki",
+      "assets": "Dźwięki i tekstury gry",
+      "java": "Java",
+      "temporary": "Dzienniki i pliki tymczasowe",
+      "worlds": "Światy"
+    },
+    "network": {
+      "speed": {
+        "label": "Limit prędkości",
+        "desc": "Dla pobierania Minecrafta i Javy"
+      },
+      "none": "Bez limitu",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Jednoczesne pobierania",
+        "desc": "Zmniejsz, jeśli połączenie się zrywa"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Pokazuj moją aktywność",
+        "desc": "Znajomi widzą CeroClient na Twoim profilu"
+      },
+      "details": {
+        "label": "Szczegóły gry",
+        "desc": "Wersja, menu, gra jednoosobowa lub wieloosobowa"
+      },
+      "time": {
+        "label": "Czas gry",
+        "desc": "Od jak dawna grasz"
+      },
+      "player": {
+        "label": "Konto Minecraft",
+        "desc": "Twoja nazwa i głowa Twojego skina"
+      }
     }
   },
   "play": {

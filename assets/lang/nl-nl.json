@@ -21,7 +21,9 @@
       "game": "Spel",
       "interface": "Interface",
       "account": "Account",
-      "about": "Over"
+      "about": "Over",
+      "storage": "Opslag",
+      "network": "Netwerk"
     },
     "performance": {
       "title": "Prestaties"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Opnieuw openen na afsluiten",
         "desc": "Toont de launcher weer als Minecraft sluit"
+      },
+      "quit": {
+        "label": "Afsluiten bij het sluiten van het venster",
+        "desc": "Anders blijft de launcher naast de klok"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Zet alle instellingen terug op de standaardwaarden",
         "button": "Herstellen",
         "title": "Instellingen herstellen?",
-        "confirm": "De taal, de kleur, het RAM en de startopties krijgen hun oorspronkelijke waarden terug. Je account, instanties en skins veranderen niet."
+        "confirm": "Alle instellingen krijgen hun oorspronkelijke waarden terug. Je account, instanties en skins veranderen niet."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Uitloggen bij dit account?",
       "warning": "Je moet dan opnieuw inloggen met Microsoft om te spelen."
+    },
+    "window": {
+      "title": "Spelvenster",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Volledig scherm",
+        "desc": "Minecraft start in volledig scherm"
+      },
+      "size": {
+        "label": "Resolutie",
+        "desc": "Breedte en hoogte van het venster, in pixels"
+      }
+    },
+    "java": {
+      "label": "Java-opties",
+      "desc": "Geavanceerd: door een foute optie start het spel mogelijk niet"
+    },
+    "storage": {
+      "open": "Openen",
+      "clear": "Verwijderen",
+      "free": "{size} vrij",
+      "running": "Sluit eerst Minecraft",
+      "title": "Deze bestanden verwijderen?",
+      "confirm": "Ze worden bij de volgende start opnieuw gedownload. Je werelden, instanties en screenshots blijven bewaard.",
+      "confirmTemporary": "De oude logboeken en tijdelijke bestanden worden verwijderd. Verder verandert er niets.",
+      "launcher": "Bestanden van de launcher",
+      "player": "Je bestanden",
+      "games": "Versies en bibliotheken",
+      "assets": "Geluiden en texturen van het spel",
+      "java": "Java",
+      "temporary": "Logboeken en tijdelijke bestanden",
+      "worlds": "Werelden"
+    },
+    "network": {
+      "speed": {
+        "label": "Snelheidslimiet",
+        "desc": "Voor de downloads van Minecraft en Java"
+      },
+      "none": "Onbeperkt",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Gelijktijdige downloads",
+        "desc": "Verlaag dit als je verbinding wegvalt"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Mijn activiteit tonen",
+        "desc": "Je vrienden zien CeroClient op je profiel"
+      },
+      "details": {
+        "label": "Speldetails",
+        "desc": "Versie, menu's, singleplayer of multiplayer"
+      },
+      "time": {
+        "label": "Verstreken tijd",
+        "desc": "Hoelang je al speelt"
+      },
+      "player": {
+        "label": "Minecraft-account",
+        "desc": "Je naam en het hoofd van je skin"
+      }
     }
   },
   "play": {

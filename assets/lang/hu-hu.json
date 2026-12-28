@@ -21,7 +21,9 @@
       "game": "Játék",
       "interface": "Felület",
       "account": "Fiók",
-      "about": "Névjegy"
+      "about": "Névjegy",
+      "storage": "Tárhely",
+      "network": "Hálózat"
     },
     "performance": {
       "title": "Teljesítmény"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Újranyitás kilépéskor",
         "desc": "Újra megjeleníti az indítót, amikor a Minecraft bezárul"
+      },
+      "quit": {
+        "label": "Kilépés az ablak bezárásakor",
+        "desc": "Különben az indító az óra mellett marad"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Minden beállítást visszaállít az alapértékre",
         "button": "Visszaállítás",
         "title": "Visszaállítja a beállításokat?",
-        "confirm": "A nyelv, a szín, a RAM és az indítási beállítások visszakapják az eredeti értéküket. A fiók, a példányok és a skinek nem változnak."
+        "confirm": "Minden beállítás visszakapja az eredeti értékét. A fiók, a példányok és a skinek nem változnak."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Kijelentkezik ebből a fiókból?",
       "warning": "A játékhoz újra be kell majd jelentkezni a Microsoft fiókkal."
+    },
+    "window": {
+      "title": "A játék ablaka",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Teljes képernyő",
+        "desc": "A Minecraft teljes képernyőn indul"
+      },
+      "size": {
+        "label": "Felbontás",
+        "desc": "Az ablak szélessége és magassága képpontban"
+      }
+    },
+    "java": {
+      "label": "Java-beállítások",
+      "desc": "Haladó: egy hibás beállítás miatt a játék nem indulhat el"
+    },
+    "storage": {
+      "open": "Megnyitás",
+      "clear": "Törlés",
+      "free": "{size} szabad",
+      "running": "Előbb zárja be a Minecraftot",
+      "title": "Törli ezeket a fájlokat?",
+      "confirm": "A következő indításkor újra letöltődnek. A világok, a példányok és a képernyőképek megmaradnak.",
+      "confirmTemporary": "A régi naplók és az ideiglenes fájlok törlődnek. Más nem változik.",
+      "launcher": "Az indító fájljai",
+      "player": "Saját fájlok",
+      "games": "Verziók és könyvtárak",
+      "assets": "A játék hangjai és textúrái",
+      "java": "Java",
+      "temporary": "Naplók és ideiglenes fájlok",
+      "worlds": "Világok"
+    },
+    "network": {
+      "speed": {
+        "label": "Sebességkorlát",
+        "desc": "A Minecraft és a Java letöltéséhez"
+      },
+      "none": "Korlátlan",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Egyidejű letöltések",
+        "desc": "Csökkentse, ha megszakad a kapcsolat"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Tevékenységem megjelenítése",
+        "desc": "Barátai látják a CeroClientet a profilján"
+      },
+      "details": {
+        "label": "A játék részletei",
+        "desc": "Verzió, menük, egyjátékos vagy többjátékos"
+      },
+      "time": {
+        "label": "Eltelt idő",
+        "desc": "Mióta játszik"
+      },
+      "player": {
+        "label": "Minecraft-fiók",
+        "desc": "A neve és a skinje feje"
+      }
     }
   },
   "play": {

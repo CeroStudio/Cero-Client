@@ -79,25 +79,16 @@ int launcher_init(const LauncherOptions* opts) {
     return 1;
 }
 
-static void discord_rpc_start(void) {
-    if (discord_rpc_init("1376179097113333881") == 0) {
-        log_msg("info", "Discord RPC connected\n");
-        rpc_set_launching();
-    } else {
-        log_msg("warn", "Discord not running or RPC failed\n");
-    }
-}
-
 #ifdef _WIN32
 static DWORD WINAPI discord_rpc_thread(LPVOID arg) {
     (void)arg;
-    discord_rpc_start();
+    discord_rpc_refresh();
     return 0;
 }
 #else
 static void* discord_rpc_thread(void* arg) {
     (void)arg;
-    discord_rpc_start();
+    discord_rpc_refresh();
     return NULL;
 }
 #endif
@@ -106,6 +97,8 @@ void launcher_start_discord(void) {
     static int started = 0;
     if (started) return;
     started = 1;
+    discord_rpc_init("1376179097113333881");
+    rpc_set_launching();
 #ifdef _WIN32
     CreateThread(NULL, 0, discord_rpc_thread, NULL, 0, NULL);
 #else

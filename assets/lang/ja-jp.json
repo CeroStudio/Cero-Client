@@ -21,7 +21,9 @@
       "game": "ゲーム",
       "interface": "インターフェース",
       "account": "アカウント",
-      "about": "情報"
+      "about": "情報",
+      "storage": "ストレージ",
+      "network": "ネットワーク"
     },
     "performance": {
       "title": "パフォーマンス"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "終了時に再び開く",
         "desc": "Minecraft が閉じるとランチャーを再び表示します"
+      },
+      "quit": {
+        "label": "ウィンドウを閉じたら終了",
+        "desc": "オフの場合、ランチャーは時計の近くに残ります"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "すべての設定を初期値に戻します",
         "button": "リセット",
         "title": "設定をリセットしますか？",
-        "confirm": "言語、色、RAM、起動オプションは初期値に戻ります。アカウント、インスタンス、スキンは変わりません。"
+        "confirm": "すべての設定が初期値に戻ります。アカウント、インスタンス、スキンは変わりません。"
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "このアカウントからログアウトしますか？",
       "warning": "プレイするには Microsoft で再度サインインする必要があります。"
+    },
+    "window": {
+      "title": "ゲームのウィンドウ",
+      "auto": "自動",
+      "fullscreen": {
+        "label": "全画面",
+        "desc": "Minecraft を全画面で起動します"
+      },
+      "size": {
+        "label": "解像度",
+        "desc": "ウィンドウの幅と高さ (ピクセル)"
+      }
+    },
+    "java": {
+      "label": "Java オプション",
+      "desc": "上級者向け: 誤ったオプションはゲームが起動しない原因になります"
+    },
+    "storage": {
+      "open": "開く",
+      "clear": "削除",
+      "free": "空き {size}",
+      "running": "先に Minecraft を閉じてください",
+      "title": "これらのファイルを削除しますか？",
+      "confirm": "次の起動時にもう一度ダウンロードされます。ワールド、インスタンス、スクリーンショットは残ります。",
+      "confirmTemporary": "古いログと一時ファイルを削除します。ほかは変わりません。",
+      "launcher": "ランチャーのファイル",
+      "player": "あなたのファイル",
+      "games": "バージョンとライブラリ",
+      "assets": "ゲームの音とテクスチャ",
+      "java": "Java",
+      "temporary": "ログと一時ファイル",
+      "worlds": "ワールド"
+    },
+    "network": {
+      "speed": {
+        "label": "速度制限",
+        "desc": "Minecraft と Java のダウンロードが対象です"
+      },
+      "none": "無制限",
+      "rate": "{size} MB/秒",
+      "count": {
+        "label": "同時ダウンロード数",
+        "desc": "接続が切れる場合は減らしてください"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "アクティビティを表示",
+        "desc": "フレンドがプロフィールで CeroClient を見られます"
+      },
+      "details": {
+        "label": "プレイの詳細",
+        "desc": "バージョン、メニュー、シングルまたはマルチプレイ"
+      },
+      "time": {
+        "label": "経過時間",
+        "desc": "プレイしている時間"
+      },
+      "player": {
+        "label": "Minecraft アカウント",
+        "desc": "ユーザー名とスキンの頭"
+      }
     }
   },
   "play": {

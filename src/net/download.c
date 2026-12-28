@@ -3,6 +3,7 @@
 #ifdef _WIN32
   #include <winsock2.h>
   #include <ws2tcpip.h>
+  #include <windows.h>
 #endif
 
 #include <stdio.h>
@@ -14,8 +15,60 @@
 #include "../../include/core/logger.h"
 #include "../../include/utils/file_utils.h"
 #include "../../include/net/ca_bundle.h"
+#include "../../include/config/settings.h"
+
+#ifdef _WIN32
+  static SRWLOCK g_rate_lock = SRWLOCK_INIT;
+  #define RATE_LOCK()   AcquireSRWLockExclusive(&g_rate_lock)
+  #define RATE_UNLOCK() ReleaseSRWLockExclusive(&g_rate_lock)
+#else
+  #include <pthread.h>
+  #include <time.h>
+  static pthread_mutex_t g_rate_lock = PTHREAD_MUTEX_INITIALIZER;
+  #define RATE_LOCK()   pthread_mutex_lock(&g_rate_lock)
+  #define RATE_UNLOCK() pthread_mutex_unlock(&g_rate_lock)
+#endif
+
+static double seconds_now(void) {
+#ifdef _WIN32
+    return (double)GetTickCount64() / 1000;
+#else
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (double)t.tv_sec + (double)t.tv_nsec / 1e9;
+#endif
+}
+
+static void wait_seconds(double seconds) {
+#ifdef _WIN32
+    Sleep((DWORD)(seconds * 1000));
+#else
+    struct timespec t = { (time_t)seconds, (long)((seconds - (double)(time_t)seconds) * 1e9) };
+    nanosleep(&t, NULL);
+#endif
+}
+
+/* Waits so that all the downloads together stay under the limit of the settings, which can change meanwhile. */
+static void keep_rate(size_t bytes) {
+    static double limit = 0, checked = -1, free_at = 0; /* bytes per second */
+    RATE_LOCK();
+    double now = seconds_now();
+    if (checked < 0 || now - checked >= 1) {
+        limit = (double)setting_number("downloadLimit", 0) * 1024 * 1024;
+        checked = now;
+    }
+    double pause = 0;
+    if (limit > 0) {
+        if (free_at < now) free_at = now;
+        pause = free_at - now;
+        free_at += (double)bytes / limit;
+    }
+    RATE_UNLOCK();
+    if (pause > 0.002) wait_seconds(pause);
+}
 
 size_t write_data(void *ptr, size_t size, size_t nmemb, FILE *stream) {
+    keep_rate(size * nmemb);
     return fwrite(ptr, size, nmemb, stream);
 }
 
@@ -65,6 +118,7 @@ typedef struct {
 } dl_slot_t;
 
 static size_t write_cb(void* ptr, size_t sz, size_t nm, void* ud) {
+    keep_rate(sz * nm);
     return fwrite(ptr, sz, nm, (FILE*)ud);
 }
 
@@ -96,6 +150,8 @@ static int start_job(CURLM* multi, dl_slot_t* slot, const download_job_t* job) {
 int download_files_parallel(const download_job_t* jobs, int count, int max_parallel) {
     if (count <= 0) return 0;
     if (max_parallel <= 0) max_parallel = 8;
+    long chosen = setting_number("downloadCount", 0);
+    if (chosen > 0 && chosen < max_parallel) max_parallel = (int)chosen;
     if (max_parallel > count) max_parallel = count;
 
     CURLM* multi = curl_multi_init();

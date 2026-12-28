@@ -21,7 +21,9 @@
       "game": "Oyun",
       "interface": "Arayüz",
       "account": "Hesap",
-      "about": "Hakkında"
+      "about": "Hakkında",
+      "storage": "Depolama",
+      "network": "Ağ"
     },
     "performance": {
       "title": "Performans"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Çıkışta yeniden aç",
         "desc": "Minecraft kapandığında başlatıcıyı yeniden gösterir"
+      },
+      "quit": {
+        "label": "Pencere kapanınca çık",
+        "desc": "Aksi halde başlatıcı saatin yanında kalır"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Tüm ayarları varsayılan değerlerine döndürür",
         "button": "Sıfırla",
         "title": "Ayarlar sıfırlansın mı?",
-        "confirm": "Dil, renk, RAM ve başlatma seçenekleri ilk değerlerine döner. Hesabınız, kurulumlarınız ve görünümleriniz değişmez."
+        "confirm": "Tüm ayarlar ilk değerlerine döner. Hesabınız, kurulumlarınız ve görünümleriniz değişmez."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Bu hesaptan çıkılsın mı?",
       "warning": "Oynamak için Microsoft ile yeniden giriş yapmanız gerekecek."
+    },
+    "window": {
+      "title": "Oyun penceresi",
+      "auto": "Oto",
+      "fullscreen": {
+        "label": "Tam ekran",
+        "desc": "Minecraft tam ekran başlar"
+      },
+      "size": {
+        "label": "Çözünürlük",
+        "desc": "Pencerenin piksel olarak genişliği ve yüksekliği"
+      }
+    },
+    "java": {
+      "label": "Java seçenekleri",
+      "desc": "Gelişmiş: yanlış bir seçenek oyunun açılmasını engelleyebilir"
+    },
+    "storage": {
+      "open": "Aç",
+      "clear": "Sil",
+      "free": "{size} boş",
+      "running": "Önce Minecraft'ı kapatın",
+      "title": "Bu dosyalar silinsin mi?",
+      "confirm": "Bir sonraki başlatmada yeniden indirilirler. Dünyalarınız, kurulumlarınız ve ekran görüntüleriniz korunur.",
+      "confirmTemporary": "Eski günlükler ve geçici dosyalar silinir. Başka bir şey değişmez.",
+      "launcher": "Başlatıcının dosyaları",
+      "player": "Dosyalarınız",
+      "games": "Sürümler ve kitaplıklar",
+      "assets": "Oyunun sesleri ve dokuları",
+      "java": "Java",
+      "temporary": "Günlükler ve geçici dosyalar",
+      "worlds": "Dünyalar"
+    },
+    "network": {
+      "speed": {
+        "label": "Hız sınırı",
+        "desc": "Minecraft ve Java indirmeleri için"
+      },
+      "none": "Sınırsız",
+      "rate": "{size} MB/sn",
+      "count": {
+        "label": "Eş zamanlı indirme",
+        "desc": "Bağlantınız kopuyorsa azaltın"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Etkinliğimi göster",
+        "desc": "Arkadaşlarınız profilinizde CeroClient'ı görür"
+      },
+      "details": {
+        "label": "Oyun ayrıntıları",
+        "desc": "Sürüm, menüler, tek veya çok oyunculu"
+      },
+      "time": {
+        "label": "Geçen süre",
+        "desc": "Ne kadar süredir oynadığınız"
+      },
+      "player": {
+        "label": "Minecraft hesabı",
+        "desc": "Adınız ve görünümünüzün başı"
+      }
     }
   },
   "play": {

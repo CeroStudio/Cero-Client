@@ -1,5 +1,6 @@
 #include "../../include/discord/discord_rpc.h"
 #include "../../include/core/logger.h"
+#include "../../include/config/settings.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -32,7 +33,12 @@ static int rpc_write_raw(const void* data, size_t len) {
     DWORD written;
     return WriteFile(g_pipe, data, (DWORD)len, &written, NULL) ? 0 : -1;
 #else
+    /* Without a signal that would stop the launcher when Discord closes. */
+  #ifdef MSG_NOSIGNAL
+    return (send(g_sock, data, len, MSG_NOSIGNAL) == (ssize_t)len) ? 0 : -1;
+  #else
     return (write(g_sock, data, len) == (ssize_t)len) ? 0 : -1;
+  #endif
 #endif
 }
 
@@ -88,11 +94,17 @@ static int get_pid(void) { return (int)GetCurrentProcessId(); }
 static int get_pid(void) { return (int)getpid(); }
 #endif
 
-int discord_rpc_init(const char* client_id) {
-    setvbuf(stdout, NULL, _IONBF, 0);
-    strncpy(g_client_id, client_id, sizeof(g_client_id) - 1);
-    g_pid = get_pid();
+static void disconnect(void) {
+#ifdef _WIN32
+    if (g_pipe != INVALID_HANDLE_VALUE) CloseHandle(g_pipe);
+    g_pipe = INVALID_HANDLE_VALUE;
+#else
+    if (g_sock >= 0) close(g_sock);
+    g_sock = -1;
+#endif
+}
 
+static int connect_discord(void) {
 #ifdef _WIN32
     for (int i = 0; i < 10; i++) {
         char name[64];
@@ -125,6 +137,10 @@ int discord_rpc_init(const char* client_id) {
 
         if (connect(g_sock, (struct sockaddr*)&addr, sizeof(addr)) == 0) {
             log_msg("info", "[RPC] Socket connected: %s\n", addr.sun_path);
+          #ifdef SO_NOSIGPIPE
+            int on = 1;
+            setsockopt(g_sock, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+          #endif
             break;
         }
         close(g_sock);
@@ -141,12 +157,12 @@ int discord_rpc_init(const char* client_id) {
              "{\"v\":1,\"client_id\":\"%s\"}", g_client_id);
     if (rpc_send(0, hs) < 0) {
         log_msg("error", "[RPC] Handshake send failed\n");
-        discord_rpc_shutdown();
+        disconnect();
         return -1;
     }
     if (rpc_read_response() < 0) {
         log_msg("error", "[RPC] Handshake response failed\n");
-        discord_rpc_shutdown();
+        disconnect();
         return -1;
     }
     log_msg("success", "[RPC] Handshake OK\n");
@@ -164,105 +180,122 @@ static void json_escape(char* dst, size_t dsz, const char* src) {
     dst[j] = 0;
 }
 
-void discord_rpc_update(const char* state, const char* details,
-                        const char* large_image, const char* large_text,
-                        const char* small_image, const char* small_text,
-                        int64_t start_timestamp) {
-    if (!RPC_VALID()) return;
+/* What the player does, kept to show it when Discord starts or when the settings change. */
+typedef struct {
+    int     known;
+    char    state[128], details[128];
+    char    large_image[256], large_text[128], small_image[256], small_text[128];
+    int64_t start;
+} Activity;
+static Activity g_activity;
 
-    RPC_LOCK();
+static void keep(char* out, size_t size, const char* text) { snprintf(out, size, "%s", text ? text : ""); }
 
-    char payload[2048];
-    char buf_state[256]   = "";
-    char buf_details[256] = "";
-    char buf_li[512]      = "";
-    char buf_lt[256]      = "";
-    char buf_si[512]      = "";
-    char buf_st[256]      = "";
+static size_t add_text(char* out, size_t size, size_t at, const char* key, const char* text) {
+    if (!text[0]) return at;
+    char escaped[512];
+    json_escape(escaped, sizeof(escaped), text);
+    return at + (size_t)snprintf(out + at, size - at, "\"%s\":\"%s\",", key, escaped);
+}
 
-    if (state)       json_escape(buf_state,   sizeof(buf_state),   state);
-    if (details)     json_escape(buf_details, sizeof(buf_details), details);
-    if (large_image) json_escape(buf_li,      sizeof(buf_li),      large_image);
-    if (large_text)  json_escape(buf_lt,      sizeof(buf_lt),      large_text);
-    if (small_image) json_escape(buf_si,      sizeof(buf_si),      small_image);
-    if (small_text)  json_escape(buf_st,      sizeof(buf_st),      small_text);
+/* The last comma of a JSON object becomes its end. */
+static size_t close_object(char* out, size_t at) {
+    if (out[at - 1] == ',') at--;
+    out[at++] = '}';
+    out[at] = '\0';
+    return at;
+}
 
-    char activity[1536];
-    int off = snprintf(activity, sizeof(activity), "{");
-
-    if (state)   off += snprintf(activity+off, sizeof(activity)-off,
-                  "\"state\":\"%s\",", buf_state);
-    if (details) off += snprintf(activity+off, sizeof(activity)-off,
-                  "\"details\":\"%s\",", buf_details);
-    if (start_timestamp > 0)
-        off += snprintf(activity+off, sizeof(activity)-off,
-                  "\"timestamps\":{\"start\":%lld},", (long long)start_timestamp);
-
-    if (large_image || small_image) {
-        off += snprintf(activity+off, sizeof(activity)-off, "\"assets\":{");
-        int first = 1;
-        if (large_image) {
-            off += snprintf(activity+off, sizeof(activity)-off,
-                  "\"large_image\":\"%s\"", buf_li);
-            first = 0;
-            if (large_text)
-                off += snprintf(activity+off, sizeof(activity)-off,
-                      ",\"large_text\":\"%s\"", buf_lt);
-        }
-        if (small_image) {
-            if (!first) off += snprintf(activity+off, sizeof(activity)-off, ",");
-            off += snprintf(activity+off, sizeof(activity)-off,
-                  "\"small_image\":\"%s\"", buf_si);
-            if (small_text)
-                off += snprintf(activity+off, sizeof(activity)-off,
-                      ",\"small_text\":\"%s\"", buf_st);
-        }
-        off += snprintf(activity+off, sizeof(activity)-off, "},");
+static void send_activity(void) {
+    if (!RPC_VALID() || !g_activity.known) return;
+    char json[4096];
+    size_t at = (size_t)snprintf(json, sizeof(json), "{");
+    if (setting_enabled("discordDetails", 1)) {
+        at = add_text(json, sizeof(json), at, "state", g_activity.state);
+        at = add_text(json, sizeof(json), at, "details", g_activity.details);
     }
+    if (g_activity.start > 0 && setting_enabled("discordTime", 1))
+        at += (size_t)snprintf(json + at, sizeof(json) - at, "\"timestamps\":{\"start\":%lld},", (long long)g_activity.start);
+    at += (size_t)snprintf(json + at, sizeof(json) - at, "\"assets\":{");
+    at = add_text(json, sizeof(json), at, "large_image", g_activity.large_image);
+    at = add_text(json, sizeof(json), at, "large_text", g_activity.large_text);
+    if (setting_enabled("discordPlayer", 1) && g_activity.small_image[0]) {
+        at = add_text(json, sizeof(json), at, "small_image", g_activity.small_image);
+        at = add_text(json, sizeof(json), at, "small_text", g_activity.small_text);
+    }
+    at = close_object(json, at);
+    close_object(json, at);
 
-    if (off > 1 && activity[off-1] == ',') activity[--off] = 0;
-    snprintf(activity+off, sizeof(activity)-off, "}");
-
-    snprintf(payload, sizeof(payload),
-        "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":%d,\"activity\":%s},\"nonce\":\"1\"}",
-        g_pid, activity);
-
+    char payload[4352];
+    snprintf(payload, sizeof(payload), "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":%d,\"activity\":%s},\"nonce\":\"1\"}", g_pid, json);
     if (rpc_send(1, payload) == 0) {
         rpc_read_response();
         log_msg("info", "[RPC] Activity updated\n");
     } else {
-        log_msg("error", "[RPC] Activity send failed\n");
+        log_msg("warn", "[RPC] Discord is closed\n");
+        disconnect();
     }
+}
 
+static void clear_activity(void) {
+    if (!RPC_VALID()) return;
+    char payload[128];
+    snprintf(payload, sizeof(payload), "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":%d},\"nonce\":\"1\"}", g_pid);
+    if (rpc_send(1, payload) == 0) {
+        rpc_read_response();
+        log_msg("info", "[RPC] Activity cleared\n");
+    } else {
+        disconnect();
+    }
+}
+
+void discord_rpc_init(const char* client_id) {
+    RPC_LOCK();
+    snprintf(g_client_id, sizeof(g_client_id), "%s", client_id);
+    g_pid = get_pid();
+    RPC_UNLOCK();
+}
+
+void discord_rpc_refresh(void) {
+    RPC_LOCK();
+    if (!g_client_id[0]) {
+        /* not used in this program */
+    } else if (!setting_enabled("discord", 1)) {
+        clear_activity();
+        disconnect();
+    } else {
+        if (!RPC_VALID()) connect_discord();
+        send_activity();
+    }
+    RPC_UNLOCK();
+}
+
+void discord_rpc_update(const char* state, const char* details,
+                        const char* large_image, const char* large_text,
+                        const char* small_image, const char* small_text,
+                        int64_t start_timestamp) {
+    RPC_LOCK();
+    g_activity.known = 1;
+    keep(g_activity.state, sizeof(g_activity.state), state);
+    keep(g_activity.details, sizeof(g_activity.details), details);
+    keep(g_activity.large_image, sizeof(g_activity.large_image), large_image);
+    keep(g_activity.large_text, sizeof(g_activity.large_text), large_text);
+    keep(g_activity.small_image, sizeof(g_activity.small_image), small_image);
+    keep(g_activity.small_text, sizeof(g_activity.small_text), small_text);
+    g_activity.start = start_timestamp;
+    send_activity();
     RPC_UNLOCK();
 }
 
 void discord_rpc_clear(void) {
-    if (!RPC_VALID()) return;
-
     RPC_LOCK();
-
-    char payload[128];
-    snprintf(payload, sizeof(payload),
-        "{\"cmd\":\"SET_ACTIVITY\",\"args\":{\"pid\":%d},\"nonce\":\"1\"}", g_pid);
-    rpc_send(1, payload);
-    rpc_read_response();
-    log_msg("info", "[RPC] Activity cleared\n");
-
+    g_activity.known = 0;
+    clear_activity();
     RPC_UNLOCK();
 }
 
 void discord_rpc_shutdown(void) {
-#ifdef _WIN32
-    if (g_pipe != INVALID_HANDLE_VALUE) {
-        CloseHandle(g_pipe);
-        g_pipe = INVALID_HANDLE_VALUE;
-    }
-#else
-    if (g_sock >= 0) {
-        close(g_sock);
-        g_sock = -1;
-    }
-#endif
-    log_msg("info", "[RPC] Shutdown\n");
+    RPC_LOCK();
+    disconnect();
+    RPC_UNLOCK();
 }

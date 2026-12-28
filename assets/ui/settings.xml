@@ -3,6 +3,9 @@
     <column width="208" class="card" padding="14 8 8" gap="2">
         <text tr="settings.title" class="label" margin="0 8 10"/>
         <button id="section:game" class="section"><icon name="monitor" width="14"/><text tr="settings.nav.game" size="12"/></button>
+        <button id="section:storage" class="section"><icon name="storage" width="14"/><text tr="settings.nav.storage" size="12"/></button>
+        <button id="section:network" class="section"><icon name="download" width="14"/><text tr="settings.nav.network" size="12"/></button>
+        <button id="section:discord" class="section"><icon name="gamepad" width="14"/><text text="Discord" size="12"/></button>
         <button id="section:interface" class="section"><icon name="palette" width="14"/><text tr="settings.nav.interface" size="12"/></button>
         <button id="section:account" class="section"><icon name="user" width="14"/><text tr="settings.nav.account" size="12"/></button>
         <button id="section:about" class="section"><icon name="info" width="14"/><text tr="settings.nav.about" size="12"/></button>
@@ -23,6 +26,37 @@
                         <slider id="ram" width="240" min="512" step="512" color="accent"/>
                         <text id="ram-value" size="12" weight="bold" width="60" text-align="right"/>
                     </row>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.java.label" size="12"/>
+                            <text tr="settings.java.desc" class="hint"/>
+                        </column>
+                        <input id="java-options" class="input" width="316" height="34" max="1000"/>
+                    </row>
+                </column>
+                <column class="group">
+                    <text tr="settings.window.title" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.window.fullscreen.label" size="12"/>
+                            <text tr="settings.window.fullscreen.desc" class="hint"/>
+                        </column>
+                        <button id="switch:gameFullscreen" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    </row>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.window.size.label" size="12"/>
+                            <text tr="settings.window.size.desc" class="hint"/>
+                        </column>
+                        <row gap="8">
+                            <input id="game-width" placeholder="settings.window.auto" class="input" width="72" height="34" max="5"/>
+                            <text text="×" size="12" color="muted"/>
+                            <input id="game-height" placeholder="settings.window.auto" class="input" width="72" height="34" max="5"/>
+                        </row>
+                    </row>
                 </column>
                 <column class="group">
                     <text tr="settings.launch.title" class="label" margin="12 16 8"/>
@@ -42,6 +76,105 @@
                         </column>
                         <button id="switch:reopenOnStop" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                     </row>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.launch.quit.label" size="12"/>
+                            <text tr="settings.launch.quit.desc" class="hint"/>
+                        </column>
+                        <button id="switch:quitOnClose" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    </row>
+                </column>
+            </column>
+
+            <column id="settings:storage" hidden="true" gap="20">
+                <column class="group">
+                    <row margin="12 16 8" gap="8">
+                        <text tr="settings.storage.launcher" class="label" grow="1"/><text id="disk-free" class="hint" size="10"/>
+                    </row>
+                    <column id="disk-launcher">
+                        <template id="disk-row">
+                            <column>
+                                <stack class="separator"/>
+                                <row padding="8 16" gap="8">
+                                    <text id="name" size="12" grow="1"/>
+                                    <text id="size" class="hint" margin="0 8 0 0"/>
+                                    <button id="open" class="ghost" height="30"><text tr="settings.storage.open" class="button-text"/></button>
+                                    <button id="clear" class="ghost" height="30" color="danger" hover-color="danger"><text tr="settings.storage.clear" class="button-text"/></button>
+                                </row>
+                            </column>
+                        </template>
+                    </column>
+                </column>
+                <column class="group">
+                    <row margin="12 16 8" gap="8">
+                        <text tr="settings.storage.player" class="label" grow="1"/>
+                    </row>
+                    <column id="disk-player"></column>
+                </column>
+            </column>
+
+            <column id="settings:network" hidden="true" gap="20">
+                <column class="group">
+                    <text tr="settings.nav.network" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.network.speed.label" size="12"/>
+                            <text tr="settings.network.speed.desc" class="hint"/>
+                        </column>
+                        <slider id="download-limit" width="240" min="0" max="50" step="1" color="accent"/>
+                        <text id="download-limit-value" size="12" weight="bold" width="76" text-align="right"/>
+                    </row>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.network.count.label" size="12"/>
+                            <text tr="settings.network.count.desc" class="hint"/>
+                        </column>
+                        <slider id="download-count" width="240" min="1" max="32" step="1" color="accent"/>
+                        <text id="download-count-value" size="12" weight="bold" width="76" text-align="right"/>
+                    </row>
+                </column>
+            </column>
+
+            <column id="settings:discord" hidden="true" gap="20">
+                <column class="group">
+                    <text text="Discord" class="label" margin="12 16 8"/>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.discord.show.label" size="12"/>
+                            <text tr="settings.discord.show.desc" class="hint"/>
+                        </column>
+                        <button id="switch:discord" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    </row>
+                    <column id="discord-options">
+                        <stack class="separator"/>
+                        <row class="setting">
+                            <column gap="2" grow="1">
+                                <text tr="settings.discord.details.label" size="12"/>
+                                <text tr="settings.discord.details.desc" class="hint"/>
+                            </column>
+                            <button id="switch:discordDetails" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                        </row>
+                        <stack class="separator"/>
+                        <row class="setting">
+                            <column gap="2" grow="1">
+                                <text tr="settings.discord.time.label" size="12"/>
+                                <text tr="settings.discord.time.desc" class="hint"/>
+                            </column>
+                            <button id="switch:discordTime" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                        </row>
+                        <stack class="separator"/>
+                        <row class="setting">
+                            <column gap="2" grow="1">
+                                <text tr="settings.discord.player.label" size="12"/>
+                                <text tr="settings.discord.player.desc" class="hint"/>
+                            </column>
+                            <button id="switch:discordPlayer" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                        </row>
+                    </column>
                 </column>
             </column>
 

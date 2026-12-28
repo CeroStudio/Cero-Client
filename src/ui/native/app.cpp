@@ -100,8 +100,8 @@ bool App::open(std::string& error) {
 void App::bind() {
     ui.on_row("click", "tab", [this](const std::string& page, const std::string&) { show_page(page); });
     ui.on_click("minimize", [this] { ui.minimize(); });
-    ui.on_click("close", [this] { hide_window(); });
-    ui.on("close", "", [this](const std::string&) { hide_window(); });
+    ui.on_click("close", [this] { close_window(); });
+    ui.on("close", "", [this](const std::string&) { close_window(); });
     ui.on("menu", "close", [this](const std::string&) { ui.set_hidden("close-veil", false); });
     ui.on_click("close-veil", [this] { ui.set_hidden("close-veil", true); });
     ui.on_click("menu-hide", [this] {
@@ -316,6 +316,11 @@ void App::hide_window() {
     hidden_ = tray_;
     if (tray_) ui.hide();
     else ui.minimize();
+}
+
+void App::close_window() {
+    if (storage::enabled("quitOnClose")) ui.quit();
+    else hide_window();
 }
 
 void App::sign_in() {

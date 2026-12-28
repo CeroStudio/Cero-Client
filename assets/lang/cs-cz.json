@@ -21,7 +21,9 @@
       "game": "Hra",
       "interface": "Rozhraní",
       "account": "Účet",
-      "about": "O aplikaci"
+      "about": "O aplikaci",
+      "storage": "Úložiště",
+      "network": "Síť"
     },
     "performance": {
       "title": "Výkon"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Znovu otevřít po ukončení",
         "desc": "Znovu zobrazí launcher, když se Minecraft zavře"
+      },
+      "quit": {
+        "label": "Ukončit při zavření okna",
+        "desc": "Jinak launcher zůstane vedle hodin"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Vrátí všechna nastavení na výchozí hodnoty",
         "button": "Obnovit",
         "title": "Obnovit nastavení?",
-        "confirm": "Jazyk, barva, paměť RAM a možnosti spuštění se vrátí na původní hodnoty. Účet, instance a skiny se nezmění."
+        "confirm": "Všechna nastavení se vrátí na původní hodnoty. Účet, instance a skiny se nezmění."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Odhlásit se z tohoto účtu?",
       "warning": "Pro hraní se bude třeba znovu přihlásit přes Microsoft."
+    },
+    "window": {
+      "title": "Okno hry",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Celá obrazovka",
+        "desc": "Minecraft se spustí na celou obrazovku"
+      },
+      "size": {
+        "label": "Rozlišení",
+        "desc": "Šířka a výška okna v pixelech"
+      }
+    },
+    "java": {
+      "label": "Možnosti Javy",
+      "desc": "Pokročilé: špatná volba může zabránit spuštění hry"
+    },
+    "storage": {
+      "open": "Otevřít",
+      "clear": "Smazat",
+      "free": "Volné: {size}",
+      "running": "Nejdřív zavřete Minecraft",
+      "title": "Smazat tyto soubory?",
+      "confirm": "Při příštím spuštění se stáhnou znovu. Světy, instance a snímky obrazovky zůstanou.",
+      "confirmTemporary": "Staré záznamy a dočasné soubory se smažou. Nic dalšího se nezmění.",
+      "launcher": "Soubory launcheru",
+      "player": "Vaše soubory",
+      "games": "Verze a knihovny",
+      "assets": "Zvuky a textury hry",
+      "java": "Java",
+      "temporary": "Záznamy a dočasné soubory",
+      "worlds": "Světy"
+    },
+    "network": {
+      "speed": {
+        "label": "Omezení rychlosti",
+        "desc": "Pro stahování Minecraftu a Javy"
+      },
+      "none": "Bez omezení",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Současná stahování",
+        "desc": "Snižte, pokud připojení vypadává"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Zobrazit mou aktivitu",
+        "desc": "Přátelé uvidí CeroClient na vašem profilu"
+      },
+      "details": {
+        "label": "Podrobnosti o hře",
+        "desc": "Verze, nabídky, hra jednoho nebo více hráčů"
+      },
+      "time": {
+        "label": "Uplynulý čas",
+        "desc": "Jak dlouho hrajete"
+      },
+      "player": {
+        "label": "Účet Minecraft",
+        "desc": "Vaše jméno a hlava vašeho skinu"
+      }
     }
   },
   "play": {

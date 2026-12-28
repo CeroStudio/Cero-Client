@@ -21,7 +21,9 @@
       "game": "游戏",
       "interface": "界面",
       "account": "账号",
-      "about": "关于"
+      "about": "关于",
+      "storage": "存储",
+      "network": "网络"
     },
     "performance": {
       "title": "性能"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "退出游戏后重新打开",
         "desc": "Minecraft 关闭后重新显示启动器"
+      },
+      "quit": {
+        "label": "关闭窗口时退出",
+        "desc": "否则启动器会留在时钟旁边"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "将所有设置恢复为默认值",
         "button": "重置",
         "title": "要重置设置吗？",
-        "confirm": "语言、颜色、内存和启动选项将恢复为初始值。账号、实例和皮肤不会改变。"
+        "confirm": "所有设置将恢复为初始值。账号、实例和皮肤不会改变。"
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "要退出此账号吗？",
       "warning": "您需要重新使用 Microsoft 登录才能游戏。"
+    },
+    "window": {
+      "title": "游戏窗口",
+      "auto": "自动",
+      "fullscreen": {
+        "label": "全屏",
+        "desc": "Minecraft 以全屏启动"
+      },
+      "size": {
+        "label": "分辨率",
+        "desc": "窗口的宽度和高度（像素）"
+      }
+    },
+    "java": {
+      "label": "Java 选项",
+      "desc": "高级：错误的选项可能导致游戏无法启动"
+    },
+    "storage": {
+      "open": "打开",
+      "clear": "删除",
+      "free": "可用 {size}",
+      "running": "请先关闭 Minecraft",
+      "title": "删除这些文件？",
+      "confirm": "下次启动时会重新下载。您的世界、实例和截图会保留。",
+      "confirmTemporary": "旧日志和临时文件将被删除，其他内容不变。",
+      "launcher": "启动器的文件",
+      "player": "您的文件",
+      "games": "版本和库",
+      "assets": "游戏的声音和材质",
+      "java": "Java",
+      "temporary": "日志和临时文件",
+      "worlds": "世界"
+    },
+    "network": {
+      "speed": {
+        "label": "速度限制",
+        "desc": "用于 Minecraft 和 Java 的下载"
+      },
+      "none": "不限",
+      "rate": "{size} MB/秒",
+      "count": {
+        "label": "同时下载数",
+        "desc": "连接中断时请调低"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "显示我的动态",
+        "desc": "好友可在您的个人资料中看到 CeroClient"
+      },
+      "details": {
+        "label": "游戏详情",
+        "desc": "版本、菜单、单人或多人游戏"
+      },
+      "time": {
+        "label": "已用时间",
+        "desc": "您已经玩了多久"
+      },
+      "player": {
+        "label": "Minecraft 账号",
+        "desc": "您的用户名和皮肤头像"
+      }
     }
   },
   "play": {

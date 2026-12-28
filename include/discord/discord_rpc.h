@@ -3,7 +3,9 @@
 
 #include <stdint.h>
 
-int  discord_rpc_init(const char* client_id);
+void discord_rpc_init(const char* client_id);
+/* Follows the settings, and connects if Discord started meanwhile. Can take time. */
+void discord_rpc_refresh(void);
 void discord_rpc_update(const char* state, const char* details,
                         const char* large_image, const char* large_text,
                         const char* small_image, const char* small_text,

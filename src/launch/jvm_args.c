@@ -1,9 +1,54 @@
 #include "../../include/launch/jvm_args.h"
 #include "../../include/config/config.h"
+#include "../../include/config/settings.h"
 #include "../../include/core/logger.h"
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define CLIENT_BRAND "CeroClient"
+#define MAX_PLAYER_OPTIONS 24
+#define MIN_WINDOW 200
+#define MAX_WINDOW 16384
+
+/* Java options written by the player, separated by spaces. Quotes keep the spaces of a path. */
+static int add_player_options(const char** argv, int n) {
+    static char text[2048];
+    char* saved = setting_text("javaOptions");
+    snprintf(text, sizeof(text), "%s", saved ? saved : "");
+    free(saved);
+
+    char* in = text;
+    for (int count = 0; count < MAX_PLAYER_OPTIONS; count++) {
+        in += strspn(in, " \t\r\n");
+        if (!*in) break;
+        char* out = in;
+        argv[n++] = out;
+        char quote = 0;
+        for (; *in && (quote || !strchr(" \t\r\n", *in)); in++) {
+            if (quote ? *in == quote : (*in == '"' || *in == '\'')) quote = quote ? 0 : *in;
+            else *out++ = *in;
+        }
+        int more = *in != '\0';
+        *out = '\0';
+        if (more) in++;
+    }
+    return n;
+}
+
+/* Size of the window of the game. Without a choice, the game takes its own. */
+static int add_window(const char** argv, int n) {
+    static char width[16], height[16];
+    long w = setting_number("gameWidth", 0), h = setting_number("gameHeight", 0);
+    if (w >= MIN_WINDOW && h >= MIN_WINDOW && w <= MAX_WINDOW && h <= MAX_WINDOW) {
+        snprintf(width, sizeof(width), "%ld", w);
+        snprintf(height, sizeof(height), "%ld", h);
+        argv[n++] = "--width";  argv[n++] = width;
+        argv[n++] = "--height"; argv[n++] = height;
+    }
+    if (setting_enabled("gameFullscreen", 0)) argv[n++] = "--fullscreen";
+    return n;
+}
 
 void build_classpath(char* out, size_t outsz,
                      int has_cero, const char* cero_jar_path,
@@ -118,6 +163,8 @@ int build_launch_argv(const LaunchParams* p, const char** argv, int max_argv,
 
     for (int i = 0; i < p->extra_jvm_count; i++) argv[n++] = p->extra_jvm_args[i];
 
+    n = add_player_options(argv, n);
+
     argv[n++] = "-cp";
     argv[n++] = p->classpath;
 
@@ -147,6 +194,8 @@ int build_launch_argv(const LaunchParams* p, const char** argv, int max_argv,
     argv[n++] = "--ceroMcVersion"; argv[n++] = p->vanilla_version;
 
     for (int i = 0; i < p->extra_game_count; i++) argv[n++] = p->extra_game_args[i];
+
+    n = add_window(argv, n);
 
     argv[n] = NULL;
     return n;

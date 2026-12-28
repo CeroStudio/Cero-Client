@@ -4,16 +4,20 @@
 #include <curl/curl.h>
 #include <chrono>
 #include <cstdlib>
+#include <ctime>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <thread>
 #include <unistd.h>
 
 extern "C" {
+#include "../../include/app/app.h"
+#include "../../include/app/app_state.h"
 #include "../../include/app/assets_loader.h"
 #include "../../include/config/config.h"
 #include "../../include/launch/launch_minecraft.h"
 #include "../../include/ipc/bridge.h"
+#include "../../include/net/download.h"
 }
 
 namespace {
@@ -33,12 +37,22 @@ std::string answer(App& app, const std::string& command, const std::string& id, 
         std::this_thread::sleep_for(std::chrono::milliseconds(60));
     }
     if (command == "top") ui.set(id, "scroll", "start");
+    if (command == "scroll") ui.set(id, "scroll", "end");
     if (command == "attach") {
         std::string content;
         if (!storage::read(id, content, 64 * 1024 * 1024)) return "no";
         ui.post([&app, name = id.substr(id.rfind('/') + 1), content] { app.chat().attach(name, content); });
     }
     if (command == "bridge") return std::to_string(local_bridge_port) + " " + std::getenv("CEROCLIENT_KEY");
+    if (command == "fetch") { // seconds to download a file four times at once
+        std::vector<std::string> paths;
+        std::vector<download_job_t> jobs;
+        for (int i = 0; i < 4; ++i) paths.push_back(value + std::to_string(i));
+        for (const std::string& path : paths) jobs.push_back({id.c_str(), path.c_str()});
+        const auto start = std::chrono::steady_clock::now();
+        const int done = download_files_parallel(jobs.data(), 4, 4);
+        return done == 4 ? std::to_string(std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()) : "no";
+    }
     if (command == "sees") return app.sees(id) ? "yes" : "no";
     if (command == "playing") app.set_playing(id == "yes");
     if (command == "quit") ui.quit();
@@ -77,6 +91,8 @@ int main(int, char** argv) {
     init_config();
     bridge_start();
     if (!assets_load(argv[1], argv[0])) return 2;
+    g_start_timestamp = std::time(nullptr);
+    launcher_start_discord();
     auto* app = new App();
     std::string error;
     if (!app->open(error)) return 2;

@@ -3,6 +3,7 @@
 #include "../../include/launch/launch_lock.h"
 #include "../../include/utils/process.h"
 #include "../../include/discord/rpc_helpers.h"
+#include "../../include/discord/discord_rpc.h"
 #include "../../include/core/logger.h"
 #include <stdio.h>
 
@@ -29,6 +30,7 @@ void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
     if (gen) game_registry_attach(key, gen, proc);
 
     if (ud && ud->on_game) ud->on_game(ud->ui, key, 1);
+    discord_rpc_refresh(); /* Discord may have started after the launcher */
 
     int rc = process_wait(proc);
 

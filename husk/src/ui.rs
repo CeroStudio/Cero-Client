@@ -815,6 +815,7 @@ impl Ui {
         // An empty layer lets the mouse reach what is under it.
         let solid = shown.clickable || shown.reveals || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Slider | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
             || shown.turns()
+            || shown.scroll.hidden > 0.0 // the wheel also works between its lines
             || shown.style.background.normal.is_some();
         if solid || node == self.root {
             path.push(node);
@@ -1659,6 +1660,17 @@ mod tests {
         assert_eq!(ui.value("name").unwrap(), "é l");
         ui.key(Key::Enter, false);
         assert_eq!(ui.events.pop().map(|e| (e.kind, e.value)), Some(("submit", "é l".into())));
+    }
+
+    #[test]
+    fn the_wheel_works_between_the_lines() {
+        let mut ui = ui(r##"<stack drag="true"><stack background="#111111"><scroll id="list" width="100" height="50"><column gap="40"><text text="a"/><text text="b"/><text text="c"/></column></scroll></stack></stack>"##);
+        ui.mouse_moved(Some((90.0, 40.0)));
+        let list = *ui.path_at((90.0, 40.0)).first().unwrap();
+        assert_eq!(ui.node(list).id, "list");
+        ui.wheel(-1.0);
+        assert!(ui.node(list).scroll.target > 0.0);
+        assert!(ui.is_handle(), "the window still moves from there");
     }
 
     #[test]

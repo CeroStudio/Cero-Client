@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <set>
 
 extern "C" {
 #include "../../../include/config/config.h"
@@ -34,6 +35,9 @@ struct Close {
     void operator()(FILE* file) const { fclose(file); }
 };
 using File = std::unique_ptr<FILE, Close>;
+
+// The same defaults as where the C code reads them.
+const std::set<std::string> kOnByDefault = {"reopenOnStop", "discord", "discordDetails", "discordTime", "discordPlayer"};
 
 } // namespace
 
@@ -83,7 +87,7 @@ void set_setting(const char* key, cJSON* value) {
 bool enabled(const std::string& option) {
     const Json json = settings();
     const cJSON* value = cJSON_GetObjectItemCaseSensitive(json.get(), option.c_str());
-    return cJSON_IsBool(value) ? cJSON_IsTrue(value) : option == "reopenOnStop";
+    return cJSON_IsBool(value) ? cJSON_IsTrue(value) : kOnByDefault.count(option) > 0;
 }
 
 void reset_settings() { write(path("settings.json"), "{}"); }

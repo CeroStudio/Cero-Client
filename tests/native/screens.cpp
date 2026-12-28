@@ -144,6 +144,7 @@ int main(int, char** argv) {
         check(click("cape:none") && click("filter:all") && click("skin:5"), "takes it off");
 
         check(click("tab:settings"), "opens the settings");
+        ui.set("settings-scroll", "scroll", "end");
         check(click("switch:hideOnLaunch"), "changes a setting");
         check(click("section:interface"), "opens a section");
         for (const auto& [code, name] : ui.languages()) {

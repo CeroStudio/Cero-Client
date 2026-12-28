@@ -21,7 +21,9 @@
       "game": "Jogo",
       "interface": "Interface",
       "account": "Conta",
-      "about": "Sobre"
+      "about": "Sobre",
+      "storage": "Armazenamento",
+      "network": "Rede"
     },
     "performance": {
       "title": "Desempenho"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Reabrir ao sair",
         "desc": "Mostra o launcher de novo quando o Minecraft fecha"
+      },
+      "quit": {
+        "label": "Sair ao fechar a janela",
+        "desc": "Caso contrário, o launcher fica perto do relógio"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Restaura os valores padrão de todas as configurações",
         "button": "Redefinir",
         "title": "Redefinir as configurações?",
-        "confirm": "O idioma, a cor, a RAM e as opções de inicialização voltam aos valores originais. Sua conta, suas instâncias e suas skins não mudam."
+        "confirm": "Todas as configurações voltam aos valores originais. Sua conta, suas instâncias e suas skins não mudam."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Sair desta conta?",
       "warning": "Será preciso entrar com a Microsoft de novo para jogar."
+    },
+    "window": {
+      "title": "Janela do jogo",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Tela cheia",
+        "desc": "O Minecraft inicia em tela cheia"
+      },
+      "size": {
+        "label": "Resolução",
+        "desc": "Largura e altura da janela, em pixels"
+      }
+    },
+    "java": {
+      "label": "Opções do Java",
+      "desc": "Avançado: uma opção errada pode impedir o jogo de iniciar"
+    },
+    "storage": {
+      "open": "Abrir",
+      "clear": "Excluir",
+      "free": "{size} livres",
+      "running": "Feche o Minecraft primeiro",
+      "title": "Excluir estes arquivos?",
+      "confirm": "Eles serão baixados de novo na próxima inicialização. Seus mundos, instâncias e capturas são mantidos.",
+      "confirmTemporary": "Os registros antigos e os arquivos temporários serão excluídos. Nada mais muda.",
+      "launcher": "Arquivos do launcher",
+      "player": "Seus arquivos",
+      "games": "Versões e bibliotecas",
+      "assets": "Sons e texturas do jogo",
+      "java": "Java",
+      "temporary": "Registros e arquivos temporários",
+      "worlds": "Mundos"
+    },
+    "network": {
+      "speed": {
+        "label": "Limite de velocidade",
+        "desc": "Para os downloads do Minecraft e do Java"
+      },
+      "none": "Ilimitado",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Downloads simultâneos",
+        "desc": "Diminua se a conexão cair"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Mostrar minha atividade",
+        "desc": "Seus amigos veem o CeroClient no seu perfil"
+      },
+      "details": {
+        "label": "Detalhes da partida",
+        "desc": "Versão, menus, um jogador ou multijogador"
+      },
+      "time": {
+        "label": "Tempo decorrido",
+        "desc": "Há quanto tempo você está jogando"
+      },
+      "player": {
+        "label": "Conta do Minecraft",
+        "desc": "Seu nome e a cabeça da sua skin"
+      }
     }
   },
   "play": {

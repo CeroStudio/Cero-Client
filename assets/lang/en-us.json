@@ -21,7 +21,9 @@
       "game": "Game",
       "interface": "Interface",
       "account": "Account",
-      "about": "About"
+      "about": "About",
+      "storage": "Storage",
+      "network": "Network"
     },
     "performance": {
       "title": "Performance"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Reopen on exit",
         "desc": "Shows the launcher again when Minecraft closes"
+      },
+      "quit": {
+        "label": "Quit when the window closes",
+        "desc": "Otherwise the launcher stays near the clock"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Restores all settings to their defaults",
         "button": "Reset",
         "title": "Reset the settings?",
-        "confirm": "The language, color, RAM and launch options go back to their original values. Your account, instances and skins do not change."
+        "confirm": "All the settings go back to their original values. Your account, instances and skins do not change."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Log out of this account?",
       "warning": "You'll need to sign in with Microsoft again to play."
+    },
+    "window": {
+      "title": "Game window",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Full screen",
+        "desc": "Minecraft starts in full screen"
+      },
+      "size": {
+        "label": "Resolution",
+        "desc": "Width and height of the window, in pixels"
+      }
+    },
+    "java": {
+      "label": "Java options",
+      "desc": "Advanced: a wrong option can stop the game from starting"
+    },
+    "storage": {
+      "open": "Open",
+      "clear": "Delete",
+      "free": "{size} free",
+      "running": "Close Minecraft first",
+      "title": "Delete these files?",
+      "confirm": "They will be downloaded again at the next launch. Your worlds, instances and screenshots are kept.",
+      "confirmTemporary": "The old logs and temporary files will be deleted. Nothing else changes.",
+      "launcher": "Files of the launcher",
+      "player": "Your files",
+      "games": "Versions and libraries",
+      "assets": "Sounds and textures of the game",
+      "java": "Java",
+      "temporary": "Logs and temporary files",
+      "worlds": "Worlds"
+    },
+    "network": {
+      "speed": {
+        "label": "Speed limit",
+        "desc": "For the downloads of Minecraft and Java"
+      },
+      "none": "Unlimited",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Downloads at the same time",
+        "desc": "Lower it if your connection drops"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Show my activity",
+        "desc": "Your friends see CeroClient on your profile"
+      },
+      "details": {
+        "label": "Game details",
+        "desc": "Version, menus, singleplayer or multiplayer"
+      },
+      "time": {
+        "label": "Elapsed time",
+        "desc": "How long you have been playing"
+      },
+      "player": {
+        "label": "Minecraft account",
+        "desc": "Your username and the head of your skin"
+      }
     }
   },
   "play": {

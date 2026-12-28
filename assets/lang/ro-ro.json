@@ -21,7 +21,9 @@
       "game": "Joc",
       "interface": "Interfață",
       "account": "Cont",
-      "about": "Despre"
+      "about": "Despre",
+      "storage": "Stocare",
+      "network": "Rețea"
     },
     "performance": {
       "title": "Performanță"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Redeschide la ieșire",
         "desc": "Arată din nou launcherul când se închide Minecraft"
+      },
+      "quit": {
+        "label": "Ieșire la închiderea ferestrei",
+        "desc": "Altfel, launcherul rămâne lângă ceas"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Readuce toate setările la valorile implicite",
         "button": "Resetează",
         "title": "Resetezi setările?",
-        "confirm": "Limba, culoarea, memoria RAM și opțiunile de pornire revin la valorile inițiale. Contul, instanțele și skinurile nu se schimbă."
+        "confirm": "Toate setările revin la valorile inițiale. Contul, instanțele și skinurile nu se schimbă."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Te deconectezi de la acest cont?",
       "warning": "Va trebui să te conectezi din nou cu Microsoft ca să joci."
+    },
+    "window": {
+      "title": "Fereastra jocului",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Ecran complet",
+        "desc": "Minecraft pornește pe ecran complet"
+      },
+      "size": {
+        "label": "Rezoluție",
+        "desc": "Lățimea și înălțimea ferestrei, în pixeli"
+      }
+    },
+    "java": {
+      "label": "Opțiuni Java",
+      "desc": "Avansat: o opțiune greșită poate împiedica pornirea jocului"
+    },
+    "storage": {
+      "open": "Deschide",
+      "clear": "Șterge",
+      "free": "{size} liberi",
+      "running": "Închideți mai întâi Minecraft",
+      "title": "Ștergeți aceste fișiere?",
+      "confirm": "Vor fi descărcate din nou la următoarea pornire. Lumile, instanțele și capturile se păstrează.",
+      "confirmTemporary": "Jurnalele vechi și fișierele temporare vor fi șterse. Nimic altceva nu se schimbă.",
+      "launcher": "Fișierele launcherului",
+      "player": "Fișierele dvs.",
+      "games": "Versiuni și biblioteci",
+      "assets": "Sunetele și texturile jocului",
+      "java": "Java",
+      "temporary": "Jurnale și fișiere temporare",
+      "worlds": "Lumi"
+    },
+    "network": {
+      "speed": {
+        "label": "Limită de viteză",
+        "desc": "Pentru descărcările Minecraft și Java"
+      },
+      "none": "Nelimitat",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Descărcări simultane",
+        "desc": "Reduceți dacă se întrerupe conexiunea"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Arată activitatea mea",
+        "desc": "Prietenii văd CeroClient pe profilul dvs."
+      },
+      "details": {
+        "label": "Detaliile jocului",
+        "desc": "Versiune, meniuri, un jucător sau multiplayer"
+      },
+      "time": {
+        "label": "Timp scurs",
+        "desc": "De cât timp jucați"
+      },
+      "player": {
+        "label": "Cont Minecraft",
+        "desc": "Numele și capul skinului dvs."
+      }
     }
   },
   "play": {

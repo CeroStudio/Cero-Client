@@ -21,7 +21,9 @@
       "game": "Spel",
       "interface": "Gränssnitt",
       "account": "Konto",
-      "about": "Om"
+      "about": "Om",
+      "storage": "Lagring",
+      "network": "Nätverk"
     },
     "performance": {
       "title": "Prestanda"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Öppna igen vid avslut",
         "desc": "Visar launchern igen när Minecraft stängs"
+      },
+      "quit": {
+        "label": "Avsluta när fönstret stängs",
+        "desc": "Annars ligger launchern kvar vid klockan"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Återställer alla inställningar till standardvärdena",
         "button": "Återställ",
         "title": "Återställa inställningarna?",
-        "confirm": "Språket, färgen, RAM och startalternativen får tillbaka sina ursprungliga värden. Ditt konto, dina instanser och dina skins ändras inte."
+        "confirm": "Alla inställningar får tillbaka sina ursprungliga värden. Ditt konto, dina instanser och dina skins ändras inte."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Logga ut från det här kontot?",
       "warning": "Du måste logga in med Microsoft igen för att spela."
+    },
+    "window": {
+      "title": "Spelfönster",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Helskärm",
+        "desc": "Minecraft startar i helskärm"
+      },
+      "size": {
+        "label": "Upplösning",
+        "desc": "Fönstrets bredd och höjd i pixlar"
+      }
+    },
+    "java": {
+      "label": "Java-alternativ",
+      "desc": "Avancerat: ett felaktigt alternativ kan hindra spelet från att starta"
+    },
+    "storage": {
+      "open": "Öppna",
+      "clear": "Ta bort",
+      "free": "{size} ledigt",
+      "running": "Stäng Minecraft först",
+      "title": "Ta bort dessa filer?",
+      "confirm": "De laddas ner igen vid nästa start. Dina världar, instanser och skärmbilder behålls.",
+      "confirmTemporary": "Gamla loggar och tillfälliga filer tas bort. Inget annat ändras.",
+      "launcher": "Launcherns filer",
+      "player": "Dina filer",
+      "games": "Versioner och bibliotek",
+      "assets": "Spelets ljud och texturer",
+      "java": "Java",
+      "temporary": "Loggar och tillfälliga filer",
+      "worlds": "Världar"
+    },
+    "network": {
+      "speed": {
+        "label": "Hastighetsgräns",
+        "desc": "För nedladdningar av Minecraft och Java"
+      },
+      "none": "Obegränsat",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Samtidiga nedladdningar",
+        "desc": "Sänk om anslutningen bryts"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Visa min aktivitet",
+        "desc": "Dina vänner ser CeroClient på din profil"
+      },
+      "details": {
+        "label": "Speldetaljer",
+        "desc": "Version, menyer, enspelarläge eller flerspelarläge"
+      },
+      "time": {
+        "label": "Förfluten tid",
+        "desc": "Hur länge du har spelat"
+      },
+      "player": {
+        "label": "Minecraft-konto",
+        "desc": "Ditt namn och huvudet på ditt skin"
+      }
     }
   },
   "play": {

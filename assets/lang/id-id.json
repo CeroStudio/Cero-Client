@@ -21,7 +21,9 @@
       "game": "Game",
       "interface": "Antarmuka",
       "account": "Akun",
-      "about": "Tentang"
+      "about": "Tentang",
+      "storage": "Penyimpanan",
+      "network": "Jaringan"
     },
     "performance": {
       "title": "Performa"
@@ -40,6 +42,10 @@
       "reopen": {
         "label": "Buka lagi saat keluar",
         "desc": "Menampilkan launcher lagi saat Minecraft ditutup"
+      },
+      "quit": {
+        "label": "Keluar saat jendela ditutup",
+        "desc": "Jika tidak, launcher tetap di dekat jam"
       }
     },
     "appearance": {
@@ -69,7 +75,7 @@
         "desc": "Mengembalikan semua pengaturan ke nilai bawaan",
         "button": "Atur ulang",
         "title": "Atur ulang pengaturan?",
-        "confirm": "Bahasa, warna, RAM, dan opsi peluncuran kembali ke nilai awal. Akun, instance, dan skin Anda tidak berubah."
+        "confirm": "Semua pengaturan kembali ke nilai awal. Akun, instance, dan skin Anda tidak berubah."
       }
     },
     "about": {
@@ -80,6 +86,68 @@
     "logoutModal": {
       "confirm": "Keluar dari akun ini?",
       "warning": "Anda harus masuk lagi dengan Microsoft untuk bermain."
+    },
+    "window": {
+      "title": "Jendela game",
+      "auto": "Auto",
+      "fullscreen": {
+        "label": "Layar penuh",
+        "desc": "Minecraft dimulai dalam layar penuh"
+      },
+      "size": {
+        "label": "Resolusi",
+        "desc": "Lebar dan tinggi jendela, dalam piksel"
+      }
+    },
+    "java": {
+      "label": "Opsi Java",
+      "desc": "Lanjutan: opsi yang salah dapat membuat game gagal dimulai"
+    },
+    "storage": {
+      "open": "Buka",
+      "clear": "Hapus",
+      "free": "{size} kosong",
+      "running": "Tutup Minecraft dulu",
+      "title": "Hapus file ini?",
+      "confirm": "File akan diunduh lagi saat peluncuran berikutnya. Dunia, instance, dan tangkapan layar Anda tetap ada.",
+      "confirmTemporary": "Log lama dan file sementara akan dihapus. Yang lain tidak berubah.",
+      "launcher": "File launcher",
+      "player": "File Anda",
+      "games": "Versi dan pustaka",
+      "assets": "Suara dan tekstur game",
+      "java": "Java",
+      "temporary": "Log dan file sementara",
+      "worlds": "Dunia"
+    },
+    "network": {
+      "speed": {
+        "label": "Batas kecepatan",
+        "desc": "Untuk unduhan Minecraft dan Java"
+      },
+      "none": "Tanpa batas",
+      "rate": "{size} MB/dtk",
+      "count": {
+        "label": "Unduhan bersamaan",
+        "desc": "Kurangi jika koneksi terputus"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Tampilkan aktivitas saya",
+        "desc": "Teman melihat CeroClient di profil Anda"
+      },
+      "details": {
+        "label": "Detail permainan",
+        "desc": "Versi, menu, pemain tunggal atau multipemain"
+      },
+      "time": {
+        "label": "Waktu berlalu",
+        "desc": "Berapa lama Anda bermain"
+      },
+      "player": {
+        "label": "Akun Minecraft",
+        "desc": "Nama dan kepala skin Anda"
+      }
     }
   },
   "play": {

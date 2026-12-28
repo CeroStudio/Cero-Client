@@ -383,9 +383,17 @@ public:
 private:
     void open(const std::string& section);
     void show_ram();
+    void show_network();
+    void show_disk();
+    void ask_clear(const std::string& part);
+    void clear(const std::string& part);
+    // The rich presence of Discord follows the settings.
+    void refresh_discord();
+    void save_number(const char* key, const std::string& value);
     void reset();
 
     App& app_;
+    unsigned measure_ = 0; // of the disk, the last one asked
 };
 
 class App {
@@ -406,6 +414,8 @@ public:
     void set_playing(bool playing) { friends_.set_status(playing ? "ingame" : "online"); }
     void show_window();
     void hide_window();
+    // What the player chose for the button that closes the window.
+    void close_window();
     // The player can see this page.
     bool sees(const std::string& page) const { return page_ == page && !hidden_; }
     const storage::Account& account() const { return account_; }
