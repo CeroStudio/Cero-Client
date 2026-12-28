@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "Zobrazit CeroClient"
+    "show": "Zobrazit CeroClient",
+    "versions": "Verze",
+    "folders": "Otevřít složku",
+    "game": "Hra",
+    "screenshots": "Snímky obrazovky",
+    "packs": "Balíčky zdrojů",
+    "report": "Nahlásit problém"
   },
   "login": {
     "title": "Vítejte",

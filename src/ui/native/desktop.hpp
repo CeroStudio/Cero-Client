@@ -7,8 +7,16 @@
 
 namespace desktop {
 
+// A line of the menu of the icon. Without label: a separator. A line with a bigger depth is in the submenu of the one before.
+struct Line {
+    std::string id, label;
+    int depth = 0;
+
+    bool operator==(const Line& other) const { return id == other.id && label == other.label && depth == other.depth; }
+};
 // Returns false where the icon is not available. The functions are called from another thread.
-bool start_tray(const std::string& show, const std::string& quit, void (*on_show)(), void (*on_quit)());
+bool start_tray(void (*on_show)(), void (*on_action)(const char* id));
+void set_tray(const std::vector<Line>& lines);
 // Before tray_shutdown.
 void stop_tray();
 

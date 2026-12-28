@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "CeroClient'ı göster"
+    "show": "CeroClient'ı göster",
+    "versions": "Sürümler",
+    "folders": "Klasör aç",
+    "game": "Oyun",
+    "screenshots": "Ekran görüntüleri",
+    "packs": "Kaynak paketleri",
+    "report": "Sorun bildir"
   },
   "login": {
     "title": "Hoş geldiniz",

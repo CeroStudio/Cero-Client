@@ -94,6 +94,30 @@ int main(int, char** argv) {
         check(click("play-loader:cero") && text("version", "26.4.1"), "back to a version that CeroClient has");
         check(click("versions-close") && !click("family:1.16"), "closes the versions");
 
+        // The menu of the icon near the clock.
+        auto line = [&](const std::string& id, const std::string& label) {
+            return wait([&] {
+                for (const desktop::Line& one : app->tray()) if (one.id == id && one.label == label) return true;
+                return false;
+            });
+        };
+        auto choose = [&](const std::string& id) {
+            ui.post([app, id] { app->tray_action(id); });
+            pause(150);
+        };
+        for (const desktop::Line& one : app->tray()) printf("       %*s%s\n", one.depth * 4, "", one.label.empty() ? "--------" : one.label.c_str());
+        check(line("play", "Jouer 26.4.1") && line("", "Testeur") && line("", "Amis (2)") && line("chat:a3", "Léa · En ligne"), "menu of the icon");
+        choose("versions");
+        check(click("family:1.16") && line("play", "Jouer 1.16.5"), "it opens the versions, and follows the choice");
+        choose("chat:a3");
+        check(text("chat-name", "Léa") && app->sees("message"), "it opens a conversation");
+        choose("logout");
+        check(!click("tab:play") && click("dialog-cancel"), "it asks before logging out");
+        choose("page:settings");
+        check(app->sees("settings"), "it opens a page");
+        choose("versions");
+        check(click("family:26") && click("versions-close"), "back");
+
         check(click("tab:skins"), "opens the skins");
         check(text("skin:5/name", "kai"), "skins of the server");
         pause(700);

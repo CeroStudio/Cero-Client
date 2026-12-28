@@ -53,9 +53,7 @@ void Settings::start() {
         app_.refresh_text();
         show();
     });
-    ui.on_click("logout", [this] {
-        app_.confirm("settings.logoutModal.confirm", "settings.logoutModal.warning", "settings.account.logout.button", [this] { app_.sign_out(); });
-    });
+    ui.on_click("logout", [this] { app_.ask_sign_out(); });
     ui.on_click("settings-reset", [this] {
         app_.confirm("settings.data.reset.title", "settings.data.reset.confirm", "settings.data.reset.button", [this] { reset(); });
     });

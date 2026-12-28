@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "Tampilkan CeroClient"
+    "show": "Tampilkan CeroClient",
+    "versions": "Versi",
+    "folders": "Buka folder",
+    "game": "Game",
+    "screenshots": "Tangkapan layar",
+    "packs": "Paket sumber daya",
+    "report": "Laporkan masalah"
   },
   "login": {
     "title": "Selamat datang",

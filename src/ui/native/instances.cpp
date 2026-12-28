@@ -70,6 +70,7 @@ Games find_all_games() {
 }
 
 void Instances::start() {
+    load();
     husk::Window& ui = app_.ui;
     ui.on_click("instance-create", [this] { open_new(); });
     ui.on_row("click", "instance", [this](const std::string& id, const std::string& part) {
@@ -155,6 +156,7 @@ const Instances::Instance* Instances::find(const std::string& id) const {
 }
 
 void Instances::show() {
+    app_.refresh_tray();
     husk::Window& ui = app_.ui;
     ui.clear("instances");
     ui.set_hidden("instances-empty", !instances_.empty());

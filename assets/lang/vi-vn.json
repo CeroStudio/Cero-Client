@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "Hiện CeroClient"
+    "show": "Hiện CeroClient",
+    "versions": "Phiên bản",
+    "folders": "Mở thư mục",
+    "game": "Trò chơi",
+    "screenshots": "Ảnh chụp màn hình",
+    "packs": "Gói tài nguyên",
+    "report": "Báo cáo sự cố"
   },
   "login": {
     "title": "Chào mừng",

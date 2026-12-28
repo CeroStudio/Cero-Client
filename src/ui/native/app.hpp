@@ -5,6 +5,7 @@
 #pragma once
 
 #include "../../../husk/include/husk.hpp"
+#include "desktop.hpp"
 #include "storage.hpp"
 #include "tunnel.hpp"
 
@@ -44,6 +45,11 @@ public:
     // False if this version is not in the list, or if a game already runs.
     bool launch(const std::string& version);
     void show_versions(bool shown);
+    void launch();
+    void stop();
+    bool running() const { return running_; }
+    // "Play 1.21.4".
+    std::string label() const;
 
 private:
     void choose(const std::string& version);
@@ -54,12 +60,11 @@ private:
     void list_versions();
     void list_releases();
     void save() const;
-    void launch();
     void close_progress();
 
     App& app_;
     std::string version_;
-    bool vanilla_ = false, choosing_ = false, pictures_ = false;
+    bool vanilla_ = false, choosing_ = false, pictures_ = false, running_ = false;
     std::vector<std::string> released_; // by Mojang, when it is known
     unsigned launch_ = 0;
 };
@@ -68,15 +73,18 @@ private:
 class Instances {
 public:
     explicit Instances(App& app) : app_(app) {}
-    void start();
-    void open();
-    void refresh_text();
-
-private:
     struct Instance {
         std::string id, name, game, loader, build; // no build: the latest
         long ram = 0, created = 0, played = 0;     // no ram: the one of the settings
     };
+    void start();
+    void open();
+    void refresh_text();
+    // The last played first.
+    const std::vector<Instance>& list() const { return instances_; }
+    void launch(const std::string& id);
+
+private:
     enum class State { idle, preparing, running, closing };
     struct Launch {
         State state = State::idle;
@@ -90,7 +98,6 @@ private:
     void show();
     void show_state(const std::string& id);
 
-    void launch(const std::string& id);
     void progress(const std::string& id, const std::string& step, int percent);
     void game(const std::string& id, bool running);
     void stop(const std::string& id);
@@ -152,6 +159,9 @@ public:
     // Those in game first, then online.
     const std::vector<Friend>& list() const { return friends_; }
     bool reachable() const { return reachable_; }
+    size_t requests() const { return incoming_.size(); }
+    void open_add();
+    void open_requests();
     bool loaded() const { return loaded_; }
     // Picture of a player in the element "key/head".
     void show_head(const std::string& key, const std::string& uuid);
@@ -162,7 +172,6 @@ private:
     void receive(const std::string& text, unsigned session);
     bool update();
     unsigned session();
-    void open_add();
     void add();
     void ask_remove(const std::string& uuid);
     void change(const char* method, const std::string& path, const std::string& body, const std::string& uuid);
@@ -201,6 +210,8 @@ public:
     void receive(const std::string& event);
     // The friends changed.
     void show_people();
+    int unread() const;
+    void open(const std::string& uuid);
     // The player comes to the page.
     void look();
     // Adds a file to the message that is being written.
@@ -246,7 +257,6 @@ private:
     // Returns true if it is the last one of the conversation.
     static bool put(Conversation& conversation, Message message);
 
-    void open(const std::string& uuid);
     void load(const std::string& uuid, bool older);
     void send();
     void edit(const std::string& id);
@@ -394,6 +404,11 @@ public:
     bool sees(const std::string& page) const { return page_ == page && !hidden_; }
     const storage::Account& account() const { return account_; }
     void sign_out();
+    void ask_sign_out();
+    // The menu of the icon near the clock, when something it shows changes.
+    void refresh_tray();
+    const std::vector<desktop::Line>& tray() const { return tray_lines_; }
+    void tray_action(const std::string& id);
     // After a change of language.
     void refresh_text();
     Friends& friends() { return friends_; }
@@ -410,6 +425,7 @@ private:
     storage::Account account_;
     std::function<void()> confirmed_;
     bool tray_ = false, hidden_ = false;
+    std::vector<desktop::Line> tray_lines_;
     Settings settings_{*this};
     Play play_{*this};
     Instances instances_{*this};

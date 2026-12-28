@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "显示 CeroClient"
+    "show": "显示 CeroClient",
+    "versions": "版本",
+    "folders": "打开文件夹",
+    "game": "游戏",
+    "screenshots": "截图",
+    "packs": "资源包",
+    "report": "报告问题"
   },
   "login": {
     "title": "欢迎",

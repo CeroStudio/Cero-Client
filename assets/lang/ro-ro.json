@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "Arată CeroClient"
+    "show": "Arată CeroClient",
+    "versions": "Versiuni",
+    "folders": "Deschide un dosar",
+    "game": "Joc",
+    "screenshots": "Capturi de ecran",
+    "packs": "Pachete de resurse",
+    "report": "Raportează o problemă"
   },
   "login": {
     "title": "Bun venit",

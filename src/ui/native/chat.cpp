@@ -620,9 +620,15 @@ void Chat::show_people() {
     tell_game_people();
 }
 
-void Chat::show_unread() {
+int Chat::unread() const {
     int total = 0;
     for (const auto& [uuid, conversation] : conversations_) total += conversation.unread;
+    return total;
+}
+
+void Chat::show_unread() {
+    const int total = unread();
+    app_.refresh_tray();
     app_.ui.set_hidden("unread", total == 0);
     app_.ui.set_text("unread-count", total > 9 ? "9+" : std::to_string(total));
 }

@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "Показати CeroClient"
+    "show": "Показати CeroClient",
+    "versions": "Версії",
+    "folders": "Відкрити теку",
+    "game": "Гра",
+    "screenshots": "Знімки екрана",
+    "packs": "Набори ресурсів",
+    "report": "Повідомити про проблему"
   },
   "login": {
     "title": "Вітаємо",

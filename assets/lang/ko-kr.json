@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "CeroClient 표시"
+    "show": "CeroClient 표시",
+    "versions": "버전",
+    "folders": "폴더 열기",
+    "game": "게임",
+    "screenshots": "스크린샷",
+    "packs": "리소스 팩",
+    "report": "문제 신고"
   },
   "login": {
     "title": "환영합니다",

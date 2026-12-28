@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "CeroClient tonen"
+    "show": "CeroClient tonen",
+    "versions": "Versies",
+    "folders": "Map openen",
+    "game": "Spel",
+    "screenshots": "Schermafbeeldingen",
+    "packs": "Bronpakketten",
+    "report": "Een probleem melden"
   },
   "login": {
     "title": "Welkom",

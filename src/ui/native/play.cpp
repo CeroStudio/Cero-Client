@@ -122,9 +122,7 @@ void Play::start() {
         choose(version);
         save();
     });
-    ui.on_click("stop", [] {
-        if (!game_registry_kill("play")) process_kill();
-    });
+    ui.on_click("stop", [this] { stop(); });
 
     // The list of Mojang is only asked when the player looks at it.
     version_ = storage::last_version();
@@ -157,7 +155,14 @@ std::vector<std::string> Play::versions() const {
 }
 
 void Play::refresh_text() {
-    app_.ui.set_text("play-text", app_.ui.tr("play.launch") + " " + version_);
+    app_.ui.set_text("play-text", label());
+    app_.refresh_tray();
+}
+
+std::string Play::label() const { return app_.ui.tr("play.launch") + " " + version_; }
+
+void Play::stop() {
+    if (!game_registry_kill("play")) process_kill();
 }
 
 void Play::show_versions(bool shown) {
@@ -328,6 +333,8 @@ void Play::close_progress() {
 
 void Play::game(bool running) {
     app_.ui.post([this, running] {
+        running_ = running;
+        app_.refresh_tray();
         app_.ui.set_hidden("play-group", running);
         app_.ui.set_hidden("stop", !running);
     });

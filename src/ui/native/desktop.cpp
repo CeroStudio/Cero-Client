@@ -122,22 +122,27 @@ gboolean open_picker(gpointer data) {
 
 } // namespace
 
-bool start_tray(const std::string& show, const std::string& quit, void (*on_show)(), void (*on_quit)()) {
+void set_tray(const std::vector<Line>& lines) {
+    std::vector<TrayItem> items;
+    for (const Line& line : lines) items.push_back({line.id.c_str(), line.label.empty() ? nullptr : line.label.c_str(), line.depth});
+    tray_set_menu(items.data(), items.size());
+}
+
+bool start_tray(void (*on_show)(), void (*on_action)(const char* id)) {
 #ifdef __APPLE__
-    (void)show, (void)quit, (void)on_show, (void)on_quit;
+    (void)on_show, (void)on_action;
     return false;
 #else
-    tray_set_labels(show.c_str(), quit.c_str());
 #ifdef _WIN32
     g_show = on_show;
-    std::thread([on_show, on_quit] {
+    std::thread([on_show, on_action] {
         WNDCLASSA type = {};
         type.lpfnWndProc = tray_window;
         type.hInstance = GetModuleHandleA(nullptr);
         type.lpszClassName = CERO_TRAY_CLASS;
         RegisterClassA(&type);
         HWND window = CreateWindowA(CERO_TRAY_CLASS, "", 0, 0, 0, 0, 0, nullptr, nullptr, type.hInstance, nullptr);
-        if (!window || tray_init(window, nullptr, on_show, on_quit) != 0) return;
+        if (!window || tray_init(window, nullptr, on_show, on_action) != 0) return;
         MSG message;
         while (GetMessageA(&message, nullptr, 0, 0) > 0) {
             TranslateMessage(&message);
@@ -152,8 +157,8 @@ bool start_tray(const std::string& show, const std::string& quit, void (*on_show
     // GTK only lives on this thread.
     std::promise<bool> shown;
     std::future<bool> icon = shown.get_future();
-    g_gtk = std::thread([on_show, on_quit, &shown] {
-        shown.set_value(tray_init(nullptr, nullptr, on_show, on_quit) == 0);
+    g_gtk = std::thread([on_show, on_action, &shown] {
+        shown.set_value(tray_init(nullptr, nullptr, on_show, on_action) == 0);
         gtk_main();
     });
     return icon.get();

@@ -4,11 +4,13 @@
 #include "text.hpp"
 
 #include <atomic>
+#include <filesystem>
 #include <thread>
 
 extern "C" {
 #include "../../../include/app/app.h"
 #include "../../../include/app/assets_loader.h"
+#include "../../../include/config/config.h"
 #include "../../../include/core/logger.h"
 #include "../../../include/discord/rpc_helpers.h"
 #include "../../../include/launch/account_store.h"
@@ -121,9 +123,11 @@ void App::bind() {
 }
 
 void App::run() {
-    tray_ = desktop::start_tray(ui.tr("tray.show"), ui.tr("closeMenu.quit"),
-                                [] { native_ui_show(); }, [] { g_app.load()->ui.quit(); });
     g_app = this;
+    tray_ = desktop::start_tray([] { native_ui_show(); }, [](const char* id) {
+        App* app = g_app;
+        app->ui.post([app, action = std::string(id)] { app->tray_action(action); });
+    });
     settings_.start();
     play_.start();
     instances_.start();
@@ -171,6 +175,7 @@ void App::show_page(const std::string& page) {
 
     page_ = page;
     ui.set_hidden("tabs", login);
+    refresh_tray();
     if (login) ui.set_text("player", "");
     for (const char* name : {"play", "instances", "skins", "message", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
     for (const char* name : {"play", "instances", "skins", "message", "settings"})
@@ -188,6 +193,92 @@ void App::refresh_text() {
     friends_.refresh_text();
     chat_.refresh_text();
     skins_.refresh_text();
+}
+
+void App::refresh_tray() {
+    using Lines = std::vector<desktop::Line>;
+    constexpr size_t kInstances = 8, kFriends = 12;
+    Lines lines;
+    const auto add = [&](const std::string& id, const std::string& label, int depth = 0) { lines.push_back({id, label, depth}); };
+    const auto counted = [](const std::string& text, size_t count) { return count ? text + " (" + std::to_string(count) + ")" : text; };
+
+    if (page_ != "login" && !account_.name.empty()) {
+        add("", account_.name);
+        add("page:skins", ui.tr("nav.skins"), 1);
+        add("logout", ui.tr("settings.account.logout.button"), 1);
+        add("", "");
+        if (play_.running()) add("stop", ui.tr("play.close") + " Minecraft");
+        else add("play", play_.label());
+        add("versions", ui.tr("tray.versions"));
+        add("page:instances", ui.tr("nav.instances"));
+        const auto& instances = instances_.list();
+        for (size_t i = 0; i < instances.size() && i < kInstances; ++i) add("instance:" + instances[i].id, instances[i].name, 1);
+        if (!instances.empty()) {
+            add("", "", 1);
+            add("page:instances", ui.tr("instances.title"), 1);
+        }
+        add("", "");
+        Lines online;
+        for (const Friends::Friend& one : friends_.list())
+            if (one.status != "offline") online.push_back({"chat:" + one.uuid, one.name + " · " + ui.tr("friends." + one.status), 1});
+        add("", counted(ui.tr("play.friends"), online.size()));
+        if (online.size() > kFriends) online.resize(kFriends);
+        lines.insert(lines.end(), online.begin(), online.end());
+        if (!online.empty()) add("", "", 1);
+        add("requests", counted(ui.tr("play.requests"), friends_.requests()), 1);
+        add("add-friend", ui.tr("play.addFriend"), 1);
+        add("page:message", counted(ui.tr("chat.title"), static_cast<size_t>(chat_.unread())));
+        add("", "");
+    }
+    add("", ui.tr("tray.folders"));
+    add("folder:", ui.tr("tray.game"), 1);
+    add("folder:screenshots", ui.tr("tray.screenshots"), 1);
+    add("folder:resourcepacks", ui.tr("tray.packs"), 1);
+    if (page_ != "login") add("page:settings", ui.tr("settings.title"));
+    add("report", ui.tr("tray.report"));
+    add("", "");
+    add("show", ui.tr("tray.show"));
+    add("quit", ui.tr("closeMenu.quit"));
+
+    // A menu that is replaced closes: only when it is different.
+    if (lines == tray_lines_) return;
+    tray_lines_ = std::move(lines);
+    if (tray_) desktop::set_tray(tray_lines_);
+}
+
+// The menu can be older than the state of the launcher.
+void App::tray_action(const std::string& id) {
+    const size_t cut = id.find(':');
+    const std::string kind = id.substr(0, cut), value = cut == std::string::npos ? "" : id.substr(cut + 1);
+    if (kind == "quit") return ui.quit();
+    if (kind == "report") return desktop::open_file("https://github.com/CeroStudio/Cero-Client/issues");
+    if (kind == "folder") {
+        std::error_code ignored;
+        const std::string folder = value.empty() ? client_path : storage::path(value.c_str());
+        std::filesystem::create_directories(folder, ignored);
+        return desktop::open_file(folder);
+    }
+    if (kind == "stop") return play_.stop();
+    show_window();
+    if (page_ == "login" || kind == "show") return;
+    if (kind == "page") show_page(value);
+    if (kind == "logout") ask_sign_out();
+    if (kind == "play" || kind == "versions") show_page("play");
+    if (kind == "play") play_.launch();
+    if (kind == "versions") play_.show_versions(true);
+    if (kind == "instance") {
+        show_page("instances");
+        instances_.launch(value);
+    }
+    if (kind == "chat") {
+        show_page("message");
+        chat_.open(value);
+    }
+    if (kind == "requests" || kind == "add-friend") {
+        show_page("play");
+        if (kind == "requests") friends_.open_requests();
+        else if (friends_.reachable()) friends_.open_add();
+    }
 }
 
 void App::work(std::function<void()> job) {
@@ -241,6 +332,10 @@ void App::sign_in() {
             enter();
         });
     });
+}
+
+void App::ask_sign_out() {
+    confirm("settings.logoutModal.confirm", "settings.logoutModal.warning", "settings.account.logout.button", [this] { sign_out(); });
 }
 
 void App::sign_out() {

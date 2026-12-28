@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "Visa CeroClient"
+    "show": "Visa CeroClient",
+    "versions": "Versioner",
+    "folders": "Öppna en mapp",
+    "game": "Spel",
+    "screenshots": "Skärmbilder",
+    "packs": "Resurspaket",
+    "report": "Rapportera ett problem"
   },
   "login": {
     "title": "Välkommen",

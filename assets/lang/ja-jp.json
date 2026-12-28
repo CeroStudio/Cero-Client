@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "CeroClient を表示"
+    "show": "CeroClient を表示",
+    "versions": "バージョン",
+    "folders": "フォルダーを開く",
+    "game": "ゲーム",
+    "screenshots": "スクリーンショット",
+    "packs": "リソースパック",
+    "report": "問題を報告"
   },
   "login": {
     "title": "ようこそ",

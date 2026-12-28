@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "CeroClient megjelenítése"
+    "show": "CeroClient megjelenítése",
+    "versions": "Verziók",
+    "folders": "Mappa megnyitása",
+    "game": "Játék",
+    "screenshots": "Képernyőképek",
+    "packs": "Erőforráscsomagok",
+    "report": "Hiba jelentése"
   },
   "login": {
     "title": "Üdvözöljük",

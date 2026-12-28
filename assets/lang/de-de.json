@@ -164,7 +164,13 @@
     }
   },
   "tray": {
-    "show": "CeroClient anzeigen"
+    "show": "CeroClient anzeigen",
+    "versions": "Versionen",
+    "folders": "Ordner öffnen",
+    "game": "Spiel",
+    "screenshots": "Screenshots",
+    "packs": "Ressourcenpakete",
+    "report": "Problem melden"
   },
   "login": {
     "title": "Willkommen",

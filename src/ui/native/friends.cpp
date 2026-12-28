@@ -55,11 +55,7 @@ void Friends::bind() {
     ui.on_click("friend-add-send", [this] { add(); });
     ui.on("submit", "friend-name", [this](const std::string&) { add(); });
     ui.on("change", "friend-name", [this](const std::string&) { app_.ui.set_text("friend-add-message", ""); });
-    ui.on_click("requests", [this] {
-        app_.ui.set_hidden("requests-message", true);
-        app_.ui.set_hidden("requests-dialog", false);
-        app_.work([this] { update(); });
-    });
+    ui.on_click("requests", [this] { open_requests(); });
     ui.on_click("requests-close", [this] { app_.ui.set_hidden("requests-dialog", true); });
     ui.on_row("click", "friend", [this](const std::string& uuid, const std::string& part) {
         if (part == "remove") ask_remove(uuid);
@@ -261,6 +257,12 @@ bool Friends::update() {
     return list.ok();
 }
 
+void Friends::open_requests() {
+    app_.ui.set_hidden("requests-message", true);
+    app_.ui.set_hidden("requests-dialog", false);
+    app_.work([this] { update(); });
+}
+
 void Friends::open_add() {
     husk::Window& ui = app_.ui;
     ui.set("friend-name", "value", "");
@@ -363,6 +365,7 @@ void Friends::show() {
 
 void Friends::show_requests() {
     husk::Window& ui = app_.ui;
+    app_.refresh_tray();
     ui.set_hidden("requests-badge", incoming_.empty());
     ui.set_text("requests-count", incoming_.size() > 9 ? "9+" : std::to_string(incoming_.size()));
     ui.set_hidden("requests-empty", !incoming_.empty() || !outgoing_.empty());
