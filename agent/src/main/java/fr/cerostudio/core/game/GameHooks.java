@@ -39,7 +39,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE, INTRO
     }
 
     private interface Action {
@@ -54,6 +54,7 @@ public final class GameHooks {
     private static LegacyInput legacyInput;
     private static Object lastScreen;
     private static TitlePainter title;
+    private static Intro intro;
     private static Field gammaField;
     private static NameLogo nameLogo;
     private static LegacyLogo legacyLogo;
@@ -171,6 +172,19 @@ public final class GameHooks {
         ScreenHost.typed(codePoint);
     }
 
+    /** Before the loading screen is drawn. Returns true if the game must not draw it. */
+    public static boolean loading(Object overlay, Object graphics, int mouseX, int mouseY, float partialTick) {
+        boolean[] replaced = new boolean[1];
+        guard(Hook.INTRO, () -> {
+            // Not when the resources are loaded again later.
+            if ((Boolean) Reflect.get(Reflect.field(overlay.getClass(), "fadeIn"), overlay)) return;
+            if (intro == null) intro = new Intro(Reflect.get(Reflect.field(overlay.getClass(), "minecraft"), overlay), overlay);
+            replaced[0] = intro.render(overlay, graphics, mouseX, mouseY, partialTick);
+        });
+        if (FAILED.contains(Hook.INTRO) && intro != null) intro.stop();
+        return replaced[0];
+    }
+
     /** After the game has drawn its title screen. */
     public static void title(Object context, Object screen) {
         if (game == null) return;
@@ -182,7 +196,10 @@ public final class GameHooks {
             }
             paint(context, draw -> {
                 draw.pushFront();
-                title.render(draw, context, screen);
+                boolean[] scene = new boolean[1];
+                if (intro != null) guard(Hook.INTRO, () -> scene[0] = intro.background(context));
+                title.render(draw, context, screen, scene[0]);
+                if (scene[0]) guard(Hook.INTRO, () -> intro.foreground(context));
                 draw.pop();
             });
         });

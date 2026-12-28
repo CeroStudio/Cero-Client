@@ -22,6 +22,7 @@ final class TitlePainter {
 
     private static final String COPYRIGHT = "Copyright Mojang AB. Do not distribute!";
     private static final float SMALL = 12;
+    private static final int SHADE = 0xA6000000; // behind a button, above a background
 
     private final BaseGame game;
     private final Class<?> widgetType;
@@ -41,6 +42,7 @@ final class TitlePainter {
     private final Method setTooltip;    // from 1.19.4
     private Method messageText;
     private boolean clicked;
+    private boolean onScene;
     private Ui ui;
 
     TitlePainter(BaseGame game) throws ReflectiveOperationException {
@@ -78,12 +80,13 @@ final class TitlePainter {
         throw new NoSuchMethodException(widgetType.getName() + ".render");
     }
 
-    void render(BaseDraw draw, Object context, Object screen) throws ReflectiveOperationException {
+    /** @param scene a background with the name is already there */
+    void render(BaseDraw draw, Object context, Object screen, boolean scene) throws ReflectiveOperationException {
         List<Object> widgets = new ArrayList<>();
         Collection<?> all = (Collection<?>) (buttons != null ? Reflect.get(buttons, screen) : Reflect.call(children, screen));
         for (Object widget : all) if (widgetType.isInstance(widget) && (Boolean) Reflect.get(visible, widget)) widgets.add(widget);
         if (ui == null) ui = ScreenHost.createUi();
-        ScreenHost.paint(game, draw, ui, target -> paint(widgets));
+        ScreenHost.paint(game, draw, ui, target -> paint(widgets, scene));
         // An icon we do not know is drawn by the game, above.
         draw.pushFront();
         for (Object widget : widgets) {
@@ -93,10 +96,11 @@ final class TitlePainter {
         clicked = false;
     }
 
-    private void paint(List<Object> widgets) {
+    private void paint(List<Object> widgets, boolean scene) {
+        onScene = scene;
         Theme theme = ui.theme();
         Canvas canvas = ui.canvas();
-        canvas.fill(0, 0, ui.width(), ui.height(), 0, theme.background | 0xFF000000);
+        if (!scene) canvas.fill(0, 0, ui.width(), ui.height(), 0, theme.background | 0xFF000000);
 
         int firstButton = ui.height();
         boolean copyrightShown = false;
@@ -104,7 +108,7 @@ final class TitlePainter {
             if (text(widget).startsWith("Copyright")) copyrightShown = true;
             else firstButton = Math.min(firstButton, unit(y, widget));
         }
-        brand(canvas, theme, firstButton);
+        if (!scene) brand(canvas, theme, firstButton);
         Object named = null;
         for (Object widget : widgets) {
             if (!isIcon(widget)) widget(canvas, theme, widget);
@@ -114,6 +118,7 @@ final class TitlePainter {
         String menu = CeroApi.lang().get("title.menu");
         int menuWidth = ui.buttonWidth(menu);
         int menuX = ui.width() - menuWidth - 16;
+        if (scene) canvas.fill(menuX, 16, menuWidth, Ui.CONTROL_HEIGHT, theme.controlRadius, SHADE);
         ui.button("title-menu", menu, menuX, 16, menuWidth, Ui.CONTROL_HEIGHT, Ui.Style.OUTLINED);
         if (clicked && ui.hover(menuX, 16, menuWidth, Ui.CONTROL_HEIGHT)) ScreenHost.open(new MenuScreen());
 
@@ -170,6 +175,7 @@ final class TitlePainter {
         // We write the name ourselves.
         if (setTooltip != null) Reflect.call(setTooltip, widget, (Object) null);
         float hover = ui.animate("title " + left + " " + top, enabled && pointed);
+        if (onScene) canvas.fill(left, top, w, h, theme.controlRadius, SHADE);
         canvas.fill(left, top, w, h, theme.controlRadius, Theme.mix(theme.raised, theme.text, hover));
         float size = Math.min(w, h) * 0.5f;
         int color = enabled ? Theme.mix(theme.text, Theme.on(theme.text), hover) : theme.muted;
@@ -218,6 +224,7 @@ final class TitlePainter {
             return;
         }
         float hover = ui.animate("title " + left + " " + top, selected);
+        if (onScene) canvas.fill(left, top, w, h, theme.controlRadius, SHADE);
         canvas.fill(left, top, w, h, theme.controlRadius, Theme.mix(theme.raised, theme.text, hover));
         int color = enabled ? Theme.mix(theme.text, Theme.on(theme.text), hover) : theme.muted;
         float size = Math.min(15, h * 0.42f);
