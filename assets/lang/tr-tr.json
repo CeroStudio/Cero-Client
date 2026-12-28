@@ -425,5 +425,8 @@
       "files": "Dosyalar indiriliyor...",
       "unpack": "Yükleniyor..."
     }
+  },
+  "files": {
+    "noPicker": "Bu sistemde dosya seçici yok. xdg-desktop-portal paketini yükleyin."
   }
 }

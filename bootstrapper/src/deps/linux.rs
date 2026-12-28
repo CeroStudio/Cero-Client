@@ -1,4 +1,5 @@
 use super::Missing;
+use crate::platform;
 use std::path::Path;
 use std::process::Command;
 use std::fs;
@@ -98,20 +99,6 @@ fn detect_pm() -> Pm {
 fn pkg_for(lib: &str) -> Option<(&'static str, [&'static str; 6])> {
     let table: &[(&str, (&str, [&str; 6]))] = &[
         (
-            "libgtk-3.so",
-            (
-                "GTK 3",
-                ["libgtk-3-0", "gtk3", "gtk3", "gtk3", "x11-libs/gtk+:3", "gtk3"],
-            ),
-        ),
-        (
-            "libgtk-4.so",
-            (
-                "GTK 4",
-                ["libgtk-4-1", "gtk4", "gtk4", "gtk4", "gui-libs/gtk:4", "gtk4"],
-            ),
-        ),
-        (
             "libglib-2.0.so",
             (
                 "GLib",
@@ -188,20 +175,6 @@ fn pkg_for(lib: &str) -> Option<(&'static str, [&'static str; 6])> {
                 ["libxdo3", "libxdo", "xdotool", "libxdo3", "x11-misc/xdotool", "xdotool"],
             ),
         ),
-        (
-            "libayatana-appindicator3.so",
-            (
-                "AppIndicator",
-                [
-                    "libayatana-appindicator3-1",
-                    "libayatana-appindicator-gtk3",
-                    "libayatana-appindicator",
-                    "libayatana-appindicator3-1",
-                    "dev-libs/libayatana-appindicator",
-                    "libayatana-appindicator",
-                ],
-            ),
-        ),
     ];
     for (key, v) in table {
         if lib.starts_with(key) {
@@ -246,9 +219,40 @@ pub fn check(binary: &Path) -> Option<Missing> {
     }
     packages.sort();
     packages.dedup();
-    let known = !packages.is_empty();
-    let command = pm.install_cmd().filter(|_| known).map(|(program, fixed)| {
-        std::iter::once(program).chain(fixed).map(String::from).chain(packages).collect()
-    });
-    Some(Missing { libraries, command })
+    Some(Missing { libraries, command: install(pm, packages) })
+}
+
+fn install(pm: Pm, packages: Vec<String>) -> Option<Vec<String>> {
+    let (program, fixed) = pm.install_cmd().filter(|_| !packages.is_empty())?;
+    Some(std::iter::once(program).chain(fixed).map(String::from).chain(packages).collect())
+}
+
+/// Something of the system that lets the player choose a file: the portal with one of its backends, or the
+/// programs that the launcher uses without it.
+fn has_picker() -> bool {
+    let folders = std::env::var("XDG_DATA_DIRS").ok().filter(|folders| !folders.is_empty());
+    let folders = folders.unwrap_or_else(|| "/usr/local/share:/usr/share".into());
+    let folders: Vec<&Path> = folders.split(':').map(Path::new).collect();
+    let portal = folders.iter().any(|folder| folder.join("dbus-1/services/org.freedesktop.portal.Desktop.service").exists());
+    let backend = || {
+        folders.iter().filter_map(|folder| fs::read_dir(folder.join("xdg-desktop-portal/portals")).ok()).flatten().flatten()
+            .any(|file| fs::read_to_string(file.path()).is_ok_and(|text| text.contains("org.freedesktop.impl.portal.FileChooser")))
+    };
+    portal && backend() || platform::has("kdialog") || platform::has("zenity")
+}
+
+/// The launcher starts without it, but its buttons that open a file do nothing useful.
+pub fn check_picker() -> Option<Missing> {
+    if has_picker() {
+        return None;
+    }
+    let pm = detect_pm();
+    let kde = std::env::var("XDG_CURRENT_DESKTOP").is_ok_and(|name| name.contains("KDE"));
+    let (portal, backend) = match pm {
+        Pm::Emerge => ("sys-apps/xdg-desktop-portal", "sys-apps/xdg-desktop-portal-gtk"),
+        Pm::Apt | Pm::Dnf | Pm::Pacman if kde => ("xdg-desktop-portal", "xdg-desktop-portal-kde"),
+        _ => ("xdg-desktop-portal", "xdg-desktop-portal-gtk"),
+    };
+    let packages = vec![portal.to_string(), backend.to_string()];
+    Some(Missing { libraries: vec![portal.to_string()], command: install(pm, packages) })
 }

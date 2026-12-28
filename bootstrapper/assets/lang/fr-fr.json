@@ -17,11 +17,13 @@
     "files": "Les fichiers n'ont pas pu être écrits. Vérifiez la place sur le disque.",
     "libraries": "CeroClient a besoin de ces bibliothèques pour démarrer. Votre mot de passe peut être demandé.",
     "libraries-manual": "CeroClient a besoin de ces bibliothèques pour démarrer. Installez-les, puis réessayez.",
+    "picker": "CeroClient a besoin de ce composant pour choisir des fichiers. Votre mot de passe peut être demandé.",
     "start": "Le launcher n'a pas pu démarrer."
   },
   "action": {
     "retry": "Réessayer",
     "skip": "Lancer sans mettre à jour",
+    "without": "Démarrer sans",
     "quit": "Quitter",
     "install": "Installer"
   },

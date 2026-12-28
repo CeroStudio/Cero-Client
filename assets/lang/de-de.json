@@ -425,5 +425,8 @@
       "files": "Dateien werden heruntergeladen...",
       "unpack": "Installation..."
     }
+  },
+  "files": {
+    "noPicker": "Auf diesem System fehlt die Dateiauswahl. Installieren Sie xdg-desktop-portal."
   }
 }

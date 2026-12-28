@@ -17,11 +17,13 @@
     "files": "The files could not be written. Check the space left on the disk.",
     "libraries": "CeroClient needs these libraries to start. Your password may be asked.",
     "libraries-manual": "CeroClient needs these libraries to start. Install them, then try again.",
+    "picker": "CeroClient needs this component to let you choose files. Your password may be asked.",
     "start": "The launcher could not start."
   },
   "action": {
     "retry": "Try again",
     "skip": "Start without updating",
+    "without": "Start without it",
     "quit": "Quit",
     "install": "Install"
   },

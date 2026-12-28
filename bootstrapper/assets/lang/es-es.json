@@ -17,11 +17,13 @@
     "files": "No se pudieron escribir los archivos. Compruebe el espacio en el disco.",
     "libraries": "CeroClient necesita estas bibliotecas para iniciarse. Es posible que se pida su contraseña.",
     "libraries-manual": "CeroClient necesita estas bibliotecas para iniciarse. Instálelas y vuelva a intentarlo.",
+    "picker": "CeroClient necesita este componente para elegir archivos. Es posible que se pida su contraseña.",
     "start": "No se pudo iniciar el launcher."
   },
   "action": {
     "retry": "Reintentar",
     "skip": "Iniciar sin actualizar",
+    "without": "Iniciar sin él",
     "quit": "Salir",
     "install": "Instalar"
   },

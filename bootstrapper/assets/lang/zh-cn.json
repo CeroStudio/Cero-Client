@@ -17,11 +17,13 @@
     "files": "无法写入文件。请检查磁盘剩余空间。",
     "libraries": "CeroClient 需要这些库才能启动。可能会要求输入您的密码。",
     "libraries-manual": "CeroClient 需要这些库才能启动。请安装后重试。",
+    "picker": "CeroClient 需要此组件来选择文件。可能会要求输入密码。",
     "start": "无法启动启动器。"
   },
   "action": {
     "retry": "重试",
     "skip": "不更新直接启动",
+    "without": "不安装直接启动",
     "quit": "退出",
     "install": "安装"
   },

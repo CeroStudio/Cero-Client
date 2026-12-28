@@ -17,11 +17,13 @@
     "files": "Não foi possível gravar os arquivos. Verifique o espaço livre no disco.",
     "libraries": "O CeroClient precisa destas bibliotecas para iniciar. Sua senha poderá ser pedida.",
     "libraries-manual": "O CeroClient precisa destas bibliotecas para iniciar. Instale-as e tente de novo.",
+    "picker": "O CeroClient precisa deste componente para escolher arquivos. Sua senha pode ser solicitada.",
     "start": "Não foi possível iniciar o launcher."
   },
   "action": {
     "retry": "Tentar de novo",
     "skip": "Iniciar sem atualizar",
+    "without": "Iniciar sem ele",
     "quit": "Sair",
     "install": "Instalar"
   },

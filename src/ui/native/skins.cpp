@@ -232,8 +232,8 @@ void Skins::remove() {
 void Skins::import() {
     fail("");
     desktop::pick_file(app_.ui.tr("skins.choose"), {{"png"}, "\"public.png\""}, kMaxFile, [this](desktop::PickedFile file) {
-        if (file.too_big) {
-            app_.ui.post([this] { fail("skins.error.size"); });
+        if (file.no_picker || file.too_big) {
+            app_.ui.post([this, error = file.no_picker ? "files.noPicker" : "skins.error.size"] { fail(error); });
             return;
         }
         app_.ui.post([this, file = std::move(file)] {

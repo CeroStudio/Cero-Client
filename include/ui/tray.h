@@ -24,7 +24,9 @@ void tray_shutdown(void);
 int tray_init(HWND main_hwnd, const char* icon_path, tray_show_cb on_show, tray_action_cb on_action);
 int tray_handle_message(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp, LRESULT* out);
 #else
-int tray_init(void* main_window, const char* icon_path, tray_show_cb on_show, tray_action_cb on_action);
+// The icon has its own thread, and comes and goes with the part of the desktop that shows it.
+void tray_start(tray_show_cb on_show, tray_action_cb on_action);
+int tray_is_shown(void);
 #endif
 
 #endif

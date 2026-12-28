@@ -425,5 +425,8 @@
       "files": "Pobieranie plików...",
       "unpack": "Instalowanie..."
     }
+  },
+  "files": {
+    "noPicker": "W tym systemie brakuje okna wyboru plików. Zainstaluj xdg-desktop-portal."
   }
 }

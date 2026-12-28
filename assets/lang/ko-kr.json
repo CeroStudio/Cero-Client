@@ -425,5 +425,8 @@
       "files": "파일 다운로드 중...",
       "unpack": "설치 중..."
     }
+  },
+  "files": {
+    "noPicker": "이 시스템에는 파일 선택기가 없습니다. xdg-desktop-portal을 설치하세요."
   }
 }

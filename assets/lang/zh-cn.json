@@ -425,5 +425,8 @@
       "files": "正在下载文件...",
       "unpack": "正在安装..."
     }
+  },
+  "files": {
+    "noPicker": "此系统没有文件选择器。请安装 xdg-desktop-portal。"
   }
 }

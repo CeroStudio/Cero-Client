@@ -425,5 +425,8 @@
       "files": "Stahování souborů...",
       "unpack": "Instalace..."
     }
+  },
+  "files": {
+    "noPicker": "V tomto systému chybí okno pro výběr souboru. Nainstalujte xdg-desktop-portal."
   }
 }

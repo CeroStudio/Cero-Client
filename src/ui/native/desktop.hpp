@@ -17,15 +17,16 @@ struct Line {
 // Returns false where the icon is not available. The functions are called from another thread.
 bool start_tray(void (*on_show)(), void (*on_action)(const char* id));
 void set_tray(const std::vector<Line>& lines);
-// Before tray_shutdown.
-void stop_tray();
+// Some desktops have no place for it.
+bool tray_shown();
 
-// Waits until the player closes it.
+// Waits until the player closes it, when a program of the system can show it.
 void show_error(const std::string& text);
 
 struct PickedFile {
     std::string name, content;
     bool too_big = false;
+    bool no_picker = false; // Linux and FreeBSD without xdg-desktop-portal, kdialog and zenity
 };
 struct Kinds {
     std::vector<std::string> extensions;

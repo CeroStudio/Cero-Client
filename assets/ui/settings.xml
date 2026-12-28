@@ -266,7 +266,7 @@
                     <stack class="separator"/>
                     <column padding="12 16" gap="8">
                         <text tr="settings.about.uses" size="12"/>
-                        <text class="hint" wrap="true" text="winit, tiny-skia, cosmic-text, image, softbuffer, smithay-clipboard, arboard, GTK 3, libayatana-appindicator, libcurl, zlib, cJSON, Miniz, tiny-remapper, Plus Jakarta Sans"/>
+                        <text class="hint" wrap="true" text="winit, tiny-skia, cosmic-text, image, softbuffer, smithay-clipboard, arboard, GLib, libcurl, zlib, cJSON, Miniz, tiny-remapper, Plus Jakarta Sans"/>
                     </column>
                 </column>
             </column>

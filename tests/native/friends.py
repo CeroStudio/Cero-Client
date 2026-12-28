@@ -197,7 +197,7 @@ class Player:
         self.path = os.path.relpath(os.path.join(folder, "command"))
         script = os.path.join(folder, "start.sh")
         with open(script, "w") as f:
-            f.write(f'#!/bin/sh\n{"unset WAYLAND_DISPLAY" if x11 else ""}\nexec "{exe}" "{run.ROOT}/bin/assets/assets.dat" "{self.path}" > "{folder}/log.txt" 2>&1\n')
+            f.write(f'#!/bin/sh\n{"unset WAYLAND_DISPLAY" if x11 else ""}\n"{sys.executable}" -B "{run.ROOT}/tests/native/tray.py" &\nexec "{exe}" "{run.ROOT}/bin/assets/assets.dat" "{self.path}" > "{folder}/log.txt" 2>&1\n')
         os.chmod(script, 0o755)
         self.process = subprocess.Popen(["dbus-run-session", "kwin_wayland", "--virtual", "--no-lockscreen", "--xwayland", "--exit-with-session", script],
                                         env=env, stdout=subprocess.DEVNULL, stderr=open(os.path.join(folder, "session.txt"), "w"))

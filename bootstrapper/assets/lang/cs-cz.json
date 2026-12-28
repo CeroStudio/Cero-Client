@@ -17,11 +17,13 @@
     "files": "Soubory se nepodařilo zapsat. Zkontrolujte volné místo na disku.",
     "libraries": "CeroClient ke spuštění potřebuje tyto knihovny. Může být vyžadováno vaše heslo.",
     "libraries-manual": "CeroClient ke spuštění potřebuje tyto knihovny. Nainstalujte je a zkuste to znovu.",
+    "picker": "CeroClient potřebuje tuto součást k výběru souborů. Můžete být požádáni o heslo.",
     "start": "Launcher se nepodařilo spustit."
   },
   "action": {
     "retry": "Zkusit znovu",
     "skip": "Spustit bez aktualizace",
+    "without": "Pokračovat bez ní",
     "quit": "Ukončit",
     "install": "Nainstalovat"
   },

@@ -17,11 +17,13 @@
     "files": "Dosyalar yazılamadı. Diskteki boş alanı denetleyin.",
     "libraries": "CeroClient'ın başlaması için bu kitaplıklar gerekli. Parolanız istenebilir.",
     "libraries-manual": "CeroClient'ın başlaması için bu kitaplıklar gerekli. Bunları kurup yeniden deneyin.",
+    "picker": "CeroClient, dosya seçmek için bu bileşene ihtiyaç duyar. Parolanız istenebilir.",
     "start": "Başlatıcı çalıştırılamadı."
   },
   "action": {
     "retry": "Yeniden dene",
     "skip": "Güncellemeden başlat",
+    "without": "Onsuz başlat",
     "quit": "Çık",
     "install": "Kur"
   },

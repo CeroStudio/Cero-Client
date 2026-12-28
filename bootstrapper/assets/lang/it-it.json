@@ -17,11 +17,13 @@
     "files": "Impossibile scrivere i file. Controlla lo spazio libero sul disco.",
     "libraries": "CeroClient ha bisogno di queste librerie per avviarsi. Potrebbe essere richiesta la password.",
     "libraries-manual": "CeroClient ha bisogno di queste librerie per avviarsi. Installale, poi riprova.",
+    "picker": "CeroClient ha bisogno di questo componente per scegliere i file. Potrebbe essere richiesta la password.",
     "start": "Impossibile avviare il launcher."
   },
   "action": {
     "retry": "Riprova",
     "skip": "Avvia senza aggiornare",
+    "without": "Avvia senza",
     "quit": "Esci",
     "install": "Installa"
   },

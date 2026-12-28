@@ -17,11 +17,13 @@
     "files": "File tidak dapat ditulis. Periksa sisa ruang di disk.",
     "libraries": "CeroClient memerlukan pustaka ini untuk memulai. Kata sandi Anda mungkin diminta.",
     "libraries-manual": "CeroClient memerlukan pustaka ini untuk memulai. Instal pustaka tersebut, lalu coba lagi.",
+    "picker": "CeroClient memerlukan komponen ini untuk memilih file. Kata sandi Anda mungkin diminta.",
     "start": "Launcher tidak dapat dimulai."
   },
   "action": {
     "retry": "Coba lagi",
     "skip": "Mulai tanpa memperbarui",
+    "without": "Mulai tanpa ini",
     "quit": "Keluar",
     "install": "Instal"
   },

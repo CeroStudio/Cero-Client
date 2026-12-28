@@ -284,7 +284,7 @@ proc install*(progress, installing: Progress) =
 when not defined(windows):
   proc uninstall*() =
     ## The accounts, the settings and the instances stay.
-    for name in [bootstrapper, "CeroClient", "libhusk.so", "libhusk.dylib", "assets.dat", "LICENSE", "THIRD_PARTY_LICENSES.txt", "ceroclient.ico"]:
+    for name in [bootstrapper, "CeroClient", "libhusk.so", "libhusk.dylib", "assets.dat", "LICENSE", "THIRD_PARTY_LICENSES.txt", "ceroclient.ico", "no-file-picker"]:
       removeFile(folder() / name)
     for pattern in ["CeroClient-*.zip", "CeroClient-*.zip.sha256"]:
       for path in walkFiles(folder() / pattern):

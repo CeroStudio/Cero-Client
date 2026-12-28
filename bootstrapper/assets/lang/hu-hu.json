@@ -17,11 +17,13 @@
     "files": "A fájlok írása nem sikerült. Ellenőrizze a szabad helyet a lemezen.",
     "libraries": "A CeroClient indításához ezek a könyvtárak kellenek. Lehet, hogy meg kell adnia a jelszavát.",
     "libraries-manual": "A CeroClient indításához ezek a könyvtárak kellenek. Telepítse őket, majd próbálja újra.",
+    "picker": "A CeroClientnek erre az összetevőre van szüksége a fájlok kiválasztásához. A rendszer kérheti a jelszavát.",
     "start": "Az indító nem indult el."
   },
   "action": {
     "retry": "Újra",
     "skip": "Indítás frissítés nélkül",
+    "without": "Indítás nélküle",
     "quit": "Kilépés",
     "install": "Telepítés"
   },

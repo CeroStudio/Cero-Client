@@ -17,11 +17,13 @@
     "files": "De bestanden konden niet worden geschreven. Controleer de vrije ruimte op de schijf.",
     "libraries": "CeroClient heeft deze bibliotheken nodig om te starten. Je wachtwoord kan worden gevraagd.",
     "libraries-manual": "CeroClient heeft deze bibliotheken nodig om te starten. Installeer ze en probeer het opnieuw.",
+    "picker": "CeroClient heeft dit onderdeel nodig om bestanden te kiezen. Uw wachtwoord kan worden gevraagd.",
     "start": "De launcher kon niet worden gestart."
   },
   "action": {
     "retry": "Opnieuw proberen",
     "skip": "Starten zonder update",
+    "without": "Zonder starten",
     "quit": "Afsluiten",
     "install": "Installeren"
   },

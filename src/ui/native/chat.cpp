@@ -423,6 +423,7 @@ void Chat::pick() {
     desktop::pick_file(app_.ui.tr("chat.attach"), kinds, kMaxFile, [this, uuid = open_, session = session_](desktop::PickedFile file) {
         app_.ui.post([this, uuid, session, file = std::move(file)] {
             if (session != session_) return;
+            if (file.no_picker) return fail("files.noPicker");
             if (file.too_big) return fail("chat.error.size");
             upload(uuid, file.name, file.content);
         });

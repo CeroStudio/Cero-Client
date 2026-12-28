@@ -17,11 +17,13 @@
     "files": "Filerna kunde inte skrivas. Kontrollera det lediga utrymmet på disken.",
     "libraries": "CeroClient behöver dessa bibliotek för att starta. Ditt lösenord kan behövas.",
     "libraries-manual": "CeroClient behöver dessa bibliotek för att starta. Installera dem och försök igen.",
+    "picker": "CeroClient behöver den här komponenten för att välja filer. Ditt lösenord kan efterfrågas.",
     "start": "Launchern kunde inte startas."
   },
   "action": {
     "retry": "Försök igen",
     "skip": "Starta utan att uppdatera",
+    "without": "Starta utan",
     "quit": "Avsluta",
     "install": "Installera"
   },

@@ -29,6 +29,7 @@
         <spacer grow="1"/>
         <row id="actions" hidden="true" gap="8" justify="center" margin="0 0 24 0">
             <button id="skip" class="ghost"><text tr="action.skip" class="button-text"/></button>
+            <button id="without" class="ghost"><text tr="action.without" class="button-text"/></button>
             <button id="quit" class="ghost"><text tr="action.quit" class="button-text"/></button>
             <button id="install" class="primary"><text tr="action.install" class="button-text"/></button>
             <button id="retry" class="primary"><text tr="action.retry" class="button-text"/></button>

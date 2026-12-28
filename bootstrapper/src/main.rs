@@ -110,6 +110,30 @@ fn work(view: &Arc<View>, bin: &Path, log: &Log) -> i32 {
         }
     }
 
+    // Asked once, and only if it can be installed from here: the launcher works without it.
+    let refused = bin.join("no-file-picker");
+    if !refused.exists() && platform::has("pkexec") {
+        if let Some(deps::Missing { libraries, command: Some(command) }) = deps::check_picker() {
+            let detail = libraries.join(", ");
+            log.warn(&detail);
+            log.info(&command.join(" "));
+            let problem = Problem { title: "title.libraries", text: "problem.picker", detail, choices: vec![Choice::Without, Choice::Install] };
+            match view.ask(problem) {
+                Some(Choice::Install) => {
+                    view.step("step.install");
+                    if let Err(e) = Command::new("pkexec").args(command).status() {
+                        log.err(&e.to_string());
+                    }
+                }
+                Some(Choice::Without) => {
+                    let _ = std::fs::write(&refused, "");
+                }
+                Some(_) => return 0,
+                None => {}
+            }
+        }
+    }
+
     if view.is_closed() {
         return 0;
     }

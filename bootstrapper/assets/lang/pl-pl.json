@@ -17,11 +17,13 @@
     "files": "Nie udało się zapisać plików. Sprawdź wolne miejsce na dysku.",
     "libraries": "CeroClient potrzebuje tych bibliotek do działania. Może być wymagane hasło.",
     "libraries-manual": "CeroClient potrzebuje tych bibliotek do działania. Zainstaluj je i spróbuj ponownie.",
+    "picker": "CeroClient potrzebuje tego składnika do wybierania plików. Może być wymagane hasło.",
     "start": "Nie udało się uruchomić launchera."
   },
   "action": {
     "retry": "Spróbuj ponownie",
     "skip": "Uruchom bez aktualizacji",
+    "without": "Uruchom bez niego",
     "quit": "Zamknij",
     "install": "Zainstaluj"
   },

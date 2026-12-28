@@ -425,5 +425,8 @@
       "files": "Fájlok letöltése...",
       "unpack": "Telepítés..."
     }
+  },
+  "files": {
+    "noPicker": "Ezen a rendszeren nincs fájlválasztó. Telepítse az xdg-desktop-portal csomagot."
   }
 }

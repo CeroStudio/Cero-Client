@@ -425,5 +425,8 @@
       "files": "Se descarcă fișierele...",
       "unpack": "Se instalează..."
     }
+  },
+  "files": {
+    "noPicker": "Acest sistem nu are selector de fișiere. Instalați xdg-desktop-portal."
   }
 }

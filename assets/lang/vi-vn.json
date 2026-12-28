@@ -425,5 +425,8 @@
       "files": "Đang tải tệp...",
       "unpack": "Đang cài đặt..."
     }
+  },
+  "files": {
+    "noPicker": "Hệ thống này không có trình chọn tệp. Hãy cài đặt xdg-desktop-portal."
   }
 }

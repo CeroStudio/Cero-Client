@@ -2,9 +2,9 @@
 mod linux;
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
-pub use linux::check;
+pub use linux::{check, check_picker};
 
-/// Libraries that the launcher needs and that the system does not have.
+/// What the launcher needs and that the system does not have.
 #[cfg_attr(not(any(target_os = "linux", target_os = "freebsd")), allow(dead_code))]
 pub struct Missing {
     pub libraries: Vec<String>,
@@ -14,5 +14,10 @@ pub struct Missing {
 
 #[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
 pub fn check(_: &std::path::Path) -> Option<Missing> {
+    None
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "freebsd")))]
+pub fn check_picker() -> Option<Missing> {
     None
 }

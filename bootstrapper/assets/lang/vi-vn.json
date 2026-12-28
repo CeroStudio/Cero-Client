@@ -17,11 +17,13 @@
     "files": "Không thể ghi các tệp. Hãy kiểm tra dung lượng trống trên ổ đĩa.",
     "libraries": "CeroClient cần các thư viện này để khởi động. Bạn có thể được hỏi mật khẩu.",
     "libraries-manual": "CeroClient cần các thư viện này để khởi động. Hãy cài đặt chúng rồi thử lại.",
+    "picker": "CeroClient cần thành phần này để chọn tệp. Bạn có thể được yêu cầu nhập mật khẩu.",
     "start": "Không thể khởi động launcher."
   },
   "action": {
     "retry": "Thử lại",
     "skip": "Khởi động không cập nhật",
+    "without": "Khởi động không có nó",
     "quit": "Thoát",
     "install": "Cài đặt"
   },

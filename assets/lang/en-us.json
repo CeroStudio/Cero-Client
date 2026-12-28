@@ -425,5 +425,8 @@
       "files": "Downloading files...",
       "unpack": "Installing..."
     }
+  },
+  "files": {
+    "noPicker": "This system has no file picker. Install xdg-desktop-portal."
   }
 }

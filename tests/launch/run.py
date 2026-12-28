@@ -94,13 +94,7 @@ def build_tools(work):
     sources = glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)
     objects = [os.path.join(ROOT, "obj", os.path.splitext(os.path.relpath(s, os.path.join(ROOT, "src")))[0] + ".o")
                for s in sources if not s.endswith(os.path.join("launch", "account.c"))]
-    libs = []
-    for names in (("gtk+-3.0",), ("appindicator3-0.1", "ayatana-appindicator3-0.1")):
-        for name in names:
-            result = subprocess.run(["pkg-config", "--libs", name], capture_output=True, text=True)
-            if result.returncode == 0:
-                libs += result.stdout.split()
-                break
+    libs = subprocess.check_output(["pkg-config", "--libs", "gio-2.0"], text=True).split()
     launcher = os.path.join(work, "launcher-test")
     subprocess.run(["c++", "-o", launcher, *objects, stub, *libs, "-lcurl", "-lz", "-ldl", "-pthread"], check=True)
     return probe, launcher

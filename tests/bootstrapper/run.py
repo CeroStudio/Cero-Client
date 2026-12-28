@@ -143,8 +143,8 @@ class Player:
         with open(os.path.join(self.bin, "settings.json"), "w") as f:
             f.write('{"lang": "%s"}' % language)
 
-    def start(self, screen=True):
-        env = {**os.environ, "HOME": self.home, "PATH": self.tools + ":" + os.environ["PATH"], "DISPLAY": SCREEN}
+    def start(self, screen=True, env=None):
+        env = {**os.environ, "HOME": self.home, "PATH": self.tools + ":" + os.environ["PATH"], "DISPLAY": SCREEN, **(env or {})}
         for name in ("WAYLAND_DISPLAY", "WAYLAND_SOCKET", *([] if screen else ["DISPLAY"])):
             env.pop(name, None)
         self.process = subprocess.Popen([self.exe], env=env, stdin=subprocess.DEVNULL, stdout=open(os.path.join(self.home, "log"), "a"),
@@ -289,6 +289,31 @@ def scenarios(folder, exe, releases, mouse):
     check(dario.end() == 0 and dario.started() == ["library"], "missing library: installed from the window")
     command = open(os.path.join(dario.home, "command")).read().strip() if os.path.exists(os.path.join(dario.home, "command")) else ""
     check("xdo" in command, f"with: {command}")
+
+    # Nothing to choose a file. The programs of the system are hidden, except what the test needs.
+    releases.publish(5)
+    fanny = Player(folder, "fanny", exe)
+    empty = os.path.join(fanny.home, "share")
+    os.makedirs(empty)
+    pkexec = os.path.join(fanny.tools, "pkexec")
+    open(pkexec, "w").write('#!/bin/sh\necho "$@" > "$HOME/command"\n')
+    os.chmod(pkexec, 0o755)
+    for name in ("sh", "ldd", "bash", "cat", "apt-get", "pacman", "dnf", "zypper", "emerge"):
+        if shutil.which(name):
+            os.symlink(shutil.which(name), os.path.join(fanny.tools, name))
+    alone = {"PATH": fanny.tools, "XDG_DATA_DIRS": empty}
+    fanny.start(env=alone)
+    time.sleep(2)
+    picture("picker")
+    mouse.click(RIGHT - 20, Y)
+    check(fanny.end() == 0 and fanny.started() == ["5"], "no file picker: installed from the window")
+    command = open(os.path.join(fanny.home, "command")).read().strip() if os.path.exists(os.path.join(fanny.home, "command")) else ""
+    check("xdg-desktop-portal" in command, f"with: {command}")
+    fanny.start(env=alone)
+    time.sleep(2)
+    mouse.click(LEFT, Y)
+    check(fanny.end() == 0 and fanny.started() == ["5", "5"], "or started without it")
+    check(fanny.start(env=alone).end() == 0 and len(fanny.started()) == 3, "and never asked again")
 
 
 def main():

@@ -114,32 +114,15 @@ obj/%.o: src/%.cpp
             env["PKG_CONFIG_PATH"] = bsd_paths + ":" + env.get("PKG_CONFIG_PATH", "")
             pkg_config_path_export = f"export PKG_CONFIG_PATH={bsd_paths} && "
 
-        tray_cflags = ""
-        tray_ldflags = ""
-        tray_define = ""
-
-        if subprocess.run(["pkg-config", "--exists", "ayatana-appindicator3-0.1"], env=env).returncode == 0:
-            tray_cflags = subprocess.check_output(["pkg-config", "--cflags", "ayatana-appindicator3-0.1"], env=env).decode().strip()
-            tray_ldflags = subprocess.check_output(["pkg-config", "--libs", "ayatana-appindicator3-0.1"], env=env).decode().strip()
-            tray_define = "-DHAVE_AYATANA"
-            info("Tray: Ayatana AppIndicator detected")
-        elif subprocess.run(["pkg-config", "--exists", "appindicator3-0.1"], env=env).returncode == 0:
-            tray_cflags = subprocess.check_output(["pkg-config", "--cflags", "appindicator3-0.1"], env=env).decode().strip()
-            tray_ldflags = subprocess.check_output(["pkg-config", "--libs", "appindicator3-0.1"], env=env).decode().strip()
-            tray_define = "-DHAVE_APPINDICATOR"
-            info("Tray: AppIndicator detected")
-        else:
-            info("Tray: NOT detected - disabled")
-
         # The native interface is loaded while the launcher runs.
         dl_flag = "-ldl" if sys.platform.startswith("linux") else ""
 
         TAB = "\t"
         makefile_content = f"""CC       = cc
 CXX      = c++
-CFLAGS   = -O2 -MMD -MP -Iinclude {tray_define} {tray_cflags} $(shell {pkg_config_path_export}pkg-config --cflags libcurl)
-CXXFLAGS = -O2 -std=c++17 -MMD -MP -Iinclude $(shell {pkg_config_path_export}pkg-config --cflags gtk+-3.0 libcurl)
-LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gtk+-3.0 libcurl) {tray_ldflags} -pthread {dl_flag}
+CFLAGS   = -O2 -MMD -MP -Iinclude $(shell {pkg_config_path_export}pkg-config --cflags gio-2.0 libcurl)
+CXXFLAGS = -O2 -std=c++17 -MMD -MP -Iinclude $(shell {pkg_config_path_export}pkg-config --cflags gio-2.0 libcurl)
+LDFLAGS  = $(shell {pkg_config_path_export}pkg-config --libs gio-2.0 libcurl) -pthread {dl_flag}
 
 TARGET   = CeroClient
 OBJS     = {objs_str}

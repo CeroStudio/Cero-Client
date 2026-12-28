@@ -87,7 +87,8 @@ void Catalog::start() {
     ui.on_click("content-import", [this] {
         desktop::pick_file(app_.ui.tr("content.import"), {{"mrpack", "zip"}, "\"mrpack\", \"zip\""}, kMaxPack, [this](desktop::PickedFile file) {
             app_.ui.post([this, file = std::move(file)]() mutable {
-                if (file.too_big) say(app_.ui.tr("content.error.pack"), true);
+                if (file.no_picker) say(app_.ui.tr("files.noPicker"), true);
+                else if (file.too_big) say(app_.ui.tr("content.error.pack"), true);
                 else import(std::move(file.content));
             });
         });

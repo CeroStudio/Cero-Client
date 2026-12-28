@@ -121,7 +121,7 @@ Si vous souhaitez compiler CeroClient vous-même, vous pouvez utiliser les scrip
 * **Python** ≥ `3.9` (Testé : 3.13)
 * **Rust / Cargo** (Dernière version stable)
 * **pkg-config**
-* **Dépendances :** `gtk+-3.0`, `libcurl` (et `ayatana-appindicator3-0.1` ou `appindicator3-0.1` pour le support de la zone de notification / system tray)
+* **Dépendances :** `gio-2.0`, `libcurl` (et `xdg-desktop-portal` pour choisir des fichiers)
 
 **Prérequis (Windows) :**
 * **MinGW-w64** (GCC / G++)

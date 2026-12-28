@@ -425,5 +425,8 @@
       "files": "Laddar ner filer...",
       "unpack": "Installerar..."
     }
+  },
+  "files": {
+    "noPicker": "Det här systemet saknar filväljare. Installera xdg-desktop-portal."
   }
 }

@@ -425,5 +425,8 @@
       "files": "Mengunduh file...",
       "unpack": "Memasang..."
     }
+  },
+  "files": {
+    "noPicker": "Sistem ini tidak memiliki pemilih file. Instal xdg-desktop-portal."
   }
 }

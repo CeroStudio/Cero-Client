@@ -8,9 +8,9 @@
 #include "desktop.hpp"
 #include "storage.hpp"
 
-#include <clocale>
+#include <algorithm>
+#include <atomic>
 #include <cstdio>
-#include <future>
 #include <memory>
 #include <thread>
 
@@ -21,13 +21,14 @@ extern char** environ;
 #endif
 
 extern "C" {
+#include "../../../include/core/logger.h"
 #include "../../../include/platform/platform_defines.h"
 #include "../../../include/platform/single_instance.h"
 #include "../../../include/ui/tray.h"
 }
 
 #if defined(__linux__) || defined(__BSD__)
-#include <gtk/gtk.h>
+#include <gio/gio.h>
 #endif
 
 namespace desktop {
@@ -78,44 +79,121 @@ void finish(const std::string& path, size_t limit, const std::function<void(Pick
 
 #if defined(__linux__) || defined(__BSD__)
 
-std::thread g_gtk;
+struct Free {
+    void operator()(char* text) const { g_free(text); }
+    void operator()(GError* error) const { g_error_free(error); }
+    void operator()(GVariant* value) const { g_variant_unref(value); }
+};
+template <typename T>
+using Held = std::unique_ptr<T, Free>;
 
-struct Pick {
-    std::string title;
-    std::vector<std::string> extensions;
-    size_t limit;
-    std::function<void(PickedFile)> done;
+enum class Answer { chosen, cancelled, unavailable };
+
+struct Request {
+    GMainLoop* loop;
+    std::string path;
 };
 
-void picked(GtkNativeDialog* dialog, gint answer, gpointer data) {
-    std::unique_ptr<Pick> pick(static_cast<Pick*>(data));
-    if (answer == GTK_RESPONSE_ACCEPT) {
-        if (gchar* path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog))) {
-            finish(path, pick->limit, pick->done);
-            g_free(path);
+void responded(GDBusConnection*, const char*, const char*, const char*, const char*, GVariant* answer, gpointer data) {
+    auto* request = static_cast<Request*>(data);
+    guint32 code = 0;
+    GVariant* details = nullptr;
+    g_variant_get(answer, "(u@a{sv})", &code, &details);
+    const Held<GVariant> kept(details);
+    const char** uris = nullptr;
+    if (code == 0 && g_variant_lookup(details, "uris", "^a&s", &uris)) {
+        if (uris[0]) {
+            const Held<char> path(g_filename_from_uri(uris[0], nullptr, nullptr));
+            if (path) request->path = path.get();
         }
+        g_free(uris);
     }
-    g_object_unref(dialog);
+    g_main_loop_quit(request->loop);
 }
 
-gboolean open_picker(gpointer data) {
-    auto* pick = static_cast<Pick*>(data);
-    GtkFileChooserNative* dialog =
-        gtk_file_chooser_native_new(pick->title.c_str(), nullptr, GTK_FILE_CHOOSER_ACTION_OPEN, nullptr, nullptr);
-    GtkFileFilter* filter = gtk_file_filter_new();
+// The file picker of the desktop. On a thread of its own.
+Answer ask_portal(const std::string& title, const std::vector<std::string>& extensions, std::string& path) {
+    constexpr const char* kPortal = "org.freedesktop.portal.Desktop";
+    constexpr const char* kObject = "/org/freedesktop/portal/desktop";
+    GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
+    if (!bus) return Answer::unavailable;
+    g_dbus_connection_set_exit_on_close(bus, FALSE);
+    GMainContext* context = g_main_context_new();
+    g_main_context_push_thread_default(context);
+    Request request{g_main_loop_new(context, FALSE), ""};
+
+    // The address of the answer is known before the question, in order not to miss it.
+    static std::atomic<int> count{0};
+    const std::string token = "ceroclient" + std::to_string(++count);
+    std::string sender = g_dbus_connection_get_unique_name(bus) + 1;
+    std::replace(sender.begin(), sender.end(), '.', '_');
+    const std::string object = std::string(kObject) + "/request/" + sender + "/" + token;
+    const guint signal = g_dbus_connection_signal_subscribe(bus, kPortal, "org.freedesktop.portal.Request", "Response", object.c_str(), nullptr,
+                                                            G_DBUS_SIGNAL_FLAGS_NONE, responded, &request, nullptr);
+    GVariantBuilder patterns, options;
+    g_variant_builder_init(&patterns, G_VARIANT_TYPE("a(us)"));
     std::string name;
-    for (const std::string& extension : pick->extensions) {
+    for (const std::string& extension : extensions) {
         name += (name.empty() ? "*." : ", *.") + extension;
         // In capitals or not.
         std::string pattern = "*.";
-        for (const char c : extension) pattern += {'[', c, static_cast<char>(g_ascii_toupper(c)), ']'};
-        gtk_file_filter_add_pattern(filter, pattern.c_str());
+        for (const char c : extension) {
+            if (g_ascii_isalpha(c)) pattern += {'[', c, g_ascii_toupper(c), ']'};
+            else pattern += c;
+        }
+        g_variant_builder_add(&patterns, "(us)", 0u, pattern.c_str());
     }
-    gtk_file_filter_set_name(filter, name.c_str());
-    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
-    g_signal_connect(dialog, "response", G_CALLBACK(picked), pick);
-    gtk_native_dialog_show(GTK_NATIVE_DIALOG(dialog));
-    return G_SOURCE_REMOVE;
+    GVariant* filter = g_variant_new("(sa(us))", name.c_str(), &patterns);
+    g_variant_builder_init(&options, G_VARIANT_TYPE("a{sv}"));
+    g_variant_builder_add(&options, "{sv}", "handle_token", g_variant_new_string(token.c_str()));
+    g_variant_builder_add(&options, "{sv}", "filters", g_variant_new_array(G_VARIANT_TYPE("(sa(us))"), &filter, 1));
+    // Some portals only return from the call when the player has chosen: no time limit.
+    GError* refused = nullptr;
+    const Held<GVariant> opened(g_dbus_connection_call_sync(bus, kPortal, kObject, "org.freedesktop.portal.FileChooser", "OpenFile",
+                                                            g_variant_new("(ssa{sv})", "", title.c_str(), &options), nullptr,
+                                                            G_DBUS_CALL_FLAGS_NONE, G_MAXINT, nullptr, &refused));
+    const Held<GError> error(refused);
+    if (opened) {
+        // If the portal stops, no answer comes.
+        const guint watch = g_bus_watch_name_on_connection(bus, kPortal, G_BUS_NAME_WATCHER_FLAGS_NONE, nullptr,
+                                                           [](GDBusConnection*, const char*, gpointer loop) { g_main_loop_quit(static_cast<GMainLoop*>(loop)); },
+                                                           request.loop, nullptr);
+        g_main_loop_run(request.loop);
+        g_bus_unwatch_name(watch);
+    } else {
+        log_msg("warn", "[FILES] No portal: %s\n", error->message);
+    }
+    g_dbus_connection_signal_unsubscribe(bus, signal);
+    while (g_main_context_iteration(context, FALSE)) {}
+    g_main_loop_unref(request.loop);
+    g_main_context_pop_thread_default(context);
+    g_main_context_unref(context);
+    g_object_unref(bus);
+    path = request.path;
+    return !opened ? Answer::unavailable : path.empty() ? Answer::cancelled : Answer::chosen;
+}
+
+// Waits for the end of the program. False if it does not exist.
+bool run_program(std::vector<std::string> command, std::string& output) {
+    std::vector<char*> arguments;
+    for (std::string& argument : command) arguments.push_back(&argument[0]);
+    arguments.push_back(nullptr);
+    char* text = nullptr;
+    const auto flags = static_cast<GSpawnFlags>(G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL);
+    if (!g_spawn_sync(nullptr, arguments.data(), nullptr, flags, nullptr, nullptr, &text, nullptr, nullptr, nullptr)) return false;
+    const Held<char> kept(text);
+    output = text;
+    while (!output.empty() && output.back() == '\n') output.pop_back();
+    return true;
+}
+
+// Without portal: the small programs of KDE and GNOME.
+Answer ask_program(const std::string& title, const std::vector<std::string>& extensions, std::string& path) {
+    std::string patterns;
+    for (const std::string& extension : extensions) patterns += (patterns.empty() ? "*." : " *.") + extension;
+    if (!run_program({"kdialog", "--title", title, "--getopenfilename", g_get_home_dir(), patterns}, path)
+        && !run_program({"zenity", "--file-selection", "--title=" + title, "--file-filter=" + patterns}, path)) return Answer::unavailable;
+    return path.empty() ? Answer::cancelled : Answer::chosen;
 }
 
 #endif
@@ -150,31 +228,19 @@ bool start_tray(void (*on_show)(), void (*on_action)(const char* id)) {
         }
     }).detach();
 #else
-    const bool ready = gtk_init_check(nullptr, nullptr);
-    // GTK follows the language of the system, which can write 0,5 instead of 0.5 in the JSON files.
-    setlocale(LC_NUMERIC, "C");
-    if (!ready) return false;
-    // GTK only lives on this thread.
-    std::promise<bool> shown;
-    std::future<bool> icon = shown.get_future();
-    g_gtk = std::thread([on_show, on_action, &shown] {
-        shown.set_value(tray_init(nullptr, nullptr, on_show, on_action) == 0);
-        gtk_main();
-    });
-    return icon.get();
+    tray_start(on_show, on_action);
 #endif
     return true;
 #endif
 }
 
-void stop_tray() {
-#if defined(__linux__) || defined(__BSD__)
-    if (!g_gtk.joinable()) return;
-    g_idle_add([](gpointer) -> gboolean {
-        gtk_main_quit();
-        return G_SOURCE_REMOVE;
-    }, nullptr);
-    g_gtk.join();
+bool tray_shown() {
+#ifdef __APPLE__
+    return false;
+#elif defined(_WIN32)
+    return true;
+#else
+    return tray_is_shown() != 0;
 #endif
 }
 
@@ -189,11 +255,22 @@ void show_error(const std::string& text) {
     pid_t child;
     if (posix_spawn(&child, command[0], nullptr, nullptr, command, environ) == 0) waitpid(child, nullptr, 0);
 #else
-    if (!gtk_init_check(nullptr, nullptr)) return;
-    GtkWidget* dialog = gtk_message_dialog_new(nullptr, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", text.c_str());
-    gtk_window_set_title(GTK_WINDOW(dialog), "CeroClient");
-    gtk_dialog_run(GTK_DIALOG(dialog));
-    gtk_widget_destroy(dialog);
+    fprintf(stderr, "%s\n", text.c_str());
+    std::string nothing;
+    if (run_program({"kdialog", "--title", "CeroClient", "--error", text}, nothing)
+        || run_program({"zenity", "--error", "--no-markup", "--title=CeroClient", "--text=" + text}, nothing)) return;
+    // Otherwise a notification, which stays until it is closed.
+    GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, nullptr);
+    if (!bus) return;
+    GVariantBuilder hints;
+    g_variant_builder_init(&hints, G_VARIANT_TYPE("a{sv}"));
+    g_variant_builder_add(&hints, "{sv}", "urgency", g_variant_new_byte(2));
+    const Held<char> plain(g_markup_escape_text(text.c_str(), -1));
+    const Held<GVariant> sent(g_dbus_connection_call_sync(bus, "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+                                                          "org.freedesktop.Notifications", "Notify",
+                                                          g_variant_new("(susssasa{sv}i)", "CeroClient", 0u, "dialog-error", "CeroClient", plain.get(), nullptr, &hints, 0),
+                                                          nullptr, G_DBUS_CALL_FLAGS_NONE, 5000, nullptr, nullptr));
+    g_object_unref(bus);
 #endif
 }
 
@@ -253,7 +330,16 @@ void pick_file(const std::string& title, const Kinds& kinds, size_t limit, std::
         if (chosen && !file.empty()) finish(file, limit, done);
     }).detach();
 #else
-    g_idle_add(open_picker, new Pick{title, kinds.extensions, limit, std::move(done)});
+    std::thread([title, extensions = kinds.extensions, limit, done = std::move(done)] {
+        std::string path;
+        Answer answer = ask_portal(title, extensions, path);
+        if (answer == Answer::unavailable) answer = ask_program(title, extensions, path);
+        if (answer == Answer::chosen) return finish(path, limit, done);
+        if (answer == Answer::cancelled) return;
+        PickedFile none;
+        none.no_picker = true;
+        done(std::move(none));
+    }).detach();
 #endif
 }
 

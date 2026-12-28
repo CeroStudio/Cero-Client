@@ -425,5 +425,8 @@
       "files": "Bestanden downloaden...",
       "unpack": "Installeren..."
     }
+  },
+  "files": {
+    "noPicker": "Dit systeem heeft geen bestandskiezer. Installeer xdg-desktop-portal."
   }
 }

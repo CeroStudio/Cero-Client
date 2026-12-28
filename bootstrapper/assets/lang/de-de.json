@@ -17,11 +17,13 @@
     "files": "Die Dateien konnten nicht geschrieben werden. Prüfen Sie den freien Speicherplatz.",
     "libraries": "CeroClient braucht diese Bibliotheken zum Starten. Ihr Passwort kann abgefragt werden.",
     "libraries-manual": "CeroClient braucht diese Bibliotheken zum Starten. Installieren Sie sie und versuchen Sie es erneut.",
+    "picker": "CeroClient braucht diese Komponente, um Dateien auszuwählen. Ihr Passwort kann abgefragt werden.",
     "start": "Der Launcher konnte nicht gestartet werden."
   },
   "action": {
     "retry": "Erneut versuchen",
     "skip": "Ohne Update starten",
+    "without": "Ohne sie starten",
     "quit": "Beenden",
     "install": "Installieren"
   },

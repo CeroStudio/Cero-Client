@@ -425,5 +425,8 @@
       "files": "Download dei file...",
       "unpack": "Installazione..."
     }
+  },
+  "files": {
+    "noPicker": "Questo sistema non ha un selettore di file. Installi xdg-desktop-portal."
   }
 }

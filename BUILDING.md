@@ -57,20 +57,12 @@ cd Cero-Client
 sudo apt-get update
 sudo apt-get install -y \
     build-essential pkg-config git \
-    libgtk-3-dev libcurl4-openssl-dev
+    libglib2.0-dev libcurl4-openssl-dev
 ```
 
-> GTK **3** is only used for the tray icon and the file picker: the interface
-> itself is drawn by Husk UI.
-
-System tray support is optional — the launcher builds fine without it, just
-without a tray icon:
-
-```sh
-sudo apt-get install -y libayatana-appindicator3-dev
-# or, on older distributions:
-sudo apt-get install -y libappindicator3-dev
-```
+> No GTK: Husk UI draws the interface. The tray icon and the file picker belong to the desktop, and the
+> launcher asks for them on D-Bus, with GIO. The picker needs `xdg-desktop-portal` and one of its backends, or
+> `kdialog` or `zenity`: the bootstrapper offers to install the portal if there is none.
 
 Install Rust (see above), then build:
 
@@ -176,7 +168,7 @@ The CI runs the same test on a real Windows: its results are in the summary of t
 ## macOS
 
 The macOS job of the release workflow is commented out for now, so **there is no
-macOS release** (it was for Apple Silicon only) — **no GTK on the macOS client side**.
+macOS release** (it was for Apple Silicon only).
 
 > That said, the project notes macOS is "largely untested, due to a lack of
 > testers": quality support isn't guaranteed.
@@ -241,7 +233,7 @@ Supported and built in CI on FreeBSD 14.2:
 
 ```sh
 env IGNORE_OSVERSION=yes pkg install -y \
-    python3 pkgconf gtk3 curl git openjdk17 \
+    python3 pkgconf glib curl git openjdk17 \
     gmake bzip2 rust nim zip
 
 printf "Name: bzip2\nDescription: bzip2\nVersion: 1.0.8\nLibs: -lbz2\n" \
@@ -312,10 +304,8 @@ How to run it: [server/README.md](server/README.md).
 
 ## Troubleshooting
 
-- **No tray icon**: `ayatana-appindicator3-0.1` /
-  `appindicator3-0.1` are missing — the build still succeeds, the tray is
-  simply disabled (`Tray: NOT detected - disabled`), and closing the window
-  minimizes it.
+- **No tray icon**: the desktop has no `org.kde.StatusNotifierWatcher` on D-Bus (GNOME needs the
+  AppIndicator extension). Closing the window minimizes it.
 - **"CeroClient cannot show its interface"**: `libhusk` must be next to the
   launcher. Build it again with `python3 build.py`.
 - **A 3D scene is wrong or black**: start the launcher with `HUSK_3D=software`. If this

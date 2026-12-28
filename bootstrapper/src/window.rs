@@ -46,6 +46,7 @@ const PICTURES: [(&str, &[u8]); 3] = [
 pub enum Choice {
     Retry,
     Skip,
+    Without,
     Install,
     Quit,
 }
@@ -238,8 +239,8 @@ impl View {
     }
 }
 
-const BUTTONS: [(&str, Choice); 4] =
-    [("retry", Choice::Retry), ("skip", Choice::Skip), ("install", Choice::Install), ("quit", Choice::Quit)];
+const BUTTONS: [(&str, Choice); 5] =
+    [("retry", Choice::Retry), ("skip", Choice::Skip), ("without", Choice::Without), ("install", Choice::Install), ("quit", Choice::Quit)];
 
 fn c_string(text: &str) -> CString {
     CString::new(text.replace('\0', "")).unwrap_or_default()

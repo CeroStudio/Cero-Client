@@ -152,7 +152,6 @@ void App::run() {
     }
     ui.run();
     playtime_.end_all(); // a game can stay open after the launcher
-    desktop::stop_tray();
 }
 
 void App::enter() {
@@ -319,8 +318,8 @@ void App::show_window() {
 
 // Without an icon near the clock, a hidden window could not come back.
 void App::hide_window() {
-    hidden_ = tray_;
-    if (tray_) ui.hide();
+    hidden_ = tray_ && desktop::tray_shown();
+    if (hidden_) ui.hide();
     else ui.minimize();
 }
 

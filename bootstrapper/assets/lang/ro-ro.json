@@ -17,11 +17,13 @@
     "files": "Fișierele nu au putut fi scrise. Verifică spațiul liber de pe disc.",
     "libraries": "CeroClient are nevoie de aceste biblioteci ca să pornească. Ți se poate cere parola.",
     "libraries-manual": "CeroClient are nevoie de aceste biblioteci ca să pornească. Instalează-le, apoi încearcă din nou.",
+    "picker": "CeroClient are nevoie de această componentă pentru a alege fișiere. Este posibil să vi se ceară parola.",
     "start": "Launcherul nu a putut porni."
   },
   "action": {
     "retry": "Încearcă din nou",
     "skip": "Pornește fără actualizare",
+    "without": "Pornește fără",
     "quit": "Închide",
     "install": "Instalează"
   },
