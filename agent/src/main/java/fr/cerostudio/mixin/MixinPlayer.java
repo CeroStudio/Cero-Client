@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.awt.image.BufferedImage;
 
-/** The players drawn with our model, in 1.7.10: it knows neither the second layers nor the slim arms. */
+/** The players drawn with our model. 1.7.10 needs more: it knows neither the second layers nor the slim arms. */
 public final class MixinPlayer {
 
     private MixinPlayer() {}
@@ -75,6 +75,26 @@ public final class MixinPlayer {
         @Override
         public boolean cero$isSlim() {
             return cero$slim;
+        }
+    }
+
+    /** 1.8.9 and 1.12.2: one renderer for each width of arms. */
+    @Mixin(targets = "net.minecraft.client.renderer.entity.RenderPlayer")
+    public static class LegacyShape {
+
+        @Inject(method = "<init>(Lnet/minecraft/client/renderer/entity/RenderManager;Z)V", at = @At("RETURN"))
+        private void cero$created(@Coerce Object manager, boolean slim, CallbackInfo ci) {
+            GameHooks.playerShape(this, slim);
+        }
+    }
+
+    /** From 1.21.9. */
+    @Mixin(targets = "net.minecraft.client.renderer.entity.player.AvatarRenderer")
+    public static class AvatarShape {
+
+        @Inject(method = "<init>", at = @At("RETURN"))
+        private void cero$created(@Coerce Object context, boolean slim, CallbackInfo ci) {
+            GameHooks.playerShape(this, slim);
         }
     }
 }

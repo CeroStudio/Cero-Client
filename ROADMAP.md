@@ -141,7 +141,8 @@ The interface is drawn by the client at the exact size of the window, then shown
 - [x] Invitation to a world
 - [x] Our own model of the player (`core/player`), the same for all the versions
 - [x] 1.7.10 drawn with it: every layer of the skins, and slim arms
-- [ ] The same model on the other families, to attach the cosmetics to it
+- [x] The same model on both pilots (1.8.9 and 1.21.11), and on 1.12.2
+- [ ] The same model on the other versions, to attach the cosmetics to it
 - [ ] Capes, then other cosmetics
 - [ ] API for the servers: forbidden modules, waypoints
 
@@ -154,6 +155,14 @@ The traffic of the guests is therefore on this server (`server/README.md`).
 - Real Minecraft on 1.8.9, 1.16.5, 1.21.11 and 26.4.1, one side at a time against a script: `tests/launch/run.py --world`.
 - The guest needs the same version, and a real account: the world checks it.
 - Not tested: two real players in the same world, the delay on the Internet, the other versions, Windows and macOS.
+
+### Player from 1.8, 2026-12-28 (Linux)
+
+Our faces take the place of those of the game once, when it makes its renderer of players. The game draws them as its own: nothing is added to a frame, and the options of the skin still work.
+
+- `tests/launch/run.py --player 1.8.9` compares every corner of the 144 faces (wide and slim arms) with a model that the game has just made.
+- Same faces on 1.8.9, 1.12.2 and 1.21.11.
+- If the game has another shape, its own player stays.
 
 ### Player of 1.7.10, 2026-12-28 (Linux)
 

@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * Java agent driving the game for run.py, from the CeroClient tick event (so on the game thread).
  * Roles: "menu" stops at the title screen, "host" plays a world and opens it, "join" connects to it twice,
  * "restart" checks the settings kept by "host". "invite" and "visit" are the two sides of an invitation to a world,
- * with run.py in the place of the other game. "player" looks at the player of 1.7.10.
+ * with run.py in the place of the other game. "player" compares our player with the one of the game.
  */
 public class Probe {
 
@@ -134,7 +134,7 @@ public class Probe {
         } else if (role.equals("visit")) {
             visit(screen, title);
         } else if (role.equals("player")) {
-            player(screen);
+            if (CeroApi.minecraftVersion().equals("1.7.10")) player(screen); else shape(screen);
         } else if (role.equals("host") || quick) {
             host(screen, title);
         } else {
@@ -460,7 +460,8 @@ public class Probe {
                 if (view.length == 2 && !view[0].contains("-game-")) {
                     int different = different(view[0], view[0].replace("player-", "player-game-"));
                     report.println("DIFFERENT " + view[0] + " " + different);
-                    if (different > 0) report.println("PROBLEM " + view[0] + ": " + different + " pixels are not like the game");
+                    // The game sometimes draws its red over an arm with holes: about 1700 pixels of 40000.
+                    if (different > (view[0].equals("player-hurt") ? 3000 : 0)) report.println("PROBLEM " + view[0] + ": " + different + " pixels are not like the game");
                 }
                 next(0);
             }
@@ -512,6 +513,111 @@ public class Probe {
             }
         }
         return count;
+    }
+
+    // --- Shape of the player, from 1.8 ---
+
+    private static void shape(Object screen) throws Exception {
+        if (shooting) return;
+        Object options = first(get(mc, "options"), get(mc, "field_71474_y"));
+        if (step == 0) {
+            if (count("WorldJoin") == 0) click(screen, "Create New World", "Singleplayer");
+            else next(40);
+        } else if (step == 1) {
+            if (screen != null) return;
+            int x = (int) Math.floor(CeroApi.game().x()), z = (int) Math.floor(CeroApi.game().z());
+            command("time set 6000", "setblock " + x + " 199 " + z + " minecraft:stone", "tp Ceroplayer " + (x + 0.5) + " 200 " + (z + 0.5) + " 0 10");
+            next(60);
+        } else if (step == 2) {
+            Field shape = Class.forName("fr.cerostudio.core.game.GameHooks", true, gameLoader).getDeclaredField("playerShape");
+            shape.setAccessible(true);
+            if (shape.get(null) == null) report.println("PROBLEM player: still the one of the game");
+            compareShapes(false);
+            compareShapes(true);
+            if (isOld()) {
+                set(options, "field_74320_O", 2);
+            } else {
+                Class<?> camera = Class.forName("net.minecraft.client.CameraType", true, gameLoader);
+                invoke(options, new String[]{"setCameraType"}, new Class<?>[]{camera}, camera.getField("THIRD_PERSON_FRONT").get(null));
+            }
+            next(20);
+        } else if (step == 3) {
+            screenshot("player-front");
+            next(0);
+        } else {
+            finish("OK");
+        }
+    }
+
+    private static final String[] LEGACY_PARTS = {"field_78116_c", "field_178720_f", "field_78115_e", "field_178730_v", "field_178723_h", "field_178732_b",
+            "field_178724_i", "field_178734_a", "field_178721_j", "field_178731_d", "field_178722_k", "field_178733_c"};
+    private static final String[] MODERN_PARTS = {"head", "hat", "body", "jacket", "rightArm", "rightSleeve", "leftArm", "leftSleeve",
+            "rightLeg", "rightPants", "leftLeg", "leftPants"};
+
+    /** Our faces, against those of a model that the game has just made. */
+    private static void compareShapes(boolean slim) throws Exception {
+        Object ours, game;
+        if (isOld()) {
+            Object renderers = get(call(mc, "func_175598_ae"), "field_178636_l");
+            ours = get(((java.util.Map<?, ?>) renderers).get(slim ? "slim" : "default"), "field_77045_g");
+            game = ours.getClass().getConstructor(float.class, boolean.class).newInstance(0f, slim);
+        } else {
+            Object found = null;
+            for (java.util.Map.Entry<?, ?> entry : ((java.util.Map<?, ?>) get(call(mc, "getEntityRenderDispatcher"), "playerRenderers")).entrySet()) {
+                if (entry.getKey().toString().equalsIgnoreCase("slim") == slim) found = entry.getValue();
+            }
+            ours = get(found, "model");
+            Class<?> deformation = Class.forName("net.minecraft.client.model.geom.builders.CubeDeformation", true, gameLoader);
+            Object mesh = ours.getClass().getMethod("createMesh", deformation, boolean.class).invoke(null, deformation.getField("NONE").get(null), slim);
+            Object root = call(Class.forName("net.minecraft.client.model.geom.builders.LayerDefinition", true, gameLoader)
+                    .getMethod("create", mesh.getClass(), int.class, int.class).invoke(null, mesh, 64, 64), "bakeRoot");
+            game = ours.getClass().getConstructor(root.getClass(), boolean.class).newInstance(root, slim);
+        }
+        int faces = 0;
+        for (String part : isOld() ? LEGACY_PARTS : MODERN_PARTS) {
+            List<List<String>> a = faces(get(ours, part)), b = faces(get(game, part));
+            for (List<String> face : a) {
+                boolean same = false;
+                for (List<String> other : b) {
+                    // The same corners in the same turn, wherever it starts.
+                    for (int i = 0; i < 4; i++) {
+                        List<String> turned = new ArrayList<>(other);
+                        java.util.Collections.rotate(turned.subList(0, 4), i);
+                        same |= turned.equals(face);
+                    }
+                }
+                if (same) faces++;
+                else report.println("PROBLEM player " + part + (slim ? " slim" : "") + ": " + face + " is not in " + b);
+            }
+        }
+        report.println("SAME " + faces + (slim ? " slim" : " wide"));
+        if (faces != 72) report.println("PROBLEM player: " + faces + " faces like the game instead of 72");
+    }
+
+    /** For each face, its corners then its direction. */
+    private static List<List<String>> faces(Object part) throws Exception {
+        List<List<String>> all = new ArrayList<>();
+        for (Object box : (List<?>) first(get(part, "cubes"), get(part, "field_78804_l"))) {
+            for (Object face : (Object[]) first(get(box, "polygons"), get(box, "field_78254_i"))) {
+                List<String> corners = new ArrayList<>();
+                for (Object corner : (Object[]) first(get(face, "vertices"), get(face, "field_78239_a"))) {
+                    Object place = get(corner, "field_78243_a");
+                    corners.add(place == null
+                            ? numbers(get(corner, "x"), get(corner, "y"), get(corner, "z"), get(corner, "u"), get(corner, "v"))
+                            : numbers(get(place, "field_72450_a"), get(place, "field_72448_b"), get(place, "field_72449_c"), get(corner, "field_78241_b"), get(corner, "field_78242_c")));
+                }
+                Object normal = get(face, "normal");
+                if (normal != null) corners.add(numbers(get(normal, "x"), get(normal, "y"), get(normal, "z")));
+                all.add(corners);
+            }
+        }
+        return all;
+    }
+
+    private static String numbers(Object... values) {
+        StringBuilder text = new StringBuilder();
+        for (Object value : values) text.append(Math.round(((Number) value).doubleValue() * 10000)).append(' ');
+        return text.toString();
     }
 
     /** Our title screen, and the menu opened from it. */

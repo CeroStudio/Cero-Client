@@ -19,6 +19,7 @@
     "MixinTitle$Graphics",
     "MixinName$ModernList",
     "MixinName$NameTag",
-    "MixinName$OpenedPacks"
+    "MixinName$OpenedPacks",
+    "MixinPlayer$AvatarShape"
   ]
 }

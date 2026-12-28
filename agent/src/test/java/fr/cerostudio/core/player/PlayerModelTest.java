@@ -3,6 +3,8 @@ package fr.cerostudio.core.player;
 import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -14,9 +16,12 @@ class PlayerModelTest {
     @Test
     void hasEveryLayer() {
         for (BodyPart part : BodyPart.values()) {
-            assertEquals(12, PlayerModel.WIDE.mesh(part).quads().size());
-            assertEquals(12, PlayerModel.SLIM.mesh(part).quads().size());
-            assertEquals(part == BodyPart.HEAD ? 12 : 6, PlayerModel.OLD.mesh(part).quads().size());
+            for (Layer layer : Layer.values()) {
+                assertEquals(6, PlayerModel.WIDE.mesh(part, layer).quads().size());
+                assertEquals(6, PlayerModel.SLIM.mesh(part, layer).quads().size());
+            }
+            assertEquals(6, PlayerModel.OLD.mesh(part, Layer.BODY).quads().size());
+            assertEquals(part == BodyPart.HEAD ? 6 : 0, PlayerModel.OLD.mesh(part, Layer.CLOTHES).quads().size());
         }
     }
 
@@ -27,7 +32,7 @@ class PlayerModelTest {
             boolean[][] used = new boolean[64][64];
             int count = 0;
             for (BodyPart part : BodyPart.values()) {
-                for (Quad quad : model.mesh(part).quads()) {
+                for (Quad quad : quads(model, part)) {
                     int[] area = area(quad);
                     for (int x = area[0]; x < area[2]; x++) {
                         for (int y = area[1]; y < area[3]; y++) {
@@ -43,6 +48,12 @@ class PlayerModelTest {
             int body = 2 * (8 * 4 + 8 * 12 + 4 * 12);
             assertEquals(2 * (6 * 64 + body + 2 * arm + 2 * leg), count);
         }
+    }
+
+    private static List<Quad> quads(PlayerModel model, BodyPart part) {
+        List<Quad> quads = new ArrayList<>(model.mesh(part, Layer.BODY).quads());
+        quads.addAll(model.mesh(part, Layer.CLOTHES).quads());
+        return quads;
     }
 
     private static int[] area(Quad quad) {
@@ -71,7 +82,7 @@ class PlayerModelTest {
     /** Left and right of the first layer. */
     private static float[] bounds(PlayerModel model, BodyPart part) {
         float[] bounds = {99, -99};
-        for (Quad quad : model.mesh(part).quads().subList(0, 6)) {
+        for (Quad quad : model.mesh(part, Layer.BODY).quads()) {
             for (float[] corner : quad.corners) {
                 bounds[0] = Math.min(bounds[0], corner[0]);
                 bounds[1] = Math.max(bounds[1], corner[0]);

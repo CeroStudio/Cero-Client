@@ -59,6 +59,7 @@ public final class GameHooks {
     private static LegacyLogo legacyLogo;
     private static Object playerRenderer;
     private static OldPlayer oldPlayer;
+    private static PlayerShape playerShape;
     private static Thread nameAboveHead; // thread that draws a player
 
     private GameHooks() {}
@@ -346,6 +347,15 @@ public final class GameHooks {
             width[0] = draw ? legacyLogo.draw(font) : LegacyLogo.WIDTH;
         });
         return width[0];
+    }
+
+    // --- Shape of the players, from 1.8 ---
+
+    public static void playerShape(Object renderer, boolean slim) {
+        guard(Hook.PLAYER, () -> {
+            if (playerShape == null) playerShape = new PlayerShape(GameHooks.class.getClassLoader(), isLegacy());
+            playerShape.fill(Reflect.get(Reflect.field(renderer.getClass(), "model", "field_77045_g"), renderer), slim);
+        });
     }
 
     // --- Players of 1.7.10 ---

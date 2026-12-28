@@ -1,7 +1,7 @@
 package fr.cerostudio.core.game;
 
 import fr.cerostudio.core.player.BodyPart;
-import fr.cerostudio.core.player.Mesh;
+import fr.cerostudio.core.player.Layer;
 import fr.cerostudio.core.player.PlayerModel;
 import fr.cerostudio.core.player.Quad;
 import fr.cerostudio.core.player.SkinHolder;
@@ -152,12 +152,13 @@ final class OldPlayer {
             int list = Reflect.callInt(create, null, 1);
             Reflect.call(start, null, list, GL_COMPILE);
             Reflect.call(begin, null, GL_QUADS);
-            Mesh mesh = shape.mesh(part);
-            for (Quad quad : mesh.quads()) {
-                Reflect.call(normal, null, quad.normal[0], quad.normal[1], quad.normal[2]);
-                for (float[] c : quad.corners) {
-                    Reflect.call(corner, null, c[3], c[4]);
-                    Reflect.call(point, null, c[0] * SCALE, c[1] * SCALE, c[2] * SCALE);
+            for (Layer layer : Layer.values()) {
+                for (Quad quad : shape.mesh(part, layer).quads()) {
+                    Reflect.call(normal, null, quad.normal[0], quad.normal[1], quad.normal[2]);
+                    for (float[] c : quad.corners) {
+                        Reflect.call(corner, null, c[3], c[4]);
+                        Reflect.call(point, null, c[0] * SCALE, c[1] * SCALE, c[2] * SCALE);
+                    }
                 }
             }
             Reflect.call(end, null);

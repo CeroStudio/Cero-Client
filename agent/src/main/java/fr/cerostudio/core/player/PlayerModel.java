@@ -16,28 +16,35 @@ public enum PlayerModel {
     private static final float HAT = 0.5f;
     private static final float CLOTHES = 0.25f;
 
-    private final Map<BodyPart, Mesh> parts = new EnumMap<>(BodyPart.class);
+    private final Map<Layer, Map<BodyPart, Mesh>> layers = new EnumMap<>(Layer.class);
 
     PlayerModel(int arm) {
         boolean old = "OLD".equals(name());
-        for (BodyPart part : BodyPart.values()) parts.put(part, new Mesh(64, old ? 32 : 64));
-        mesh(BodyPart.HEAD).box(0, 0, -4, -8, -4, 8, 8, 8, 0).box(32, 0, -4, -8, -4, 8, 8, 8, HAT);
-        mesh(BodyPart.BODY).box(16, 16, -4, 0, -2, 8, 12, 4, 0);
-        mesh(BodyPart.RIGHT_ARM).box(40, 16, 1 - arm, -2, -2, arm, 12, 4, 0);
-        mesh(BodyPart.RIGHT_LEG).box(0, 16, -2, 0, -2, 4, 12, 4, 0);
+        for (Layer layer : Layer.values()) {
+            layers.put(layer, new EnumMap<>(BodyPart.class));
+            for (BodyPart part : BodyPart.values()) layers.get(layer).put(part, new Mesh(64, old ? 32 : 64));
+        }
+        mesh(BodyPart.HEAD, Layer.BODY).box(0, 0, -4, -8, -4, 8, 8, 8, 0);
+        mesh(BodyPart.HEAD, Layer.CLOTHES).box(32, 0, -4, -8, -4, 8, 8, 8, HAT);
+        mesh(BodyPart.BODY, Layer.BODY).box(16, 16, -4, 0, -2, 8, 12, 4, 0);
+        mesh(BodyPart.RIGHT_ARM, Layer.BODY).box(40, 16, 1 - arm, -2, -2, arm, 12, 4, 0);
+        mesh(BodyPart.RIGHT_LEG, Layer.BODY).box(0, 16, -2, 0, -2, 4, 12, 4, 0);
         if (old) {
-            mesh(BodyPart.LEFT_ARM).box(40, 16, -1, -2, -2, arm, 12, 4, 0, true);
-            mesh(BodyPart.LEFT_LEG).box(0, 16, -2, 0, -2, 4, 12, 4, 0, true);
+            mesh(BodyPart.LEFT_ARM, Layer.BODY).box(40, 16, -1, -2, -2, arm, 12, 4, 0, true);
+            mesh(BodyPart.LEFT_LEG, Layer.BODY).box(0, 16, -2, 0, -2, 4, 12, 4, 0, true);
             return;
         }
-        mesh(BodyPart.LEFT_ARM).box(32, 48, -1, -2, -2, arm, 12, 4, 0).box(48, 48, -1, -2, -2, arm, 12, 4, CLOTHES);
-        mesh(BodyPart.LEFT_LEG).box(16, 48, -2, 0, -2, 4, 12, 4, 0).box(0, 48, -2, 0, -2, 4, 12, 4, CLOTHES);
-        mesh(BodyPart.BODY).box(16, 32, -4, 0, -2, 8, 12, 4, CLOTHES);
-        mesh(BodyPart.RIGHT_ARM).box(40, 32, 1 - arm, -2, -2, arm, 12, 4, CLOTHES);
-        mesh(BodyPart.RIGHT_LEG).box(0, 32, -2, 0, -2, 4, 12, 4, CLOTHES);
+        mesh(BodyPart.LEFT_ARM, Layer.BODY).box(32, 48, -1, -2, -2, arm, 12, 4, 0);
+        mesh(BodyPart.LEFT_LEG, Layer.BODY).box(16, 48, -2, 0, -2, 4, 12, 4, 0);
+        mesh(BodyPart.BODY, Layer.CLOTHES).box(16, 32, -4, 0, -2, 8, 12, 4, CLOTHES);
+        mesh(BodyPart.RIGHT_ARM, Layer.CLOTHES).box(40, 32, 1 - arm, -2, -2, arm, 12, 4, CLOTHES);
+        mesh(BodyPart.LEFT_ARM, Layer.CLOTHES).box(48, 48, -1, -2, -2, arm, 12, 4, CLOTHES);
+        mesh(BodyPart.RIGHT_LEG, Layer.CLOTHES).box(0, 32, -2, 0, -2, 4, 12, 4, CLOTHES);
+        mesh(BodyPart.LEFT_LEG, Layer.CLOTHES).box(0, 48, -2, 0, -2, 4, 12, 4, CLOTHES);
     }
 
-    public Mesh mesh(BodyPart part) {
-        return parts.get(part);
+    /** Empty if the skin has nothing there. */
+    public Mesh mesh(BodyPart part, Layer layer) {
+        return layers.get(layer).get(part);
     }
 }

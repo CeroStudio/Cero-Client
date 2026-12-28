@@ -22,6 +22,7 @@ final class MixinConfigs {
             configs.add("mixins.cero.hud_" + (capabilities.has(GameCapability.HUD_CLASS) ? "hud" : "gui") + ".json");
         }
         if (capabilities.has(GameCapability.OLD_SKINS)) configs.add("mixins.cero.player_old.json");
+        else if (capabilities.family() == GameFamily.A) configs.add("mixins.cero.player_legacy.json");
         return configs;
     }
 
