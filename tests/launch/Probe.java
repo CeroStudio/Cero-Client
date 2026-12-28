@@ -42,7 +42,7 @@ public class Probe {
     private static GameCheck check;
     private static ModuleCheck modules;
     private static MenuCheck menu;
-    private static int titleStep, titleWait;
+    private static int titleStep, titleWait, menuStep;
     private static boolean quick; // only the title screen and the menu
     private static volatile boolean shooting;
     private static int crosshairs;
@@ -115,6 +115,12 @@ public class Probe {
             lastScreen = name;
             report.println("SCREEN " + name + " tick=" + tick);
         }
+        if (titleStep == 3 && shooting) return;
+        if (titleStep == 3 && titleWait == 10) {
+            titleWait--;
+            screenshot("title-menu");
+            return;
+        }
         if (titleStep == 3 && titleWait-- <= 0) {
             if (!name.equals("GeneratedScreen")) report.println("PROBLEM menu: not opened from the title screen, screen " + name);
             pressKey(MenuCheck.ESCAPE);
@@ -164,6 +170,7 @@ public class Probe {
                         checkTitle(screen);
                         break;
                     }
+                    if (quick && !checkMenus(screen)) break;
                     click(screen, "Create New World", "Singleplayer");
                 } else {
                     next(40);
@@ -803,10 +810,32 @@ public class Probe {
             case 2:
                 pressKey(MenuCheck.MENU);
                 wait = 0;
-                titleWait = 10;
+                titleWait = 30;
                 break;
             default:
         }
+    }
+
+    /** Pictures of screens opened from the title: buttons, a long list, then the creation of a world. */
+    private static boolean checkMenus(Object screen) throws Exception {
+        if (shooting) return false;
+        if (menuStep >= 6) {
+            String name = screen == null ? "" : screen.getClass().getSimpleName();
+            if (menuStep == 6 && (name.equals("CreateWorldScreen") || name.equals("GuiCreateWorld"))) {
+                menuStep++;
+                screenshot("create");
+                return false;
+            }
+            return true;
+        }
+        switch (menuStep++) {
+            case 0: click(screen, "Options..."); break;
+            case 1: screenshot("options"); break;
+            case 2: click(screen, "Language..."); break;
+            case 3: screenshot("language"); break;
+            default: pressKey(MenuCheck.ESCAPE);
+        }
+        return false;
     }
 
     /** The button of the friends if there is one, or the first icon: its name must appear. */

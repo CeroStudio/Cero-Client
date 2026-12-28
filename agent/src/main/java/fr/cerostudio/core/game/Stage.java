@@ -14,7 +14,7 @@ abstract class Stage {
         decoder = new PictureDecoder(loader);
     }
 
-    /** @param context the drawing object of the game, or null before 1.16 */
+    /** @param context the drawing object of the game, or null if it has none: always before 1.16 */
     abstract void begin(Object context);
 
     abstract void end();
@@ -23,10 +23,17 @@ abstract class Stage {
 
     abstract int height();
 
+    /** Height of the window, in pixels. */
+    abstract int windowHeight();
+
     /** What comes next covers what is already drawn, up to this height: the game puts some things closer than others. */
     abstract void raise(int height);
 
-    abstract void fill(int argb);
+    final void fill(int argb) {
+        fill(0, 0, width(), height(), argb);
+    }
+
+    abstract void fill(int left, int top, int right, int bottom, int argb);
 
     /** Creates a texture or changes its content, always with the same size. Takes the picture. */
     abstract void upload(String texture, Picture picture) throws ReflectiveOperationException;

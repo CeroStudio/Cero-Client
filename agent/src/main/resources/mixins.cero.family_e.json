@@ -17,6 +17,7 @@
     "MixinFov$Modern",
     "MixinGamma$Option",
     "MixinTitle$Graphics",
+    "MixinMenuBackground$Panorama",
     "MixinLoading$Drawn",
     "MixinName$ModernList",
     "MixinName$NameTag",

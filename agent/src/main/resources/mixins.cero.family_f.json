@@ -16,6 +16,7 @@
     "MixinFov$InCamera",
     "MixinGamma$Extracted",
     "MixinTitle$Extract",
+    "MixinMenuBackground$Extract",
     "MixinLoading$Extract",
     "MixinName$ModernList",
     "MixinName$NameTag",

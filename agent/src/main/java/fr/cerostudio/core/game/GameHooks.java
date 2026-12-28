@@ -40,7 +40,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE, INTRO
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE, INTRO, MENU_BACKGROUND
     }
 
     private interface Action {
@@ -56,6 +56,7 @@ public final class GameHooks {
     private static Object lastScreen;
     private static TitlePainter title;
     private static Intro intro;
+    private static MenuBackground menuBackground;
     private static LoadingScreen loading;
     private static LegacyLoading legacyLoading;
     private static Field gammaField;
@@ -173,7 +174,7 @@ public final class GameHooks {
 
     /** Called by the screen of {@link ScreenFactory}. */
     public static void screen(Object context) {
-        guard(Hook.MENU, () -> paint(context, draw -> ScreenHost.render(game, draw)));
+        guard(Hook.MENU, () -> paint(context, draw -> ScreenHost.render(game, draw, menuBackground(context, false))));
         if (FAILED.contains(Hook.MENU)) game.setScreen(null);
     }
 
@@ -258,11 +259,52 @@ public final class GameHooks {
             paint(context, draw -> {
                 draw.pushFront();
                 boolean[] scene = new boolean[1];
-                if (intro != null) guardIntro(() -> scene[0] = intro.background(context));
+                if (intro != null) guardIntro(() -> scene[0] = intro.background(context, 0));
                 title.render(draw, context, screen, scene[0]);
                 if (scene[0]) guardIntro(() -> intro.foreground(context));
                 draw.pop();
             });
+        });
+    }
+
+    /** Before the game draws the background of a screen. Returns true if ours replaces it. */
+    public static boolean menuBackground(Object context, Object screen) {
+        return menuBackground(context, true);
+    }
+
+    /** From 1.21. The game makes it darker itself. The title is covered later. */
+    public static boolean panorama(Object context, Object screen) {
+        return !screen.getClass().getSimpleName().equals("TitleScreen") && menuBackground(context, false);
+    }
+
+    private static boolean menuBackground(Object context, boolean shaded) {
+        boolean[] drawn = new boolean[1];
+        onMenu(background -> drawn[0] = background.screen(context, shaded));
+        return drawn[0];
+    }
+
+    /** Around the drawing of a list, up to 1.20.4. */
+    public static void beforeList(Object context, Object list) {
+        onMenu(background -> background.beforeList(context, list));
+    }
+
+    public static void insideList(Object list) {
+        onMenu(background -> background.insideList(list));
+    }
+
+    public static void afterList(Object list) {
+        onMenu(background -> background.afterList(list));
+    }
+
+    private interface MenuAction {
+        void run(MenuBackground background) throws ReflectiveOperationException;
+    }
+
+    private static void onMenu(MenuAction action) {
+        if (game == null || intro == null || Reflect.get(game.level, game.minecraft) != null) return;
+        guard(Hook.MENU_BACKGROUND, () -> {
+            if (menuBackground == null) menuBackground = new MenuBackground(game, intro);
+            action.run(menuBackground);
         });
     }
 

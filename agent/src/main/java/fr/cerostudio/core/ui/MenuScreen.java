@@ -93,7 +93,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
         if (module == null) module = CeroApi.modules().all().iterator().next();
         ui.themes().refresh();
         Theme theme = ui.theme();
-        ui.canvas().fill(0, 0, ui.width(), ui.height(), 0, CeroApi.game().inWorld() ? theme.veil : theme.background);
+        ui.canvas().fill(0, 0, ui.width(), ui.height(), 0, CeroApi.game().inWorld() || ui.hasScene() ? theme.veil : theme.background);
         Layout layout = ui.themes().layout();
         String shown = page.name().toLowerCase(Locale.ROOT);
         settingsBeside = layout.shows("settings", shown, ui.width());

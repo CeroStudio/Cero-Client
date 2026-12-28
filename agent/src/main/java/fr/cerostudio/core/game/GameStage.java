@@ -38,6 +38,8 @@ final class GameStage extends Stage {
     private final Object window;
     private final Method guiWidth;
     private final Method guiHeight;
+    private final Method windowHeight;
+    private final Class<?> matrix;
     private final boolean graphics;    // from 1.20: a GuiGraphics, else a PoseStack
     private final Method pose;
     private final Method fill;
@@ -73,13 +75,13 @@ final class GameStage extends Stage {
         window = Reflect.get(Reflect.field(game, "window"), minecraft);
         guiWidth = Reflect.method(window.getClass(), "getGuiScaledWidth");
         guiHeight = Reflect.method(window.getClass(), "getGuiScaledHeight");
+        windowHeight = Reflect.method(window.getClass(), "getHeight");
         Class<?> resource = Reflect.type(loader, "net.minecraft.resources.Identifier", "net.minecraft.resources.ResourceLocation");
         parseId = Reflect.findMethod(resource, new Class<?>[]{String.class}, "parse");
         newId = parseId != null ? null : resource.getConstructor(String.class);
 
         Class<?> drawing = Reflect.findType(loader, GraphicsDraw.CONTEXT);
         graphics = drawing != null;
-        Class<?> matrix;
         if (graphics) {
             pose = Reflect.method(drawing, "pose");
             matrix = pose.getReturnType();
@@ -274,6 +276,13 @@ final class GameStage extends Stage {
     @Override
     void begin(Object context) {
         this.context = context;
+        if (context == null) { // some screens of 1.17.1 and 1.18.2 do not give it
+            try {
+                this.context = matrix.getConstructor().newInstance();
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
         push();
     }
 
@@ -303,9 +312,14 @@ final class GameStage extends Stage {
     }
 
     @Override
-    void fill(int argb) {
-        if (graphics) Reflect.call(fill, context, 0, 0, width(), height(), argb);
-        else Reflect.call(fill, null, context, 0, 0, width(), height(), argb);
+    int windowHeight() {
+        return Reflect.callInt(windowHeight, window);
+    }
+
+    @Override
+    void fill(int left, int top, int right, int bottom, int argb) {
+        if (graphics) Reflect.call(fill, context, left, top, right, bottom, argb);
+        else Reflect.call(fill, null, context, left, top, right, bottom, argb);
     }
 
     @Override

@@ -45,6 +45,7 @@ final class OpenGlStage extends Stage {
     private final Object window;               // from 1.14.4
     private final Method scaledWidth;
     private final Method scaledHeight;
+    private final Method windowHeight;         // from 1.14.4
     private final Constructor<?> resolution;   // up to 1.12.2
     private final Field displayWidth;
     private final Field displayHeight;
@@ -93,12 +94,14 @@ final class OpenGlStage extends Stage {
             window = Reflect.get(Reflect.field(game, "window"), minecraft);
             scaledWidth = Reflect.method(window.getClass(), "getGuiScaledWidth");
             scaledHeight = Reflect.method(window.getClass(), "getGuiScaledHeight");
+            windowHeight = Reflect.method(window.getClass(), "getHeight");
             resolution = null;
             displayWidth = null;
             displayHeight = null;
             swap = null;
         } else {
             window = null;
+            windowHeight = null;
             resolution = scaled.getConstructors()[0]; // (Minecraft), or (Minecraft, int, int) in 1.7.10
             scaledWidth = Reflect.method(scaled, "func_78326_a");
             scaledHeight = Reflect.method(scaled, "func_78328_b");
@@ -204,14 +207,19 @@ final class OpenGlStage extends Stage {
     }
 
     @Override
+    int windowHeight() {
+        return window == null ? (Integer) Reflect.get(displayHeight, minecraft) : Reflect.callInt(windowHeight, window);
+    }
+
+    @Override
     void raise(int height) {
         // Drawn without looking at the depth.
     }
 
     @Override
-    void fill(int argb) {
+    void fill(int left, int top, int right, int bottom, int argb) {
         Reflect.call(disable, null, GL_TEXTURE_2D);
-        rectangle(0, 0, width, height, 0, 0, 1, 1, argb);
+        rectangle(left, top, right, bottom, 0, 0, 1, 1, argb);
         Reflect.call(enable, null, GL_TEXTURE_2D);
     }
 

@@ -26,6 +26,15 @@ public final class Ui {
     private static final char ERASE = '\b', DELETE = 127, LEFT = 1, RIGHT = 2, WORD_LEFT = 3, WORD_RIGHT = 4, START = 5, END = 6;
     private static final int ANIMATION_STEPS = 8; // each step paints the control again
 
+    /** The game already has a picture behind the screen. */
+    public void setScene(boolean scene) {
+        this.scene = scene;
+    }
+
+    boolean hasScene() {
+        return scene;
+    }
+
     public enum Style {
         PRIMARY, OUTLINED, PLAIN
     }
@@ -33,6 +42,7 @@ public final class Ui {
     private final Canvas canvas;
     private final Themes themes;
     private Draw draw;
+    private boolean scene;
     private int width;
     private int height;
     private float gameScale; // units of the game in a unit of the interface

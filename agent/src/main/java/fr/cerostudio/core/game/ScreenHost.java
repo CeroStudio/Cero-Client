@@ -112,8 +112,10 @@ public final class ScreenHost {
         return type == ScreenOpenEvent.Type.TITLE || type == ScreenOpenEvent.Type.PAUSE;
     }
 
-    static void render(BaseGame game, BaseDraw draw) throws ReflectiveOperationException {
+    /** @param scene the background of the title is already there */
+    static void render(BaseGame game, BaseDraw draw, boolean scene) throws ReflectiveOperationException {
         if (current == null) return;
+        ui().setScene(scene);
         paint(game, draw, ui(), target -> {
             current.render(target);
             if (!(current instanceof MenuScreen)) Notices.render(target); // it has the number of messages

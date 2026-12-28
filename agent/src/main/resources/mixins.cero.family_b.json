@@ -17,6 +17,8 @@
     "MixinFov$Modern",
     "MixinGamma$Direct",
     "MixinTitle$Direct",
+    "MixinMenuBackground$Direct",
+    "MixinMenuBackground$DirectList",
     "MixinLoading$Direct",
     "MixinName$ModernList",
     "MixinName$ModernDrawing",

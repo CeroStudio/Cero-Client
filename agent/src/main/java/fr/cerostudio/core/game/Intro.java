@@ -403,9 +403,40 @@ final class Intro {
         return mixed % LOGO_LETTERS.length + LOGO_LETTERS.length * (1 + mixed / LOGO_LETTERS.length % 3);
     }
 
-    /** The background of the title. Returns false if there is none. */
-    boolean background(Object context) throws ReflectiveOperationException {
-        if (!lastShown && lastDecoded == null) return false;
+    boolean hasBackground() {
+        return lastShown || lastDecoded != null;
+    }
+
+    int height(Object context) {
+        stage.begin(context);
+        int height = stage.height();
+        stage.end();
+        return height;
+    }
+
+    /** From the units of the interface to those of OpenGL, which counts from the bottom: x, y, width and height. */
+    int[] toPixels(Object context, int[] box) {
+        stage.begin(context);
+        int window = stage.windowHeight();
+        int scale = Math.max(1, Math.round(window / (float) stage.height()));
+        stage.end();
+        return new int[]{box[0] * scale, window - box[3] * scale, Math.max(0, box[2] - box[0]) * scale, Math.max(0, box[3] - box[1]) * scale};
+    }
+
+    /** Darkens a part of the screen: left, top, right and bottom. */
+    void shade(Object context, int[] box, int argb) {
+        stage.begin(context);
+        stage.fill(box[0], box[1], box[2], box[3], argb);
+        stage.end();
+    }
+
+    /**
+     * The background of the title and of the screens opened from it. Returns false if there is none.
+     *
+     * @param shade drawn above, or 0
+     */
+    boolean background(Object context, int shade) throws ReflectiveOperationException {
+        if (!hasBackground()) return false;
         stage.begin(context);
         takePictures();
         if (!lastShown) {
@@ -417,6 +448,7 @@ final class Intro {
         int h = stage.height();
         cover(LAST, w, h, 0xFFFFFFFF);
         loop(w, h);
+        if (shade != 0) stage.fill(shade);
         stage.end();
         return true;
     }
