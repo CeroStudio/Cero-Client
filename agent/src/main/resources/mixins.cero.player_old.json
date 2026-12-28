@@ -12,6 +12,7 @@
     "MixinPlayer$Model",
     "MixinPlayer$SkinImage",
     "MixinPlayer$SkinDetails",
-    "MixinPlayer$Player"
+    "MixinPlayer$Player",
+    "MixinCape$OldQuestion"
   ]
 }

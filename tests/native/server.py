@@ -9,6 +9,7 @@ TOKEN = "fake-token"
 class Handler(BaseHTTPRequestHandler):
     skins = []  # id, name, png, favorite, worn, variant
     requests = []
+    cape = ""
 
     def log_message(self, *args):
         pass
@@ -46,6 +47,10 @@ class Handler(BaseHTTPRequestHandler):
             skin = {"id": 99, "name": name, "png": png, "favorite": False, "worn": False, "variant": "classic"}
             Handler.skins.insert(0, skin)
             return self.reply(201, {"item": {"id": 99}})
+        if path == "/api/cape":
+            if self.command == "POST":
+                Handler.cape = json.loads(body)["cape"]
+            return self.reply(200, {"cape": Handler.cape, "capes": ["ceroclient", "from-a-newer-server"]})
         found = re.match(r"/api/library/skins/(\d+)(/\w+)?$", path)
         skin = found and next((s for s in Handler.skins if s["id"] == int(found[1])), None)
         if not skin:

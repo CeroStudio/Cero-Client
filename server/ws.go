@@ -29,6 +29,7 @@ type wsConn struct {
 	// Under the lock of the hub.
 	name    string
 	playing bool // in a game with CeroClient
+	cape    string
 }
 
 func (c *wsConn) writeJSON(v any) {
@@ -192,6 +193,7 @@ func (h *Hub) handleWS(w http.ResponseWriter, r *http.Request) {
 	c := &wsConn{conn: conn, send: make(chan []byte, 32), name: profile.Username}
 
 	wasOffline, sessions := h.add(uuid, c)
+	h.setCape(uuid, capeOf(uuid))
 	log.Printf("[WS %s] CONNECT %s (%s) from %s - sessions: %d - total online: %d",
 		ts(), profile.Username, uuid, ip, sessions, h.totalOnline())
 

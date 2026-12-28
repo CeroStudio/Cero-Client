@@ -25,7 +25,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /**
- * From 1.14, a resource pack in memory that adds the logo to the fonts of the game. The packs chosen by the
+ * From 1.14, a resource pack in memory that adds the logo to the fonts of the game, and our capes. The packs chosen by the
  * player are not changed, and this one is not in their list.
  */
 final class LogoPack implements InvocationHandler {
@@ -45,11 +45,16 @@ final class LogoPack implements InvocationHandler {
         parseId = Reflect.findMethod(idType, new Class<?>[]{String.class}, "parse");
         // "uniform" is the font of the option that forces Unicode.
         for (String font : new String[]{"default", "uniform"}) files.put("minecraft:font/" + font + ".json", FONT.getBytes(StandardCharsets.UTF_8));
-        try (InputStream in = CeroApi.class.getResourceAsStream("/cero/font/logo.png")) {
+        files.put("cero:textures/font/logo.png", read(CeroApi.class.getResourceAsStream("/cero/font/logo.png")));
+        for (String cape : Capes.KNOWN) files.put("cero:textures/capes/" + cape + ".png", read(Capes.file(cape)));
+    }
+
+    private static byte[] read(InputStream file) throws IOException {
+        try (InputStream in = file) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buffer = new byte[4096];
             for (int count; (count = in.read(buffer)) > 0; ) out.write(buffer, 0, count);
-            files.put("cero:textures/font/logo.png", out.toByteArray());
+            return out.toByteArray();
         }
     }
 

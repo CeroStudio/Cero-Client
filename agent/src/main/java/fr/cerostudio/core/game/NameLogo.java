@@ -51,6 +51,11 @@ final class NameLogo {
         return entityPlayer.isInstance(entity) ? add(id(Reflect.call(entityProfile, entity)), shown) : shown;
     }
 
+    /** What Players knows about this player. */
+    String of(Object player) throws ReflectiveOperationException {
+        return id(Reflect.call(entityProfile, player));
+    }
+
     /** @param id what Players knows, or a name in 1.7.10 where the list has nothing else */
     Object add(String id, Object shown) throws ReflectiveOperationException {
         if (shown == null || !Players.usesClient(id)) return shown;

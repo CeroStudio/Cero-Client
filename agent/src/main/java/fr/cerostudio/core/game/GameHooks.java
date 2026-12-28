@@ -39,7 +39,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE
     }
 
     private interface Action {
@@ -60,6 +60,7 @@ public final class GameHooks {
     private static Object playerRenderer;
     private static OldPlayer oldPlayer;
     private static PlayerShape playerShape;
+    private static Capes capes;
     private static Thread nameAboveHead; // thread that draws a player
 
     private GameHooks() {}
@@ -347,6 +348,41 @@ public final class GameHooks {
             width[0] = draw ? legacyLogo.draw(font) : LegacyLogo.WIDTH;
         });
         return width[0];
+    }
+
+    // --- Capes ---
+
+    private interface Dressing {
+        Object dress(Capes capes) throws ReflectiveOperationException;
+    }
+
+    private static Object dressed(Object own, Dressing dressing) {
+        Object[] result = {own};
+        guard(Hook.CAPE, () -> {
+            if (capes == null) {
+                ClassLoader loader = GameHooks.class.getClassLoader();
+                capes = new Capes(loader, new NameLogo(loader), isLegacy());
+            }
+            result[0] = dressing.dress(capes);
+        });
+        return result[0];
+    }
+
+    /** Up to 1.12.2. */
+    public static Object cape(Object player, Object own) {
+        return dressed(own, capes -> {
+            Object ours = capes.of(player);
+            return ours != null ? ours : own;
+        });
+    }
+
+    public static Object wings(Object player, Object own) {
+        return dressed(own, capes -> capes.wings(player, own));
+    }
+
+    /** From 1.21.9. */
+    public static Object skin(Object player, Object own) {
+        return dressed(own, capes -> capes.skin(player, own));
     }
 
     // --- Shape of the players, from 1.8 ---

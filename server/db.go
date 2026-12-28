@@ -101,6 +101,17 @@ func initDB() *sql.DB {
 		log.Fatalf("migrate schema: %v", err)
 	}
 
+	// Added after the first version.
+	var columns int
+	if err := conn.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'cape'`).Scan(&columns); err != nil {
+		log.Fatalf("migrate users: %v", err)
+	}
+	if columns == 0 {
+		if _, err := conn.Exec(`ALTER TABLE users ADD COLUMN cape TEXT NOT NULL DEFAULT ''`); err != nil {
+			log.Fatalf("migrate users: %v", err)
+		}
+	}
+
 	// Nobody is connected yet, whatever the state when the server stopped.
 	if _, err := conn.Exec(`UPDATE users SET status = 'offline'`); err != nil {
 		log.Fatalf("reset status: %v", err)

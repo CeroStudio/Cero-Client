@@ -9,7 +9,9 @@ import fr.cerostudio.api.launcher.LauncherApi;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Friends and messages. The launcher keeps the connection to the server and the account: the game only shows
@@ -179,7 +181,12 @@ public final class Social {
                 sending = false;
                 break;
             case "players":
-                Players.answer(strings(json, "asked"), strings(json, "players"));
+                Map<String, String> capes = new HashMap<>();
+                // Not with an older launcher or server.
+                if (json.has("capes")) {
+                    for (Map.Entry<String, JsonElement> cape : json.getAsJsonObject("capes").entrySet()) capes.put(cape.getKey(), cape.getValue().getAsString());
+                }
+                Players.answer(strings(json, "asked"), strings(json, "players"), capes);
                 break;
             case "message":
                 announce(new Notice(json));

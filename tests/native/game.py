@@ -185,5 +185,28 @@ def frozen(server, start):
     check(wait(lambda: again.friend("Elise")), "and the next game works")
 
 
+def capes(server, start):
+    """Farid chooses a cape in the launcher: Elise sees it in the game."""
+    farid, elise = start("Farid"), start("Elise")
+    theirs, game = Game(farid), Game(elise)
+
+    def seen(*ids):
+        before = len(game.lines)
+        game.ask("players", players=list(ids))
+        wait(lambda: any(line["type"] == "players" for line in game.lines[before:]))
+        return game.last("players").get("capes")
+
+    check(wait(lambda: seen("Farid") == {} and game.last("players")["players"] == ["Farid"]), "no cape at first")
+    check(farid.click("tab:skins") and farid.click("filter:capes"), "opens the capes")
+    check(wait(lambda: farid.click("cape:ceroclient")), "and takes the one of CeroClient")
+    check(wait(lambda: seen("Farid", dashed("Farid"), "Elise") == {"Farid": "ceroclient", dashed("Farid"): "ceroclient"}), "Elise sees it, by name and by uuid")
+    check(server.ask("Farid", "GET", "/api/cape")[1]["cape"] == "ceroclient", "the server keeps it")
+    check(server.ask("Elise", "POST", "/api/cape", {"cape": "../x"})[0] == 400, "an unknown cape is refused")
+    server.docker("restart", "--time", "3")
+    check(wait(lambda: theirs.last("friends").get("reachable") and game.last("friends").get("reachable")
+               and seen("Farid") == {"Farid": "ceroclient"}, 40), "still there after a restart of the server")
+    check(farid.click("cape:none") and wait(lambda: seen("Farid") == {}), "takes it off")
+
+
 if __name__ == "__main__":
-    friends.main([(messages, "messages"), (frozen, "frozen")])
+    friends.main([(messages, "messages"), (frozen, "frozen"), (capes, "capes")])

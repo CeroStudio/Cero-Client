@@ -412,7 +412,8 @@ public class Probe {
             {"player-game-hand", "0"}, {"player-hand", "0"},
             {"player-game-hurt", "2"}, {"player-hurt", "2"}, {"player-wide-hurt", "2", "wide"},
             {"player-wide-front", "2", "wide"}, {"player-wide-back", "1", "wide"}, {"player-wide-hand", "0", "wide"},
-            {"player-slim-front", "2", "slim"}, {"player-slim-back", "1", "slim"}, {"player-slim-hand", "0", "slim"}};
+            {"player-slim-front", "2", "slim"}, {"player-slim-back", "1", "slim"}, {"player-slim-hand", "0", "slim"},
+            {"player-cape", "1", "slim"}};
     private static Object playerRenderer;
 
     private static void player(Object screen) throws Exception {
@@ -449,6 +450,7 @@ public class Probe {
                 set(options, "field_74320_O", Integer.parseInt(view[1]));
                 renderer.set(null, view[0].contains("-game-") ? null : playerRenderer);
                 if (view.length > 2) wear(self, view[2]);
+                if (view[0].equals("player-cape")) wearCape("ceroclient");
                 boolean hurt = view[0].endsWith("-hurt"); // drawn a second time in red, and sneaking
                 set(self, "field_70737_aN", hurt ? 8 : 0);
                 invoke(self, new String[]{"func_70095_a"}, new Class<?>[]{boolean.class}, hurt);
@@ -501,13 +503,13 @@ public class Probe {
                 Class.forName("net.minecraft.client.resources.SkinManager$SkinAvailableCallback", true, gameLoader)}, sent, type.getField("SKIN").get(null), self);
     }
 
-    /** Not the top, with the frame rate. The light of the sky goes on changing a little. */
+    /** Only around the player: the rest of the interface moves. The light of the sky goes on changing a little. */
     private static int different(String one, String other) throws Exception {
         java.awt.image.BufferedImage a = javax.imageio.ImageIO.read(new File(shared, one + ".png"));
         java.awt.image.BufferedImage b = javax.imageio.ImageIO.read(new File(shared, other + ".png"));
         int count = 0;
-        for (int y = 240; y < a.getHeight(); y++) {
-            for (int x = 0; x < a.getWidth(); x++) {
+        for (int y = 240; y < 630; y++) {
+            for (int x = 500; x < 1060; x++) {
                 java.awt.Color c = new java.awt.Color(a.getRGB(x, y)), d = new java.awt.Color(b.getRGB(x, y));
                 if (Math.abs(c.getRed() - d.getRed()) + Math.abs(c.getGreen() - d.getGreen()) + Math.abs(c.getBlue() - d.getBlue()) > 30) count++;
             }
@@ -544,9 +546,37 @@ public class Probe {
         } else if (step == 3) {
             screenshot("player-front");
             next(0);
+        } else if (step == 4) {
+            if (isOld()) {
+                set(options, "field_74320_O", 1);
+            } else {
+                Class<?> camera = Class.forName("net.minecraft.client.CameraType", true, gameLoader);
+                invoke(options, new String[]{"setCameraType"}, new Class<?>[]{camera}, camera.getField("THIRD_PERSON_BACK").get(null));
+            }
+            wearCape("ceroclient");
+            next(20);
+        } else if (step == 5) {
+            screenshot("player-cape");
+            next(0);
+        } else if (step == 6) {
+            if (CeroApi.minecraftVersion().equals("1.8.9")) {
+                finish("OK");
+                return;
+            }
+            command(isOld() ? "replaceitem entity Ceroplayer slot.armor.chest minecraft:elytra" : "item replace entity Ceroplayer armor.chest with minecraft:elytra");
+            next(20);
+        } else if (step == 7) {
+            screenshot("player-elytra");
+            next(0);
         } else {
             finish("OK");
         }
+    }
+
+    /** As if the launcher had answered. */
+    private static void wearCape(String cape) throws Exception {
+        Class.forName("fr.cerostudio.core.social.Social", true, gameLoader).getMethod("receive", String.class).invoke(null,
+                "{\"type\":\"players\",\"asked\":[\"Ceroplayer\"],\"players\":[\"Ceroplayer\"],\"capes\":{" + (cape == null ? "" : "\"Ceroplayer\":\"" + cape + "\"") + "}}");
     }
 
     private static final String[] LEGACY_PARTS = {"field_78116_c", "field_178720_f", "field_78115_e", "field_178730_v", "field_178723_h", "field_178732_b",

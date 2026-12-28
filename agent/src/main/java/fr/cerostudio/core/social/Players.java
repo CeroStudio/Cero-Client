@@ -15,6 +15,7 @@ public final class Players {
 
     private static final class Player {
         boolean using;
+        String cape;
         Long asked; // null: never
         long seen;
     }
@@ -32,9 +33,18 @@ public final class Players {
     }
 
     static synchronized boolean usesClient(String id, long now) {
+        return seen(id, now).using;
+    }
+
+    /** Name of the cape of CeroClient that this player wears, or null. */
+    public static synchronized String cape(String id) {
+        return seen(id, now()).cape;
+    }
+
+    private static Player seen(String id, long now) {
         Player player = PLAYERS.computeIfAbsent(id, key -> new Player());
         player.seen = now;
-        return player.using;
+        return player;
     }
 
     /** Asks about the players seen since the last time. */
@@ -61,10 +71,12 @@ public final class Players {
         }
     }
 
-    static synchronized void answer(List<String> asked, List<String> using) {
+    static synchronized void answer(List<String> asked, List<String> using, Map<String, String> capes) {
         for (String id : asked) {
             Player player = PLAYERS.get(id);
-            if (player != null) player.using = using.contains(id);
+            if (player == null) continue;
+            player.using = using.contains(id);
+            player.cape = player.using ? capes.get(id) : null;
         }
     }
 

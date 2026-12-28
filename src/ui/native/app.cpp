@@ -88,7 +88,7 @@ bool App::open(std::string& error) {
         error = "ui/app.xml";
         return false;
     }
-    for (const char* name : {"logo-tint", "logo-shade", "logo-highlight"}) {
+    for (const char* name : {"logo-tint", "logo-shade", "logo-highlight", "cape-ceroclient"}) {
         std::string png;
         const std::string file = std::string(name) == "logo-tint" ? "logo-tint-mask" : name;
         if (read_asset(("ui/img/" + file + ".png").c_str(), png)) ui.set_picture(name, png);

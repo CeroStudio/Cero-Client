@@ -136,6 +136,13 @@ int main(int, char** argv) {
         check(!click("tab:play"), "the question is in front");
         check(click("dialog-confirm") && text("count-all", "7"), "deletes");
 
+        check(click("filter:capes"), "opens the capes");
+        pause(400);
+        check(click("cape:ceroclient") && !click("cape:from-a-newer-server"), "wears one, without those it does not know");
+        pause(300);
+        shot("capes");
+        check(click("cape:none") && click("filter:all") && click("skin:5"), "takes it off");
+
         check(click("tab:settings"), "opens the settings");
         check(click("switch:hideOnLaunch"), "changes a setting");
         check(click("section:interface"), "opens a section");

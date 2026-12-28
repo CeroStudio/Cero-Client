@@ -143,7 +143,8 @@ The interface is drawn by the client at the exact size of the window, then shown
 - [x] 1.7.10 drawn with it: every layer of the skins, and slim arms
 - [x] The same model on both pilots (1.8.9 and 1.21.11), and on 1.12.2
 - [ ] The same model on the other versions, to attach the cosmetics to it
-- [ ] Capes, then other cosmetics
+- [x] First cape: chosen in the launcher, seen by the other players of CeroClient on 1.7.10, 1.8.9, 1.12.2 and 1.21.11
+- [ ] Capes on the other versions, then other cosmetics
 - [ ] API for the servers: forbidden modules, waypoints
 
 ### Invitation to a world, 2026-12-27 (Linux)
@@ -155,6 +156,17 @@ The traffic of the guests is therefore on this server (`server/README.md`).
 - Real Minecraft on 1.8.9, 1.16.5, 1.21.11 and 26.4.1, one side at a time against a script: `tests/launch/run.py --world`.
 - The guest needs the same version, and a real account: the world checks it.
 - Not tested: two real players in the same world, the delay on the Internet, the other versions, Windows and macOS.
+
+### Cape, 2026-12-28 (Linux)
+
+The server keeps the name of the cape of each account, and gives it with the answer that tells who uses CeroClient. The pictures are in the agent.
+The game draws and moves the cape as its own, so its option to hide it still works, and the elytra keep their usual look.
+
+- A new cape: its picture in `agent/src/main/resources/cero/capes` and `assets/ui/img`, its name in `server/capes.go`, `Capes.KNOWN`, `skins.cpp` and `app.cpp`. `tools/cape.py` makes the two pictures of the first one from the logo.
+- A cape of CeroClient goes before the one of Mojang.
+- A change is seen by the others within a minute.
+- From the launcher of a player to the game of another one, with the real server: `tests/native/game.py`. On a real Minecraft: `tests/launch/run.py --player`.
+- Not tested: two real accounts, Windows and macOS.
 
 ### Player from 1.8, 2026-12-28 (Linux)
 

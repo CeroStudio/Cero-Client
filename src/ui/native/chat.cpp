@@ -796,6 +796,8 @@ void Chat::ask_players(const cJSON* ids) {
         cJSON_AddStringToObject(out.get(), "type", "players");
         cJSON_AddItemToObject(out.get(), "asked", cJSON_Duplicate(cJSON_GetObjectItemCaseSensitive(question.get(), "players"), true));
         cJSON_AddItemToObject(out.get(), "players", cJSON_Duplicate(using_it, true));
+        if (const cJSON* capes = cJSON_GetObjectItemCaseSensitive(answer.get(), "capes"))
+            cJSON_AddItemToObject(out.get(), "capes", cJSON_Duplicate(capes, true));
         bridge_send_to_game(print_json(out).c_str());
     });
 }

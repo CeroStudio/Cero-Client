@@ -17,29 +17,33 @@ func handlePlayers(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusBadRequest, M{"error": "invalid_players"})
 		return
 	}
-	writeJSON(w, http.StatusOK, M{"players": hub.playing(body.Players)})
+	players, worn := hub.playing(body.Players)
+	writeJSON(w, http.StatusOK, M{"players": players, "capes": worn})
 }
 
-func (h *Hub) playing(asked []string) []string {
+// Also gives the cape of those who wear one.
+func (h *Hub) playing(asked []string) ([]string, map[string]string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	names := make(map[string]bool)
-	uuids := make(map[string]bool)
+	playing := make(map[string]*wsConn) // by uuid and by name
 	for uuid, set := range h.clients {
 		for c := range set {
 			if c.playing {
-				uuids[uuid] = true
-				names[strings.ToLower(c.name)] = true
+				playing[uuid] = c
+				playing[strings.ToLower(c.name)] = c
 			}
 		}
 	}
-	found := []string{}
+	found, worn := []string{}, map[string]string{}
 	for _, player := range asked {
-		if id := strings.ToLower(player); uuids[id] || names[id] {
+		if c := playing[strings.ToLower(player)]; c != nil {
 			found = append(found, player)
+			if c.cape != "" {
+				worn[player] = c.cape
+			}
 		}
 	}
-	return found
+	return found, worn
 }
 
 func (h *Hub) setPlaying(c *wsConn, playing bool) {

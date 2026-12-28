@@ -32,6 +32,8 @@ func main() {
 	mux.HandleFunc("/ws", hub.handleWS)
 
 	mux.HandleFunc("POST /api/players", authMiddleware(handlePlayers))
+	mux.HandleFunc("GET /api/cape", authMiddleware(handleCapeGet))
+	mux.HandleFunc("POST /api/cape", authMiddleware(handleCapeSet))
 
 	mux.HandleFunc("POST /api/worlds/invite", authMiddleware(handleWorldInvite))
 	mux.HandleFunc("POST /api/worlds/close", authMiddleware(handleWorldClose))

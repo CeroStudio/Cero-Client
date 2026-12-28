@@ -10,6 +10,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayersTest {
@@ -31,7 +32,7 @@ class PlayersTest {
         ask(0);
         ask(100);
         assertEquals(Collections.singletonList(Collections.singletonList("a")), questions);
-        Players.answer(Arrays.asList("a", "stranger"), Collections.singletonList("a"));
+        Players.answer(Arrays.asList("a", "stranger"), Collections.singletonList("a"), Collections.emptyMap());
         assertTrue(Players.usesClient("a", 200));
         Players.usesClient("b", 200);
         ask(200);
@@ -41,8 +42,18 @@ class PlayersTest {
         ask(60_000);
         assertEquals(Collections.singletonList("a"), questions.get(2));
         assertTrue(Players.usesClient("a", 60_000));
-        Players.answer(Collections.singletonList("a"), Collections.emptyList());
+        Players.answer(Collections.singletonList("a"), Collections.emptyList(), Collections.emptyMap());
         assertFalse(Players.usesClient("a", 60_000));
+    }
+
+    @Test
+    void capes() {
+        assertNull(Players.cape("a"));
+        Players.answer(Arrays.asList("a", "b"), Collections.singletonList("a"), Collections.singletonMap("a", "ceroclient"));
+        assertEquals("ceroclient", Players.cape("a"));
+        assertNull(Players.cape("b"));
+        Players.answer(Collections.singletonList("a"), Collections.singletonList("a"), Collections.emptyMap());
+        assertNull(Players.cape("a"), "taken off");
     }
 
     @Test

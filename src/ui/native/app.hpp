@@ -355,6 +355,9 @@ private:
     void toggle_favorite();
     void remove();
     void import();
+    void open_capes();
+    void show_capes();
+    void wear_cape(const std::string& cape);
     void fail(const std::string& error);
     void busy(bool busy);
     Skin* selected();
@@ -363,7 +366,10 @@ private:
     std::vector<Skin> skins_;
     std::map<std::string, std::string> pictures_;
     std::string selected_;
+    std::vector<std::string> capes_;
+    std::string cape_; // worn
     bool favorites_only_ = false;
+    bool capes_shown_ = false;
     bool loaded_ = false;
 };
 

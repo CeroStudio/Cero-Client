@@ -8,6 +8,7 @@ namespace {
 
 constexpr size_t kMaxFile = 1024 * 1024;
 const std::string kSkins = net::kApi + "/api/library/skins";
+const std::string kCape = net::kApi + "/api/cape";
 
 // Text to show for a refusal of the server.
 std::string error_of(const net::Reply& reply) {
@@ -33,8 +34,12 @@ void Skins::start() {
     ui.on_row("click", "skin", [this](const std::string& id, const std::string&) { select(id); });
     ui.on_row("click", "filter", [this](const std::string& name, const std::string&) {
         favorites_only_ = name == "favorites";
+        capes_shown_ = name == "capes";
+        fail("");
         show();
+        if (capes_shown_) open_capes();
     });
+    ui.on_row("click", "cape", [this](const std::string& cape, const std::string&) { wear_cape(cape == "none" ? "" : cape); });
     ui.on_click("wear", [this] { wear(); });
     ui.on_click("preview-star", [this] { toggle_favorite(); });
     ui.on_click("delete", [this] {
@@ -112,11 +117,15 @@ void Skins::receive(std::vector<Skin> skins) {
 void Skins::show() {
     husk::Window& ui = app_.ui;
     const auto favorites = std::count_if(skins_.begin(), skins_.end(), [](const Skin& skin) { return skin.favorite; });
-    ui.set_active("filter:all", !favorites_only_);
+    ui.set_active("filter:all", !favorites_only_ && !capes_shown_);
     ui.set_active("filter:favorites", favorites_only_);
+    ui.set_active("filter:capes", capes_shown_);
+    ui.set_hidden("skins-list", capes_shown_);
+    ui.set_hidden("capes-list", !capes_shown_);
+    ui.set_hidden("import", capes_shown_);
     ui.set_text("count-all", std::to_string(skins_.size()));
     ui.set_text("count-favorites", std::to_string(favorites));
-    ui.set_hidden("skins-empty", !loaded_ || (favorites_only_ ? favorites > 0 : !skins_.empty()));
+    ui.set_hidden("skins-empty", !loaded_ || capes_shown_ || (favorites_only_ ? favorites > 0 : !skins_.empty()));
     ui.set_tr("skins-empty", favorites_only_ && !skins_.empty() ? "skins.noFavorite" : "skins.empty");
     ui.clear("skins");
     for (const Skin& skin : skins_) {
@@ -237,6 +246,64 @@ void Skins::import() {
                     else fail(error_of(reply));
                 });
             });
+        });
+    });
+}
+
+// --- Capes ---
+
+void Skins::open_capes() {
+    show_capes();
+    app_.work([this] {
+        const std::string token = storage::token();
+        const net::Reply reply = token.empty() ? net::Reply{401, ""} : net::request("GET", kCape, token);
+        app_.ui.post([this, reply] {
+            if (!reply.ok()) return fail(error_of(reply));
+            Json json = parse_json(reply.body);
+            cape_ = text_of(json.get(), "cape");
+            capes_.clear();
+            const cJSON* item;
+            cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(json.get(), "capes")) {
+                // One that this launcher has no picture of comes with the next update.
+                if (cJSON_IsString(item) && item->valuestring == std::string("ceroclient")) capes_.push_back(item->valuestring);
+            }
+            show_capes();
+        });
+    });
+}
+
+void Skins::show_capes() {
+    husk::Window& ui = app_.ui;
+    ui.clear("capes");
+    if (capes_.empty()) return;
+    std::vector<std::string> all = {""};
+    all.insert(all.end(), capes_.begin(), capes_.end());
+    for (const std::string& cape : all) {
+        const std::string key = "cape:" + (cape.empty() ? "none" : cape);
+        if (!ui.add("capes", "cape-card", key)) continue;
+        if (cape.empty()) ui.set_tr(key + "/name", "skins.noCape");
+        else ui.set_text(key + "/name", "CeroClient");
+        if (!cape.empty()) ui.set(key + "/picture", "src", "cape-" + cape);
+        ui.set_hidden(key + "/picture", cape.empty());
+        ui.set_hidden(key + "/none", !cape.empty());
+        ui.set_hidden(key + "/worn", cape.empty() || cape != cape_);
+        ui.set_active(key, cape == cape_);
+    }
+}
+
+void Skins::wear_cape(const std::string& cape) {
+    if (cape == cape_) return;
+    fail("");
+    const std::string before = cape_;
+    cape_ = cape;
+    show_capes();
+    app_.work([this, cape, before] {
+        const net::Reply reply = net::request("POST", kCape, storage::token(), "{\"cape\":\"" + cape + "\"}");
+        if (reply.ok()) return;
+        app_.ui.post([this, cape, before, reply] {
+            if (cape_ == cape) cape_ = before;
+            show_capes();
+            fail(error_of(reply));
         });
     });
 }
