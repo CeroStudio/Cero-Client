@@ -339,6 +339,17 @@ public final class GameHooks {
         return (List<?>) result[0];
     }
 
+    /** 1.14.4. */
+    public static void firstPacks(Object manager) {
+        guard(Hook.LOGO, () -> {
+            try {
+                LogoPack.addToManager(manager);
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        });
+    }
+
     /** Up to 1.12.2: width of the logo if this letter is the logo, or 0. */
     public static float letter(Object font, char letter, boolean draw) {
         if (letter != NameLogo.LETTER) return 0;
@@ -368,7 +379,7 @@ public final class GameHooks {
         return result[0];
     }
 
-    /** Up to 1.12.2. */
+    /** Up to 1.20.1. */
     public static Object cape(Object player, Object own) {
         return dressed(own, capes -> {
             Object ours = capes.of(player);
@@ -380,7 +391,7 @@ public final class GameHooks {
         return dressed(own, capes -> capes.wings(player, own));
     }
 
-    /** From 1.21.9. */
+    /** From 1.20.2. */
     public static Object skin(Object player, Object own) {
         return dressed(own, capes -> capes.skin(player, own));
     }

@@ -150,6 +150,12 @@ public final class MixinName {
         private List<?> cero$packs(List<?> packs) {
             return GameHooks.packs(packs);
         }
+
+        /** 1.14.4 gives its packs one by one when it starts. */
+        @Inject(method = "createQueuedReload", at = @At("HEAD"), require = 0)
+        private void cero$firstPacks(CallbackInfoReturnable<Object> cir) {
+            GameHooks.firstPacks(this);
+        }
     }
 
     /** 1.16 and later. */

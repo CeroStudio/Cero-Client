@@ -36,13 +36,11 @@ final class LogoPack implements InvocationHandler {
 
     private final Map<String, byte[]> files = new LinkedHashMap<>();
     private final Object other; // answers what a pack must say about itself
-    private final Method parseId;
     private final Class<?> idType;
 
     private LogoPack(ClassLoader loader, Object other) throws ReflectiveOperationException, IOException {
         this.other = other;
         idType = Reflect.type(loader, "net.minecraft.resources.Identifier", "net.minecraft.resources.ResourceLocation");
-        parseId = Reflect.findMethod(idType, new Class<?>[]{String.class}, "parse");
         // "uniform" is the font of the option that forces Unicode.
         for (String font : new String[]{"default", "uniform"}) files.put("minecraft:font/" + font + ".json", FONT.getBytes(StandardCharsets.UTF_8));
         files.put("cero:textures/font/logo.png", read(CeroApi.class.getResourceAsStream("/cero/font/logo.png")));
@@ -66,6 +64,13 @@ final class LogoPack implements InvocationHandler {
         Class<?> type = Reflect.type(loader, "net.minecraft.server.packs.PackResources", "net.minecraft.server.packs.Pack");
         all.add(Proxy.newProxyInstance(loader, new Class<?>[]{type}, new LogoPack(loader, all.get(0))));
         return all;
+    }
+
+    static void addToManager(Object manager) throws ReflectiveOperationException, IOException {
+        Object game = ((Map<?, ?>) Reflect.get(Reflect.field(manager.getClass(), "namespacedPacks"), manager)).get("minecraft");
+        List<Object> all = addTo((List<?>) Reflect.get(Reflect.field(game.getClass(), "fallbacks"), game));
+        Class<?> type = Reflect.type(LogoPack.class.getClassLoader(), "net.minecraft.server.packs.Pack");
+        Reflect.call(Reflect.method(manager.getClass(), new Class<?>[]{type}, "add"), manager, all.get(all.size() - 1));
     }
 
     @Override
@@ -135,8 +140,10 @@ final class LogoPack implements InvocationHandler {
         });
     }
 
-    private Object id(String text) throws ReflectiveOperationException {
-        return parseId != null ? Reflect.call(parseId, null, text) : idType.getConstructor(String.class).newInstance(text);
+    /** The constructor is no longer public from 1.21. */
+    static Object id(Class<?> type, String text) throws ReflectiveOperationException {
+        Method parse = Reflect.findMethod(type, new Class<?>[]{String.class}, "parse");
+        return parse != null ? Reflect.call(parse, null, text) : type.getConstructor(String.class).newInstance(text);
     }
 
     /** Up to 1.18.2: type, namespace (not in 1.14), folder, depth, filter on the name of the file. */
@@ -149,7 +156,7 @@ final class LogoPack implements InvocationHandler {
         Predicate<String> filter = (Predicate<String>) args[args.length - 1];
         for (String file : files.keySet()) {
             String path = file.substring(file.indexOf(':') + 1);
-            if (file.startsWith(namespace) && path.startsWith(folder) && filter.test(path.substring(path.lastIndexOf('/') + 1))) found.add(id(file));
+            if (file.startsWith(namespace) && path.startsWith(folder) && filter.test(path.substring(path.lastIndexOf('/') + 1))) found.add(id(idType, file));
         }
         return found;
     }
@@ -161,7 +168,7 @@ final class LogoPack implements InvocationHandler {
         Class<?> supplier = Reflect.type(LogoPack.class.getClassLoader(), "net.minecraft.server.packs.resources.IoSupplier");
         for (Map.Entry<String, byte[]> file : files.entrySet()) {
             if (file.getKey().startsWith(args[1] + ":" + args[2] + "/")) {
-                ((BiConsumer<Object, Object>) args[3]).accept(id(file.getKey()), supplier(supplier, file.getValue()));
+                ((BiConsumer<Object, Object>) args[3]).accept(id(idType, file.getKey()), supplier(supplier, file.getValue()));
             }
         }
     }

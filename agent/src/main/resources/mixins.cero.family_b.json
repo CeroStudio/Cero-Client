@@ -20,6 +20,7 @@
     "MixinName$ModernList",
     "MixinName$ModernDrawing",
     "MixinName$ModernPlayer",
-    "MixinName$GivenPacks"
+    "MixinName$GivenPacks",
+    "MixinCape$Modern"
   ]
 }

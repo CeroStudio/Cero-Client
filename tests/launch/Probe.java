@@ -531,39 +531,33 @@ public class Probe {
             command("time set 6000", "setblock " + x + " 199 " + z + " minecraft:stone", "tp Ceroplayer " + (x + 0.5) + " 200 " + (z + 0.5) + " 0 10");
             next(60);
         } else if (step == 2) {
-            Field shape = Class.forName("fr.cerostudio.core.game.GameHooks", true, gameLoader).getDeclaredField("playerShape");
-            shape.setAccessible(true);
-            if (shape.get(null) == null) report.println("PROBLEM player: still the one of the game");
-            compareShapes(false);
-            compareShapes(true);
-            if (isOld()) {
-                set(options, "field_74320_O", 2);
-            } else {
-                Class<?> camera = Class.forName("net.minecraft.client.CameraType", true, gameLoader);
-                invoke(options, new String[]{"setCameraType"}, new Class<?>[]{camera}, camera.getField("THIRD_PERSON_FRONT").get(null));
+            if (java.util.Arrays.asList("1.8.9", "1.12.2", "1.21.11").contains(CeroApi.minecraftVersion())) {
+                Field shape = Class.forName("fr.cerostudio.core.game.GameHooks", true, gameLoader).getDeclaredField("playerShape");
+                shape.setAccessible(true);
+                if (shape.get(null) == null) report.println("PROBLEM player: still the one of the game");
+                compareShapes(false);
+                compareShapes(true);
             }
+            look(options, 2);
             next(20);
         } else if (step == 3) {
             screenshot("player-front");
             next(0);
         } else if (step == 4) {
-            if (isOld()) {
-                set(options, "field_74320_O", 1);
-            } else {
-                Class<?> camera = Class.forName("net.minecraft.client.CameraType", true, gameLoader);
-                invoke(options, new String[]{"setCameraType"}, new Class<?>[]{camera}, camera.getField("THIRD_PERSON_BACK").get(null));
-            }
+            look(options, 1);
             wearCape("ceroclient");
             next(20);
         } else if (step == 5) {
             screenshot("player-cape");
             next(0);
         } else if (step == 6) {
+            checkCape();
             if (CeroApi.minecraftVersion().equals("1.8.9")) {
                 finish("OK");
                 return;
             }
-            command(isOld() ? "replaceitem entity Ceroplayer slot.armor.chest minecraft:elytra" : "item replace entity Ceroplayer armor.chest with minecraft:elytra");
+            boolean replace = CeroApi.minecraftVersion().matches("1\\.1[2456]\\..*");
+            command(replace ? "replaceitem entity Ceroplayer " + (isOld() ? "slot." : "") + "armor.chest minecraft:elytra" : "item replace entity Ceroplayer armor.chest with minecraft:elytra");
             next(20);
         } else if (step == 7) {
             screenshot("player-elytra");
@@ -571,6 +565,32 @@ public class Probe {
         } else {
             finish("OK");
         }
+    }
+
+    /** @param view 1: from behind, 2: from the front */
+    private static void look(Object options, int view) throws Exception {
+        if (isOld()) {
+            set(options, "field_74320_O", view);
+        } else if (get(options, "thirdPersonView") != null) { // up to 1.15.2
+            set(options, "thirdPersonView", view);
+        } else {
+            Class<?> camera = Class.forName("net.minecraft.client.CameraType", true, gameLoader);
+            invoke(options, new String[]{"setCameraType"}, new Class<?>[]{camera}, camera.getField(view == 1 ? "THIRD_PERSON_BACK" : "THIRD_PERSON_FRONT").get(null));
+        }
+    }
+
+    /** The purple of the logo is in the middle of the picture. */
+    private static void checkCape() throws Exception {
+        java.awt.image.BufferedImage picture = javax.imageio.ImageIO.read(new File(shared, "player-cape.png"));
+        int purple = 0;
+        for (int y = 380; y < 520; y++) {
+            for (int x = 600; x < 680; x++) {
+                java.awt.Color c = new java.awt.Color(picture.getRGB(x, y));
+                if (c.getBlue() > 90 && c.getGreen() < 45 && c.getRed() > 40 && c.getRed() < c.getBlue()) purple++;
+            }
+        }
+        report.println("PURPLE " + purple);
+        if (purple < 100) report.println("PROBLEM player: the cape is not on the picture");
     }
 
     /** As if the launcher had answered. */

@@ -3,6 +3,7 @@ package fr.cerostudio.mixin;
 import fr.cerostudio.core.game.GameHooks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -36,10 +37,23 @@ public final class MixinCape {
         }
     }
 
+    /** Two pictures up to 1.20.1, then a single object. */
     @Mixin(targets = "net.minecraft.client.player.AbstractClientPlayer")
-    public static class Skin {
+    public static class Modern {
 
-        @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
+        @Group(name = "cape", min = 1)
+        @Inject(method = "getCloakTextureLocation", at = @At("RETURN"), cancellable = true, require = 0)
+        private void cero$cape(CallbackInfoReturnable<Object> cir) {
+            cir.setReturnValue(GameHooks.cape(this, cir.getReturnValue()));
+        }
+
+        @Inject(method = "getElytraTextureLocation", at = @At("RETURN"), cancellable = true, require = 0)
+        private void cero$wings(CallbackInfoReturnable<Object> cir) {
+            cir.setReturnValue(GameHooks.wings(this, cir.getReturnValue()));
+        }
+
+        @Group(name = "cape", min = 1)
+        @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true, require = 0)
         private void cero$skin(CallbackInfoReturnable<Object> cir) {
             cir.setReturnValue(GameHooks.skin(this, cir.getReturnValue()));
         }

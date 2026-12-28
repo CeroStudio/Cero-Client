@@ -18,6 +18,7 @@
     "MixinTitle$Extract",
     "MixinName$ModernList",
     "MixinName$NameTag",
-    "MixinName$OpenedPacks"
+    "MixinName$OpenedPacks",
+    "MixinCape$Modern"
   ]
 }

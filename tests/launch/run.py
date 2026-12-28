@@ -6,7 +6,7 @@
     python3 tests/launch/run.py --menu 1.8.9     only reach the title screen
     python3 tests/launch/run.py --quick 1.8.9    only the title screen and the in-game menu, alone
     python3 tests/launch/run.py --world 1.8.9    only the invitation to a world: one game at a time, the script is the other
-    python3 tests/launch/run.py --player 1.8.9   only the shape of the player, against the one of the game
+    python3 tests/launch/run.py --player 1.8.9   the player and its cape
 
 Default scenario: one client creates a world and opens it, a second one joins it, leaves,
 joins again and is disconnected when the world closes. The first one also checks the game API (HUD,
@@ -41,7 +41,7 @@ AGENT = os.path.join(ROOT, "agent", "build", "libs", "CeroClient-MC.jar")
 ASSETS = os.path.join(ROOT, "bin", "assets", "assets.dat")
 ADDRESS = "127.0.0.1:25599"
 LOG_ERRORS = re.compile(r"\[(ERROR|FATAL)\] \[|MixinApplyError|InjectionError|InvalidInjection|"
-                        r"Mixin transformation error|World/server events disabled|Game access disabled|threw an exception")
+                        r"Mixin transformation error|Failed to load texture: cero:|World/server events disabled|Game access disabled|threw an exception")
 # Logged on every version because CeroMixinService starts in the DEFAULT phase, which all our configs use.
 HARMLESS = "Initialising mixin subsystem after game pre-init phase"
 PILOTS = ("1.8.9", "1.21.11")

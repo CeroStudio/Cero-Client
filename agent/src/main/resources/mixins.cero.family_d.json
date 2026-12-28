@@ -21,6 +21,7 @@
     "MixinName$ModernDrawing",
     "MixinName$ModernPlayer",
     "MixinName$NameTag",
-    "MixinName$OpenedPacks"
+    "MixinName$OpenedPacks",
+    "MixinCape$Modern"
   ]
 }
