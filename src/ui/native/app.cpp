@@ -112,6 +112,7 @@ void App::bind() {
     ui.on("escape", "", [this](const std::string&) {
         for (const char* id : {"close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit", "world-invite"}) ui.set_hidden(id, true);
         play_.show_versions(false);
+        catalog_.close_pack();
         chat_.cancel();
     });
     ui.on_click("dialog-cancel", [this] { ui.set_hidden("dialog", true); });

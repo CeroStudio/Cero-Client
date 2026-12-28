@@ -4,6 +4,7 @@
             <text tr="instances.title" class="title" size="18"/>
             <text tr="instances.subtitle" class="hint"/>
         </column>
+        <button id="modpacks" class="ghost" height="38"><icon name="package" width="14"/><text tr="content.modpacks" class="button-text"/></button>
         <button id="instance-create" class="primary" height="38"><icon name="plus" width="13"/><text tr="instances.new" class="button-text"/></button>
     </row>
     <stack grow="1">

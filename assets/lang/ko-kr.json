@@ -392,7 +392,23 @@
       "refused": "\"{name}\" 제작자는 CurseForge 사이트에서만 다운로드를 허용합니다.",
       "taken": "{name} 이름의 다른 파일이 이미 있습니다.",
       "write": "파일을 변경할 수 없습니다.",
-      "generic": "오류가 발생했습니다. 변경된 내용이 없습니다."
+      "generic": "오류가 발생했습니다. 변경된 내용이 없습니다.",
+      "pack": "올바른 모드팩 파일이 아닙니다.",
+      "packRefused": "이 모드팩의 제작자는 CurseForge 사이트에서만 다운로드를 허용합니다. 사이트에서 다운로드한 다음 파일을 가져오세요.",
+      "noCurseforge": "이 모드팩은 CurseForge에서 제공되며 현재 사용할 수 없습니다.",
+      "gone": "이 모드팩의 일부 파일이 CurseForge에 더 이상 없습니다."
+    },
+    "modpacks": "모드팩",
+    "modpacksHint": "모드팩마다 새 인스턴스가 만들어집니다.",
+    "import": "파일 가져오기",
+    "packVersion": "모드팩 버전",
+    "noModpack": "모드팩을 찾을 수 없습니다",
+    "missingTitle": "직접 추가해야 하는 모드",
+    "missingText": "모드팩을 설치했지만 다음 제작자는 CurseForge 사이트에서만 다운로드를 허용합니다: {mods}. 해당 파일을 모드 폴더에 넣으세요.",
+    "step": {
+      "pack": "모드팩 읽는 중...",
+      "files": "파일 다운로드 중...",
+      "unpack": "설치 중..."
     }
   }
 }

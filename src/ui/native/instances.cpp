@@ -23,8 +23,6 @@ constexpr Loader kLoaders[] = {
 
 const char kGameVersions[] = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 constexpr long kRamStep = 512;
-// The C code keeps 127 bytes.
-constexpr size_t kMaxName = 120;
 
 std::string versions_url(const std::string& loader, const std::string& game) {
     if (loader == "fabric") return "https://meta.fabricmc.net/v2/versions/loader/" + net::escaped(game);
@@ -36,13 +34,6 @@ std::string versions_url(const std::string& loader, const std::string& game) {
 long number(const cJSON* object, const char* key) {
     const cJSON* item = cJSON_GetObjectItemCaseSensitive(object, key);
     return cJSON_IsNumber(item) ? static_cast<long>(item->valuedouble) : 0;
-}
-
-std::string shortened(std::string name) {
-    if (name.size() <= kMaxName) return name;
-    size_t end = kMaxName;
-    while (end > 0 && (static_cast<unsigned char>(name[end]) & 0xC0) == 0x80) --end; // not in the middle of a letter
-    return name.substr(0, end);
 }
 
 } // namespace
@@ -73,6 +64,7 @@ void Instances::start() {
     load();
     husk::Window& ui = app_.ui;
     ui.on_click("instance-create", [this] { open_new(); });
+    ui.on_click("modpacks", [this] { app_.catalog().open_modpacks(); });
     ui.on_row("click", "instance", [this](const std::string& id, const std::string& part) {
         if (part == "play") launch(id);
         if (part == "stop") stop(id);

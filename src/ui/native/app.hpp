@@ -7,6 +7,7 @@
 #include "../../../husk/include/husk.hpp"
 #include "content.hpp"
 #include "desktop.hpp"
+#include "modpack.hpp"
 #include "storage.hpp"
 #include "tunnel.hpp"
 
@@ -141,6 +142,11 @@ public:
     explicit Catalog(App& app) : app_(app) {}
     void start();
     void open(const Instances::Instance& instance);
+    void open_modpacks();
+    // A file of the player.
+    void import(std::string content);
+    // Not while it is being installed.
+    void close_pack();
     void refresh_text();
 
 private:
@@ -152,12 +158,18 @@ private:
     void show_files();
     void show_file(size_t index);
     void find_updates();
+    void find_sites();
     void search(bool more);
     void show_found();
     void show_project(size_t index);
     void show_state();
     void install(content::Site site, const std::vector<std::string>& projects);
     void ask_remove(size_t index);
+    void open_pack(size_t index);
+    void choose_release(size_t index);
+    void install_pack();
+    void work_on_pack(const std::string& title, std::function<modpack::Result(const modpack::Progress&)> job);
+    void show_pack_error(const std::string& key);
     void show_picture(const std::string& key, const std::string& url);
     void next_picture();
     void forget_pictures();
@@ -176,6 +188,14 @@ private:
     int loading_pictures_ = 0;
     bool curseforge_ = false;
     unsigned view_ = 0; // changes with the instance or the kind
+
+    // Window of a modpack.
+    std::vector<content::PackRelease> releases_;
+    std::string pack_;
+    size_t release_ = 0;
+    unsigned pack_question_ = 0;
+    std::shared_ptr<std::atomic<bool>> pack_stop_; // while one is installed
+
     std::shared_ptr<std::atomic<unsigned>> question_ = std::make_shared<std::atomic<unsigned>>(0);
 };
 

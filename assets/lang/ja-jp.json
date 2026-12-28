@@ -392,7 +392,23 @@
       "refused": "「{name}」の作者は CurseForge のサイトでのダウンロードのみを許可しています。",
       "taken": "{name} という名前のファイルがすでにあります。",
       "write": "ファイルを変更できません。",
-      "generic": "エラーが発生しました。何も変更されていません。"
+      "generic": "エラーが発生しました。何も変更されていません。",
+      "pack": "このファイルは有効な Modパックではありません。",
+      "packRefused": "この Modパックの作者は CurseForge のサイトでのダウンロードのみを許可しています。サイトでダウンロードしてから、ファイルをインポートしてください。",
+      "noCurseforge": "この Modパックは CurseForge のものですが、現在利用できません。",
+      "gone": "この Modパックの一部のファイルは CurseForge にもうありません。"
+    },
+    "modpacks": "Modパック",
+    "modpacksHint": "Modパックごとに新しいインスタンスが作成されます。",
+    "import": "ファイルをインポート",
+    "packVersion": "Modパックのバージョン",
+    "noModpack": "Modパックが見つかりません",
+    "missingTitle": "自分で追加する Mod",
+    "missingText": "Modパックはインストールされましたが、次の作者は CurseForge のサイトでのダウンロードのみを許可しています: {mods}。ファイルを Mod フォルダーに入れてください。",
+    "step": {
+      "pack": "Modパックを読み込み中...",
+      "files": "ファイルをダウンロード中...",
+      "unpack": "インストール中..."
     }
   }
 }

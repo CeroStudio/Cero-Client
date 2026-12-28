@@ -24,6 +24,7 @@ constexpr struct {
     {"shader", content::Kind::shader, "content.noShaders", "content.addShaders"},
 };
 constexpr unsigned kIcon = 88; // twice the size on the screen
+constexpr size_t kMaxPack = 512 * 1024 * 1024;
 constexpr size_t kMaxIcon = 2 * 1024 * 1024;
 
 // While the player is still writing.
@@ -55,9 +56,7 @@ void Catalog::start() {
         app_.show_page("instances");
     });
     ui.on_click("content-folder", [this] {
-        const std::string folder = target_.folder + "/" + content::folder_of(kind_);
-        storage::write(folder + "/.keep", ""); // creates the folder
-        std::remove((folder + "/.keep").c_str());
+        const std::string folder = content::make_folder(kind_, target_);
         app_.work([folder] { desktop::open_file(folder); });
     });
     ui.on_click("content-browse", [this] { browse(!browsing_); });
@@ -81,8 +80,27 @@ void Catalog::start() {
     });
     ui.on_row("click", "project", [this](const std::string& id, const std::string& part) {
         const size_t index = std::strtoul(id.c_str(), nullptr, 10);
-        if (part == "add" && index < found_.size()) install(found_[index].site, {found_[index].id});
+        if (part != "add" || index >= found_.size()) return;
+        if (kind_ == content::Kind::modpack) open_pack(index);
+        else install(found_[index].site, {found_[index].id});
     });
+    ui.on_click("content-import", [this] {
+        desktop::pick_file(app_.ui.tr("content.import"), {{"mrpack", "zip"}, "\"mrpack\", \"zip\""}, kMaxPack, [this](desktop::PickedFile file) {
+            app_.ui.post([this, file = std::move(file)]() mutable {
+                if (file.too_big) say(app_.ui.tr("content.error.pack"), true);
+                else import(std::move(file.content));
+            });
+        });
+    });
+    ui.on_row("click", "pack-release", [this](const std::string& id, const std::string&) { choose_release(std::strtoul(id.c_str(), nullptr, 10)); });
+    ui.on_click("pack-install", [this] { install_pack(); });
+    ui.on("submit", "pack-name", [this](const std::string&) { install_pack(); });
+    ui.on_click("pack-cancel", [this] {
+        if (!pack_stop_) return close_pack();
+        *pack_stop_ = true; // at the next step
+        app_.ui.set_disabled("pack-cancel", true);
+    });
+    app_.work([] { modpack::clean(); });
     ui.on_row("click", "file", [this](const std::string& id, const std::string& part) {
         const size_t index = std::strtoul(id.c_str(), nullptr, 10);
         if (index >= files_.size()) return;
@@ -94,6 +112,35 @@ void Catalog::start() {
             else say(app_.ui.tr("content.error.write"), true);
             show_file(index);
         }
+    });
+}
+
+void Catalog::open_modpacks() {
+    husk::Window& ui = app_.ui;
+    id_.clear();
+    target_ = {};
+    kind_ = content::Kind::modpack;
+    site_ = content::Site::modrinth;
+    ++view_;
+    files_.clear();
+    outdated_.clear();
+    ui.set_tr("content-name", "content.modpacks");
+    ui.set_tr("content-game", "content.modpacksHint");
+    for (const auto& one : kKinds) ui.set_hidden(std::string("content-kind:") + one.id, true);
+    ui.set("content-search", "value", "");
+    say("", false);
+    app_.show_page("content");
+    browse(true);
+    find_sites();
+}
+
+void Catalog::find_sites() {
+    app_.work([this] {
+        if (!content::available(content::Site::curseforge)) return;
+        app_.ui.post([this] {
+            curseforge_ = true;
+            show_state();
+        });
     });
 }
 
@@ -109,13 +156,7 @@ void Catalog::open(const Instances::Instance& instance) {
     site_ = content::Site::modrinth;
     app_.show_page("content");
     choose(content::possible(content::Kind::mod, instance.loader) ? content::Kind::mod : content::Kind::pack);
-    app_.work([this] {
-        if (!content::available(content::Site::curseforge)) return;
-        app_.ui.post([this] {
-            curseforge_ = true;
-            show_state();
-        });
-    });
+    find_sites();
 }
 
 void Catalog::choose(content::Kind kind) {
@@ -141,7 +182,7 @@ void Catalog::browse(bool browsing) {
 }
 
 void Catalog::refresh_text() {
-    if (id_.empty()) return;
+    if (!view_) return;
     show_files();
     show_found();
 }
@@ -168,6 +209,11 @@ void Catalog::show_state() {
         ui.set_tr("content-browse-text", browsing_ ? "content.back" : one.add);
         ui.set_tr("content-empty", !browsing_ ? one.none : failed_ ? "content.error.search" : "content.noResult");
     }
+    const bool modpacks = kind_ == content::Kind::modpack;
+    if (modpacks) ui.set_tr("content-empty", failed_ ? "content.error.search" : "content.noModpack");
+    ui.set_hidden("content-folder", modpacks);
+    ui.set_hidden("content-browse", modpacks);
+    ui.set_hidden("content-import", !modpacks);
     ui.set_hidden("content-search", !browsing_);
     ui.set_hidden("content-sites", !browsing_ || !curseforge_);
     ui.set_active("content-site:modrinth", site_ == content::Site::modrinth);
@@ -343,6 +389,129 @@ void Catalog::install(content::Site site, const std::vector<std::string>& projec
             if (!failure.error.empty()) say(filled(app_.ui.tr(failure.error), "{name}", failure.name), true);
             else if (last.count > 1 && wanted.size() == 1) say(filled(app_.ui.tr("content.withNeeds"), "{count}", std::to_string(last.count - 1)), false);
             find_updates();
+        });
+    });
+}
+
+// --- Modpacks ---
+
+void Catalog::show_pack_error(const std::string& key) {
+    app_.ui.set_hidden("pack-error", key.empty());
+    if (key.empty()) app_.ui.set_text("pack-error", "");
+    else app_.ui.set_tr("pack-error", key);
+}
+
+void Catalog::open_pack(size_t index) {
+    if (pack_stop_) return;
+    husk::Window& ui = app_.ui;
+    const content::Project project = found_[index];
+    const unsigned question = ++pack_question_;
+    pack_ = project.title;
+    releases_.clear();
+    ui.clear("pack-releases");
+    ui.set("pack-releases", "scroll", "start");
+    ui.set_text("pack-title", project.title);
+    ui.set("pack-name", "value", shortened(project.title));
+    ui.set_hidden("pack-choice", false);
+    ui.set_hidden("pack-work", true);
+    ui.set_hidden("pack-install", false);
+    ui.set_disabled("pack-install", true);
+    ui.set_disabled("pack-cancel", false);
+    ui.set_hidden("pack-loading", false);
+    show_pack_error("");
+    ui.set_hidden("pack", false);
+    app_.work([this, question, project] {
+        std::vector<content::PackRelease> releases;
+        const bool answered = content::pack_releases(project.site, project.id, releases);
+        app_.ui.post([this, question, answered, releases = std::move(releases)]() mutable {
+            if (question != pack_question_) return;
+            husk::Window& ui = app_.ui;
+            ui.set_hidden("pack-loading", true);
+            if (releases.empty()) return show_pack_error(answered ? "content.noResult" : "content.error.search");
+            releases_ = std::move(releases);
+            size_t best = releases_.size();
+            for (size_t i = 0; i < releases_.size(); ++i) {
+                ui.add("pack-releases", "pack-release", key_of("pack-release", i));
+                ui.set_text(key_of("pack-release", i) + "/name", releases_[i].version);
+                ui.set_text(key_of("pack-release", i) + "/game", releases_[i].game);
+                if (releases_[i].stable && best == releases_.size()) best = i;
+            }
+            choose_release(best == releases_.size() ? 0 : best);
+        });
+    });
+}
+
+void Catalog::choose_release(size_t index) {
+    if (index >= releases_.size()) return;
+    app_.ui.set_active(key_of("pack-release", release_), false);
+    app_.ui.set_active(key_of("pack-release", index), true);
+    release_ = index;
+    app_.ui.set_disabled("pack-install", false);
+    show_pack_error("");
+}
+
+void Catalog::close_pack() {
+    if (pack_stop_) return;
+    ++pack_question_;
+    app_.ui.set_hidden("pack", true);
+}
+
+void Catalog::install_pack() {
+    if (pack_stop_ || release_ >= releases_.size()) return;
+    const std::string name = trimmed(app_.ui.value("pack-name"));
+    content::PackRelease release = releases_[release_];
+    release.title = pack_;
+    work_on_pack(pack_, [release, name](const modpack::Progress& progress) { return modpack::install(release, name, progress); });
+}
+
+void Catalog::import(std::string content) {
+    if (pack_stop_) return;
+    ++pack_question_;
+    const auto shared = std::make_shared<std::string>(std::move(content));
+    work_on_pack(app_.ui.tr("content.import"), [shared](const modpack::Progress& progress) { return modpack::import(*shared, progress); });
+}
+
+void Catalog::work_on_pack(const std::string& title, std::function<modpack::Result(const modpack::Progress&)> job) {
+    husk::Window& ui = app_.ui;
+    const auto stop = pack_stop_ = std::make_shared<std::atomic<bool>>(false);
+    ui.set_text("pack-title", title);
+    ui.set_tr("pack-step", "content.step.pack");
+    ui.set_progress("pack-bar", 0);
+    ui.set_hidden("pack-choice", true);
+    ui.set_hidden("pack-work", false);
+    ui.set_hidden("pack-install", true);
+    ui.set_disabled("pack-cancel", false);
+    show_pack_error("");
+    ui.set_hidden("pack", false);
+    app_.work([this, stop, job = std::move(job)] {
+        const modpack::Result result = job([this, stop](const char* step, int percent) {
+            app_.ui.post([this, step = std::string(step), percent] {
+                app_.ui.set_tr("pack-step", step);
+                app_.ui.set_progress("pack-bar", percent / 100.0);
+            });
+            return !*stop;
+        });
+        app_.ui.post([this, result] {
+            pack_stop_.reset();
+            app_.ui.set_disabled("pack-cancel", false);
+            if (result.error == "content.stopped") return close_pack();
+            if (!result.error.empty()) {
+                app_.ui.set_hidden("pack-work", true);
+                return show_pack_error(result.error);
+            }
+            close_pack();
+            app_.show_page("instances");
+            if (result.missing.empty()) return;
+            std::string names;
+            for (size_t i = 0; i < result.missing.size() && i < 12; ++i) names += (i ? ", " : "") + result.missing[i];
+            if (result.missing.size() > 12) names += "...";
+            app_.confirm("content.missingTitle", "content.missingText", "content.folder", [this, id = result.instance] {
+                char folder[4096];
+                instance_get_dir(id.c_str(), folder, sizeof(folder));
+                const std::string mods = content::make_folder(content::Kind::mod, {folder, "", ""});
+                app_.work([mods] { desktop::open_file(mods); });
+            });
+            app_.ui.set_text("dialog-text", filled(app_.ui.tr("content.missingText"), "{mods}", names));
         });
     });
 }

@@ -392,7 +392,23 @@
       "refused": "\"{name}\" yapımcısı yalnızca CurseForge sitesinden indirmeye izin veriyor.",
       "taken": "{name} adlı başka bir dosya zaten var.",
       "write": "Dosyalar değiştirilemedi.",
-      "generic": "Bir hata oluştu. Hiçbir şey değiştirilmedi."
+      "generic": "Bir hata oluştu. Hiçbir şey değiştirilmedi.",
+      "pack": "Bu dosya geçerli bir mod paketi değil.",
+      "packRefused": "Bu mod paketinin yapımcısı yalnızca CurseForge sitesinden indirmeye izin veriyor. Oradan indirin, ardından dosyayı içe aktarın.",
+      "noCurseforge": "Bu mod paketi CurseForge'dan geliyor ve şu anda kullanılamıyor.",
+      "gone": "Bu mod paketinin bazı dosyaları artık CurseForge'da yok."
+    },
+    "modpacks": "Mod paketleri",
+    "modpacksHint": "Her mod paketi yeni bir kurulum olur.",
+    "import": "Dosya içe aktar",
+    "packVersion": "Mod paketinin sürümü",
+    "noModpack": "Mod paketi bulunamadı",
+    "missingTitle": "Kendiniz eklemeniz gereken modlar",
+    "missingText": "Mod paketi yüklendi, ancak şu yapımcılar yalnızca CurseForge sitesinden indirmeye izin veriyor: {mods}. Dosyalarını mod klasörüne koyun.",
+    "step": {
+      "pack": "Mod paketi okunuyor...",
+      "files": "Dosyalar indiriliyor...",
+      "unpack": "Yükleniyor..."
     }
   }
 }

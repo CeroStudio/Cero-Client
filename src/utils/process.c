@@ -36,7 +36,7 @@ static void append_escaped(char* dst, size_t cap, size_t* len, const char* arg) 
     if (needs_quotes && *len < cap) dst[(*len)++] = '"';
 }
 
-int process_spawn(const char* exe, const char* const argv[], process_handle_t* out) {
+int process_spawn_in(const char* exe, const char* const argv[], const char* dir, process_handle_t* out) {
     const size_t cap = 131072;
     char* cmdline = (char*)malloc(cap);
     if (!cmdline) return -1;
@@ -58,7 +58,7 @@ int process_spawn(const char* exe, const char* const argv[], process_handle_t* o
 
     DWORD flags = GetConsoleWindow() ? 0 : CREATE_NO_WINDOW;
 
-    BOOL ok = CreateProcessA(exe, cmdline, NULL, NULL, TRUE, flags, NULL, NULL, &si, &pi);
+    BOOL ok = CreateProcessA(exe, cmdline, NULL, NULL, TRUE, flags, NULL, dir, &si, &pi);
     free(cmdline);
     if (!ok) {
         log_msg("error", "CreateProcess failed: %lu\n", GetLastError());
@@ -109,13 +109,14 @@ void process_kill(void) {
 
 pid_t g_mc_process = -1;
 
-int process_spawn(const char* exe, const char* const argv[], process_handle_t* out) {
+int process_spawn_in(const char* exe, const char* const argv[], const char* dir, process_handle_t* out) {
     pid_t pid = fork();
     if (pid < 0) {
         log_msg("error", "fork failed\n");
         return -1;
     }
     if (pid == 0) {
+        if (dir && chdir(dir) != 0) _exit(127);
         execv(exe, (char* const*)argv);
         _exit(127);
     }
@@ -180,3 +181,7 @@ void process_kill(void) {
 }
 
 #endif
+
+int process_spawn(const char* exe, const char* const argv[], process_handle_t* out) {
+    return process_spawn_in(exe, argv, NULL, out);
+}

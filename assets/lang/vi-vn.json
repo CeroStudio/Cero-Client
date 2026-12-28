@@ -392,7 +392,23 @@
       "refused": "Tác giả của \"{name}\" chỉ cho phép tải trên trang CurseForge.",
       "taken": "Đã có tệp khác tên {name}.",
       "write": "Không thể thay đổi các tệp.",
-      "generic": "Đã xảy ra lỗi. Không có gì thay đổi."
+      "generic": "Đã xảy ra lỗi. Không có gì thay đổi.",
+      "pack": "Tệp này không phải là modpack hợp lệ.",
+      "packRefused": "Tác giả của modpack này chỉ cho phép tải trên trang CurseForge. Hãy tải ở đó rồi nhập tệp.",
+      "noCurseforge": "Modpack này đến từ CurseForge, hiện không khả dụng.",
+      "gone": "Một số tệp của modpack này không còn trên CurseForge."
+    },
+    "modpacks": "Modpack",
+    "modpacksHint": "Mỗi modpack trở thành một bản cài đặt mới.",
+    "import": "Nhập tệp",
+    "packVersion": "Phiên bản modpack",
+    "noModpack": "Không tìm thấy modpack",
+    "missingTitle": "Mod cần tự thêm",
+    "missingText": "Modpack đã được cài đặt, nhưng các tác giả này chỉ cho phép tải trên trang CurseForge: {mods}. Hãy đặt tệp của họ vào thư mục mod.",
+    "step": {
+      "pack": "Đang đọc modpack...",
+      "files": "Đang tải tệp...",
+      "unpack": "Đang cài đặt..."
     }
   }
 }

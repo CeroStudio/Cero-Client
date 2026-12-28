@@ -178,7 +178,7 @@ static void launch_minecraft_impl(const char* version, int with_cero,
     build_launch_argv(&lp, argv, 192, bridge_port_str, sizeof(bridge_port_str));
 
     LaunchUserdata* ud = (LaunchUserdata*)userdata;
-    run_game_process(&ctx, ud, java_exe, argv, version, username, is_fabric);
+    run_game_process(&ctx, ud, java_exe, argv, client_dir, version, username, is_fabric);
     class_cache_finish(&cache, java_exe, lp.ram_mb);
 
     if (fabric_root) vm_free(fabric_root);
@@ -446,7 +446,7 @@ static int launch_instance_impl(const char* instance_id,
     instance_touch_last_played(inst.id);
 
     LaunchUserdata* ud = (LaunchUserdata*)userdata;
-    run_game_process(&ctx, ud, java_exe, argv, mc_version, username, is_fabric);
+    run_game_process(&ctx, ud, java_exe, argv, instance_dir, mc_version, username, is_fabric);
 
     if (loader_root) vm_free(loader_root);
     vm_free(root);

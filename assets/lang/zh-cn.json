@@ -392,7 +392,23 @@
       "refused": "“{name}”的作者只允许在 CurseForge 网站上下载。",
       "taken": "已有名为 {name} 的其他文件。",
       "write": "无法更改文件。",
-      "generic": "发生错误。未做任何更改。"
+      "generic": "发生错误。未做任何更改。",
+      "pack": "此文件不是有效的整合包。",
+      "packRefused": "此整合包的作者只允许在 CurseForge 网站上下载。请在那里下载，然后导入文件。",
+      "noCurseforge": "此整合包来自 CurseForge，目前无法使用。",
+      "gone": "此整合包的部分文件在 CurseForge 上已不存在。"
+    },
+    "modpacks": "整合包",
+    "modpacksHint": "每个整合包都会成为一个新实例。",
+    "import": "导入文件",
+    "packVersion": "整合包版本",
+    "noModpack": "未找到整合包",
+    "missingTitle": "需要自行添加的模组",
+    "missingText": "整合包已安装，但以下作者只允许在 CurseForge 网站上下载：{mods}。请将他们的文件放入模组文件夹。",
+    "step": {
+      "pack": "正在读取整合包...",
+      "files": "正在下载文件...",
+      "unpack": "正在安装..."
     }
   }
 }

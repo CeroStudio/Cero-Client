@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests the mods, packs and shaders of the instances with the real launcher.
 
-    python3 tests/native/content.py [mods] [curseforge] [offline] [game]
+    python3 tests/native/content.py [mods] [curseforge] [offline] [packs] [game]
 
 After build.py. Uses the real Modrinth. CurseForge needs a secret key: a small local server answers in its place.
 The accounts are fake. The pictures go to tests/out/content.
@@ -13,8 +13,10 @@ import os
 import shutil
 import sys
 import threading
+import time
 import urllib.parse
 import urllib.request
+import zipfile
 
 import friends
 import instances
@@ -23,6 +25,7 @@ from friends import check, wait
 
 OUT = os.path.join(run.ROOT, "tests", "out", "content")
 GAME = "1.21.1"
+PACK = "https://cdn.modrinth.com/data/1KVo5zza/versions/7neQaFiX/Fabulously.Optimized-v6.3.4.mrpack"
 SODIUM = "https://cdn.modrinth.com/data/AANobbMI/versions/u1OEbNKx/sodium-fabric-0.6.13%2Bmc1.21.1.jar"
 MODMENU = "https://cdn.modrinth.com/data/mOgUt4GM/versions/6lgOkclV/modmenu-11.0.5.jar"
 MODMENU_SHA1 = "2321d890a25b5985eba576d7cd8fe9a9c136e33d"
@@ -148,6 +151,10 @@ def mods(exe):
 
 class CurseForge(http.server.BaseHTTPRequestHandler):
     """Answers like the real one, with one mod whose file is on Modrinth, and one that refuses other launchers."""
+    def do_POST(self):
+        self.asked = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        self.do_GET()
+
     def do_GET(self):
         address = urllib.parse.urlparse(self.path)
         asked = urllib.parse.parse_qs(address.query)
@@ -159,6 +166,9 @@ class CurseForge(http.server.BaseHTTPRequestHandler):
         answers = {"status": {"ok": True}, "mods/search": {"data": found, "pagination": {"totalCount": 2}},
                    "mods/5": {"data": found[0]}, "mods/6": {"data": found[1]},
                    "mods/5/files": {"data": [dict(file, modId=5, downloadUrl=MODMENU)]}, "mods/6/files": {"data": [dict(file, id=78, modId=6, downloadUrl=None)]}}
+        if self.command == "POST":
+            answers = {"mods": {"data": [dict(mod, classId=6) for mod in found if mod["id"] in self.asked.get("modIds", [])]},
+                       "mods/files": {"data": [one for one in (answers["mods/5/files"]["data"] + answers["mods/6/files"]["data"]) if one["id"] in self.asked.get("fileIds", [])]}}
         good = path in answers and ("Bearer " in self.headers.get("Authorization", "")) and \
             (path != "mods/search" or (asked["classId"], asked["gameVersion"], asked["modLoaderType"]) == (["6"], [GAME], ["4"]))
         body = json.dumps(answers.get(path, {})).encode()
@@ -190,6 +200,93 @@ def curseforge(exe):
     one.quit()
 
 
+def zipped(path, files):
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as pack:
+        for name, content in files.items():
+            pack.writestr(name, content if isinstance(content, (str, bytes)) else json.dumps(content))
+    return path
+
+
+def mrpack(files=(), path="mods/modmenu.jar", url=MODMENU, sha1=MODMENU_SHA1):
+    one = {"path": path, "hashes": {"sha1": sha1}, "downloads": [url], "fileSize": 975846}
+    return {"modrinth.index.json": {"formatVersion": 1, "game": "minecraft", "versionId": "1", "name": "Mon pack", "files": [one, *files],
+                                    "dependencies": {"minecraft": GAME, "fabric-loader": "0.16.12"}}}
+
+
+def packs(exe):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), CurseForge)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    one = Launcher("packs", exe, url=f"http://localhost:{server.server_port}")
+    folder = os.path.join(OUT, "packs")
+    known = {o["id"] for o in ONES}
+
+    def made():
+        return [o for o in one.saved() if o["id"] not in known]
+
+    def send(files):
+        one.click("pack-cancel")
+        one.do("import", zipped(os.path.join(folder, "pack.zip"), files))
+
+    def clean():
+        """No folder without its instance."""
+        return set(os.listdir(os.path.join(one.root, "instances"))) <= {"instances.json", *(o["id"] for o in one.saved())}
+
+    one.click("modpacks")
+    check(wait(lambda: one.do("value", "project:0/title") != "", 20), "modpacks of Modrinth")
+    one.picture("modpacks")
+
+    # What a pack must not do. Nothing stays.
+    server_only = {"path": "mods/server.jar", "hashes": {"sha1": "0" * 40}, "downloads": ["https://cdn.modrinth.com/none"], "env": {"client": "unsupported"}}
+    bad = {"outside": mrpack(path="../../account.json"), "absolute": mrpack(path="/tmp/cero-test"), "drive": mrpack(path="C:/x.jar"),
+           "program of the launcher": mrpack(path="Runtime/java21/bin/java"), "other site": mrpack(url="http://127.0.0.1:1/x.jar"),
+           "without hash": mrpack(sha1=""), "nothing": {"a.txt": "a"}}
+    for name, files in bad.items():
+        send(files)
+        check(one.shows("pack-error", "Ce fichier n'est pas un modpack valide.", 10) and not made() and wait(clean), "refused: " + name)
+        one.click("pack-cancel")
+    send(mrpack(sha1="1" * 40))
+    check(one.shows("pack-error", "Le téléchargement a échoué. Rien n'a été modifié.", 60) and not made() and wait(clean), "refused: another content")
+    one.click("pack-cancel")
+
+    send({**mrpack([server_only]), "overrides/config/a.txt": "server", "client-overrides/config/a.txt": "client", "overrides/config/é ü.txt": "x",
+          "overrides/../../../evil.txt": "evil", "overrides/runtime/java": "evil", "other/b.txt": "b"})
+    check(wait(made, 40), "import a file")
+    new = made()[0]
+    check((new["name"], new["mcVersion"], new["loader"], new["loaderVersion"]) == ("Mon pack", GAME, "fabric", "0.16.12"), "its version and its loader")
+    at = os.path.join(one.root, "instances", new["id"])
+    found = sorted(os.path.relpath(os.path.join(d, f), at) for d, _, files in os.walk(at) for f in files)
+    check(found == ["config/a.txt", "config/é ü.txt", "mods/modmenu.jar"], f"only its files: {found}")
+    with open(os.path.join(at, "config", "a.txt")) as f:
+        check(f.read() == "client", "those of the player win")
+    check(not any("evil" in f for _, _, files in os.walk(folder) for f in files) and clean(), "nothing outside")
+    check(wait(lambda: one.click(f"instance:{new['id']}/content"), 5) and one.key("file", "Mod Menu") != "file:none", "the mods are recognized")
+    one.click("content-back")
+    known.add(new["id"])
+
+    send({"manifest.json": {"manifestType": "minecraftModpack", "manifestVersion": 1, "name": "Curse", "overrides": "overrides",
+                            "minecraft": {"version": GAME, "modLoaders": [{"id": "neoforge-21.1.90", "primary": True}]},
+                            "files": [{"projectID": 5, "fileID": 77, "required": True}, {"projectID": 6, "fileID": 78, "required": True}]},
+          "overrides/options.txt": "fov:1"})
+    check(wait(made, 40), "a pack of CurseForge")
+    new = made()[0]
+    check((new["loader"], new["loaderVersion"]) == ("neoforge", "21.1.90") and one.files(new["id"]) == ["modmenu.jar"], "with its files")
+    check(wait(lambda: "CurseForge : Closed mod." in one.do("value", "dialog-text"), 5), "the player is told about the one that is refused")
+    one.picture("pack-missing")
+    one.click("dialog-cancel")
+    one.click(f"instance:{new['id']}/content")
+    check(one.key("file", "Free mod") != "file:none", "the others are known")
+    one.click("content-back")
+
+    # Stopped in the middle.
+    before = len(one.saved())
+    one.do("type", "content-search", "")
+    one.click("modpacks")
+    row = one.key("project", "Fabulously Optimized")
+    check(one.click(row + "/add") and wait(lambda: one.click("pack-install"), 20), "a big one")
+    check(one.click("pack-cancel") and wait(lambda: clean(), 60) and len(one.saved()) == before, "stopped: nothing stays")
+    one.quit()
+
+
 def offline(exe):
     one = Launcher("offline", exe, False)
     os.makedirs(one.folder(FABRIC))
@@ -204,20 +301,41 @@ def offline(exe):
 
 
 def game(exe):
-    """The mods really start with the game."""
+    """A real modpack really starts."""
     one = Launcher("game", exe)
-    instances.seed(os.path.join(one.root, "instances", FABRIC))
-    with open(os.path.join(one.root, "instances", FABRIC, "options.txt"), "w") as f:
+    one.click("modpacks")
+    one.click(one.key("project", "Fabulously Optimized") + "/add")
+    check(wait(lambda: one.do("value", "pack-release:1/name") != "", 20), "releases")
+    check(one.click("pack-release:1"), "an older one")
+    chosen = one.do("value", "pack-release:1/game")
+    one.picture("pack-choice")
+    one.do("type", "pack-name", "Mon FO")
+    one.click("pack-install")
+    time.sleep(1.5)
+    one.picture("pack-work")
+    check(wait(lambda: len(one.saved()) == 4, 90), "installed")
+    new = next(o for o in one.saved() if o["name"] == "Mon FO")
+    check(new["mcVersion"] == chosen and new["loader"] == "fabric" and len(one.files(new["id"])) > 20, f"{chosen}, {len(one.files(new['id']))} mods")
+
+    # The one whose game is already on this computer.
+    path = os.path.join(OUT, "game", "pack.mrpack")
+    urllib.request.urlretrieve(PACK, path)
+    one.do("import", path)
+    check(wait(lambda: len(one.saved()) == 5, 90), "installed from a file")
+    new = next(o for o in one.saved() if o["name"] == "Fabulously Optimized")
+    check(new["mcVersion"] == GAME and len(one.files(new["id"])) > 20, f"{GAME}, {len(one.files(new['id']))} mods")
+    at = os.path.join(one.root, "instances", new["id"])
+    instances.seed(at)
+    with open(os.path.join(at, "options.txt"), "a") as f:
         f.write("onboardAccessibility:false\nnarrator:0\nmaxFps:30\nsoundCategory_master:0.0\n")
-    one.click(f"instance:{FABRIC}/content")
-    one.click(one.find("mod menu", "Mod Menu") + "/add")
-    check(wait(lambda: len(one.files(FABRIC)) >= 2 and "Installé, avec" in one.do("value", "content-message"), 40), "installed")
-    one.click("content-back")
+    global FABRIC
+    FABRIC = new["id"]
     one.click(f"instance:{FABRIC}/play")
     check(wait(lambda: "textures/atlas/gui.png-atlas" in one.log(), 200), "the game reaches its title")
-    check("- modmenu " in one.log() and "- fabric-api " in one.log(), "with the mods")
+    check(os.path.exists(os.path.join(at, "config", "sodium-mixins.properties")) and not os.path.exists("config"), "the mods write in the instance")
+    check("- modmenu " in one.log() and "- sodium " in one.log(), "with the mods")
     one.click(f"instance:{FABRIC}/content")
-    one.click(one.key("file", "Mod Menu") + "/enabled")
+    wait(lambda: one.click("file:0/enabled"), 10)
     check(one.shows("content-message", "Fermez d'abord le jeu de cette instance."), "nothing changes while it runs")
     one.click("content-back")
     one.picture("game")
@@ -228,7 +346,7 @@ def game(exe):
 
 def main():
     instances.OUT = OUT
-    stories = {"mods": mods, "curseforge": curseforge, "offline": offline, "game": game}
+    stories = {"mods": mods, "curseforge": curseforge, "offline": offline, "packs": packs, "game": game}
     chosen = [name for name in stories if name in sys.argv[1:] or not sys.argv[1:]]
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
@@ -239,7 +357,7 @@ def main():
     def play(name):
         try:
             stories[name](exe)
-        except Exception as error:
+        except BaseException as error: # also the launcher that does not start
             check(False, f"{name}: {error!r}")
 
     threads = [threading.Thread(target=play, args=(name,)) for name in chosen]

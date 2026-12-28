@@ -7,6 +7,7 @@
             <text id="content-game" class="hint"/>
         </column>
         <button id="content-folder" class="ghost" height="38"><icon name="folder" width="14"/><text tr="content.folder" class="button-text"/></button>
+        <button id="content-import" class="ghost" height="38" hidden="true"><icon name="upload" width="13"/><text tr="content.import" class="button-text"/></button>
         <button id="content-browse" class="primary" height="38"><icon id="content-browse-icon" name="plus" width="13"/><text id="content-browse-text" class="button-text"/></button>
     </row>
     <row gap="6" height="36">

@@ -7,7 +7,7 @@
 
 namespace content {
 
-enum class Kind { mod, pack, shader };
+enum class Kind { mod, pack, shader, modpack };
 enum class Site { modrinth, curseforge };
 
 // The instance that receives the files.
@@ -34,6 +34,7 @@ struct Found {
     bool ok = false, more = false;
     std::vector<Project> projects;
 };
+// The modpacks do not depend on the target.
 Found search(Site site, Kind kind, const Target& target, const std::string& text, int offset);
 // CurseForge needs a key, that only our server has.
 bool available(Site site);
@@ -53,7 +54,18 @@ std::vector<std::string> outdated(Kind kind, const Target& target);
 bool remove(Kind kind, const Target& target, const std::string& file);
 bool enable(Kind kind, const Target& target, const std::string& file, bool enabled);
 
+struct PackRelease {
+    std::string id, version, game, title, url, file, sha1, date;
+    bool stable = false;
+};
+// The newest first. False if the site did not answer.
+bool pack_releases(Site site, const std::string& project, std::vector<PackRelease>& out);
+// Files that a modpack put in the folder.
+void remember(Kind kind, const Target& target, const std::vector<Item>& items);
+
 const char* folder_of(Kind kind);
+// Creates it if needed.
+std::string make_folder(Kind kind, const Target& target);
 // Shaders and mods do nothing without a loader.
 bool possible(Kind kind, const std::string& loader);
 

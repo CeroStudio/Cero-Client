@@ -74,4 +74,36 @@
             </row>
         </column>
     </stack>
+
+    <stack id="pack" hidden="true" background="shade" block="true">
+        <column place="center center" width="440" class="card" padding="22" gap="14">
+            <text id="pack-title" class="title"/>
+            <column id="pack-choice" gap="14">
+                <column gap="8">
+                    <text tr="instances.name" class="label"/>
+                    <input id="pack-name" class="input" height="36" max="60"/>
+                </column>
+                <column gap="8">
+                    <text tr="content.packVersion" class="label"/>
+                    <stack height="190" background="field" border="line" radius="8" padding="4">
+                        <scroll id="pack-releases">
+                            <template id="pack-release">
+                                <row class="item" padding="7 10" click="true" color="muted" hover-color="text" active-color="text"><text id="name" size="12" grow="1"/><text id="game" size="10" color="muted"/></row>
+                            </template>
+                        </scroll>
+                        <spinner id="pack-loading" hidden="true" place="center center" width="18" height="18" color="muted"/>
+                    </stack>
+                </column>
+            </column>
+            <column id="pack-work" hidden="true" gap="10">
+                <text id="pack-step" size="12" color="muted"/>
+                <progress id="pack-bar" height="3" radius="2" background="track" color="bright"/>
+            </column>
+            <text id="pack-error" hidden="true" size="11" color="danger" wrap="true"/>
+            <row justify="end" gap="8">
+                <button id="pack-cancel" class="ghost"><text tr="common.cancel" class="button-text"/></button>
+                <button id="pack-install" class="primary"><text tr="content.install" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
 </stack>

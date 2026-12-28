@@ -392,7 +392,23 @@
       "refused": "Pembuat \"{name}\" hanya mengizinkan unduhan di situs CurseForge.",
       "taken": "File lain sudah bernama {name}.",
       "write": "File tidak dapat diubah.",
-      "generic": "Terjadi kesalahan. Tidak ada yang diubah."
+      "generic": "Terjadi kesalahan. Tidak ada yang diubah.",
+      "pack": "File ini bukan modpack yang valid.",
+      "packRefused": "Pembuat modpack ini hanya mengizinkan unduhan di situs CurseForge. Unduh di sana, lalu impor filenya.",
+      "noCurseforge": "Modpack ini berasal dari CurseForge, yang sedang tidak tersedia.",
+      "gone": "Beberapa file modpack ini sudah tidak ada di CurseForge."
+    },
+    "modpacks": "Modpack",
+    "modpacksHint": "Setiap modpack menjadi instance baru.",
+    "import": "Impor file",
+    "packVersion": "Versi modpack",
+    "noModpack": "Modpack tidak ditemukan",
+    "missingTitle": "Mod yang harus ditambahkan sendiri",
+    "missingText": "Modpack sudah terpasang, tetapi pembuat ini hanya mengizinkan unduhan di situs CurseForge: {mods}. Letakkan file mereka di folder mod.",
+    "step": {
+      "pack": "Membaca modpack...",
+      "files": "Mengunduh file...",
+      "unpack": "Memasang..."
     }
   }
 }

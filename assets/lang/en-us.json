@@ -392,7 +392,23 @@
       "refused": "The author of \"{name}\" only allows downloads on the CurseForge website.",
       "taken": "Another file is already named {name}.",
       "write": "Could not change the files.",
-      "generic": "Something went wrong. Nothing was changed."
+      "generic": "Something went wrong. Nothing was changed.",
+      "pack": "This file is not a valid modpack.",
+      "packRefused": "The author of this modpack only allows downloads on the CurseForge website. Download it there, then import the file.",
+      "noCurseforge": "This modpack comes from CurseForge, which is not available right now.",
+      "gone": "Some files of this modpack no longer exist on CurseForge."
+    },
+    "modpacks": "Modpacks",
+    "modpacksHint": "Each modpack becomes a new instance.",
+    "import": "Import a file",
+    "packVersion": "Modpack version",
+    "noModpack": "No modpacks found",
+    "missingTitle": "Mods to add yourself",
+    "missingText": "The modpack is installed, but these authors only allow downloads on the CurseForge website: {mods}. Put their files in the mods folder.",
+    "step": {
+      "pack": "Reading the modpack...",
+      "files": "Downloading files...",
+      "unpack": "Installing..."
     }
   }
 }

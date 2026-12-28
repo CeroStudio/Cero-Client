@@ -392,7 +392,23 @@
       "refused": "Autor „{name}“ povoluje stahování jen na webu CurseForge.",
       "taken": "Jiný soubor se už jmenuje {name}.",
       "write": "Soubory nelze změnit.",
-      "generic": "Došlo k chybě. Nic se nezměnilo."
+      "generic": "Došlo k chybě. Nic se nezměnilo.",
+      "pack": "Tento soubor není platný modpack.",
+      "packRefused": "Autor tohoto modpacku povoluje stahování jen na webu CurseForge. Stáhněte ho tam a pak soubor importujte.",
+      "noCurseforge": "Tento modpack pochází z CurseForge, který teď není dostupný.",
+      "gone": "Některé soubory tohoto modpacku už na CurseForge neexistují."
+    },
+    "modpacks": "Modpacky",
+    "modpacksHint": "Z každého modpacku se stane nová instance.",
+    "import": "Importovat soubor",
+    "packVersion": "Verze modpacku",
+    "noModpack": "Nenalezeny žádné modpacky",
+    "missingTitle": "Mody, které musíte přidat sami",
+    "missingText": "Modpack je nainstalovaný, ale tito autoři povolují stahování jen na webu CurseForge: {mods}. Vložte jejich soubory do složky s mody.",
+    "step": {
+      "pack": "Čtení modpacku...",
+      "files": "Stahování souborů...",
+      "unpack": "Instalace..."
     }
   }
 }

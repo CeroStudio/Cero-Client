@@ -392,7 +392,23 @@
       "refused": "Skaparen av ”{name}” tillåter bara nedladdning på CurseForges webbplats.",
       "taken": "En annan fil heter redan {name}.",
       "write": "Filerna kunde inte ändras.",
-      "generic": "Något gick fel. Inget har ändrats."
+      "generic": "Något gick fel. Inget har ändrats.",
+      "pack": "Filen är inte ett giltigt modpaket.",
+      "packRefused": "Modpaketets skapare tillåter bara nedladdning på CurseForges webbplats. Ladda ner det där och importera sedan filen.",
+      "noCurseforge": "Modpaketet kommer från CurseForge, som inte är tillgängligt just nu.",
+      "gone": "Vissa filer i modpaketet finns inte längre på CurseForge."
+    },
+    "modpacks": "Modpaket",
+    "modpacksHint": "Varje modpaket blir en ny instans.",
+    "import": "Importera en fil",
+    "packVersion": "Modpaketets version",
+    "noModpack": "Inga modpaket hittades",
+    "missingTitle": "Moddar att lägga till själv",
+    "missingText": "Modpaketet är installerat, men de här skaparna tillåter bara nedladdning på CurseForges webbplats: {mods}. Lägg deras filer i mappen för moddar.",
+    "step": {
+      "pack": "Läser modpaketet...",
+      "files": "Laddar ner filer...",
+      "unpack": "Installerar..."
     }
   }
 }

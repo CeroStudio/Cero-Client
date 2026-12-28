@@ -392,7 +392,23 @@
       "refused": "Autorul „{name}” permite descărcarea doar de pe site-ul CurseForge.",
       "taken": "Un alt fișier se numește deja {name}.",
       "write": "Fișierele nu pot fi modificate.",
-      "generic": "A apărut o eroare. Nu s-a modificat nimic."
+      "generic": "A apărut o eroare. Nu s-a modificat nimic.",
+      "pack": "Acest fișier nu este un pachet de moduri valid.",
+      "packRefused": "Autorul acestui pachet de moduri permite descărcarea doar de pe site-ul CurseForge. Descărcați-l de acolo, apoi importați fișierul.",
+      "noCurseforge": "Acest pachet de moduri vine de pe CurseForge, care nu este disponibil acum.",
+      "gone": "Unele fișiere ale acestui pachet de moduri nu mai există pe CurseForge."
+    },
+    "modpacks": "Pachete de moduri",
+    "modpacksHint": "Fiecare pachet de moduri devine o instanță nouă.",
+    "import": "Importă un fișier",
+    "packVersion": "Versiunea pachetului de moduri",
+    "noModpack": "Niciun pachet de moduri găsit",
+    "missingTitle": "Moduri de adăugat manual",
+    "missingText": "Pachetul de moduri este instalat, dar acești autori permit descărcarea doar de pe site-ul CurseForge: {mods}. Puneți fișierele lor în dosarul de moduri.",
+    "step": {
+      "pack": "Se citește pachetul de moduri...",
+      "files": "Se descarcă fișierele...",
+      "unpack": "Se instalează..."
     }
   }
 }

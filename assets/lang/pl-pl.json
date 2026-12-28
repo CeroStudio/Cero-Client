@@ -392,7 +392,23 @@
       "refused": "Autor „{name}” zezwala na pobieranie tylko na stronie CurseForge.",
       "taken": "Inny plik ma już nazwę {name}.",
       "write": "Nie można zmienić plików.",
-      "generic": "Wystąpił błąd. Nic nie zostało zmienione."
+      "generic": "Wystąpił błąd. Nic nie zostało zmienione.",
+      "pack": "Ten plik nie jest prawidłową paczką modów.",
+      "packRefused": "Autor tej paczki modów zezwala na pobieranie tylko na stronie CurseForge. Pobierz ją tam, a potem zaimportuj plik.",
+      "noCurseforge": "Ta paczka modów pochodzi z CurseForge, który jest teraz niedostępny.",
+      "gone": "Niektóre pliki tej paczki modów nie istnieją już na CurseForge."
+    },
+    "modpacks": "Paczki modów",
+    "modpacksHint": "Każda paczka modów staje się nową instancją.",
+    "import": "Importuj plik",
+    "packVersion": "Wersja paczki modów",
+    "noModpack": "Nie znaleziono paczek modów",
+    "missingTitle": "Mody do samodzielnego dodania",
+    "missingText": "Paczka modów jest zainstalowana, ale ci autorzy zezwalają na pobieranie tylko na stronie CurseForge: {mods}. Umieść ich pliki w folderze modów.",
+    "step": {
+      "pack": "Odczytywanie paczki modów...",
+      "files": "Pobieranie plików...",
+      "unpack": "Instalowanie..."
     }
   }
 }

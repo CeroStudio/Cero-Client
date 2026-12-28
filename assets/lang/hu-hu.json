@@ -392,7 +392,23 @@
       "refused": "„{name}” szerzője csak a CurseForge oldalán engedélyezi a letöltést.",
       "taken": "Már van egy {name} nevű fájl.",
       "write": "A fájlok nem módosíthatók.",
-      "generic": "Hiba történt. Semmi sem változott."
+      "generic": "Hiba történt. Semmi sem változott.",
+      "pack": "Ez a fájl nem érvényes modcsomag.",
+      "packRefused": "A modcsomag szerzője csak a CurseForge oldalán engedélyezi a letöltést. Töltse le ott, majd importálja a fájlt.",
+      "noCurseforge": "Ez a modcsomag a CurseForge-ról származik, amely most nem érhető el.",
+      "gone": "A modcsomag néhány fájlja már nem létezik a CurseForge-on."
+    },
+    "modpacks": "Modcsomagok",
+    "modpacksHint": "Minden modcsomagból új példány lesz.",
+    "import": "Fájl importálása",
+    "packVersion": "A modcsomag verziója",
+    "noModpack": "Nem található modcsomag",
+    "missingTitle": "Kézzel hozzáadandó modok",
+    "missingText": "A modcsomag telepítve van, de ezek a szerzők csak a CurseForge oldalán engedélyezik a letöltést: {mods}. Tegye a fájljaikat a modok mappájába.",
+    "step": {
+      "pack": "Modcsomag olvasása...",
+      "files": "Fájlok letöltése...",
+      "unpack": "Telepítés..."
     }
   }
 }

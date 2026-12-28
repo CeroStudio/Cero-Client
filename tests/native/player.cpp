@@ -43,6 +43,11 @@ std::string answer(App& app, const std::string& command, const std::string& id, 
         if (!storage::read(id, content, 64 * 1024 * 1024)) return "no";
         ui.post([&app, name = id.substr(id.rfind('/') + 1), content] { app.chat().attach(name, content); });
     }
+    if (command == "import") {
+        std::string content;
+        if (!storage::read(id, content, 64 * 1024 * 1024)) return "no";
+        ui.post([&app, content] { app.catalog().import(content); });
+    }
     if (command == "bridge") return std::to_string(local_bridge_port) + " " + std::getenv("CEROCLIENT_KEY");
     if (command == "fetch") { // seconds to download a file four times at once
         std::vector<std::string> paths;

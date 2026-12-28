@@ -1,6 +1,8 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/url"
@@ -26,7 +28,9 @@ var (
 const (
 	curseforgeKeep    = 10 * time.Minute
 	curseforgeAnswers = 200
-	curseforgeMaxSize = 4 << 20
+	curseforgeMaxSize = 8 << 20
+	curseforgeMaxKept = 512 << 10
+	curseforgeMaxIDs  = 50
 )
 
 type cachedAnswer struct {
@@ -49,6 +53,9 @@ func (c *answerCache) get(key string) []byte {
 }
 
 func (c *answerCache) put(key string, body []byte) {
+	if len(body) > curseforgeMaxKept {
+		return
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	now := time.Now()
@@ -66,6 +73,24 @@ func (c *answerCache) put(key string, body []byte) {
 		delete(c.answers, k)
 	}
 	c.answers[key] = cachedAnswer{body, now.Add(curseforgeKeep)}
+}
+
+// Many mods or files at once, for the modpacks.
+func handleCurseforgeList(w http.ResponseWriter, r *http.Request) {
+	path := r.PathValue("path")
+	name := map[string]string{"mods": "modIds", "mods/files": "fileIds"}[path]
+	if curseforgeKey == "" || name == "" {
+		writeJSON(w, http.StatusNotFound, M{"error": "not_found"})
+		return
+	}
+	var asked map[string][]uint32
+	r.Body = http.MaxBytesReader(w, r.Body, 4096)
+	if err := readJSON(r, &asked); err != nil || len(asked[name]) == 0 || len(asked[name]) > curseforgeMaxIDs {
+		writeJSON(w, http.StatusBadRequest, M{"error": "bad_request"})
+		return
+	}
+	body, _ := json.Marshal(M{name: asked[name]})
+	answerCurseforge(w, r, http.MethodPost, curseforgeURL+path, body)
 }
 
 func handleCurseforge(w http.ResponseWriter, r *http.Request) {
@@ -87,17 +112,23 @@ func handleCurseforge(w http.ResponseWriter, r *http.Request) {
 	if path == "mods/search" {
 		query.Set("gameId", "432") // Minecraft
 	}
-	address := curseforgeURL + path + "?" + query.Encode()
+	answerCurseforge(w, r, http.MethodGet, curseforgeURL+path+"?"+query.Encode(), nil)
+}
 
-	body := curseforgeCache.get(address)
+func answerCurseforge(w http.ResponseWriter, r *http.Request, method, address string, question []byte) {
+	key := address + "\n" + string(question)
+	body := curseforgeCache.get(key)
 	if body == nil {
-		req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, address, nil)
+		req, err := http.NewRequestWithContext(r.Context(), method, address, bytes.NewReader(question))
 		if err != nil {
 			writeJSON(w, http.StatusBadRequest, M{"error": "bad_request"})
 			return
 		}
 		req.Header.Set("x-api-key", curseforgeKey)
 		req.Header.Set("Accept", "application/json")
+		if question != nil {
+			req.Header.Set("Content-Type", "application/json")
+		}
 		res, err := curseforgeClient.Do(req)
 		if err != nil {
 			writeJSON(w, http.StatusBadGateway, M{"error": "curseforge_unreachable"})
@@ -113,7 +144,7 @@ func handleCurseforge(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusBadGateway, M{"error": "curseforge_unreachable"})
 			return
 		}
-		curseforgeCache.put(address, body)
+		curseforgeCache.put(key, body)
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_, _ = w.Write(body)

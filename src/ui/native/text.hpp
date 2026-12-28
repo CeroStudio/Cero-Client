@@ -17,6 +17,15 @@ inline std::string filled(std::string text, const std::string& name, const std::
     return place == std::string::npos ? text : text.replace(place, name.size(), value);
 }
 
+// The C code keeps 127 bytes of the names.
+inline std::string shortened(std::string name) {
+    constexpr size_t kMaxName = 120;
+    if (name.size() <= kMaxName) return name;
+    size_t end = kMaxName;
+    while (end > 0 && (static_cast<unsigned char>(name[end]) & 0xC0) == 0x80) --end; // not in the middle of a letter
+    return name.substr(0, end);
+}
+
 inline std::tm local_time(std::time_t time) {
     std::tm out = {};
 #ifdef _WIN32

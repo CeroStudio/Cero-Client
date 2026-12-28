@@ -8,7 +8,7 @@
 #include <stdio.h>
 
 void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
-                      const char* java_exe, const char** argv,
+                      const char* java_exe, const char** argv, const char* game_dir,
                       const char* version, const char* username, int is_fabric) {
     launch_report(ctx, "launch.step.start", 100);
     log_msg("info", "Launching Minecraft %s as %s%s\n",
@@ -18,7 +18,8 @@ void run_game_process(const LaunchCtx* ctx, LaunchUserdata* ud,
     unsigned    gen = ud ? ud->gen : 0;
 
     process_handle_t proc = PROCESS_HANDLE_INVALID;
-    if (process_spawn(java_exe, argv, &proc) != 0) {
+    /* Some mods write in the current folder instead of the one of the game. */
+    if (process_spawn_in(java_exe, argv, game_dir, &proc) != 0) {
         launch_prep_unlock();
         launch_report(ctx, "launch.error.start", -1);
         log_msg("error", "Could not start the game process\n");

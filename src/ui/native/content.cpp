@@ -29,7 +29,7 @@ struct KindInfo {
     int curseforge;
 };
 const KindInfo& info(Kind kind) {
-    static const KindInfo all[] = {{"mod", "mods", ".jar", 6}, {"resourcepack", "resourcepacks", ".zip", 12}, {"shader", "shaderpacks", ".zip", 6552}};
+    static const KindInfo all[] = {{"mod", "mods", ".jar", 6}, {"resourcepack", "resourcepacks", ".zip", 12}, {"shader", "shaderpacks", ".zip", 6552}, {"modpack", "", "", 4471}};
     return all[static_cast<int>(kind)];
 }
 
@@ -337,6 +337,40 @@ void identify_files(Kind kind, const Target& target, const std::vector<Item>& it
 
 const char* folder_of(Kind kind) { return info(kind).folder; }
 
+std::string make_folder(Kind kind, const Target& target) {
+    std::error_code ignored;
+    fs::create_directories(folder(kind, target), ignored);
+    return folder(kind, target).string();
+}
+
+void remember(Kind kind, const Target& target, const std::vector<Item>& items) {
+    std::lock_guard<std::mutex> lock(g_index);
+    Index index = read_index(target);
+    for (const Item& item : items) index[key_of(kind, item.file)] = item;
+    write_index(target, index);
+}
+
+bool pack_releases(Site site, const std::string& project, std::vector<PackRelease>& out) {
+    const bool modrinth = site == Site::modrinth;
+    const net::Reply reply = modrinth ? net::request("GET", std::string(kModrinth) + "/project/" + net::escaped(project) + "/version?include_changelog=false")
+                                      : curseforge("mods/" + net::escaped(project) + "/files?pageSize=50");
+    const Json json = parse_json(reply.body);
+    const cJSON* list = modrinth ? json.get() : child(json.get(), "data");
+    if (!reply.ok() || !cJSON_IsArray(list)) return false;
+    const cJSON* one;
+    cJSON_ArrayForEach(one, list) {
+        if (is_true(one, "isServerPack")) continue;
+        const Release release = modrinth ? read_modrinth(one) : read_curseforge(one);
+        PackRelease pack{release.id, release.version, "", "", release.url, release.file, release.sha1, release.date, release.stable};
+        const cJSON* game; // CurseForge mixes the loaders with the versions
+        cJSON_ArrayForEach(game, child(one, modrinth ? "game_versions" : "gameVersions"))
+            if (cJSON_IsString(game) && game->valuestring[0] >= '0' && game->valuestring[0] <= '9') pack.game = game->valuestring;
+        out.push_back(std::move(pack));
+    }
+    std::stable_sort(out.begin(), out.end(), [](const PackRelease& a, const PackRelease& b) { return a.date > b.date; });
+    return true;
+}
+
 bool possible(Kind kind, const std::string& loader) { return kind == Kind::pack || loader != "vanilla"; }
 
 bool available(Site site) {
@@ -346,7 +380,7 @@ bool available(Site site) {
 Found search(Site site, Kind kind, const Target& target, const std::string& text, int offset) {
     Found found;
     if (site == Site::modrinth) {
-        std::string facets = "[[\"project_type:" + std::string(info(kind).modrinth) + "\"]," + quoted({"versions:" + target.game});
+        std::string facets = "[[\"project_type:" + std::string(info(kind).modrinth) + "\"]" + (target.game.empty() ? "" : "," + quoted({"versions:" + target.game}));
         if (kind == Kind::mod) {
             std::vector<std::string> any;
             for (const std::string& loader : loaders(kind, target)) any.push_back("categories:" + loader);
@@ -364,7 +398,7 @@ Found search(Site site, Kind kind, const Target& target, const std::string& text
         return found;
     }
     const net::Reply reply = curseforge("mods/search?gameId=432&sortField=" + std::string(text.empty() ? "6" : "2") + "&sortOrder=desc&pageSize=" + std::to_string(kPage) +
-        "&index=" + std::to_string(offset) + "&classId=" + std::to_string(info(kind).curseforge) + "&gameVersion=" + net::escaped(target.game) +
+        "&index=" + std::to_string(offset) + "&classId=" + std::to_string(info(kind).curseforge) + (target.game.empty() ? "" : "&gameVersion=" + net::escaped(target.game)) +
         curseforge_loader(kind, target) + "&searchFilter=" + net::escaped(text));
     const Json json = parse_json(reply.body);
     found.ok = reply.ok() && cJSON_IsArray(child(json.get(), "data"));

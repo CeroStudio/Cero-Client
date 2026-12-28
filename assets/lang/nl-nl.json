@@ -392,7 +392,23 @@
       "refused": "De maker van \"{name}\" staat downloads alleen toe op de website van CurseForge.",
       "taken": "Een ander bestand heet al {name}.",
       "write": "De bestanden konden niet worden gewijzigd.",
-      "generic": "Er is iets misgegaan. Er is niets gewijzigd."
+      "generic": "Er is iets misgegaan. Er is niets gewijzigd.",
+      "pack": "Dit bestand is geen geldig modpack.",
+      "packRefused": "De maker van dit modpack staat downloads alleen toe op de website van CurseForge. Download het daar en importeer daarna het bestand.",
+      "noCurseforge": "Dit modpack komt van CurseForge, dat nu niet beschikbaar is.",
+      "gone": "Sommige bestanden van dit modpack bestaan niet meer op CurseForge."
+    },
+    "modpacks": "Modpacks",
+    "modpacksHint": "Elk modpack wordt een nieuwe instantie.",
+    "import": "Bestand importeren",
+    "packVersion": "Versie van het modpack",
+    "noModpack": "Geen modpacks gevonden",
+    "missingTitle": "Mods om zelf toe te voegen",
+    "missingText": "Het modpack is geïnstalleerd, maar deze makers staan downloads alleen toe op de website van CurseForge: {mods}. Zet hun bestanden in de map met mods.",
+    "step": {
+      "pack": "Modpack lezen...",
+      "files": "Bestanden downloaden...",
+      "unpack": "Installeren..."
     }
   }
 }

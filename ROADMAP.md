@@ -226,7 +226,12 @@ The Play menu never loads the mods of Fabric or Forge: this is only for the inst
 - [x] Install with the required mods, update, turn off, delete, recognize the files added by hand
 - [x] CurseForge through our server (`server/curseforge.go`), shown once the server has a `CURSEFORGE_KEY`
 - [ ] Check CurseForge with a real key
-- [ ] Install a whole mod pack as a new instance (`.mrpack`, CurseForge)
+- [x] Install a whole mod pack as a new instance, from the catalog or from a file (`.mrpack`, `.zip` of CurseForge)
+- [ ] Share a mod pack with a friend through a key
+  - The server never stores the mods: only the list (game, loader, references and hashes of the files)
+  - The launcher of the friend downloads everything again from Modrinth and CurseForge
+  - With a custom mod in it, the friend is told that its archive is needed, with a button to download it
+  - To decide: where this archive is downloaded from, as it is not on the server
 
 Test: `tests/native/content.py`, with the real Modrinth and a real game.
 
