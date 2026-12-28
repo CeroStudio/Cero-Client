@@ -180,7 +180,7 @@ def files(server, start):
     time.sleep(1.5)
     diane.picture("files")
     chloe.picture("files-sent")
-    check(diane.click("file:" + names["photo.jpg"]), "she opens the photo")
+    check(diane.click("attachment:" + names["photo.jpg"]), "she opens the photo")
     time.sleep(1.2)
     diane.picture("photo")
     check(not diane.click("chat-send") and diane.click("chat-view-close"), "then closes it")
@@ -193,8 +193,8 @@ def files(server, start):
     second = upload(server, "Chloe", "son.mp3", "audio/mpeg", open(sound, "rb").read())
     post(server, "Chloe", "Diane", "Et ça", [second["id"]])
     name = second["url"].rsplit("/", 1)[1]
-    check(diane.shows(f"file:{name}/name", "son.mp3"), "a sound alone")
-    check(diane.click("file:" + name) and wait(lambda: last_opened().endswith(".mp3")), "she listens to the sound")
+    check(diane.shows(f"attachment:{name}/name", "son.mp3"), "a sound alone")
+    check(diane.click("attachment:" + name) and wait(lambda: last_opened().endswith(".mp3")), "she listens to the sound")
     with open(sound, "rb") as sent, open(last_opened(), "rb") as received:
         check(sent.read() == received.read(), "the same file")
 
@@ -202,12 +202,12 @@ def files(server, start):
     trap = upload(server, "Chloe", "film.mp4.exe", "video/mp4", b"MZ")
     post(server, "Chloe", "Diane", "", [trap["id"]])
     name = trap["url"].rsplit("/", 1)[1]
-    check(diane.shows(f"file:{name}/name", "film.mp4.exe"), "a program that says it is a video")
-    check(diane.click("file:" + name) and wait(lambda: last_opened().endswith(name.split(".")[0] + ".mp4")), "is not opened as a program")
+    check(diane.shows(f"attachment:{name}/name", "film.mp4.exe"), "a program that says it is a video")
+    check(diane.click("attachment:" + name) and wait(lambda: last_opened().endswith(name.split(".")[0] + ".mp4")), "is not opened as a program")
     fake = upload(server, "Chloe", "image.png", "image/png", b"not a picture")
     post(server, "Chloe", "Diane", "", [fake["id"]])
     name = fake["url"].rsplit("/", 1)[1]
-    check(diane.shows(f"file:{name}/name", "image.png"), "a picture that is not one stays a file")
+    check(diane.shows(f"attachment:{name}/name", "image.png"), "a picture that is not one stays a file")
 
     # Limits.
     chloe.do("attach", big)

@@ -87,6 +87,8 @@ impl Shared {
 pub struct Husk {
     shared: Arc<Shared>,
     proxy: EventLoopProxy<Message>,
+    /// Width of a popup. None for the main window.
+    popup: Option<f32>,
     /// Taken by husk_run, on the main thread.
     start: Mutex<Option<Start>>,
 }
@@ -141,7 +143,7 @@ pub unsafe extern "C" fn husk_create(host: *const HuskHost, title: *const c_char
     match catch_unwind(AssertUnwindSafe(|| EventLoop::<Message>::with_user_event().build())) {
         Ok(Ok(events)) => {
             let proxy = events.create_proxy();
-            Box::into_raw(Box::new(Husk { shared, proxy, start: Mutex::new(Some(Start { events, settings })) }))
+            Box::into_raw(Box::new(Husk { shared, proxy, popup: None, start: Mutex::new(Some(Start { events, settings })) }))
         }
         Ok(Err(error)) => {
             shared.log(&error.to_string());
@@ -149,6 +151,16 @@ pub unsafe extern "C" fn husk_create(host: *const HuskHost, title: *const c_char
         }
         Err(_) => std::ptr::null_mut(),
     }
+}
+
+/// A small window above all the others, in the corner of the screen. The main window runs its events.
+#[no_mangle]
+pub unsafe extern "C" fn husk_popup(husk: *const Husk, host: *const HuskHost, width: c_int) -> *mut Husk {
+    let (Some(husk), Some(host)) = (husk.as_ref(), host.as_ref().copied()) else { return std::ptr::null_mut() };
+    let ui = catch_unwind(AssertUnwindSafe(Ui::new));
+    let Ok(ui) = ui else { return std::ptr::null_mut() };
+    let shared = Arc::new(Shared { ui: Mutex::new(Lock(ui)), host });
+    Box::into_raw(Box::new(Husk { shared, proxy: husk.proxy.clone(), popup: Some(width.max(1) as f32), start: Mutex::new(None) }))
 }
 
 /// Every thread that uses it must be finished.
@@ -163,7 +175,7 @@ pub unsafe extern "C" fn husk_destroy(husk: *mut Husk) {
 pub unsafe extern "C" fn husk_run(husk: *const Husk) -> c_int {
     run(husk, |husk| {
         let start = husk.start.lock().unwrap_or_else(|p| p.into_inner()).take().ok_or("already running")?;
-        Host::new(husk.shared.clone(), start.settings).run(start.events)
+        Host::new(husk.shared.clone(), husk.proxy.clone(), start.settings).run(start.events)
     })
 }
 
@@ -174,12 +186,18 @@ pub unsafe extern "C" fn husk_quit(husk: *const Husk) {
 
 #[no_mangle]
 pub unsafe extern "C" fn husk_show(husk: *const Husk) {
-    send(husk, Message::Show);
+    match husk.as_ref().and_then(|husk| Some((husk, husk.popup?))) {
+        Some((popup, width)) => send(husk, Message::ShowPopup(popup.shared.clone(), width)),
+        None => send(husk, Message::Show),
+    }
 }
 
 #[no_mangle]
 pub unsafe extern "C" fn husk_hide(husk: *const Husk) {
-    send(husk, Message::Hide);
+    match husk.as_ref().and_then(|husk| husk.popup) {
+        Some(_) => send(husk, Message::HidePopup),
+        None => send(husk, Message::Hide),
+    }
 }
 
 #[no_mangle]

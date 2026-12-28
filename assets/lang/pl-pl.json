@@ -59,6 +59,10 @@
         "desc": "Język interfejsu"
       }
     },
+    "notifications": {
+      "label": "Powiadomienia",
+      "desc": "Wiadomości, zaproszenia i prośby o dodanie do znajomych, nad innymi aplikacjami"
+    },
     "account": {
       "active": "Aktywne konto",
       "connected": "Połączono",
@@ -237,6 +241,10 @@
       "version": "Najpierw zamknij uruchomioną grę. Ten świat działa w {version}.",
       "offline": "Ten znajomy nie jest online."
     }
+  },
+  "notifications": {
+    "request": "Wysyła ci zaproszenie do znajomych",
+    "accepted": "Akceptuje twoje zaproszenie do znajomych"
   },
   "tray": {
     "show": "Pokaż CeroClient",

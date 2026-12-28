@@ -59,6 +59,10 @@
         "desc": "Gränssnittets språk"
       }
     },
+    "notifications": {
+      "label": "Aviseringar",
+      "desc": "Meddelanden, inbjudningar och vänförfrågningar, ovanpå andra program"
+    },
     "account": {
       "active": "Aktivt konto",
       "connected": "Ansluten",
@@ -237,6 +241,10 @@
       "version": "Stäng först spelet som körs. Den här världen kör {version}.",
       "offline": "Den här vännen är inte online."
     }
+  },
+  "notifications": {
+    "request": "Har skickat en vänförfrågan till dig",
+    "accepted": "Har accepterat din vänförfrågan"
   },
   "tray": {
     "show": "Visa CeroClient",

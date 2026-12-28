@@ -1195,6 +1195,11 @@ impl Ui {
         self.moved || self.damage.is_some()
     }
 
+    /// The size of the content may be different.
+    pub fn needs_layout(&self) -> bool {
+        self.moved
+    }
+
     /// Paints what changed. Returns the whole picture of the window and the area painted.
     pub fn frame(&mut self) -> Option<(&Pixmap, Area)> {
         if std::mem::take(&mut self.moved) {

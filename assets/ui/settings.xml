@@ -207,6 +207,14 @@
                             <icon name="down" width="10"/>
                         </button>
                     </row>
+                    <stack class="separator"/>
+                    <row class="setting">
+                        <column gap="2" grow="1">
+                            <text tr="settings.notifications.label" size="12"/>
+                            <text tr="settings.notifications.desc" class="hint"/>
+                        </column>
+                        <button id="switch:notifications" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    </row>
                 </column>
             </column>
 

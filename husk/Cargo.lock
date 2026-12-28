@@ -653,7 +653,10 @@ dependencies = [
  "sys-locale",
  "tiny-skia 0.12.0",
  "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-wlr",
  "winit",
+ "x11rb",
 ]
 
 [[package]]

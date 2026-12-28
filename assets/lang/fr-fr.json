@@ -59,6 +59,10 @@
         "desc": "Langue de l'interface"
       }
     },
+    "notifications": {
+      "label": "Notifications",
+      "desc": "Messages, invitations et demandes d'amis, par-dessus les autres applications"
+    },
     "account": {
       "active": "Compte actif",
       "connected": "Connecté",
@@ -237,6 +241,10 @@
       "version": "Fermez d'abord le jeu en cours. Ce monde est en {version}.",
       "offline": "Cet ami n'est pas en ligne."
     }
+  },
+  "notifications": {
+    "request": "Vous a envoyé une demande d'ami",
+    "accepted": "A accepté votre demande d'ami"
   },
   "tray": {
     "show": "Afficher CeroClient",

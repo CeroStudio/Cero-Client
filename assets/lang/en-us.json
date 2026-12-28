@@ -59,6 +59,10 @@
         "desc": "Interface language"
       }
     },
+    "notifications": {
+      "label": "Notifications",
+      "desc": "Messages, invitations and friend requests, above the other applications"
+    },
     "account": {
       "active": "Active account",
       "connected": "Connected",
@@ -237,6 +241,10 @@
       "version": "Close the current game first. This world is in {version}.",
       "offline": "This friend is not online."
     }
+  },
+  "notifications": {
+    "request": "Sent you a friend request",
+    "accepted": "Accepted your friend request"
   },
   "tray": {
     "show": "Show CeroClient",

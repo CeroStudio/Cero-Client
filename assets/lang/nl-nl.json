@@ -59,6 +59,10 @@
         "desc": "Taal van de interface"
       }
     },
+    "notifications": {
+      "label": "Meldingen",
+      "desc": "Berichten, uitnodigingen en vriendschapsverzoeken, boven de andere programma's"
+    },
     "account": {
       "active": "Actief account",
       "connected": "Verbonden",
@@ -237,6 +241,10 @@
       "version": "Sluit eerst het lopende spel. Deze wereld draait op {version}.",
       "offline": "Deze vriend is niet online."
     }
+  },
+  "notifications": {
+    "request": "Heeft je een vriendschapsverzoek gestuurd",
+    "accepted": "Heeft je vriendschapsverzoek geaccepteerd"
   },
   "tray": {
     "show": "CeroClient tonen",

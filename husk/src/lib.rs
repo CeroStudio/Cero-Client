@@ -5,10 +5,15 @@ mod clipboard;
 mod ffi;
 mod image;
 mod lang;
+#[cfg(all(unix, not(target_vendor = "apple")))]
+mod layer;
 mod layout;
 mod model;
+#[cfg(not(all(unix, not(target_vendor = "apple"))))]
+mod native;
 mod output;
 mod paint;
+mod popup;
 mod scene;
 mod skin;
 mod software;
@@ -19,3 +24,5 @@ mod vulkan;
 #[cfg(all(unix, not(target_vendor = "apple")))]
 mod wayland;
 mod window;
+#[cfg(all(unix, not(target_vendor = "apple")))]
+mod x11;

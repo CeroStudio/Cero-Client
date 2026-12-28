@@ -59,6 +59,10 @@
         "desc": "界面语言"
       }
     },
+    "notifications": {
+      "label": "通知",
+      "desc": "在其他应用上方显示消息、邀请和好友请求"
+    },
     "account": {
       "active": "当前账号",
       "connected": "已连接",
@@ -237,6 +241,10 @@
       "version": "请先关闭正在运行的游戏。这个世界使用 {version}。",
       "offline": "该好友不在线。"
     }
+  },
+  "notifications": {
+    "request": "向您发送了好友请求",
+    "accepted": "接受了您的好友请求"
   },
   "tray": {
     "show": "显示 CeroClient",

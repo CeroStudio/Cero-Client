@@ -59,6 +59,10 @@
         "desc": "Idioma de la interfaz"
       }
     },
+    "notifications": {
+      "label": "Notificaciones",
+      "desc": "Mensajes, invitaciones y solicitudes de amistad, por encima de las demás aplicaciones"
+    },
     "account": {
       "active": "Cuenta activa",
       "connected": "Conectado",
@@ -237,6 +241,10 @@
       "version": "Cierra primero el juego abierto. Este mundo está en {version}.",
       "offline": "Este amigo no está en línea."
     }
+  },
+  "notifications": {
+    "request": "Te ha enviado una solicitud de amistad",
+    "accepted": "Ha aceptado tu solicitud de amistad"
   },
   "tray": {
     "show": "Mostrar CeroClient",

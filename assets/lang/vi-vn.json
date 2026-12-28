@@ -59,6 +59,10 @@
         "desc": "Ngôn ngữ giao diện"
       }
     },
+    "notifications": {
+      "label": "Thông báo",
+      "desc": "Tin nhắn, lời mời và lời mời kết bạn, hiển thị trên các ứng dụng khác"
+    },
     "account": {
       "active": "Tài khoản đang dùng",
       "connected": "Đã kết nối",
@@ -237,6 +241,10 @@
       "version": "Hãy đóng trò chơi đang chạy trước. Thế giới này dùng {version}.",
       "offline": "Người bạn này không trực tuyến."
     }
+  },
+  "notifications": {
+    "request": "Đã gửi cho bạn lời mời kết bạn",
+    "accepted": "Đã chấp nhận lời mời kết bạn của bạn"
   },
   "tray": {
     "show": "Hiện CeroClient",

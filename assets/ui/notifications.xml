@@ -1,0 +1,21 @@
+<!-- Above all the applications, in the corner of the screen. A window of its own, as high as its content. -->
+<stack radius="12">
+    <column id="notices" background="card" border="track" radius="12">
+        <template id="notice">
+            <column click="true" hover-background="hover">
+                <row padding="14 12 14 14" gap="12">
+                    <image id="head" width="36" height="36" pixelated="true" background="hover" radius="8"/>
+                    <column gap="2" grow="1">
+                        <text id="title" size="12.5" weight="bold" wrap="true"/>
+                        <text id="text" class="hint" size="11.5"/>
+                    </column>
+                    <button id="button" class="primary" height="30" padding="0 12" background="accent" hover-background="accent" color="bright">
+                        <text id="button-text" size="11.5" weight="bold"/>
+                    </button>
+                    <button id="close" class="tool" width="24" height="24"><icon name="close" width="10"/></button>
+                </row>
+                <stack class="separator"/>
+            </column>
+        </template>
+    </column>
+</stack>

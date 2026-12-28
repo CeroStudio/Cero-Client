@@ -91,7 +91,7 @@ void Chat::bind() {
         }
     });
     ui.on_row("submit", "message", [this](const std::string&, const std::string&) { save(app_.ui.value("message:" + editing_ + "/field")); });
-    ui.on_row("click", "file", [this](const std::string& id, const std::string&) {
+    ui.on_row("click", "attachment", [this](const std::string& id, const std::string&) {
         for (const Message& message : opened()->messages)
             for (const File& file : message.files) {
                 if (file.id != id) continue;
@@ -235,6 +235,7 @@ void Chat::receive(const std::string& event) {
     Conversation& conversation = conversations_[uuid];
     const bool last = put(conversation, message);
     if (uuid == open_) last ? show_message(message) : show_messages();
+    if (!game_) notify(uuid, message);
     uuid == game_open_ ? tell_game_messages(uuid) : tell_game_new(uuid, message);
     if ((uuid == open_ && looking()) || uuid == game_open_) {
         // The server only knows that a message is read when the conversation is asked.
@@ -242,6 +243,15 @@ void Chat::receive(const std::string& event) {
     } else {
         ++conversation.unread;
         show_people();
+    }
+}
+
+void Chat::notify(const std::string& uuid, const Message& message) {
+    for (const Friends::Friend& one : app_.friends().list()) {
+        if (one.uuid != uuid) continue;
+        std::string text = message.text.empty() && !message.files.empty() ? message.files.front().name : message.text;
+        std::replace(text.begin(), text.end(), '\n', ' ');
+        app_.notifications().show("chat:" + uuid, uuid, one.name, text);
     }
 }
 
@@ -494,7 +504,7 @@ void Chat::next_picture() {
                 if (*shown && !open_.empty())
                     for (const Message& message : opened()->messages)
                         for (const File& file : message.files)
-                            if (file.id == id) app_.ui.set_hidden("file:" + id + "/row", true);
+                            if (file.id == id) app_.ui.set_hidden("attachment:" + id + "/row", true);
                 // Without the server, or after too many requests, the others wait for the next connection.
                 if (reply.status != 0 && reply.status != 429) next_picture();
             });
@@ -524,7 +534,7 @@ void Chat::open_file(const File& file) {
     const std::string extension = extension_of(file.mime);
     if (extension.empty()) return fail("chat.error.type");
     fail("");
-    const std::string key = "file:" + file.id;
+    const std::string key = "attachment:" + file.id;
     app_.ui.set_disabled(key, true);
     ask([id = file.id, extension](const std::string& token) {
         net::Reply reply = net::download(file_url(id), token, kMaxFile);
@@ -701,7 +711,7 @@ void Chat::show_message(const Message& message) {
     if (message.mine) ui.set_hidden(key + "/edit", message.text.empty());
     ui.set_text(key + "/time", written(time, "%H:%M") + (message.edited ? " · " + ui.tr("chat.edited") : ""));
     for (const File& file : message.files) {
-        const std::string row = "file:" + file.id;
+        const std::string row = "attachment:" + file.id;
         if (!ui.add((key + "/files").c_str(), "chat-file", row)) continue;
         ui.set_text(row + "/name", file.name);
         char size[32];

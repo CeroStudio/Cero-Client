@@ -59,6 +59,10 @@
         "desc": "인터페이스 언어"
       }
     },
+    "notifications": {
+      "label": "알림",
+      "desc": "메시지, 초대, 친구 요청을 다른 앱 위에 표시합니다"
+    },
     "account": {
       "active": "활성 계정",
       "connected": "연결됨",
@@ -237,6 +241,10 @@
       "version": "먼저 실행 중인 게임을 닫으세요. 이 월드는 {version}입니다.",
       "offline": "이 친구는 온라인이 아닙니다."
     }
+  },
+  "notifications": {
+    "request": "친구 요청을 보냈습니다",
+    "accepted": "친구 요청을 수락했습니다"
   },
   "tray": {
     "show": "CeroClient 표시",

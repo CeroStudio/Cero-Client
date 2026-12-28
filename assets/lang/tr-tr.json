@@ -59,6 +59,10 @@
         "desc": "Arayüz dili"
       }
     },
+    "notifications": {
+      "label": "Bildirimler",
+      "desc": "Mesajlar, davetler ve arkadaşlık istekleri, diğer uygulamaların üzerinde"
+    },
     "account": {
       "active": "Etkin hesap",
       "connected": "Bağlı",
@@ -237,6 +241,10 @@
       "version": "Önce açık oyunu kapatın. Bu dünya {version} sürümünde.",
       "offline": "Bu arkadaş çevrimiçi değil."
     }
+  },
+  "notifications": {
+    "request": "Size arkadaşlık isteği gönderdi",
+    "accepted": "Arkadaşlık isteğinizi kabul etti"
   },
   "tray": {
     "show": "CeroClient'ı göster",

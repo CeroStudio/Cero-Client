@@ -102,6 +102,7 @@ void App::bind() {
     ui.on_click("minimize", [this] { ui.minimize(); });
     ui.on_click("close", [this] { close_window(); });
     ui.on("close", "", [this](const std::string&) { close_window(); });
+    ui.on("focus", "", [this](const std::string& focused) { focused_ = focused == "true"; });
     ui.on("menu", "close", [this](const std::string&) { ui.set_hidden("close-veil", false); });
     ui.on_click("close-veil", [this] { ui.set_hidden("close-veil", true); });
     ui.on_click("menu-hide", [this] {
@@ -278,6 +279,7 @@ void App::tray_action(const std::string& id) {
         show_page("message");
         chat_.open(value);
     }
+    if (kind == "world") worlds_.accept(value);
     if (kind == "requests" || kind == "add-friend") {
         show_page("play");
         if (kind == "requests") friends_.open_requests();
@@ -354,6 +356,7 @@ void App::sign_out() {
     ui.set_picture("player", "");
     chat_.sign_out();
     worlds_.sign_out();
+    notifications_.clear();
     friends_.sign_out();
     rpc_set_login();
     show_page("login");

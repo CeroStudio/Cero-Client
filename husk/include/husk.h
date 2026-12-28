@@ -25,14 +25,19 @@ typedef struct {
     /* Gives the content of a file of the application. Returns 0 if it does not exist.
      * Must not call Husk back. */
     int (*read)(void* user, const char* path, HuskGive give, void* target);
-    /* "click", "menu" (right click), "change", "submit", "escape", "close" or "top" (the player scrolled
-     * a list to its start). Main thread. */
+    /* "click", "menu" (right click), "change", "submit", "escape", "close", "top" (the player scrolled
+     * a list to its start), "focus" ("true" or "false" in value), and "enter" or "leave" for the mouse on a popup.
+     * Main thread. */
     void (*event)(void* user, const char* kind, const char* id, const char* value);
     void (*log)(void* user, const char* message);
 } HuskHost;
 
 uint32_t husk_abi(void);
 Husk* husk_create(const HuskHost* host, const char* title, int width, int height);
+/* A small window above all the applications, in the bottom right corner of the screen. It has its own theme,
+ * layout and events, the height of its content, and never takes the keyboard. husk_show and husk_hide open and
+ * close it, one at a time. The main window must run. */
+Husk* husk_popup(const Husk* husk, const HuskHost* host, int width);
 void husk_destroy(Husk* husk);
 
 /* Shows the window until husk_quit. */

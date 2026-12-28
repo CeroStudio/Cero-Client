@@ -59,6 +59,10 @@
         "desc": "Bahasa antarmuka"
       }
     },
+    "notifications": {
+      "label": "Notifikasi",
+      "desc": "Pesan, undangan, dan permintaan pertemanan, di atas aplikasi lain"
+    },
     "account": {
       "active": "Akun aktif",
       "connected": "Terhubung",
@@ -237,6 +241,10 @@
       "version": "Tutup dulu game yang berjalan. Dunia ini memakai {version}.",
       "offline": "Teman ini tidak online."
     }
+  },
+  "notifications": {
+    "request": "Mengirimi Anda permintaan pertemanan",
+    "accepted": "Menerima permintaan pertemanan Anda"
   },
   "tray": {
     "show": "Tampilkan CeroClient",

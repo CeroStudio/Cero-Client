@@ -8,6 +8,7 @@
 #include "content.hpp"
 #include "desktop.hpp"
 #include "modpack.hpp"
+#include "notifications.hpp"
 #include "playtime.hpp"
 #include "storage.hpp"
 #include "tunnel.hpp"
@@ -351,6 +352,7 @@ private:
     // Nothing happens without a game.
     void tell_game_people();
     void tell_game_messages(const std::string& uuid);
+    void notify(const std::string& uuid, const Message& message);
     void tell_game_new(const std::string& uuid, const Message& message);
     void tell_game_failure(const std::string& uuid, const std::string& text, const std::string& error);
     void ask_players(const cJSON* ids);
@@ -383,6 +385,8 @@ public:
     void game_ended() { joining_.clear(); }
     // Shows the invitation of this friend.
     void open(const std::string& uuid);
+    // Starts the game to join this friend.
+    void accept(const std::string& uuid);
 
 private:
     struct Invitation {
@@ -443,6 +447,9 @@ private:
     bool loaded_ = false;
 };
 
+// Color of the interface, chosen by the player.
+std::string accent_color();
+
 // Every change is saved at once.
 class Settings {
 public:
@@ -488,6 +495,8 @@ public:
     void close_window();
     // The player can see this page.
     bool sees(const std::string& page) const { return page_ == page && !hidden_; }
+    // The launcher is the window that the player uses.
+    bool focused() const { return focused_ && !hidden_; }
     const storage::Account& account() const { return account_; }
     void sign_out();
     void ask_sign_out();
@@ -503,6 +512,7 @@ public:
     Play& play() { return play_; }
     Catalog& catalog() { return catalog_; }
     Playtime& playtime() { return playtime_; }
+    Notifications& notifications() { return notifications_; }
 
 private:
     void bind();
@@ -512,9 +522,10 @@ private:
     std::string page_;
     storage::Account account_;
     std::function<void()> confirmed_;
-    bool tray_ = false, hidden_ = false;
+    bool tray_ = false, hidden_ = false, focused_ = true;
     std::vector<desktop::Line> tray_lines_;
     Playtime playtime_;
+    Notifications notifications_{*this};
     Settings settings_{*this};
     Play play_{*this};
     Instances instances_{*this};

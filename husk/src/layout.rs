@@ -9,6 +9,11 @@ impl Ui {
         self.place(self.root, Rect { x: 0.0, y: 0.0, w: width, h: height });
     }
 
+    /// Height of everything, when the window has this width.
+    pub fn content_height(&mut self, width: f32) -> f32 {
+        self.outer_height(self.root, width)
+    }
+
     fn visible(&self, node: usize) -> Vec<usize> {
         self.node(node).children.iter().copied().filter(|child| !self.node(*child).hidden).collect()
     }

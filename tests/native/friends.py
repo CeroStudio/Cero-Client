@@ -164,8 +164,8 @@ class Server:
 
 
 class Player:
-    def __init__(self, name, server, exe, out=None, online=False, files=None):
-        """online: can reach the Internet. files: put in the folder of the launcher before the start."""
+    def __init__(self, name, server, exe, out=None, online=False, files=None, x11=False):
+        """online: can reach the Internet. files: put in the folder of the launcher before the start. x11: instead of Wayland."""
         self.name = name
         folder = os.path.join(out or OUT, name)
         home, runtime = os.path.join(folder, "home"), os.path.join(folder, "run")
@@ -188,7 +188,8 @@ class Player:
             f.write(f'#!/bin/sh\necho "$1" >> "{folder}/opened.txt"\n')
         os.chmod(os.path.join(tools, "xdg-open"), 0o755)
         env = {**os.environ, "PATH": tools + ":" + os.environ["PATH"], "HOME": home, "XDG_RUNTIME_DIR": runtime, "CERO_API": server.url,
-               "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", "no_proxy": "127.0.0.1"}
+               "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", "no_proxy": "127.0.0.1",
+               "KWIN_SCREENSHOT_NO_PERMISSION_CHECKS": "1", "KWIN_WAYLAND_NO_PERMISSION_CHECKS": "1"}
         for key in ("WAYLAND_DISPLAY", "DISPLAY", *(("http_proxy", "https_proxy") if online else ())):
             env.pop(key, None)
         env["ALSOFT_DRIVERS"] = "null"
@@ -196,10 +197,10 @@ class Player:
         self.path = os.path.relpath(os.path.join(folder, "command"))
         script = os.path.join(folder, "start.sh")
         with open(script, "w") as f:
-            f.write(f'#!/bin/sh\nexec "{exe}" "{run.ROOT}/bin/assets/assets.dat" "{self.path}" > "{folder}/log.txt" 2>&1\n')
+            f.write(f'#!/bin/sh\n{"unset WAYLAND_DISPLAY" if x11 else ""}\nexec "{exe}" "{run.ROOT}/bin/assets/assets.dat" "{self.path}" > "{folder}/log.txt" 2>&1\n')
         os.chmod(script, 0o755)
         self.process = subprocess.Popen(["dbus-run-session", "kwin_wayland", "--virtual", "--no-lockscreen", "--xwayland", "--exit-with-session", script],
-                                        env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                        env=env, stdout=subprocess.DEVNULL, stderr=open(os.path.join(folder, "session.txt"), "w"))
         self.socket = socket.socket(socket.AF_UNIX)
         if not wait(self.connect, 15):
             sys.exit(f"{name}: the launcher does not start, see {folder}/log.txt")
@@ -393,8 +394,8 @@ def main(stories):
         server = Server(image, os.path.join(folder, name), name)
         servers.append(server)
 
-        def start(player):
-            players.append(Player(player, server, exe))
+        def start(player, **options):
+            players.append(Player(player, server, exe, **options))
             return players[-1]
 
         try:

@@ -59,6 +59,10 @@
         "desc": "Jazyk rozhraní"
       }
     },
+    "notifications": {
+      "label": "Oznámení",
+      "desc": "Zprávy, pozvánky a žádosti o přátelství nad ostatními aplikacemi"
+    },
     "account": {
       "active": "Aktivní účet",
       "connected": "Připojeno",
@@ -237,6 +241,10 @@
       "version": "Nejdřív zavřete spuštěnou hru. Tento svět běží na {version}.",
       "offline": "Tento přítel není online."
     }
+  },
+  "notifications": {
+    "request": "Posílá vám žádost o přátelství",
+    "accepted": "Přijímá vaši žádost o přátelství"
   },
   "tray": {
     "show": "Zobrazit CeroClient",

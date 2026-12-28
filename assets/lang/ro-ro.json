@@ -59,6 +59,10 @@
         "desc": "Limba interfeței"
       }
     },
+    "notifications": {
+      "label": "Notificări",
+      "desc": "Mesaje, invitații și cereri de prietenie, deasupra celorlalte aplicații"
+    },
     "account": {
       "active": "Cont activ",
       "connected": "Conectat",
@@ -237,6 +241,10 @@
       "version": "Închideți mai întâi jocul pornit. Această lume este în {version}.",
       "offline": "Acest prieten nu este online."
     }
+  },
+  "notifications": {
+    "request": "Ți-a trimis o cerere de prietenie",
+    "accepted": "Ți-a acceptat cererea de prietenie"
   },
   "tray": {
     "show": "Arată CeroClient",

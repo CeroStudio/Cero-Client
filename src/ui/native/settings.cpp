@@ -17,7 +17,7 @@ extern "C" {
 namespace {
 
 const char* const kSections[] = {"game", "storage", "network", "discord", "interface", "account", "about"};
-const char* const kSwitches[] = {"gameFullscreen", "hideOnLaunch", "reopenOnStop", "quitOnClose",
+const char* const kSwitches[] = {"gameFullscreen", "hideOnLaunch", "reopenOnStop", "quitOnClose", "notifications",
                                  "discord", "discordDetails", "discordTime", "discordPlayer"};
 // The first one is the default: keep it like "accent" in assets/ui/theme.xml.
 const char* const kAccents[] = {"#8b5cf6", "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#ec4899"};
@@ -33,16 +33,16 @@ const char* disk_name(const std::string& part) {
     return nullptr;
 }
 
-std::string accent() {
+} // namespace
+
+std::string accent_color() {
     const std::string saved = text_of(storage::settings().get(), "accentColor");
     return saved.empty() ? kAccents[0] : saved;
 }
 
-} // namespace
-
 void Settings::start() {
     husk::Window& ui = app_.ui;
-    ui.set_color("accent", accent());
+    ui.set_color("accent", accent_color());
     ui.on_row("click", "section", [this](const std::string& name, const std::string&) { open(name); });
     ui.on("change", "ram", [this](const std::string& value) {
         storage::set_setting("ram", cJSON_CreateNumber(std::atof(value.c_str())));
@@ -141,7 +141,7 @@ void Settings::show() {
         ui.set_active("switch:" + name, on);
         ui.set("switch:" + name, "justify", on ? "end" : "start");
     }
-    const std::string chosen = accent();
+    const std::string chosen = accent_color();
     for (const std::string color : kAccents) ui.set_active("accent:" + color, color == chosen);
     for (const auto& [code, name] : ui.languages()) {
         ui.set_active("language:" + code, code == ui.language());
@@ -220,7 +220,7 @@ void Settings::refresh_discord() {
 void Settings::reset() {
     storage::reset_settings();
     refresh_discord();
-    app_.ui.set_color("accent", accent());
+    app_.ui.set_color("accent", accent_color());
     app_.ui.set_language("");
     app_.refresh_text();
     show();

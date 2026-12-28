@@ -4,6 +4,7 @@ use crate::clipboard::Clipboard;
 use crate::ffi::Shared;
 use crate::output::{Output, SYSTEM_CORNERS};
 use crate::paint::Area;
+use crate::popup::{self, Popup};
 use crate::ui::Key;
 use std::collections::VecDeque;
 use std::num::NonZeroU32;
@@ -13,7 +14,7 @@ use std::time::{Duration, Instant};
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
+use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key as Pressed, ModifiersState, NamedKey};
 use winit::window::{CursorIcon, Icon, Window, WindowId};
 
@@ -26,6 +27,11 @@ pub enum Message {
     Hide,
     Minimize,
     Quit,
+    /// With its width.
+    ShowPopup(Arc<Shared>, f32),
+    HidePopup,
+    /// The number of the popup, and what happens to it.
+    Popup(u32, popup::Event),
     Copy(String),
     Call(Box<dyn FnOnce() + Send>),
 }
@@ -47,6 +53,11 @@ pub struct Host {
     pub settings: Settings,
     pub icon: Option<Icon>,
     screen: Option<Screen>,
+    proxy: EventLoopProxy<Message>,
+    popup: Option<Popup>,
+    popups: u32,
+    /// Given by Wayland after a click on the popup.
+    token: Option<String>,
     last_tick: Instant,
     focused: bool,
     covered: bool,
@@ -60,12 +71,16 @@ pub struct Host {
 }
 
 impl Host {
-    pub fn new(shared: Arc<Shared>, settings: Settings) -> Host {
+    pub fn new(shared: Arc<Shared>, proxy: EventLoopProxy<Message>, settings: Settings) -> Host {
         Host {
             shared,
             settings,
             icon: None,
             screen: None,
+            proxy,
+            popup: None,
+            popups: 0,
+            token: None,
             last_tick: Instant::now(),
             focused: true,
             covered: false,
@@ -104,6 +119,11 @@ impl Host {
         {
             use winit::platform::windows::{CornerPreference, WindowAttributesExtWindows};
             attributes = attributes.with_corner_preference(CornerPreference::Round).with_undecorated_shadow(true);
+        }
+        #[cfg(all(unix, not(target_vendor = "apple")))]
+        if let Some(token) = self.token.take() {
+            use winit::platform::startup_notify::WindowAttributesExtStartupNotify;
+            attributes = attributes.with_activation_token(winit::window::ActivationToken::from_raw(token));
         }
         let window = Rc::new(events.create_window(attributes).map_err(|e| e.to_string())?);
         let output = Output::new(&window)?;
@@ -156,13 +176,15 @@ impl Host {
 
     /// Gives the events to the application, without holding the lock: it calls Husk back.
     fn dispatch(&mut self) {
-        let (events, messages) = {
-            let mut ui = self.shared.ui();
-            (std::mem::take(&mut ui.events), std::mem::take(&mut ui.stage.messages))
-        };
-        messages.iter().for_each(|message| self.shared.log(message));
-        for event in events {
-            self.shared.emit(event.kind, &event.id, &event.value);
+        for shared in std::iter::once(&self.shared).chain(self.popup.as_ref().map(|popup| &popup.shared)) {
+            let (events, messages) = {
+                let mut ui = shared.ui();
+                (std::mem::take(&mut ui.events), std::mem::take(&mut ui.stage.messages))
+            };
+            messages.iter().for_each(|message| shared.log(message));
+            for event in events {
+                shared.emit(event.kind, &event.id, &event.value);
+            }
         }
         let ui = self.shared.ui();
         let Some(screen) = &self.screen else { return };
@@ -182,6 +204,12 @@ impl Host {
                 screen.window.set_visible(true);
                 screen.window.set_minimized(false);
                 screen.window.focus_window();
+                #[cfg(all(unix, not(target_vendor = "apple")))]
+                if let Some(token) = self.token.take() {
+                    if let Err(error) = crate::wayland::activate(&screen.window, &token) {
+                        self.shared.log(&error);
+                    }
+                }
             }
             None => {
                 if let Err(error) = self.open(events) {
@@ -199,6 +227,42 @@ impl Host {
         } else if let Some(screen) = &self.screen {
             screen.window.set_visible(false);
         }
+    }
+
+    fn show_popup(&mut self, shared: Arc<Shared>, width: f32, events: &ActiveEventLoop) {
+        if self.popup.as_ref().is_some_and(|popup| Arc::ptr_eq(&popup.shared, &shared)) {
+            return;
+        }
+        self.popup = None;
+        self.popups += 1;
+        let sender = popup::Sender { proxy: self.proxy.clone(), number: self.popups };
+        match Popup::open(shared, width, events, sender) {
+            Ok(popup) => self.popup = Some(popup),
+            Err(error) => self.shared.log(&error),
+        }
+    }
+
+    fn popup_event(&mut self, number: u32, event: popup::Event) {
+        let Some(popup) = self.popup.as_mut().filter(|popup| popup.number == number) else { return };
+        match event {
+            popup::Event::Token(token) => self.token = Some(token),
+            popup::Event::Closed => self.popup = None,
+            event => popup.handle(event),
+        }
+    }
+
+    /// The popup of the systems where winit makes it.
+    fn popup_window_event(&mut self, event: WindowEvent) {
+        let Some(popup) = &mut self.popup else { return };
+        popup.handle(match event {
+            WindowEvent::RedrawRequested => popup::Event::Redraw,
+            WindowEvent::ScaleFactorChanged { scale_factor, .. } => popup::Event::Scale(scale_factor as f32),
+            WindowEvent::CursorMoved { position, .. } => popup::Event::Moved(position.x as f32, position.y as f32),
+            WindowEvent::CursorLeft { .. } => popup::Event::Left,
+            WindowEvent::MouseInput { state: ElementState::Pressed, button: MouseButton::Left, .. } => popup::Event::Pressed,
+            WindowEvent::MouseInput { state: ElementState::Released, button: MouseButton::Left, .. } => popup::Event::Released,
+            _ => return,
+        });
     }
 
     fn clipboard(&mut self, events: &ActiveEventLoop) -> &mut Clipboard {
@@ -291,13 +355,24 @@ impl ApplicationHandler<Message> for Host {
                 }
             }
             Message::Quit => events.exit(),
+            Message::ShowPopup(shared, width) => self.show_popup(shared, width, events),
+            Message::HidePopup => self.popup = None,
+            Message::Popup(number, event) => self.popup_event(number, event),
             Message::Copy(text) => self.clipboard(events).write(text),
             Message::Call(call) => call(),
         }
         self.dispatch();
     }
 
-    fn window_event(&mut self, events: &ActiveEventLoop, _: WindowId, event: WindowEvent) {
+    fn window_event(&mut self, events: &ActiveEventLoop, window: WindowId, event: WindowEvent) {
+        if self.popup.as_ref().and_then(Popup::window) == Some(window) {
+            self.popup_window_event(event);
+            return self.dispatch();
+        }
+        // The events of a popup that is already closed can still come.
+        if self.screen.as_ref().is_some_and(|screen| screen.window.id() != window) {
+            return;
+        }
         match event {
             WindowEvent::CloseRequested => self.shared.emit("close", "", ""),
             WindowEvent::RedrawRequested => {
@@ -306,7 +381,10 @@ impl ApplicationHandler<Message> for Host {
                 }
             }
             WindowEvent::Resized(_) | WindowEvent::ScaleFactorChanged { .. } => self.resized(),
-            WindowEvent::Focused(focused) => self.focused = focused,
+            WindowEvent::Focused(focused) => {
+                self.focused = focused;
+                self.shared.emit("focus", "", if focused { "true" } else { "false" });
+            }
             WindowEvent::Occluded(covered) => self.covered = covered,
             WindowEvent::CursorMoved { position, .. } => {
                 self.mouse = (position.x, position.y);
@@ -350,20 +428,24 @@ impl ApplicationHandler<Message> for Host {
 
     fn exiting(&mut self, _: &ActiveEventLoop) {
         self.clipboard = None;
+        self.popup = None;
     }
 
     fn about_to_wait(&mut self, events: &ActiveEventLoop) {
         let now = Instant::now();
         let seconds = (now - self.last_tick).as_secs_f32();
-        let visible = self.screen.is_some() && !self.hidden && !self.covered;
-        if !visible {
-            self.last_tick = now;
-            return events.set_control_flow(ControlFlow::Wait);
-        }
         self.last_tick = now;
         // After a long wait, the animations start from the beginning.
-        let next = self.shared.ui().tick(seconds.min(0.05), self.focused);
+        let seconds = seconds.min(0.05);
+        let visible = self.screen.is_some() && !self.hidden && !self.covered;
+        let main = if visible { self.shared.ui().tick(seconds, self.focused) } else { None };
+        let popup = self.popup.as_mut().and_then(|popup| popup.tick(seconds));
         self.dispatch();
+        if let Some(Err(error)) = self.popup.as_mut().map(Popup::update) {
+            self.shared.log(&error);
+            self.popup = None;
+        }
+        let next = main.into_iter().chain(popup).reduce(f32::min);
         events.set_control_flow(match next {
             Some(next) => ControlFlow::WaitUntil(now + Duration::from_secs_f32(next)),
             None => ControlFlow::Wait,

@@ -59,6 +59,10 @@
         "desc": "Sprache der Oberfläche"
       }
     },
+    "notifications": {
+      "label": "Benachrichtigungen",
+      "desc": "Nachrichten, Einladungen und Freundschaftsanfragen über den anderen Anwendungen"
+    },
     "account": {
       "active": "Aktives Konto",
       "connected": "Verbunden",
@@ -237,6 +241,10 @@
       "version": "Schließe zuerst das laufende Spiel. Diese Welt läuft in {version}.",
       "offline": "Dieser Freund ist nicht online."
     }
+  },
+  "notifications": {
+    "request": "Hat dir eine Freundschaftsanfrage gesendet",
+    "accepted": "Hat deine Freundschaftsanfrage angenommen"
   },
   "tray": {
     "show": "CeroClient anzeigen",

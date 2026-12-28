@@ -59,6 +59,10 @@
         "desc": "A felület nyelve"
       }
     },
+    "notifications": {
+      "label": "Értesítések",
+      "desc": "Üzenetek, meghívók és barátkérelmek a többi alkalmazás felett"
+    },
     "account": {
       "active": "Aktív fiók",
       "connected": "Csatlakozva",
@@ -237,6 +241,10 @@
       "version": "Előbb zárd be a futó játékot. Ez a világ {version} verziójú.",
       "offline": "Ez a barát nincs online."
     }
+  },
+  "notifications": {
+    "request": "Barátkérelmet küldött",
+    "accepted": "Elfogadta a barátkérelmet"
   },
   "tray": {
     "show": "CeroClient megjelenítése",

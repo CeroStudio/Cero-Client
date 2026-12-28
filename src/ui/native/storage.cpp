@@ -38,7 +38,7 @@ struct Close {
 using File = std::unique_ptr<FILE, Close>;
 
 // The same defaults as where the C code reads them.
-const std::set<std::string> kOnByDefault = {"reopenOnStop", "discord", "discordDetails", "discordTime", "discordPlayer"};
+const std::set<std::string> kOnByDefault = {"reopenOnStop", "notifications", "discord", "discordDetails", "discordTime", "discordPlayer"};
 
 } // namespace
 

@@ -60,11 +60,16 @@ void Worlds::receive(const std::string& event) {
         if (uuid.empty() || version.empty()) return;
         const Invitation& invitation = invitations_[uuid] = {text_of(from, "username"), version};
         if (game_) tell_game("invitation", uuid, "version", version, invitation.name);
-        else open(uuid);
+        else {
+            open(uuid);
+            app_.notifications().show("world:" + uuid, uuid, filled(app_.ui.tr("friends.world.title"), "{name}", invitation.name),
+                                      "Minecraft " + version, "friends.world.join");
+        }
         app_.friends().refresh();
     } else if (type == "world_closed") {
         const std::string uuid = text_of(json.get(), "from");
         invitations_.erase(uuid);
+        app_.notifications().remove("world:" + uuid);
         if (joining_ == uuid) joining_.clear();
         if (shown_ == uuid) app_.ui.set_hidden("world-invite", true);
         if (visited_ == uuid) stop(visiting_);
@@ -88,6 +93,11 @@ void Worlds::open(const std::string& uuid) {
     ui.set_text("world-title", filled(ui.tr("friends.world.title"), "{name}", found->second.name));
     ui.set_text("world-text", "Minecraft " + found->second.version);
     ui.set_hidden("world-invite", false);
+}
+
+void Worlds::accept(const std::string& uuid) {
+    open(uuid);
+    if (invited_by(uuid)) launch();
 }
 
 void Worlds::launch() {

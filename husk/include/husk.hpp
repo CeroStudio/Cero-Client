@@ -18,7 +18,7 @@
 #endif
 
 #define HUSK_FUNCTIONS(use) \
-    use(husk_abi) use(husk_create) use(husk_run) use(husk_quit) use(husk_show) use(husk_hide) \
+    use(husk_abi) use(husk_create) use(husk_popup) use(husk_run) use(husk_quit) use(husk_show) use(husk_hide) \
     use(husk_minimize) use(husk_post) use(husk_load_theme) use(husk_set_color) use(husk_load) \
     use(husk_add) use(husk_remove) use(husk_clear) use(husk_set) use(husk_value) \
     use(husk_set_picture) use(husk_set_model) use(husk_copy) use(husk_add_language) use(husk_set_language) use(husk_language) \
@@ -80,6 +80,16 @@ public:
         if (!husk_) error = "no window";
         return husk_ != nullptr;
     }
+
+    // Above all the applications, in the corner of the screen. It is as high as its content.
+    bool open_popup(const Window& main, int width) {
+        lib_ = main.lib_;
+        HuskHost host = {this, on_read, on_event, on_log};
+        husk_ = lib_.husk_popup(main.husk_, &host, width);
+        return husk_ != nullptr;
+    }
+
+    bool is_open() const { return husk_ != nullptr; }
 
     bool run() { return lib_.husk_run(husk_); }
     void quit() { lib_.husk_quit(husk_); }

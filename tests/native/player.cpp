@@ -58,6 +58,14 @@ std::string answer(App& app, const std::string& command, const std::string& id, 
         const int done = download_files_parallel(jobs.data(), 4, 4);
         return done == 4 ? std::to_string(std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count()) : "no";
     }
+    if (command == "hide") {
+        ui.post([&app] { app.hide_window(); });
+        std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    }
+    if (command == "run") return std::system(id.c_str()) == 0 ? "ok" : "no"; // in the session of the test
+    if (command == "notice-value") return app.notifications().window().is_open() ? app.notifications().window().value(id) : "";
+    if (command == "notice-click") return app.notifications().window().click(id) ? "ok" : "no";
+    if (command == "focused") return app.focused() ? "yes" : "no";
     if (command == "sees") return app.sees(id) ? "yes" : "no";
     if (command == "playing") app.set_playing(id == "yes");
     if (command == "quit") ui.quit();

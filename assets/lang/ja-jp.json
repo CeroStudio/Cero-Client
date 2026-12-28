@@ -59,6 +59,10 @@
         "desc": "インターフェースの言語"
       }
     },
+    "notifications": {
+      "label": "通知",
+      "desc": "メッセージ、招待、フレンド申請を他のアプリの上に表示します"
+    },
     "account": {
       "active": "使用中のアカウント",
       "connected": "接続済み",
@@ -237,6 +241,10 @@
       "version": "先に起動中のゲームを閉じてください。このワールドは {version} です。",
       "offline": "このフレンドはオンラインではありません。"
     }
+  },
+  "notifications": {
+    "request": "フレンド申請が届きました",
+    "accepted": "フレンド申請が承認されました"
   },
   "tray": {
     "show": "CeroClient を表示",

@@ -199,6 +199,14 @@ void Friends::receive(const std::string& text, unsigned session) {
             show();
         });
     } else if (type.rfind("friend_", 0) == 0) {
+        const bool request = type == "friend_request";
+        if (request || type == "friend_accepted") {
+            const cJSON* player = cJSON_GetObjectItemCaseSensitive(json.get(), request ? "from" : "by");
+            app_.ui.post([this, session, request, uuid = text_of(player, "uuid"), name = text_of(player, "username")] {
+                if (session != this->session() || uuid.empty()) return;
+                app_.notifications().show(request ? "requests" : "chat:" + uuid, uuid, name, app_.ui.tr(request ? "notifications.request" : "notifications.accepted"));
+            });
+        }
         update();
     } else if (type.rfind("world_", 0) == 0) {
         app_.ui.post([this, session, text] {

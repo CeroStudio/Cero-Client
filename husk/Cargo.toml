@@ -29,6 +29,9 @@ arboard = { version = "3", default-features = false }
 smithay-clipboard = "0.7"
 memmap2 = "0.9"
 wayland-client = { version = "0.31", features = ["system"] }
+wayland-protocols = { version = "0.32", features = ["client", "staging", "unstable"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }
+x11rb = { version = "0.13", default-features = false, features = ["randr", "resource_manager"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
