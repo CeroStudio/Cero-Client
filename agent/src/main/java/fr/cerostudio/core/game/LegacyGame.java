@@ -20,6 +20,7 @@ final class LegacyGame extends BaseGame {
 
     private final Field screen;
     private final Method setScreen;
+    private final Method repeatKeys;
     private final Method cursorX;
     private final Method cursorY;
     private final Field displayWidth;
@@ -92,6 +93,7 @@ final class LegacyGame extends BaseGame {
         screen = Reflect.field(game, "field_71462_r");
         setScreen = Reflect.method(game, new Class<?>[]{screen.getType()}, "func_147108_a");
         Class<?> mouse = Reflect.type(loader, "org.lwjgl.input.Mouse");
+        repeatKeys = Reflect.method(Reflect.type(loader, "org.lwjgl.input.Keyboard"), new Class<?>[]{boolean.class}, "enableRepeatEvents");
         cursorX = Reflect.method(mouse, "getX");
         cursorY = Reflect.method(mouse, "getY");
         displayWidth = Reflect.field(game, "field_71443_c");
@@ -234,6 +236,12 @@ final class LegacyGame extends BaseGame {
     @Override
     int mouseX(int screenWidth) {
         return Reflect.callInt(cursorX, null) * screenWidth / Math.max(1, (Integer) Reflect.get(displayWidth, minecraft));
+    }
+
+    /** Without this, a key that is held acts only once. */
+    @Override
+    void setTextInput(boolean enabled) {
+        Reflect.call(repeatKeys, null, enabled);
     }
 
     /** LWJGL 2 counts from the bottom. */

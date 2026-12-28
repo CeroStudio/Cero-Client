@@ -81,7 +81,10 @@ public final class ScreenHost {
     private static void register(BaseGame game) {
         CeroApi.events().register(KeyEvent.class, event -> {
             if (current != null) {
-                if (event.getAction() == KeyEvent.Action.RELEASE) return;
+                if (event.getAction() == KeyEvent.Action.RELEASE) {
+                    ui().released(event.getKey());
+                    return;
+                }
                 boolean closes = event.getKey() == Key.ESCAPE || event.getKey() == MENU_KEY && !ui().isWriting();
                 if (event.getAction() == KeyEvent.Action.PRESS && closes && !ui().isCapturingKey()) {
                     current.onEscape();

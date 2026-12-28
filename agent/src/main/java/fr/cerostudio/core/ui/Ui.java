@@ -22,7 +22,8 @@ public final class Ui {
     private static final int SWITCH_WIDTH = 36;
     private static final int SWITCH_HEIGHT = 20;
     private static final float ANIMATION_MS = 130;
-    private static final char ERASE = '\b';
+    // Keys of a text field, among the letters to keep their order. No letter has these codes.
+    private static final char ERASE = '\b', DELETE = 127, LEFT = 1, RIGHT = 2, WORD_LEFT = 3, WORD_RIGHT = 4, START = 5, END = 6;
     private static final int ANIMATION_STEPS = 8; // each step paints the control again
 
     public enum Style {
@@ -47,6 +48,11 @@ public final class Ui {
 
     private Object dragged;   // control being dragged
     private Object focused;   // text field being written
+    private String written = ""; // its text at the last frame
+    private int cursor;          // place of the next letter in it
+    private int firstShown;      // a long text does not fit
+    private long cursorMoved;
+    private boolean byWord;      // Control is held
     private Object capturing; // key button waiting for a key
     private final Map<Object, Float> animations = new HashMap<>();
     private final Map<Object, Float> scrolls = new HashMap<>();
@@ -65,6 +71,7 @@ public final class Ui {
     public void reset() {
         leftDown = false;
         dragged = focused = capturing = null;
+        byWord = false;
         animations.clear();
         scrolls.clear();
         clearInput();
@@ -85,7 +92,21 @@ public final class Ui {
 
     public void key(Key key) {
         keys.add(key);
-        if (key == Key.BACKSPACE) typed.append(ERASE); // in order with the letters
+        switch (key) {
+            case BACKSPACE: typed.append(ERASE); break;
+            case DELETE: typed.append(DELETE); break;
+            case LEFT: typed.append(byWord ? WORD_LEFT : LEFT); break;
+            case RIGHT: typed.append(byWord ? WORD_RIGHT : RIGHT); break;
+            case HOME: typed.append(START); break;
+            case END: typed.append(END); break;
+            case LEFT_CONTROL:
+            case RIGHT_CONTROL: byWord = true; break;
+            default:
+        }
+    }
+
+    public void released(Key key) {
+        if (key == Key.LEFT_CONTROL || key == Key.RIGHT_CONTROL) byWord = false;
     }
 
     public void typed(int codePoint) {
@@ -418,15 +439,23 @@ public final class Ui {
     /** Returns the new text. */
     public String field(String id, String value, String placeholder, int x, int y, int width, int maxLength) {
         zone(id, x, y, width, CONTROL_HEIGHT);
-        if (click(x, y, width, CONTROL_HEIGHT)) focused = id;
+        int visible = width - 28;
+        boolean writing = id.equals(focused); // a click takes the focus away
+        if (click(x, y, width, CONTROL_HEIGHT)) {
+            if (writing) focused = id;
+            else focus(id);
+            follow(value);
+            cursor = placeAt(value, firstShown(value, visible), mouseX - x - 13);
+            cursorMoved = System.currentTimeMillis();
+        }
         boolean active = id.equals(focused);
         if (active) {
-            for (int i = 0; i < typed.length(); i++) {
-                char c = typed.charAt(i);
-                if (c != ERASE) value += c;
-                else if (!value.isEmpty()) value = value.substring(0, value.offsetByCodePoints(value.length(), -1));
+            follow(value);
+            if (typed.length() > 0) {
+                value = edit(value, maxLength);
+                cursorMoved = System.currentTimeMillis();
             }
-            if (value.length() > maxLength) value = value.substring(0, maxLength);
+            written = value;
         }
         Theme theme = theme();
         canvas.fill(x, y, width, CONTROL_HEIGHT, theme.controlRadius, theme.raised);
@@ -435,13 +464,83 @@ public final class Ui {
             label(placeholder, x + 13, y, width - 26, CONTROL_HEIGHT, theme.muted);
             return value;
         }
-        // Shows the end of a long text, where the player writes.
-        int start = value.length();
-        while (start > 0 && textWidth(value.substring(value.offsetByCodePoints(start, -1))) <= width - 28) start = value.offsetByCodePoints(start, -1);
-        String shown = value.substring(start);
-        label(shown, x + 13, y, width, CONTROL_HEIGHT, theme.text);
-        if (active && System.currentTimeMillis() / 500 % 2 == 0) canvas.fill(x + 14 + textWidth(shown), y + 9, 1.5f, 16, 0, theme.text);
+        int start = active ? firstShown(value, visible) : lastPart(value, visible);
+        int end = value.length();
+        while (end > start && textWidth(value.substring(start, end)) > visible) end = value.offsetByCodePoints(end, -1);
+        label(value.substring(start, end), x + 13, y, width, CONTROL_HEIGHT, theme.text);
+        if (active && (System.currentTimeMillis() - cursorMoved) / 500 % 2 == 0) {
+            canvas.fill(x + 13 + textWidth(value.substring(start, cursor)), y + 9, 1.5f, 16, 0, theme.text);
+        }
         return value;
+    }
+
+    /** The screen can change the text itself: the cursor stays before the same letters. */
+    private void follow(String value) {
+        if (!value.equals(written)) cursor += value.length() - written.length();
+        cursor = Math.max(0, Math.min(value.length(), cursor));
+        if (cursor > 0 && cursor < value.length() && Character.isLowSurrogate(value.charAt(cursor)) && Character.isHighSurrogate(value.charAt(cursor - 1))) cursor--;
+        written = value;
+    }
+
+    /** What the player typed since the last frame, in order. */
+    private String edit(String value, int maxLength) {
+        StringBuilder text = new StringBuilder(value);
+        for (int i = 0; i < typed.length(); ) {
+            int c = typed.codePointAt(i);
+            i += Character.charCount(c);
+            int before = cursor > 0 ? text.offsetByCodePoints(cursor, -1) : 0;
+            int after = cursor < text.length() ? text.offsetByCodePoints(cursor, 1) : cursor;
+            switch (c) {
+                case ERASE:
+                    text.delete(before, cursor);
+                    cursor = before;
+                    break;
+                case DELETE: text.delete(cursor, after); break;
+                case LEFT: cursor = before; break;
+                case RIGHT: cursor = after; break;
+                case START: cursor = 0; break;
+                case END: cursor = text.length(); break;
+                case WORD_LEFT:
+                    while (cursor > 0 && text.charAt(cursor - 1) == ' ') cursor--;
+                    while (cursor > 0 && text.charAt(cursor - 1) != ' ') cursor--;
+                    break;
+                case WORD_RIGHT:
+                    while (cursor < text.length() && text.charAt(cursor) != ' ') cursor++;
+                    while (cursor < text.length() && text.charAt(cursor) == ' ') cursor++;
+                    break;
+                default:
+                    if (text.length() + Character.charCount(c) > maxLength) break;
+                    text.insert(cursor, Character.toChars(c));
+                    cursor += Character.charCount(c);
+            }
+        }
+        return text.toString();
+    }
+
+    /** First letter shown in the field being written: the cursor is always visible. */
+    private int firstShown(String value, int width) {
+        int start = Math.min(firstShown, cursor);
+        if (start > 0 && start < value.length() && Character.isLowSurrogate(value.charAt(start))) start--;
+        while (start < cursor && textWidth(value.substring(start, cursor)) > width) start = value.offsetByCodePoints(start, 1);
+        return firstShown = Math.min(start, lastPart(value, width)); // no empty place at the end
+    }
+
+    /** Start of the longest end of the text that fits. */
+    private int lastPart(String value, int width) {
+        int start = value.length();
+        while (start > 0 && textWidth(value.substring(value.offsetByCodePoints(start, -1))) <= width) start = value.offsetByCodePoints(start, -1);
+        return start;
+    }
+
+    /** The place between two letters that is the closest to the mouse. */
+    private int placeAt(String value, int start, float x) {
+        int place = start;
+        while (place < value.length()) {
+            int next = value.offsetByCodePoints(place, 1);
+            if (x < (textWidth(value.substring(start, place)) + textWidth(value.substring(start, next))) / 2f) break;
+            place = next;
+        }
+        return place;
     }
 
     /** True if the player validates this field. */
@@ -449,8 +548,12 @@ public final class Ui {
         return id.equals(focused) && keys.contains(Key.ENTER);
     }
 
+    /** The cursor goes to the end. */
     public void focus(String id) {
         focused = id;
+        written = "";
+        cursor = firstShown = 0;
+        cursorMoved = System.currentTimeMillis();
     }
 
     /** Returns the new key. Escape removes it. */

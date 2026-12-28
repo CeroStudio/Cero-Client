@@ -29,6 +29,7 @@ final class MenuCheck {
 
     static final int[] ESCAPE = {1, 256, 41};
     static final int[] BACKSPACE = {14, 259, 42};
+    static final int[] LEFT = {203, 263, 80};
     static final int[] KEY_K = {37, 75, 14};
     static final int[] MENU = {54, 344, 229};
     private static final String BRUNO = "11111111-1111-4111-1111-111111111111";
@@ -198,7 +199,9 @@ final class MenuCheck {
                 expect(!Boolean.FALSE.equals(hands.canWrite()), "text input inactive in the conversation");
                 friends(0);
                 conversation("");
-                hands.type("Salut Bruno");
+                hands.type("Slut Bruno");
+                for (int i = 0; i < 9; i++) hands.key(LEFT);
+                hands.type("a");
                 break;
             case 75: hands.screenshot("friends"); break;
             case 76: point("send"); break;

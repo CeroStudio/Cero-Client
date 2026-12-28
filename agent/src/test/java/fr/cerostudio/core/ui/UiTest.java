@@ -201,6 +201,99 @@ class UiTest {
         assertNotNull(ui.find("module:zoom"));
     }
 
+    /** What the player writes in a field, as the screen gives it back. */
+    private String[] field(int maxLength) {
+        String[] text = {""};
+        screen = new UiScreen() {
+            @Override
+            public void render(Ui ui) {
+                text[0] = ui.field("field", text[0], "", 100, 100, 200, maxLength);
+            }
+        };
+        ui.focus("field");
+        frame();
+        return text;
+    }
+
+    private void keys(Key... keys) {
+        for (Key key : keys) ui.key(key);
+        frame();
+    }
+
+    @Test
+    void cursorOfAField() {
+        String[] text = field(24);
+        type("Slut Bruno");
+        for (int i = 0; i < 9; i++) ui.key(Key.LEFT);
+        type("a"); // in the same frame as the arrows
+        assertEquals("Salut Bruno", text[0]);
+        keys(Key.HOME, Key.LEFT, Key.DELETE);
+        assertEquals("alut Bruno", text[0]);
+        keys(Key.END, Key.RIGHT, Key.DELETE, Key.BACKSPACE);
+        assertEquals("alut Brun", text[0]);
+        keys(Key.LEFT_CONTROL, Key.LEFT);
+        type("|");
+        assertEquals("alut |Brun", text[0]);
+        keys(Key.LEFT, Key.LEFT);
+        type("|");
+        assertEquals("|alut |Brun", text[0]);
+        keys(Key.RIGHT);
+        ui.released(Key.LEFT_CONTROL);
+        keys(Key.LEFT, Key.BACKSPACE);
+        assertEquals("|alu |Brun", text[0]);
+
+        // An emoji is one letter, and a full field refuses more without losing its end.
+        keys(Key.HOME);
+        type("\uD83D\uDE00");
+        keys(Key.LEFT, Key.RIGHT, Key.BACKSPACE);
+        assertEquals("|alu |Brun", text[0]);
+        type("0123456789012345678901234567890");
+        assertEquals("01234567890123|alu |Brun", text[0]);
+        type("\uD83D\uDE00");
+        assertEquals("01234567890123|alu |Brun", text[0]);
+
+        // The screen empties the field, then fills it again.
+        text[0] = "";
+        frame();
+        type("ab");
+        text[0] = "abcd";
+        frame();
+        type("e");
+        assertEquals("abcde", text[0]);
+    }
+
+    @Test
+    void cursorWithTheMouse() {
+        String[] text = field(500);
+        type("Hello");
+        mouse = new int[]{100 + 13 + ui.textWidth("He"), 110};
+        ui.button(MouseButtonEvent.LEFT, true);
+        frame();
+        ui.button(MouseButtonEvent.LEFT, false);
+        type("|");
+        assertEquals("He|llo", text[0]);
+
+        // A text longer than the field: the click counts from the first letter that is shown.
+        StringBuilder all = new StringBuilder();
+        for (int i = 0; i < 100; i++) all.append((char) ('a' + i % 26));
+        keys(Key.END);
+        text[0] = "";
+        frame();
+        type(all.toString());
+        mouse = new int[]{100 + 199, 110};
+        ui.button(MouseButtonEvent.LEFT, true);
+        frame();
+        ui.button(MouseButtonEvent.LEFT, false);
+        type("!");
+        assertEquals(all + "!", text[0]);
+        keys(Key.HOME);
+        mouse = new int[]{100 + 13 + ui.textWidth("abc"), 110};
+        ui.button(MouseButtonEvent.LEFT, true);
+        frame();
+        type("!");
+        assertTrue(text[0].startsWith("abc!def"), text[0]);
+    }
+
     @Test
     void colors() throws Exception {
         frame();
@@ -208,6 +301,7 @@ class UiTest {
         click("setting:text-color");
         picture("color");
         click("color-text");
+        ui.key(Key.END); // the click put the cursor in the middle
         for (int i = 0; i < 9; i++) ui.key(Key.BACKSPACE);
         type("#112233");
         assertEquals(0xFF112233, ((HudModule) module("fps")).textColor.get());
