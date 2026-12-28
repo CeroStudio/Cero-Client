@@ -107,16 +107,24 @@ std::string token() {
     return token;
 }
 
-std::string last_version() {
-    char* value = config_get("lastVersion");
+namespace {
+
+std::string saved(const char* key) {
+    char* value = config_get(key);
     if (!value) return "";
     Json json = parse_json(value);
     free(value);
     return cJSON_IsString(json.get()) ? json->valuestring : "";
 }
 
-void set_last_version(const std::string& version) {
+} // namespace
+
+std::string last_version() { return saved("lastVersion"); }
+bool last_vanilla() { return saved("lastLoader") == "vanilla"; }
+
+void set_last_played(const std::string& version, bool vanilla) {
     config_set("lastVersion", ("\"" + version + "\"").c_str());
+    config_set("lastLoader", vanilla ? "\"vanilla\"" : "\"cero\"");
 }
 
 } // namespace storage

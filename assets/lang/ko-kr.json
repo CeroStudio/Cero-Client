@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "버전",
     "launch": "플레이",
     "close": "닫기",
     "search": "검색...",

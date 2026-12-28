@@ -22,7 +22,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static void launch_minecraft_impl(const char* version,
+static void launch_minecraft_impl(const char* version, int with_cero,
                                   launch_progress_cb cb, void* userdata) {
     LaunchCtx ctx;
     ctx.cb = cb;
@@ -53,11 +53,11 @@ static void launch_minecraft_impl(const char* version,
         return;
     }
 
-    char cero_jar_path[MAX_PATH_SIZE];
-    int has_cero = extract_cero_agent(client_dir, cero_jar_path, sizeof(cero_jar_path));
+    char cero_jar_path[MAX_PATH_SIZE] = "";
+    int has_cero = with_cero && extract_cero_agent(client_dir, cero_jar_path, sizeof(cero_jar_path));
 
-    char mapped_jar[MAX_PATH_SIZE];
-    if (!resolve_deobfuscated_jar(&ctx, client_dir, vanilla_version,
+    char mapped_jar[MAX_PATH_SIZE] = "";
+    if (with_cero && !resolve_deobfuscated_jar(&ctx, client_dir, vanilla_version,
                                   jar_dest, json_dest, mapped_jar, sizeof(mapped_jar))) {
         return;
     }
@@ -449,10 +449,10 @@ static int launch_instance_impl(const char* instance_id,
     return 1;
 }
 
-void launch_minecraft(const char* version,
+void launch_minecraft(const char* version, int with_cero,
                       launch_progress_cb cb, void* userdata) {
     launch_prep_lock(cb, userdata);
-    launch_minecraft_impl(version, cb, userdata);
+    launch_minecraft_impl(version, with_cero, cb, userdata);
     launch_prep_unlock();
 }
 

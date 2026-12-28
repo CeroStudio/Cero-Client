@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "バージョン",
     "launch": "プレイ",
     "close": "閉じる",
     "search": "検索...",

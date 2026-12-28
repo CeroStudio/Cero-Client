@@ -66,6 +66,14 @@ def main():
     build(os.path.join(ROOT, "bin", "linux", "client", "libhusk.so"), exe)
 
     data = skins()
+    # What the launcher keeps of the list of Mojang, which it cannot reach here.
+    with open(os.path.join(home, ".ceroclient", "version_manifest.json"), "w") as f:
+        names = ["26.4.1", "26.1.2", *(f"1.21.{i}" for i in range(11, 0, -1)), "1.21", "1.20.6", "1.19.4", "1.18.2", "1.17.1", "1.16.5", "1.15.2",
+                 "1.14.4", "1.13.2", "1.12.2", "1.11.2", "1.10.2", "1.9.4", "1.8.9", "1.7.10", "1.6.4"]
+        json.dump({"latest": {"release": names[0]}, "versions": [{"id": name, "type": "release"} for name in names]}, f)
+    for name in ("26.4.1", "1.21.4", "1.8.9"):
+        os.makedirs(os.path.join(home, ".ceroclient", "versions", name))
+        open(os.path.join(home, ".ceroclient", "versions", name, name + ".jar"), "w").close()
     with open(os.path.join(home, ".ceroclient", "account.json"), "w") as f:
         json.dump({"name": "Testeur", "uuid": "0" * 32, "mc_token": server.TOKEN, "ms_refresh": "none",
                    "saved_at": time.time()}, f)

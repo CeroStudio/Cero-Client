@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Verzió",
     "launch": "Játék",
     "close": "Bezárás",
     "search": "Keresés...",

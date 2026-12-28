@@ -41,6 +41,8 @@ std::string account_path();
 std::string token();
 
 std::string last_version();
-void set_last_version(const std::string& version);
+// Without CeroClient.
+bool last_vanilla();
+void set_last_played(const std::string& version, bool vanilla);
 
 } // namespace storage

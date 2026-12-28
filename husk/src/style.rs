@@ -150,6 +150,12 @@ pub struct Style {
     pub text_align: Align,
     pub cell: f32,
     pub pixelated: bool,
+    /// The picture fills the element, and what is too long is cut.
+    pub cover: bool,
+    /// With `cover`: the middle of what stays visible, from 0 to 1, then how much closer it is.
+    pub crop: Option<[f32; 3]>,
+    /// Darkens the bottom of the picture, for a text on it.
+    pub fade: f32,
     pub stroke: Option<f32>,
     /// A picture drawn in the color of the text.
     pub mask: bool,
@@ -230,6 +236,12 @@ impl Style {
             "text-align" => self.text_align = Align::parse(value)?,
             "cell" => self.cell = number()?,
             "pixelated" => self.pixelated = value == "true",
+            "fit" => self.cover = value == "cover",
+            "crop" => {
+                let parts: Vec<f32> = value.split(' ').map(|part| part.parse().ok().filter(|n: &f32| n.is_finite())).collect::<Option<_>>()?;
+                self.crop = Some(parts.try_into().ok().filter(|[_, _, closer]: &[f32; 3]| (1.0..=8.0).contains(closer))?);
+            }
+            "fade" => self.fade = number()?.clamp(0.0, 1.0),
             "mask" => self.mask = value == "true",
             "blend" => self.multiply = value == "multiply",
             "reveal" => self.reveal = value == "true",

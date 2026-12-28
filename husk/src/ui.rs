@@ -1414,20 +1414,40 @@ impl Ui {
 
     fn paint_image(&mut self, index: usize, painter: &mut Painter, area: Area, look: Look) {
         let style = &self.node(index).style;
-        let (pixelated, mask, multiply) = (style.pixelated, style.mask, style.multiply);
+        let (pixelated, cover, mask, multiply, fade) = (style.pixelated, style.cover, style.mask, style.multiply, style.fade);
+        let [middle_x, middle_y, closer] = style.crop.unwrap_or([0.5, 0.5, 1.0]);
         let radius = style.radius.map(|r| r * self.scale);
         let name = self.node(index).text.clone();
         let Some(picture) = self.pictures.get_mut(&name) else { return };
         // Keeps the proportions.
-        let ratio = (area.width() as f32 / picture.pixels.width() as f32).min(area.height() as f32 / picture.pixels.height() as f32);
+        let (across, down) = (area.width() as f32 / picture.pixels.width() as f32, area.height() as f32 / picture.pixels.height() as f32);
+        let ratio = if cover { across.max(down) * closer } else { across.min(down) };
         let side = |pixels: u32| ((pixels as f32 * ratio).round() as u32).max(1);
-        let size = (side(picture.pixels.width()), side(picture.pixels.height()));
+        let full = (side(picture.pixels.width()), side(picture.pixels.height()));
+        let size = if cover { (area.width().max(1) as u32, area.height().max(1) as u32) } else { full };
         if !picture.resized.contains_key(&size) {
             // The same picture can be shown at a few sizes, like the logo.
             if picture.resized.len() > 4 {
                 picture.resized.clear();
             }
-            let Some(mut resized) = resize(&picture.pixels, size.0, size.1, pixelated) else { return };
+            let Some(mut resized) = resize(&picture.pixels, full.0, full.1, pixelated) else { return };
+            if size != full {
+                let whole = Area { x0: 0, y0: 0, x1: size.0 as i32, y1: size.1 as i32 };
+                let Some(pixels) = Pixmap::new(size.0, size.1) else { return };
+                let mut painter = Painter { pixels, area: whole };
+                let start = |visible: u32, full: u32, middle: f32| (visible as f32 / 2.0 - full as f32 * middle).round().clamp(visible.min(full) as f32 - full as f32, 0.0) as i32;
+                painter.picture(&resized, start(size.0, full.0, middle_x), start(size.1, full.1, middle_y), 1.0, false);
+                resized = painter.pixels;
+            }
+            if fade > 0.0 {
+                let (width, height) = (size.0 as usize, size.1 as f32);
+                for (i, pixel) in resized.pixels_mut().iter_mut().enumerate() {
+                    // From the middle to the bottom.
+                    let light = 1.0 - fade * ((i / width) as f32 / height * 2.0 - 1.0).max(0.0);
+                    let part = |value: u8| (value as f32 * light) as u8;
+                    *pixel = PremultipliedColorU8::from_rgba(part(pixel.red()), part(pixel.green()), part(pixel.blue()), pixel.alpha()).unwrap_or(*pixel);
+                }
+            }
             if radius != [0.0; 4] {
                 let whole = Area { x0: 0, y0: 0, x1: size.0 as i32, y1: size.1 as i32 };
                 let mut painter = Painter { pixels: resized, area: whole };
@@ -1555,6 +1575,31 @@ mod tests {
     fn margins_do_not_reduce_a_size() {
         let ui = ui(r#"<stack><stack id="a" place="right bottom" width="40" height="30" margin="0 16 8 0"/></stack>"#);
         assert_eq!(rect(&ui, "a"), (144.0, 62.0, 40.0, 30.0));
+    }
+
+    #[test]
+    fn cropped_picture() {
+        let mut ui = ui(r#"<stack><image id="i" src="p" fit="cover" pixelated="true" width="20" height="20" place="left top"/></stack>"#);
+        // Red, green, then blue.
+        let mut picture = Pixmap::new(6, 2).unwrap();
+        for (i, pixel) in picture.pixels_mut().iter_mut().enumerate() {
+            let part = |color: usize| if i % 6 / 2 == color { 255 } else { 0 };
+            *pixel = PremultipliedColorU8::from_rgba(part(0), part(1), part(2), 255).unwrap();
+        }
+        let mut shown = |crop: &str, fade: &str| {
+            ui.set_picture("p", Some(picture.clone()));
+            ui.set("i", "crop", crop).unwrap();
+            ui.set("i", "fade", fade).unwrap();
+            ui.repaint_all();
+            let frame = ui.frame().unwrap().0;
+            [(1, 1), (18, 18)].map(|(x, y)| frame.pixel(x, y).map(|p| (p.red(), p.green(), p.blue())).unwrap())
+        };
+        assert_eq!(shown("0.5 0.5 1", "0"), [(0, 255, 0); 2]);
+        assert_eq!(shown("0 0 1", "0"), [(255, 0, 0); 2]);
+        assert_eq!(shown("1 1 2", "0"), [(0, 0, 255); 2]);
+        let [top, bottom] = shown("1 1 2", "1");
+        assert!(top.2 == 255 && bottom.2 < 60);
+        assert!(ui.set("i", "crop", "0.5 0.5").is_err() && ui.set("i", "crop", "0 0 0").is_err());
     }
 
     #[test]

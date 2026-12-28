@@ -43,17 +43,6 @@
         </row>
     </column>
 
-    <stack id="version-veil" hidden="true" click="true">
-        <column id="version-menu" place="right bottom" margin="0 313 157 0" width="280" height="300" class="menu" block="true" gap="4">
-            <input id="version-search" placeholder="play.search" class="input" height="32" margin="2" max="20"/>
-            <scroll id="versions" grow="1">
-                <template id="version-row">
-                    <row class="item" click="true"><text id="name" size="12"/></row>
-                </template>
-            </scroll>
-        </column>
-    </stack>
-
     <!-- Under the button of the settings. -->
     <stack id="language-veil" hidden="true" click="true">
         <column place="right top" margin="252 60 0 0" width="240" height="280" class="menu" block="true">

@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Version",
     "launch": "Spela",
     "close": "Stäng",
     "search": "Sök...",

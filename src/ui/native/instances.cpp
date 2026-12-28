@@ -53,6 +53,22 @@ std::string shortened(std::string name) {
 
 } // namespace
 
+Games find_all_games() {
+    const std::string file = storage::path("version_manifest.json");
+    std::string text = net::request("GET", kGameVersions).body;
+    Json json = parse_json(text);
+    if (cJSON_IsArray(cJSON_GetObjectItemCaseSensitive(json.get(), "versions"))) storage::write(file, text);
+    else json = storage::read(file, text, 8 * 1024 * 1024) ? parse_json(text) : nullptr;
+    Games games;
+    const cJSON* item;
+    cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(json.get(), "versions")) {
+        const std::string id = text_of(item, "id");
+        if (!id.empty()) games.all.push_back({id, text_of(item, "type") == "release"});
+    }
+    games.latest = text_of(cJSON_GetObjectItemCaseSensitive(json.get(), "latest"), "release");
+    return games;
+}
+
 void Instances::start() {
     husk::Window& ui = app_.ui;
     ui.on_click("instance-create", [this] { open_new(); });
@@ -268,24 +284,12 @@ void Instances::find_games() {
     app_.ui.set_hidden("games-empty", false);
     app_.ui.set_tr("games-empty", "instances.loadingVersions");
     app_.work([this] {
-        // Without connection, the list of the last time.
-        const std::string file = storage::path("version_manifest.json");
-        std::string text = net::request("GET", kGameVersions).body;
-        Json json = parse_json(text);
-        if (cJSON_IsArray(cJSON_GetObjectItemCaseSensitive(json.get(), "versions"))) storage::write(file, text);
-        else json = storage::read(file, text, 8 * 1024 * 1024) ? parse_json(text) : nullptr;
-        std::vector<Game> games;
-        const cJSON* item;
-        cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(json.get(), "versions")) {
-            const std::string id = text_of(item, "id");
-            if (!id.empty()) games.push_back({id, text_of(item, "type") == "release"});
-        }
-        const std::string latest = text_of(cJSON_GetObjectItemCaseSensitive(json.get(), "latest"), "release");
-        app_.ui.post([this, games, latest] {
-            games_ = games;
-            latest_ = game_ = latest;
+        const Games found = find_all_games();
+        app_.ui.post([this, found] {
+            games_ = found.all;
+            latest_ = game_ = found.latest;
             list_games();
-            if (games.empty()) app_.ui.set_tr("games-empty", "instances.fetchError");
+            if (games_.empty()) app_.ui.set_tr("games-empty", "instances.fetchError");
             find_loaders();
         });
     });

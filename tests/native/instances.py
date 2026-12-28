@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests the instances with the real launcher: list, creation, changes, and the game with every loader.
 
-    python3 tests/native/instances.py [screens] [offline] [GamesA] [GamesB]
+    python3 tests/native/instances.py [screens] [offline] [GamesA] [GamesB] [Play]
 
 After build.py. Needs the Internet: the versions come from the real sites. The accounts are fake, and the files of
 Minecraft are copied from tests/out/versions, which is not modified. The pictures go to tests/out/instances.
@@ -226,6 +226,33 @@ def games(name, loaders):
     return story
 
 
+def play_page(exe):
+    """The game from the first page, without CeroClient then with it."""
+    one = Launcher("Play", exe)
+    seed(one.root)
+    with open(os.path.join(one.root, "options.txt"), "w") as f:
+        f.write("onboardAccessibility:false\nnarrator:0\nmaxFps:30\nsoundCategory_master:0.0\n")
+    one.click("tab:play")
+    one.click("choose-version")
+    art = os.path.join(one.root, "versions-art")
+    check(wait(lambda: os.path.isdir(art) and len([f for f in os.listdir(art) if not f.endswith(".tmp")]) == 16, 60), "art of the versions")
+    for loader, program in (("vanilla", "Using vanilla main class"), ("cero", "Using CeroLoader")):
+        one.click("choose-version") if loader == "cero" else None
+        one.click("play-loader:" + loader)
+        check(wait(lambda: one.click("family:1.21"), 20) or loader == "cero", f"{loader}: card")
+        check(wait(lambda: one.click("release:" + GAME), 20), f"{loader}: version")
+        one.picture("play-" + loader)
+        begin = len(one.log())
+        check(one.click("play"), f"{loader}: play")
+        check(wait(lambda: "textures/atlas/gui.png-atlas" in one.log()[begin:], 240), f"{loader}: the game reaches its title")
+        log = one.log()[begin:]
+        check(program in log and ("remap" in log or "[Cero" in log) == (loader == "cero"), f"{loader}: the right program")
+        check(wait(lambda: one.click("stop"), 20) and wait(lambda: one.click("choose-version"), 30), f"{loader}: closed")
+        one.click("versions-close")
+        time.sleep(1)
+    one.quit()
+
+
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)
@@ -234,7 +261,7 @@ def main():
     # The launcher downloads it at its first start.
     shutil.copy2("/etc/ssl/certs/ca-certificates.crt", os.path.join(OUT, "cacert.pem"))
     stories = {"screens": screens, "offline": offline, "GamesA": games("GamesA", ["fabric", "quilt", "vanilla"]),
-               "GamesB": games("GamesB", ["neoforge", "forge"])}
+               "GamesB": games("GamesB", ["neoforge", "forge"]), "Play": play_page}
     stories = {name: story for name, story in stories.items() if name in sys.argv[1:] or not sys.argv[1:]}
 
     def play(name, story):

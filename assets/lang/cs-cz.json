@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Verze",
     "launch": "Hrát",
     "close": "Zavřít",
     "search": "Hledat...",

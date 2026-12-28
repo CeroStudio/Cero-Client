@@ -72,10 +72,27 @@ int main(int, char** argv) {
 
         check(click("choose-version"), "opens the versions");
         shot("versions");
-        check(!click("play"), "the versions are in front of the button");
-        check(click("version:26.3"), "chooses a version");
-        check(text("version", "26.3") && text("play-text", "Jouer 26.3"), "version chosen");
-        check(storage::last_version() == "26.3", "version saved");
+        check(!click("family:1.13"), "CeroClient only has its versions");
+        check(click("family:1.16") && text("version", "1.16.5"), "a card takes its newest version");
+        check(click("family:1.21") && text("version", "1.21.11"), "chooses another card");
+        check(click("release:1.21.4"), "chooses a version of the card");
+        check(text("version", "1.21.4") && text("play-text", "Jouer 1.21.4"), "version chosen");
+        check(storage::last_version() == "1.21.4" && !storage::last_vanilla(), "version saved");
+        shot("versions-chosen");
+        check(click("play-loader:vanilla") && text("version-loader", "Vanilla"), "without CeroClient");
+        check(wait([&] { return ui.value("family:1.7/name") == "1.7"; }) && !click("family:1.7"), "the oldest ones are further down");
+        ui.set("families-scroll", "scroll", "end");
+        shot("versions-down");
+        check(click("family:1.7") && text("version", "1.7.10"), "after scrolling");
+        ui.set("families-scroll", "scroll", "start");
+        check(wait([&] { return click("family:1.13"); }) && text("version", "1.13.2"), "every version of Mojang");
+        check(storage::last_version() == "1.13.2" && storage::last_vanilla(), "loader saved");
+        click("family:1.21");
+        shot("versions-vanilla");
+        shot("versions-large", 1700, 950);
+        click("family:1.13");
+        check(click("play-loader:cero") && text("version", "26.4.1"), "back to a version that CeroClient has");
+        check(click("versions-close") && !click("family:1.16"), "closes the versions");
 
         check(click("tab:skins"), "opens the skins");
         check(text("skin:5/name", "kai"), "skins of the server");

@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Version",
     "launch": "Play",
     "close": "Close",
     "search": "Search...",

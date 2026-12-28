@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
             curl_global_cleanup();
             return 1;
         }
-        launch_minecraft(opts.launch_version, NULL, NULL);
+        launch_minecraft(opts.launch_version, 1, NULL, NULL);
         curl_global_cleanup();
         return 0;
     }

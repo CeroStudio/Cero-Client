@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "版本",
     "launch": "开始游戏",
     "close": "关闭",
     "search": "搜索...",

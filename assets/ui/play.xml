@@ -1,9 +1,45 @@
 <row id="page:play" gap="16" align="stretch">
     <stack grow="1" class="card">
-        <skin src="player"/>
+        <skin id="player-skin" src="player"/>
         <column place="left bottom" margin="0 0 16 16" gap="2">
-            <text tr="play.version" class="label"/>
+            <text id="version-loader" class="label"/>
             <text id="version" class="title" text="—"/>
+        </column>
+        <!-- Behind the button, which says what will be started. -->
+        <column id="versions-panel" hidden="true" class="card" block="true" padding="16" gap="12">
+            <row justify="between">
+                <row gap="4" padding="4" background="field" border="line" radius="12">
+                    <button id="play-loader:cero" class="tab"><text text="CeroClient" class="tab-text"/></button>
+                    <button id="play-loader:vanilla" class="tab"><text text="Vanilla" class="tab-text"/></button>
+                </row>
+                <button id="versions-close" class="tool"><icon name="close" width="12"/></button>
+            </row>
+            <scroll id="families-scroll" grow="1">
+                <grid id="families" cell="108" gap="10">
+                    <template id="family">
+                        <stack height="138" radius="10" background="field" click="true">
+                            <image id="picture" fit="cover" fade="0.75" radius="10"/>
+                            <text id="name" place="left bottom" margin="0 0 8 12" size="22" weight="bold"/>
+                            <row id="ready" place="right top" margin="8 8 0 0" width="18" height="18" radius="9" background="shade" justify="center">
+                                <icon name="check" width="10" stroke="3"/>
+                            </row>
+                            <stack radius="10" border="line" hover-border="muted" active-border="bright"/>
+                            <stack margin="1" radius="9" border="#00000000" active-border="bright"/>
+                        </stack>
+                    </template>
+                </grid>
+            </scroll>
+            <stack height="49">
+                <grid id="releases" cell="62" gap="5" place="left center" width="480">
+                    <template id="release">
+                        <button height="22" radius="6" gap="4" justify="center" background="field" color="muted" hover-color="text"
+                                hover-background="hover" active-color="text" active-background="track">
+                            <text id="name" size="11"/>
+                            <icon id="ready" name="check" width="8" stroke="3"/>
+                        </button>
+                    </template>
+                </grid>
+            </stack>
         </column>
         <row id="play-group" place="right bottom" margin="0 16 16 0" height="49" align="stretch">
             <button id="play" background="bright" hover-background="bright-hover" color="dark" radius="14 0 0 14" padding="0 24 0 28" gap="8">

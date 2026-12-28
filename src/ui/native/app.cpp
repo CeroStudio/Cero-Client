@@ -108,7 +108,8 @@ void App::bind() {
     });
     ui.on_click("menu-quit", [this] { ui.quit(); });
     ui.on("escape", "", [this](const std::string&) {
-        for (const char* id : {"version-veil", "close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit", "world-invite"}) ui.set_hidden(id, true);
+        for (const char* id : {"close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit", "world-invite"}) ui.set_hidden(id, true);
+        play_.show_versions(false);
         chat_.cancel();
     });
     ui.on_click("dialog-cancel", [this] { ui.set_hidden("dialog", true); });

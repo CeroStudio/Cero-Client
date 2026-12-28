@@ -20,6 +20,18 @@
 
 class App;
 
+// Versions of the game, from Mojang.
+struct Game {
+    std::string id;
+    bool release = false;
+};
+struct Games {
+    std::vector<Game> all; // the newest first
+    std::string latest;
+};
+// Asks the site, and without connection takes the list of the last time. Never on the main thread.
+Games find_all_games();
+
 // "Play" screen: version, start of the game and its progress.
 class Play {
 public:
@@ -31,16 +43,24 @@ public:
     void game(bool running);
     // False if this version is not in the list, or if a game already runs.
     bool launch(const std::string& version);
+    void show_versions(bool shown);
 
 private:
     void choose(const std::string& version);
-    void list_versions(const std::string& search);
-    void show_versions(bool shown);
+    void choose_loader(bool vanilla);
+    std::vector<std::string> versions() const;
+    void find_pictures();
+    void find_versions();
+    void list_versions();
+    void list_releases();
+    void save() const;
     void launch();
     void close_progress();
 
     App& app_;
     std::string version_;
+    bool vanilla_ = false, choosing_ = false, pictures_ = false;
+    std::vector<std::string> released_; // by Mojang, when it is known
     unsigned launch_ = 0;
 };
 
@@ -56,10 +76,6 @@ private:
     struct Instance {
         std::string id, name, game, loader, build; // no build: the latest
         long ram = 0, created = 0, played = 0;     // no ram: the one of the settings
-    };
-    struct Game {
-        std::string id;
-        bool release = false;
     };
     enum class State { idle, preparing, running, closing };
     struct Launch {

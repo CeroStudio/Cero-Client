@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Versão",
     "launch": "Jogar",
     "close": "Fechar",
     "search": "Pesquisar...",

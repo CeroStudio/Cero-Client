@@ -13,7 +13,8 @@ typedef struct {
     void      (*on_game)(void* ui, const char* key, int running);
 } LaunchUserdata;
 
-void launch_minecraft(const char* version,
+// Without CeroClient, the game is the one of Mojang.
+void launch_minecraft(const char* version, int with_cero,
                       launch_progress_cb cb, void* userdata);
 
 int launch_instance(const char* instance_id,

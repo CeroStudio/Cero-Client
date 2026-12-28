@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Versi",
     "launch": "Main",
     "close": "Tutup",
     "search": "Cari...",

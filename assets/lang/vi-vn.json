@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Phiên bản",
     "launch": "Chơi",
     "close": "Đóng",
     "search": "Tìm kiếm...",

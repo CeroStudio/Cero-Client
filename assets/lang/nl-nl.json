@@ -83,7 +83,6 @@
     }
   },
   "play": {
-    "version": "Versie",
     "launch": "Spelen",
     "close": "Sluiten",
     "search": "Zoeken...",
