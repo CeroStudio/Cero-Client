@@ -15,9 +15,8 @@ use winit::dpi::LogicalSize;
 use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::keyboard::{Key as Pressed, ModifiersState, NamedKey};
-use winit::window::{CursorIcon, Icon, ResizeDirection, Window, WindowId};
+use winit::window::{CursorIcon, Icon, Window, WindowId};
 
-const EDGE: f64 = 5.0; // to resize a window without border
 const KEPT_DAMAGES: usize = 4;
 const PIXELS_PER_NOTCH: f64 = 60.0;
 
@@ -88,7 +87,7 @@ impl Host {
         let mut attributes = Window::default_attributes()
             .with_title(&self.settings.title)
             .with_inner_size(size)
-            .with_min_inner_size(size)
+            .with_resizable(false)
             .with_window_icon(self.icon.clone())
             .with_decorations(false)
             .with_transparent(!cfg!(windows));
@@ -237,32 +236,9 @@ impl Host {
         matches!(handle, Some(RawWindowHandle::Wayland(_)))
     }
 
-    fn edge(&self) -> Option<ResizeDirection> {
-        let screen = self.screen.as_ref()?;
-        let size = screen.window.inner_size();
-        let edge = EDGE * screen.window.scale_factor();
-        let (left, top) = (self.mouse.0 < edge, self.mouse.1 < edge);
-        let (right, bottom) = (self.mouse.0 >= size.width as f64 - edge, self.mouse.1 >= size.height as f64 - edge);
-        Some(match (left, right, top, bottom) {
-            (true, _, true, _) => ResizeDirection::NorthWest,
-            (_, true, true, _) => ResizeDirection::NorthEast,
-            (true, _, _, true) => ResizeDirection::SouthWest,
-            (_, true, _, true) => ResizeDirection::SouthEast,
-            (true, ..) => ResizeDirection::West,
-            (_, true, ..) => ResizeDirection::East,
-            (_, _, true, _) => ResizeDirection::North,
-            (_, _, _, true) => ResizeDirection::South,
-            _ => return None,
-        })
-    }
-
     fn pointed(&mut self) {
         let Some(screen) = &self.screen else { return };
-        let cursor = match self.edge() {
-            Some(edge) => CursorIcon::from(edge),
-            None if self.shared.ui().is_pointing() => CursorIcon::Pointer,
-            None => CursorIcon::Default,
-        };
+        let cursor = if self.shared.ui().is_pointing() { CursorIcon::Pointer } else { CursorIcon::Default };
         screen.window.set_cursor(cursor);
     }
 
@@ -270,9 +246,7 @@ impl Host {
         let Some(screen) = &self.screen else { return };
         match (button, state) {
             (MouseButton::Left, ElementState::Pressed) => {
-                if let Some(edge) = self.edge() {
-                    let _ = screen.window.drag_resize_window(edge);
-                } else if self.shared.ui().is_handle() {
+                if self.shared.ui().is_handle() {
                     self.shared.ui().mouse_pressed(); // leaves the fields
                     let _ = screen.window.drag_window();
                 } else {
