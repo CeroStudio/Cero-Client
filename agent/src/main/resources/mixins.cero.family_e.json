@@ -17,7 +17,7 @@
     "MixinFov$Modern",
     "MixinGamma$Option",
     "MixinTitle$Graphics",
-    "MixinLoading",
+    "MixinLoading$Drawn",
     "MixinName$ModernList",
     "MixinName$NameTag",
     "MixinName$OpenedPacks",

@@ -31,9 +31,12 @@ public final class MixinInput {
     @Mixin(targets = "net.minecraft.client.gui.GuiScreen")
     public static class LegacyScreen {
 
-        @Inject(method = "func_146274_d", at = @At("HEAD"))
+        @Inject(method = "func_146274_d", at = @At("HEAD"), cancellable = true)
         private void cero$onMouse(CallbackInfo ci) {
+            // The buttons of the title are there, but the introduction still hides them.
+            boolean hidden = GameHooks.isIntroPlaying();
             GameHooks.legacyMouse();
+            if (hidden) ci.cancel();
         }
     }
 

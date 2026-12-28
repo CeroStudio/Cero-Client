@@ -17,6 +17,7 @@
     "MixinFov$Modern",
     "MixinGamma$FieldOrOption",
     "MixinTitle$Pose",
+    "MixinLoading$Drawn",
     "MixinName$ModernList",
     "MixinName$ModernDrawing",
     "MixinName$ModernPlayer",

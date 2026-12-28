@@ -1,25 +1,24 @@
 package fr.cerostudio.core.game;
 
+import fr.cerostudio.api.CeroApi;
+import fr.cerostudio.api.event.client.MouseButtonEvent;
+import fr.cerostudio.core.game.PictureDecoder.Picture;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.nio.ByteBuffer;
-import java.nio.IntBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * The start of 1.21.11. While the game loads, the letters of its own logo turn on its dark screen; when it is ready
+ * The start of the game. While it loads, the letters of the logo of Mojang turn on a dark screen; when it is ready
  * they form the logo, the camera moves back from this screen as if it were a wall at the end of a cave, and the
  * title falls into place. The pictures are transparent where the wall is. It takes about the time of the fade of
  * the game, and a click goes straight to the title. All on the game thread, except the decoding of the pictures.
@@ -76,159 +75,61 @@ final class Intro {
     private static final int LONGEST_FRAME = 50;
     private static final int LONGEST_WAIT = 600;
 
-    /** A decoded picture, in native memory until a texture takes it. */
-    private static final class Picture {
-        final int index;
-        final Object image;
+    private static final int ABOVE_TITLE = 20;
+    private static final int WALL = 0xFF000000; // the dark loading screen of the game
 
-        Picture(int index, Object image) {
+    // Names of the textures.
+    private static final String LOGO = "logo";
+    private static final String NAME = "letters";
+    private static final String SEQUENCE = "picture";
+    private static final String LAST = "last";
+    private static final String MOVING = "loop";
+
+    // All our pictures have the same shape, whatever their size.
+    private static final int WIDTH = 1280;
+    private static final int HEIGHT = 720;
+
+    private static final class Frame {
+        final int index;
+        final Picture picture;
+
+        Frame(int index, Picture picture) {
             this.index = index;
-            this.image = image;
+            this.picture = picture;
         }
     }
 
-    private final Object minecraft;
-    private final BlockingQueue<Picture> decoded = new ArrayBlockingQueue<>(8);
+    private final Stage stage;
+    private final BlockingQueue<Frame> decoded = new ArrayBlockingQueue<>(8);
     private volatile int wanted;   // picture of the current time
-    private volatile Object lastDecoded;
+    private volatile Picture logoDecoded;
+    private volatile Picture lettersDecoded;
+    private volatile Picture lastDecoded;
     private volatile boolean over;
     private volatile int count = Integer.MAX_VALUE;
 
-    private final BlockingQueue<Picture> loopDecoded = new ArrayBlockingQueue<>(3);
+    private final BlockingQueue<Frame> loopDecoded = new ArrayBlockingQueue<>(3);
     private volatile boolean loopStopped;
     private int[] pieces;
-    private Object loop;
+    private boolean loopShown;
     private long loopStart = -1;
 
-    private final Method guiWidth;
-    private final Method guiHeight;
-    private final Method blit;
-    private final Method nextStratum;
-    private final Method fill;
-    private final Object pipeline;
-    private final Object logoPipeline;
-    private final Object logoId;
-    private final int wallColor;
-    private final long start;
-    private final Method renderScreen;
-    private final Field screen;
-    private final Method setOverlay;
-    private final Field fadeOutStart;
-    private final Method millis;
-    private final Object mouse;
-    private final Method leftPressed;
-    private final Method pose;
-    private final Method push;
-    private final Method pop;
-    private final Method translate;
-    private final Method scale;
-    private final Method rotate;
-
-    private final Class<?> imageType;
-    private final Constructor<?> imageOf;
-    private final Object rgba;
-    private final Method address;
-    private final Method intAddress;
-    private final Method intBuffer;
-    private final Field pixels;
-    private final Method decode;
-    private final Method freeDecoded;
-    private final Method closeImage;
-    private final Method imageWidth;
-    private final Method imageHeight;
-    private final Constructor<?> newTexture;
-    private final Method setPixels;
-    private final Method upload;
-    private final Field sampler;
-    private final Object linear;
-    private final Method register;
-    private final Method release;
-    private final Object textures;
-
-    private final Object pictureId;
-    private final Object lastId;
-    private final Object loopId;
-    private final Object lettersId;
-    private final Class<?> titleScreen;
-    private Object picture;
-    private Object last;
-    private int width = 16;
-    private int height = 9;
+    private final long start = now();
+    private boolean logoShown;
+    private boolean nameShown;
+    private boolean lastShown;
+    private boolean sequenceShown;
     private long ready = -1;
     private long lastFrame;
     private int waited;
     private boolean skipped;
 
-    Intro(Object minecraft, Object overlay) throws ReflectiveOperationException {
-        this.minecraft = minecraft;
-        ClassLoader loader = minecraft.getClass().getClassLoader();
-        Class<?> i = int.class;
-        Class<?> f = float.class;
-        Class<?> graphics = Reflect.type(loader, "net.minecraft.client.gui.GuiGraphics");
-        Class<?> resource = Reflect.type(loader, "net.minecraft.resources.Identifier");
-        pipeline = Reflect.get(Reflect.field(Reflect.type(loader, "net.minecraft.client.renderer.RenderPipelines"), "GUI_TEXTURED"), null);
-        logoPipeline = Reflect.get(Reflect.field(Reflect.type(loader, "net.minecraft.client.renderer.RenderPipelines"), "MOJANG_LOGO"), null);
-        logoId = Reflect.get(Reflect.field(overlay.getClass(), "MOJANG_STUDIOS_LOGO_LOCATION"), null);
-        wallColor = (Integer) Reflect.get(Reflect.field(overlay.getClass(), "LOGO_BACKGROUND_COLOR_DARK"), null) | 0xFF000000;
-        fill = Reflect.method(graphics, new Class<?>[]{i, i, i, i, i}, "fill");
-        guiWidth = Reflect.method(graphics, "guiWidth");
-        guiHeight = Reflect.method(graphics, "guiHeight");
-        blit = Reflect.method(graphics, new Class<?>[]{pipeline.getClass(), resource, i, i, f, f, i, i, i, i, i, i, i}, "blit");
-        nextStratum = Reflect.method(graphics, "nextStratum");
-        screen = Reflect.field(minecraft.getClass(), "screen");
-        renderScreen = Reflect.method(screen.getType(), new Class<?>[]{graphics, i, i, f}, "renderWithTooltipAndSubtitles");
-        setOverlay = Reflect.method(minecraft.getClass(), new Class<?>[]{Reflect.type(loader, "net.minecraft.client.gui.screens.Overlay")}, "setOverlay");
-        fadeOutStart = Reflect.field(overlay.getClass(), "fadeOutStart");
-        millis = Reflect.method(Reflect.type(loader, "net.minecraft.util.Util"), "getMillis");
-        mouse = Reflect.get(Reflect.field(minecraft.getClass(), "mouseHandler"), minecraft);
-        leftPressed = Reflect.method(mouse.getClass(), "isLeftPressed");
-        pose = Reflect.method(graphics, "pose");
-        Class<?> matrix = pose.getReturnType();
-        push = Reflect.method(matrix, "pushMatrix");
-        pop = Reflect.method(matrix, "popMatrix");
-        translate = Reflect.method(matrix, new Class<?>[]{f, f}, "translate");
-        scale = Reflect.method(matrix, new Class<?>[]{f, f}, "scale");
-        rotate = Reflect.method(matrix, new Class<?>[]{f}, "rotate");
-
-        imageType = Reflect.type(loader, "com.mojang.blaze3d.platform.NativeImage");
-        Class<?> format = Reflect.type(loader, "com.mojang.blaze3d.platform.NativeImage$Format");
-        rgba = Reflect.get(Reflect.field(format, "RGBA"), null);
-        imageOf = imageType.getDeclaredConstructor(format, i, i, boolean.class, long.class);
-        imageOf.setAccessible(true);
-        closeImage = Reflect.method(imageType, "close");
-        imageWidth = Reflect.method(imageType, "getWidth");
-        imageHeight = Reflect.method(imageType, "getHeight");
-        Class<?> stb = Reflect.type(loader, "org.lwjgl.stb.STBImage");
-        // The game only reads PNG files.
-        decode = Reflect.method(stb, new Class<?>[]{long.class, i, long.class, long.class, long.class, i}, "nstbi_load_from_memory");
-        freeDecoded = Reflect.method(stb, new Class<?>[]{long.class}, "nstbi_image_free");
-        Class<?> memory = Reflect.type(loader, "org.lwjgl.system.MemoryUtil");
-        address = Reflect.method(memory, new Class<?>[]{ByteBuffer.class}, "memAddress");
-        intBuffer = Reflect.method(memory, new Class<?>[]{long.class, i}, "memIntBuffer");
-        pixels = Reflect.field(imageType, "pixels");
-        intAddress = Reflect.method(memory, new Class<?>[]{IntBuffer.class}, "memAddress");
-
-        Class<?> texture = Reflect.type(loader, "net.minecraft.client.renderer.texture.DynamicTexture");
-        newTexture = texture.getConstructor(Supplier.class, imageType);
-        setPixels = Reflect.method(texture, new Class<?>[]{imageType}, "setPixels");
-        upload = Reflect.method(texture, "upload");
-        sampler = Reflect.field(texture, "sampler");
-        Class<?> filter = Reflect.type(loader, "com.mojang.blaze3d.textures.FilterMode");
-        Object samplers = Reflect.call(Reflect.method(Reflect.type(loader, "com.mojang.blaze3d.systems.RenderSystem"), "getSamplerCache"), null);
-        linear = Reflect.call(Reflect.method(samplers.getClass(), new Class<?>[]{filter}, "getClampToEdge"), samplers,
-                Reflect.get(Reflect.field(filter, "LINEAR"), null));
-        textures = Reflect.get(Reflect.field(minecraft.getClass(), "textureManager"), minecraft);
-        register = Reflect.method(textures.getClass(), new Class<?>[]{resource,
-                Reflect.type(loader, "net.minecraft.client.renderer.texture.AbstractTexture")}, "register");
-        release = Reflect.method(textures.getClass(), new Class<?>[]{resource}, "release");
-        Method parseId = Reflect.method(resource, new Class<?>[]{String.class}, "parse");
-        pictureId = Reflect.call(parseId, null, "cero:intro/picture");
-        lastId = Reflect.call(parseId, null, "cero:intro/last");
-        loopId = Reflect.call(parseId, null, "cero:intro/loop");
-        lettersId = Reflect.call(parseId, null, "cero:intro/letters");
-        titleScreen = Reflect.type(loader, "net.minecraft.client.gui.screens.TitleScreen");
-        show(lettersId, decode(read(FOLDER + "letters.png")));
-        start = now();
+    Intro(Stage stage) {
+        this.stage = stage;
+        // Only a click made while the camera moves: not a button held since the game was loading.
+        CeroApi.events().register(MouseButtonEvent.class, event -> {
+            if (ready >= 0 && !over && event.getButton() == MouseButtonEvent.LEFT && event.isPressed()) skipped = true;
+        });
         Thread thread = new Thread(this::decodeAll, "CeroClient-Intro");
         thread.setDaemon(true);
         thread.start();
@@ -238,7 +139,9 @@ final class Intro {
 
     private void decodeAll() {
         try {
-            lastDecoded = decode(read(FOLDER + "end.jpg"));
+            logoDecoded = stage.decoder.decode(read(FOLDER + "logo.png"));
+            lettersDecoded = stage.decoder.decode(read(FOLDER + "letters.png"));
+            lastDecoded = stage.decoder.decode(read(FOLDER + "end.jpg"));
             byte[] all = read(PICTURES);
             List<int[]> parts = split(all);
             byte[] allHoles = read(HOLES);
@@ -247,12 +150,16 @@ final class Intro {
             if (count == 0) throw new IllegalStateException("No picture in " + PICTURES);
             for (int index = 0; index < count && !over; index++) {
                 index = Math.min(count - 1, Math.max(index, wanted)); // late: skips pictures
-                Object image = decode(part(all, parts.get(index)));
-                if (index < holes.size()) cut(image, decode(part(allHoles, holes.get(index))));
-                Picture next = new Picture(index, image);
+                Picture picture = stage.decoder.decode(part(all, parts.get(index)));
+                if (index < holes.size()) {
+                    Picture hole = stage.decoder.decode(part(allHoles, holes.get(index)));
+                    picture.cut(hole);
+                    stage.decoder.free(hole);
+                }
+                Frame next = new Frame(index, picture);
                 while (!decoded.offer(next, 100, TimeUnit.MILLISECONDS)) {
                     if (!over) continue;
-                    Reflect.call(closeImage, next.image);
+                    stage.decoder.free(next.picture);
                     return;
                 }
             }
@@ -267,10 +174,10 @@ final class Intro {
             byte[] all = read(LOOP);
             List<int[]> parts = split(all);
             for (int index = 0; !loopStopped; index++) {
-                Picture next = new Picture(index, decode(part(all, parts.get(index % parts.size()))));
+                Frame next = new Frame(index, stage.decoder.decode(part(all, parts.get(index % parts.size()))));
                 while (!loopDecoded.offer(next, 1, TimeUnit.SECONDS)) {
                     if (!loopStopped) continue;
-                    Reflect.call(closeImage, next.image);
+                    stage.decoder.free(next.picture);
                     return;
                 }
             }
@@ -280,52 +187,39 @@ final class Intro {
     }
 
     /** The pieces of the last picture that move. The loop waits while the title is not shown. */
-    private void loop(Object graphics, int w, int h) throws ReflectiveOperationException {
+    private void loop(int w, int h) throws ReflectiveOperationException {
         if (pieces == null) {
-            pieces = Arrays.stream(new String(read(LOOP_PIECES), java.nio.charset.StandardCharsets.US_ASCII).trim().split("\\s+"))
+            pieces = Arrays.stream(new String(read(LOOP_PIECES), StandardCharsets.US_ASCII).trim().split("\\s+"))
                     .mapToInt(Integer::parseInt).toArray();
             Thread thread = new Thread(this::decodeLoop, "CeroClient-Background");
             thread.setDaemon(true);
             thread.start();
         }
         long now = now();
-        Picture next = loopDecoded.peek();
         int every = 1000 / pieces[0];
-        if (next != null && now - loopStart >= every) {
-            // After a pause, goes on from where it was.
-            loopStart = now - loopStart < every * 2L ? loopStart + every : now;
-            loopDecoded.poll();
-            if (loop == null) {
-                loop = show(loopId, next.image);
-            } else {
-                Reflect.call(setPixels, loop, next.image);
-                Reflect.call(upload, loop);
+        if (now - loopStart >= every) {
+            Frame next = loopDecoded.poll();
+            if (next != null) {
+                // After a pause, goes on from where it was.
+                loopStart = now - loopStart < every * 2L ? loopStart + every : now;
+                stage.upload(MOVING, next.picture);
+                loopShown = true;
             }
         }
-        if (loop == null) return;
+        if (!loopShown) return;
         float unit = Math.max(w / (float) pieces[1], h / (float) pieces[2]);
-        Object matrix = Reflect.call(pose, graphics);
-        Reflect.call(push, matrix);
-        Reflect.call(translate, matrix, (w - pieces[1] * unit) / 2, (h - pieces[2] * unit) / 2);
-        Reflect.call(scale, matrix, unit, unit);
+        stage.push();
+        stage.translate((w - pieces[1] * unit) / 2, (h - pieces[2] * unit) / 2);
+        stage.scale(unit);
         for (int i = 5; i + PIECE <= pieces.length; i += PIECE) {
-            Reflect.call(blit, graphics, pipeline, loopId, pieces[i + 2], pieces[i + 3], (float) pieces[i], (float) pieces[i + 1],
-                    pieces[i + 4], pieces[i + 5], pieces[i + 4], pieces[i + 5], pieces[3], pieces[4], 0xFFFFFFFF);
+            stage.draw(MOVING, pieces[i + 2], pieces[i + 3], pieces[i + 4], pieces[i + 5], pieces[i], pieces[i + 1],
+                    pieces[i + 4], pieces[i + 5], pieces[3], pieces[4], 0xFFFFFFFF);
         }
-        Reflect.call(pop, matrix);
+        stage.pop();
     }
 
     private static byte[] part(byte[] all, int[] limits) {
         return Arrays.copyOfRange(all, limits[0], limits[1]);
-    }
-
-    /** Makes a picture transparent where the other one is dark, and frees the other one. */
-    private void cut(Object image, Object holes) {
-        int size = Reflect.callInt(imageWidth, image) * Reflect.callInt(imageHeight, image);
-        IntBuffer colors = (IntBuffer) Reflect.call(intBuffer, null, Reflect.get(pixels, image), size);
-        IntBuffer shades = (IntBuffer) Reflect.call(intBuffer, null, Reflect.get(pixels, holes), size);
-        for (int i = 0; i < size; i++) colors.put(i, colors.get(i) & 0xFFFFFF | shades.get(i) << 24);
-        Reflect.call(closeImage, holes);
     }
 
     /** Start and end of every JPEG file. The mark of the end cannot be inside the data of a picture. */
@@ -352,49 +246,35 @@ final class Intro {
         }
     }
 
-    private Object decode(byte[] file) throws ReflectiveOperationException {
-        ByteBuffer data = ByteBuffer.allocateDirect(file.length);
-        data.put(file).flip();
-        IntBuffer size = ByteBuffer.allocateDirect(12).order(java.nio.ByteOrder.nativeOrder()).asIntBuffer();
-        long sizes = (Long) Reflect.call(intAddress, null, size);
-        long memory = (Long) Reflect.call(decode, null, Reflect.call(address, null, data), file.length, sizes, sizes + 4, sizes + 8, 4);
-        if (memory == 0) throw new IllegalStateException("Unreadable picture");
-        try {
-            return imageOf.newInstance(rgba, size.get(0), size.get(1), true, memory);
-        } catch (ReflectiveOperationException e) {
-            Reflect.call(freeDecoded, null, memory);
-            throw e;
-        }
-    }
-
-    private Object show(Object id, Object image) throws ReflectiveOperationException {
-        Object texture = newTexture.newInstance((Supplier<String>) id::toString, image);
-        Reflect.set(sampler, texture, linear);
-        Reflect.call(register, textures, id, texture);
-        return texture;
-    }
-
     private void nextPicture() throws ReflectiveOperationException {
-        Picture last = null;
-        for (Picture next = decoded.peek(); next != null && next.index <= wanted; next = decoded.peek()) {
-            if (last != null) Reflect.call(closeImage, last.image);
+        Frame last = null;
+        for (Frame next = decoded.peek(); next != null && next.index <= wanted; next = decoded.peek()) {
+            if (last != null) stage.decoder.free(last.picture);
             last = decoded.poll();
         }
         if (last == null) return;
-        if (picture == null) {
-            picture = show(pictureId, last.image);
-            width = Reflect.callInt(imageWidth, last.image);
-            height = Reflect.callInt(imageHeight, last.image);
-        } else {
-            Reflect.call(setPixels, picture, last.image); // frees the one before
-            Reflect.call(upload, picture);
+        stage.upload(SEQUENCE, last.picture);
+        sequenceShown = true;
+    }
+
+    /** Small pictures decoded at the start. */
+    private void takePictures() throws ReflectiveOperationException {
+        if (logoDecoded != null && !over) {
+            stage.upload(LOGO, logoDecoded);
+            logoDecoded = null;
+            logoShown = true;
+        }
+        if (lettersDecoded != null) {
+            stage.upload(NAME, lettersDecoded);
+            lettersDecoded = null;
+            nameShown = true;
         }
     }
 
     // --- Screen ---
 
-    private long now() {
-        return (Long) Reflect.call(millis, null);
+    private static long now() {
+        return System.nanoTime() / 1_000_000;
     }
 
     /** ms since the game is ready, or -1. */
@@ -413,53 +293,69 @@ final class Intro {
         lastFrame = now;
     }
 
-    /** In the place of the loading screen. Returns false to leave it to the game. */
-    boolean render(Object overlay, Object graphics, int mouseX, int mouseY, float partialTick) throws ReflectiveOperationException {
+    /** The loading is over and the title was drawn once: its first picture takes a moment. */
+    void ready() {
+        if (ready < 0) ready = now();
+    }
+
+    boolean isReady() {
+        return ready >= 0;
+    }
+
+    /** From now on, only the background of the title. */
+    boolean isOver() {
+        return over;
+    }
+
+    /** Above everything. Returns false when it is time for the title: nothing was drawn. */
+    boolean render(Object context) throws ReflectiveOperationException {
         if (over) return false;
-        if ((Long) Reflect.get(fadeOutStart, overlay) >= 0) {
-            Object shown = Reflect.get(screen, minecraft);
-            if (!titleScreen.isInstance(shown)) { // the fade of the game
-                close();
-                return false;
-            }
-            if (ready < 0) {
-                // Draws the title once behind: its first picture takes a moment.
-                Reflect.call(renderScreen, shown, graphics, -1, -1, partialTick);
-                Reflect.call(nextStratum, graphics);
-                ready = now();
-            } else if ((Boolean) Reflect.call(leftPressed, mouse)) {
-                skipped = true;
-            }
-            waitForGame();
-            if (sinceReady() >= TITLE_FROM) {
-                Reflect.call(setOverlay, minecraft, (Object) null);
-                close();
-                Reflect.call(renderScreen, shown, graphics, mouseX, mouseY, partialTick);
-                return true;
-            }
-        }
+        waitForGame();
         long time = sinceReady();
-        int w = Reflect.callInt(guiWidth, graphics);
-        int h = Reflect.callInt(guiHeight, graphics);
-        Reflect.call(fill, graphics, 0, 0, w, h, wallColor);
-        logo(graphics, w, h, time);
-        if (time < MOVE_FROM) return true;
-        wanted = (int) Math.min(count - 1, (time - MOVE_FROM) * FPS / 1000);
-        nextPicture();
-        if (picture == null) return true;
-        Reflect.call(nextStratum, graphics);
-        cover(graphics, pictureId, w, h, 0xFFFFFFFF);
-        fallingName(graphics, w, h, time);
+        if (time >= TITLE_FROM) {
+            stage.begin(context);
+            close();
+            stage.end();
+            return false;
+        }
+        stage.begin(context);
+        stage.raise(ABOVE_TITLE);
+        draw(time);
+        stage.end();
         return true;
     }
 
+    /** Up to 1.12.2, while the game loads: in the window, outside of the pictures of the game. */
+    void renderAlone(OpenGlStage window) throws ReflectiveOperationException {
+        if (over) return;
+        window.begin(null);
+        window.wholeWindow();
+        draw(-1);
+        window.end();
+        window.show();
+    }
+
+    private void draw(long time) throws ReflectiveOperationException {
+        takePictures();
+        int w = stage.width();
+        int h = stage.height();
+        stage.fill(WALL);
+        if (logoShown) logo(w, h, time);
+        if (time < MOVE_FROM) return;
+        wanted = (int) Math.min(count - 1, (time - MOVE_FROM) * FPS / 1000);
+        nextPicture();
+        if (!sequenceShown) return;
+        stage.raise(1);
+        cover(SEQUENCE, w, h, 0xFFFFFFFF);
+        fallingName(w, h, time);
+    }
+
     /** Where the game draws it. Until the game is ready, every letter becomes another one, lying or upside down. */
-    private void logo(Object graphics, int w, int h, long time) {
+    private void logo(int w, int h, long time) {
         float unit = (float) (Math.min(w * 0.75, h) * 0.25 / LOGO_HEIGHT);
-        Object matrix = Reflect.call(pose, graphics);
-        Reflect.call(push, matrix);
-        Reflect.call(translate, matrix, w / 2f, h / 2f);
-        Reflect.call(scale, matrix, unit, unit);
+        stage.push();
+        stage.translate(w / 2f, h / 2f);
+        stage.scale(unit);
         long clock = (time < 0 ? now() : ready) - start;
         for (int i = 0; i < LOGO_LETTERS.length; i++) {
             long shifted = clock + TURN_EVERY * 2 - i * TURN_STEP;
@@ -478,27 +374,27 @@ final class Intro {
             int shade = 255 - Math.round(90 * (1 - Math.abs(done * 2 - 1)));
             int[] place = LOGO_LETTERS[i];
             int[] letter = LOGO_LETTERS[shown % LOGO_LETTERS.length];
-            Reflect.call(push, matrix);
-            Reflect.call(translate, matrix, (place[0] + place[1]) / 2f - LOGO_HALF, (LETTERS_TOP + LETTERS_BOTTOM - LOGO_HEIGHT) / 2f);
-            Reflect.call(rotate, matrix, (float) Math.toRadians(angle));
-            Reflect.call(translate, matrix, (letter[0] - letter[1]) / 2f, (LETTERS_TOP - LETTERS_BOTTOM) / 2f);
-            logoPart(graphics, 0, 0, letter[0], letter[1], LETTERS_TOP, LETTERS_BOTTOM, 0xFF000000 | shade << 16 | shade << 8 | shade);
-            Reflect.call(pop, matrix);
+            stage.push();
+            stage.translate((place[0] + place[1]) / 2f - LOGO_HALF, (LETTERS_TOP + LETTERS_BOTTOM - LOGO_HEIGHT) / 2f);
+            stage.rotate(angle);
+            stage.translate((letter[0] - letter[1]) / 2f, (LETTERS_TOP - LETTERS_BOTTOM) / 2f);
+            logoPart(0, 0, letter[0], letter[1], LETTERS_TOP, LETTERS_BOTTOM, 0xFF000000 | shade << 16 | shade << 8 | shade);
+            stage.pop();
         }
         float studios = Math.max(0, Math.min(1, (time - STUDIOS_FROM) / (float) STUDIOS_FADE));
         if (studios > 0) {
             int color = Math.round(studios * 255) << 24 | 0xFFFFFF;
-            logoPart(graphics, -LOGO_HALF, STUDIOS_TOP - LOGO_HEIGHT / 2, 0, LOGO_HALF, STUDIOS_TOP, LOGO_HEIGHT, color);
-            logoPart(graphics, 0, STUDIOS_TOP - LOGO_HEIGHT / 2, LOGO_HALF, LOGO_HALF * 2, STUDIOS_TOP, LOGO_HEIGHT, color);
+            logoPart(-LOGO_HALF, STUDIOS_TOP - LOGO_HEIGHT / 2, 0, LOGO_HALF, STUDIOS_TOP, LOGO_HEIGHT, color);
+            logoPart(0, STUDIOS_TOP - LOGO_HEIGHT / 2, LOGO_HALF, LOGO_HALF * 2, STUDIOS_TOP, LOGO_HEIGHT, color);
         }
-        Reflect.call(pop, matrix);
+        stage.pop();
     }
 
     /** A part of the logo that is in one of its halves. */
-    private void logoPart(Object graphics, int x, int y, int left, int right, int top, int bottom, int color) {
+    private void logoPart(int x, int y, int left, int right, int top, int bottom, int color) {
         int half = left / LOGO_HALF;
-        Reflect.call(blit, graphics, logoPipeline, logoId, x, y, (float) (left - half * LOGO_HALF), (float) (top + half * LOGO_HEIGHT),
-                right - left, bottom - top, right - left, bottom - top, LOGO_HALF, LOGO_HEIGHT * 2, color);
+        stage.draw(LOGO, x, y, right - left, bottom - top, left - half * LOGO_HALF, top + half * LOGO_HEIGHT,
+                right - left, bottom - top, LOGO_HALF, LOGO_HEIGHT * 2, color);
     }
 
     /** A letter, plus the number of letters times a number of quarter turns. */
@@ -508,37 +404,44 @@ final class Intro {
     }
 
     /** The background of the title. Returns false if there is none. */
-    boolean background(Object graphics) throws ReflectiveOperationException {
-        if (last == null) {
-            if (lastDecoded == null) return false;
-            last = show(lastId, lastDecoded);
+    boolean background(Object context) throws ReflectiveOperationException {
+        if (!lastShown && lastDecoded == null) return false;
+        stage.begin(context);
+        takePictures();
+        if (!lastShown) {
+            stage.upload(LAST, lastDecoded);
+            lastDecoded = null;
+            lastShown = true;
         }
-        int w = Reflect.callInt(guiWidth, graphics);
-        int h = Reflect.callInt(guiHeight, graphics);
-        cover(graphics, lastId, w, h, 0xFFFFFFFF);
-        loop(graphics, w, h);
+        int w = stage.width();
+        int h = stage.height();
+        cover(LAST, w, h, 0xFFFFFFFF);
+        loop(w, h);
+        stage.end();
         return true;
     }
 
     /** Above the title: hides the buttons while they appear, then draws the name. */
-    void foreground(Object graphics) {
-        int w = Reflect.callInt(guiWidth, graphics);
-        int h = Reflect.callInt(guiHeight, graphics);
+    void foreground(Object context) {
+        stage.begin(context);
+        stage.raise(1);
+        int w = stage.width();
+        int h = stage.height();
         long time = sinceReady();
         if (time >= 0 && time < TITLE_FROM + BUTTONS_FADE) {
             float hidden = 1 - Math.max(0, time - TITLE_FROM) / (float) BUTTONS_FADE;
-            cover(graphics, lastId, w, h, Math.round(hidden * 255) << 24 | 0xFFFFFF);
+            cover(LAST, w, h, Math.round(hidden * 255) << 24 | 0xFFFFFF);
         }
-        fallingName(graphics, w, h, time < 0 ? Integer.MAX_VALUE : time);
+        fallingName(w, h, time < 0 ? Integer.MAX_VALUE : time);
+        stage.end();
     }
 
     /** Fills the window without stretching the picture. */
-    private void cover(Object graphics, Object id, int w, int h, int color) {
-        // All our pictures have the same shape, whatever their size.
-        int shownWidth = Math.min(width, Math.round((float) height * w / h));
-        int shownHeight = Math.min(height, Math.round((float) width * h / w));
-        Reflect.call(blit, graphics, pipeline, id, 0, 0, (width - shownWidth) / 2f, (height - shownHeight) / 2f,
-                w, h, shownWidth, shownHeight, width, height, color);
+    private void cover(String texture, int w, int h, int color) {
+        int shownWidth = Math.min(WIDTH, Math.round((float) HEIGHT * w / h));
+        int shownHeight = Math.min(HEIGHT, Math.round((float) WIDTH * h / w));
+        stage.draw(texture, 0, 0, w, h, (WIDTH - shownWidth) / 2f, (HEIGHT - shownHeight) / 2f,
+                shownWidth, shownHeight, WIDTH, HEIGHT, color);
     }
 
     private static float nameWidth() {
@@ -548,7 +451,8 @@ final class Intro {
     }
 
     /** The title: the letters fall one after the other. */
-    private void fallingName(Object graphics, int w, int h, long time) {
+    private void fallingName(int w, int h, long time) {
+        if (!nameShown) return;
         // Above the buttons of the title.
         float size = Math.min((h / 4f + 48) * 0.5f, w * 0.7f / nameWidth());
         float x = (w - size * nameWidth()) / 2;
@@ -562,33 +466,32 @@ final class Intro {
                 float angle = left * 130;
                 float depth = size * 0.022f;
                 for (int layer = 6; layer > 0; layer--) {
-                    letter(graphics, i, centerX, centerY + layer * depth, size, angle, layer == 6 ? 0xFF120A1C : 0xFF6B6080);
+                    letter(i, centerX, centerY + layer * depth, size, angle, layer == 6 ? 0xFF120A1C : 0xFF6B6080);
                 }
-                letter(graphics, i, centerX, centerY, size, angle, 0xFFFFFFFF);
+                letter(i, centerX, centerY, size, angle, 0xFFFFFFFF);
             }
             x += LETTERS[i] * size;
         }
     }
 
     /** @param x middle of the letter, and y the middle of the line */
-    private void letter(Object graphics, int letter, float x, float y, float size, float degrees, int color) {
-        Object matrix = Reflect.call(pose, graphics);
+    private void letter(int letter, float x, float y, float size, float degrees, int color) {
         float unit = size / CELL_SIZE;
-        Reflect.call(push, matrix);
-        Reflect.call(translate, matrix, x, y);
-        Reflect.call(rotate, matrix, (float) Math.toRadians(degrees));
-        Reflect.call(scale, matrix, unit, unit);
-        Reflect.call(translate, matrix, -CELL / 2f, BASELINE_BELOW * CELL_SIZE - BASELINE * CELL);
-        Reflect.call(blit, graphics, pipeline, lettersId, 0, 0, (float) (letter % 5 * CELL), (float) (letter / 5 * CELL),
-                CELL, CELL, CELL, CELL, CELL * 5, CELL * 2, color);
-        Reflect.call(pop, matrix);
+        stage.push();
+        stage.translate(x, y);
+        stage.rotate(degrees);
+        stage.scale(unit);
+        stage.translate(-CELL / 2f, BASELINE_BELOW * CELL_SIZE - BASELINE * CELL);
+        stage.draw(NAME, 0, 0, CELL, CELL, letter % 5 * CELL, letter / 5 * CELL, CELL, CELL, CELL * 5, CELL * 2, color);
+        stage.pop();
     }
 
     /** Gives the pictures of the sequence back. The last one stays for the title. */
-    private void close() {
+    void close() {
         over = true;
-        for (Picture next = decoded.poll(); next != null; next = decoded.poll()) Reflect.call(closeImage, next.image);
-        if (picture != null) Reflect.call(release, textures, pictureId);
+        for (Frame next = decoded.poll(); next != null; next = decoded.poll()) stage.decoder.free(next.picture);
+        stage.remove(SEQUENCE);
+        stage.remove(LOGO);
     }
 
     /** After a failure. */

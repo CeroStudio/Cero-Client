@@ -80,7 +80,7 @@ final class GraphicsDraw extends BaseDraw {
     }
 
     /** How to draw a texture: a RenderType factory in 1.21.4, then a pipeline object. */
-    private static Object findBlitMode(ClassLoader loader, Class<?> resource) throws ReflectiveOperationException {
+    static Object findBlitMode(ClassLoader loader, Class<?> resource) throws ReflectiveOperationException {
         Class<?> guiPipeline = Reflect.findType(loader, "net.minecraft.client.gui.GuiPipeline");
         if (guiPipeline != null) return Reflect.get(Reflect.field(guiPipeline, "TEXTURED"), null);
 

@@ -16,6 +16,8 @@
     "MixinFov$Legacy",
     "MixinGamma$Legacy",
     "MixinTitle$Legacy",
+    "MixinLoading$LegacySplash",
+    "MixinLoading$LegacyFiles",
     "MixinSessionLog",
     "MixinName$OldList",
     "MixinName$LegacyList",

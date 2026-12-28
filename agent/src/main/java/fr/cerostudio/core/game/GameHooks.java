@@ -55,6 +55,8 @@ public final class GameHooks {
     private static Object lastScreen;
     private static TitlePainter title;
     private static Intro intro;
+    private static LoadingScreen loading;
+    private static LegacyLoading legacyLoading;
     private static Field gammaField;
     private static NameLogo nameLogo;
     private static LegacyLogo legacyLogo;
@@ -117,7 +119,13 @@ public final class GameHooks {
             CeroApi.events().post(new ScreenCloseEvent());
         } else {
             String name = screen.getClass().getName();
-            CeroApi.events().post(new ScreenOpenEvent(screenType(name.substring(name.lastIndexOf('.') + 1)), name));
+            ScreenOpenEvent.Type type = screenType(name.substring(name.lastIndexOf('.') + 1));
+            // The game goes straight to a server: no introduction when the player comes back to the title.
+            if (isLegacy() && intro != null && type != ScreenOpenEvent.Type.TITLE) {
+                legacyLoading = null;
+                guardIntro(intro::close);
+            }
+            CeroApi.events().post(new ScreenOpenEvent(type, name));
         }
     }
 
@@ -172,21 +180,69 @@ public final class GameHooks {
         ScreenHost.typed(codePoint);
     }
 
-    /** Before the loading screen is drawn. Returns true if the game must not draw it. */
-    public static boolean loading(Object overlay, Object graphics, int mouseX, int mouseY, float partialTick) {
+    // --- Loading and title ---
+
+    /** From 1.14.4, before the loading screen is drawn. Returns true if the game must not draw it. */
+    public static boolean beforeLoading(Object overlay, Object context) {
         boolean[] replaced = new boolean[1];
-        guard(Hook.INTRO, () -> {
-            // Not when the resources are loaded again later.
-            if ((Boolean) Reflect.get(Reflect.field(overlay.getClass(), "fadeIn"), overlay)) return;
-            if (intro == null) intro = new Intro(Reflect.get(Reflect.field(overlay.getClass(), "minecraft"), overlay), overlay);
-            replaced[0] = intro.render(overlay, graphics, mouseX, mouseY, partialTick);
+        guardIntro(() -> {
+            if (loading == null) {
+                if (!LoadingScreen.isFirst(overlay)) return;
+                loading = new LoadingScreen(overlay);
+                intro = loading.intro();
+            }
+            replaced[0] = loading.before(context);
         });
-        if (FAILED.contains(Hook.INTRO) && intro != null) intro.stop();
         return replaced[0];
+    }
+
+    public static void afterLoading(Object context) {
+        if (loading != null) guardIntro(() -> loading.after(context));
+    }
+
+    /** Up to 1.12.2: the first picture. Returns true if the game must not draw its own. */
+    public static boolean legacySplash() {
+        boolean[] replaced = new boolean[1];
+        guardIntro(() -> {
+            legacyLoading = new LegacyLoading();
+            intro = legacyLoading.intro();
+            legacyLoading.draw();
+            replaced[0] = true;
+        });
+        return replaced[0];
+    }
+
+    /** Up to 1.12.2: the game opens a file. */
+    public static void legacyLoading() {
+        if (legacyLoading != null && legacyLoading.isTime()) guardIntro(legacyLoading::draw);
+    }
+
+    /** Up to 1.12.2: above the title, which is already open. */
+    public static boolean isIntroPlaying() {
+        return isLegacy() && intro != null && intro.isReady() && !intro.isOver();
+    }
+
+    private static void guardIntro(Action action) {
+        guard(Hook.INTRO, action);
+        if (FAILED.contains(Hook.INTRO) && intro != null) intro.stop();
     }
 
     /** After the game has drawn its title screen. */
     public static void title(Object context, Object screen) {
+        if (!isLegacy() || intro == null || intro.isOver()) {
+            paintTitle(context, screen);
+            return;
+        }
+        legacyLoading = null;
+        // Once behind the logo, as soon as possible: the first time takes a moment.
+        if (title == null) paintTitle(context, screen);
+        intro.ready();
+        boolean[] covered = new boolean[1];
+        guardIntro(() -> covered[0] = intro.render(context));
+        if (!covered[0]) paintTitle(context, screen);
+    }
+
+    private static void paintTitle(Object context, Object screen) {
         if (game == null) return;
         guard(Hook.TITLE, () -> {
             if (title == null) {
@@ -197,9 +253,9 @@ public final class GameHooks {
             paint(context, draw -> {
                 draw.pushFront();
                 boolean[] scene = new boolean[1];
-                if (intro != null) guard(Hook.INTRO, () -> scene[0] = intro.background(context));
+                if (intro != null) guardIntro(() -> scene[0] = intro.background(context));
                 title.render(draw, context, screen, scene[0]);
-                if (scene[0]) guard(Hook.INTRO, () -> intro.foreground(context));
+                if (scene[0]) guardIntro(() -> intro.foreground(context));
                 draw.pop();
             });
         });
