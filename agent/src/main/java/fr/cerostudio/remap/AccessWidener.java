@@ -45,6 +45,42 @@ public final class AccessWidener {
         return writer.toByteArray();
     }
 
+    /** Same result as widenClass, by changing only the flags: done for every class while the game starts. */
+    public static void widenInPlace(byte[] b) {
+        int at = 10;
+        for (int i = 1, count = u2(b, 8); i < count; i++) {
+            switch (b[at]) {
+                case 1: at += 3 + u2(b, at + 1); break;                     // text
+                case 5: case 6: at += 9; i++; break;                        // long and double use two places
+                case 7: case 8: case 16: case 19: case 20: at += 3; break;
+                case 15: at += 4; break;
+                default: at += 5;
+            }
+        }
+        widen(b, at);
+        at += 6;
+        at += 2 + 2 * u2(b, at); // interfaces
+        for (int kind = 0; kind < 2; kind++) { // fields, then methods
+            int members = u2(b, at);
+            at += 2;
+            for (int i = 0; i < members; i++) {
+                widen(b, at);
+                int attributes = u2(b, at + 6);
+                at += 8;
+                for (int j = 0; j < attributes; j++) at += 6 + (u2(b, at + 2) << 16 | u2(b, at + 4));
+            }
+        }
+    }
+
+    private static int u2(byte[] b, int at) {
+        return (b[at] & 0xFF) << 8 | b[at + 1] & 0xFF;
+    }
+
+    /** Public, private and protected are all in the second byte. */
+    private static void widen(byte[] b, int at) {
+        b[at + 1] = (byte) publicize(b[at + 1]);
+    }
+
     public static byte[] widenClassSafe(byte[] bytes) {
         try {
             return widenClass(bytes);

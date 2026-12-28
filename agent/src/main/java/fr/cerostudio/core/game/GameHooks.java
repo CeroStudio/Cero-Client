@@ -175,7 +175,11 @@ public final class GameHooks {
     public static void title(Object context, Object screen) {
         if (game == null) return;
         guard(Hook.TITLE, () -> {
-            if (title == null) title = new TitlePainter(game);
+            if (title == null) {
+                title = new TitlePainter(game);
+                Method ready = Reflect.findMethod(game.loader.getClass(), new Class<?>[0], "gameReady");
+                if (ready != null) Reflect.call(ready, game.loader);
+            }
             paint(context, draw -> {
                 draw.pushFront();
                 title.render(draw, context, screen);

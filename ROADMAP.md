@@ -130,9 +130,28 @@ The interface is drawn by the client at the exact size of the window, then shown
 ## Step 5 — Performance
 
 - [ ] Play menu: optimizations of the in-house loader, which does not load Fabric mods
-- [ ] Measure FPS, memory and startup time against the original game
+- [x] Measure the startup time against the original game, and go under it on the recent versions
+- [ ] Measure FPS and memory against the original game
 
 **Done when:** the measures are done on both pilots.
+
+### Startup, 2026-12-28 (Linux)
+
+Seconds until the textures are ready, median of three starts taken in turns, on a laptop with an i7 of the 11th generation:
+
+| Version | Original game | CeroClient before | CeroClient now |
+|---|---|---|---|
+| 1.8.9 | 3.3 | 3.8 | 3.5 |
+| 1.16.5 | 16.4 | 17.8 | 6.8 |
+| 1.21.11 | 9.4 | 11.2 | 7.7 |
+
+- The classes of the game are read straight from its jar, by several threads, and their access flags are changed in place.
+- The first start of a version lists its classes (`cero-classes.txt`, next to the jar). The next ones load them in advance.
+- Up to 1.18.2, the conversion of old worlds is prepared only when a world needs it. Data of 1.12.2 gives the same result as in the original game.
+- From Java 17, the launcher makes a cache of the libraries when the game closes for the first time (`src/launch/class_cache.c`, about 65 MB for a version).
+- The launcher no longer downloads the jar of the game again at each start.
+- Measures: `tests/launch/startup.py`.
+- Not tested: Windows and macOS.
 
 ## Step 6 — Social and cosmetics
 

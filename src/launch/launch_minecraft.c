@@ -12,6 +12,7 @@
 #include "../../include/launch/java_step.h"
 #include "../../include/launch/classpath.h"
 #include "../../include/launch/jvm_args.h"
+#include "../../include/launch/class_cache.h"
 #include "../../include/launch/process_step.h"
 #include "../../include/config/config.h"
 #include "../../include/config/ram.h"
@@ -72,9 +73,8 @@ static void launch_minecraft_impl(const char* version, int with_cero,
     download_assets(client_dir, vanilla_version);
 
     char java_exe[MAX_PATH_SIZE];
-    if (!resolve_java_runtime(&ctx, client_dir, vanilla_version, java_exe, sizeof(java_exe))) {
-        return;
-    }
+    int java_major = resolve_java_runtime(&ctx, client_dir, vanilla_version, java_exe, sizeof(java_exe));
+    if (!java_major) return;
 
     launch_report(&ctx, "launch.step.prepare", 90);
     VmJVal* root = vm_load_json(json_dest);
@@ -165,8 +165,11 @@ static void launch_minecraft_impl(const char* version, int with_cero,
     lp.bridge_port = local_bridge_port;
     lp.ram_mb = get_configured_ram_mb();
     lp.macos_first_thread = (vm_get(root, "arguments") != NULL);
-    lp.extra_jvm_args = NULL;
-    lp.extra_jvm_count = 0;
+    ClassCache cache;
+    class_cache_prepare(&cache, client_dir, vanilla_version, has_cero ? java_major : 0, classpath);
+    const char* cache_option[] = { cache.option };
+    lp.extra_jvm_args = cache_option;
+    lp.extra_jvm_count = cache.option[0] ? 1 : 0;
     lp.extra_game_args = NULL;
     lp.extra_game_count = 0;
 
@@ -176,6 +179,7 @@ static void launch_minecraft_impl(const char* version, int with_cero,
 
     LaunchUserdata* ud = (LaunchUserdata*)userdata;
     run_game_process(&ctx, ud, java_exe, argv, version, username, is_fabric);
+    class_cache_finish(&cache, java_exe, lp.ram_mb);
 
     if (fabric_root) vm_free(fabric_root);
     vm_free(root);

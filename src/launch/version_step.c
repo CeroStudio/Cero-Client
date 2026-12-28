@@ -41,6 +41,8 @@ int resolve_version_json(const LaunchCtx* ctx, const char* client_dir,
     }
     snprintf(jar_dest, jar_dest_sz,
              "%s/versions/%s/%s.jar", client_dir, vanilla_version, vanilla_version);
+    /* Another game may be using it. */
+    if (client_entry.sha1 && client_entry.sha1[0] && sha1_file_matches(jar_dest, client_entry.sha1)) return 1;
     download_file(client_entry.url, jar_dest);
 
     if (!sha1_file_matches(jar_dest, client_entry.sha1)) {

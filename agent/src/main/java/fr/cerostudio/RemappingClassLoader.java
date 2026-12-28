@@ -18,16 +18,30 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.net.URISyntaxException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 public class RemappingClassLoader extends URLClassLoader {
 
+    static {
+        registerAsParallelCapable(); // the game loads classes from several threads
+    }
+
     private final String mcVersion;
     private IMixinTransformer mixinTransformer;
+    private final ZipFile gameJar; // the last one of the class path, read without going through all the others
+    private final ClassPreloader preloader;
 
     public RemappingClassLoader(URL[] urls, ClassLoader parent, String mcVersion, PlayerIdentity identity) {
         super(urls, parent);
         this.mcVersion = mcVersion;
+        Path jar = file(urls[urls.length - 1]);
+        gameJar = open(jar);
+        preloader = new ClassPreloader(this, jar.resolveSibling("cero-classes.txt"));
 
         System.out.println("[CeroClassLoader] Starting Mixin in ClassLoader mode for " + mcVersion + "...");
         Thread.currentThread().setContextClassLoader(this);
@@ -57,6 +71,23 @@ public class RemappingClassLoader extends URLClassLoader {
         }
 
         CeroApi.mods().load(ModContainer.clientOnly("cero-client", "CeroClient", new CeroClientMod()));
+        preloader.start();
+    }
+
+    private static Path file(URL url) {
+        try {
+            return Paths.get(url.toURI());
+        } catch (URISyntaxException e) {
+            throw new IllegalArgumentException(e);
+        }
+    }
+
+    private static ZipFile open(Path jar) {
+        try {
+            return new ZipFile(jar.toFile());
+        } catch (IOException e) {
+            return null; // the usual way still works
+        }
     }
 
     @Override
@@ -97,38 +128,30 @@ public class RemappingClassLoader extends URLClassLoader {
     protected Class<?> findClass(String name) throws ClassNotFoundException {
         String path = name.replace('.', '/') + ".class";
         
-        try (InputStream is = this.getResourceAsStream(path)) {
-            if (is == null) {
-                throw new ClassNotFoundException(name);
-            }
+        byte[] bytes = readResourceBytes(path);
+        if (bytes == null) throw new ClassNotFoundException(name);
+        if (!name.startsWith("fr.cerostudio.") && !name.equals("module-info")) AccessWidener.widenInPlace(bytes);
+        bytes = transformWithMixin(name, bytes);
 
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
-            byte[] rawBytes = bos.toByteArray();
-
-            if (!name.startsWith("fr.cerostudio.") && !name.equals("module-info")) {
-                rawBytes = AccessWidener.widenClassSafe(rawBytes);
-            }
-
-            byte[] transformedBytes = transformWithMixin(name, rawBytes);
-
-            int lastDotIndex = name.lastIndexOf('.');
-            if (lastDotIndex != -1) {
-                String packageName = name.substring(0, lastDotIndex);
-                if (getPackage(packageName) == null) {
+        int lastDotIndex = name.lastIndexOf('.');
+        if (lastDotIndex != -1) {
+            String packageName = name.substring(0, lastDotIndex);
+            if (getPackage(packageName) == null) {
+                try {
                     definePackage(packageName, null, null, null, null, null, null, null);
+                } catch (IllegalArgumentException e) {
+                    // Another thread was faster.
                 }
             }
-
-            Class<?> clazz = defineClass(name, transformedBytes, 0, transformedBytes.length);
-            resolveClass(clazz);
-            return clazz;
-
-        } catch (IOException e) {
-            throw new ClassNotFoundException(name, e);
         }
+        Class<?> type = defineClass(name, bytes, 0, bytes.length);
+        preloader.loaded(name);
+        return type;
+    }
+
+    /** The title screen is there, see GameHooks. */
+    public void gameReady() {
+        preloader.finish();
     }
 
     /** Adds a class generated for the running version, see ScreenFactory. */
@@ -137,16 +160,29 @@ public class RemappingClassLoader extends URLClassLoader {
     }
 
     public byte[] readResourceBytes(String path) {
-        try (InputStream is = this.getResourceAsStream(path)) {
-            if (is == null) return null;
-            ByteArrayOutputStream bos = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
-            return bos.toByteArray();
+        try {
+            if (gameJar != null && (path.startsWith("net/minecraft/") || path.startsWith("com/mojang/"))) {
+                ZipEntry entry = gameJar.getEntry(path);
+                if (entry != null) {
+                    try (InputStream is = gameJar.getInputStream(entry)) {
+                        return readAll(is, (int) entry.getSize());
+                    }
+                }
+            }
+            try (InputStream is = this.getResourceAsStream(path)) {
+                return is == null ? null : readAll(is, 8192);
+            }
         } catch (IOException e) {
             return null;
         }
+    }
+
+    private static byte[] readAll(InputStream is, int size) throws IOException {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream(Math.max(size, 32));
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = is.read(buf)) != -1) bos.write(buf, 0, n);
+        return bos.toByteArray();
     }
 
     private byte[] transformWithMixin(String name, byte[] bytes) {
