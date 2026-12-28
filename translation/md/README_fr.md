@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/github/stars/CeroStudio/Cero-Client?style=flat" alt="Stars">
   <img src="https://img.shields.io/github/license/CeroStudio/Cero-Client?style=flat" alt="License">
-  <img src="https://img.shields.io/badge/Minecraft-1.7.10--26.3-green" alt="Versions">
+  <img src="https://img.shields.io/badge/Minecraft-1.7.10--26.4.1-green" alt="Versions">
   <img src="https://img.shields.io/github/v/release/CeroStudio/Cero-Client?style=flat" alt="Release">
 </p>
 
@@ -33,10 +33,20 @@
 
 ## Fonctionnalités & Tâches
 
-- [ ] **Instances**
-    - [x] Installer un chargeur (ex. : Forge, Fabric, etc.)
-    - [x] Sauvegarder et gérer les instances
-    - [ ] Télécharger des mods depuis l'UI
+- [x] **Instances**, sur toutes les versions de Minecraft
+    - [x] Fabric, Forge, NeoForge, Quilt ou aucun chargeur
+    - [x] Mods, packs de textures et shaders depuis Modrinth, avec leurs dépendances et leurs mises à jour
+    - [x] Modpacks depuis Modrinth ou un fichier
+    - [ ] CurseForge (prêt, en attente de la clé de notre serveur)
+    - [ ] Partager un modpack avec un ami grâce à une clé
+- [x] **CeroClient en jeu**, sur 19 versions de la 1.7.10 à la 26.4.1
+    - [x] 23 modules : bloc visé, touches, CPS, armure, zoom...
+    - [x] Menu, éditeur de HUD, profils et thèmes
+    - [x] Amis et messages sans quitter le jeu
+    - [x] Démarrage plus rapide que le jeu d'origine en 1.16.5 et 1.21.11
+    - [x] Première cape, visible par les autres joueurs de CeroClient
+    - [ ] D'autres cosmétiques
+    - [ ] Neutron, nos propres optimisations du rendu
 - [x] **Jouer à Minecraft**
     - [x] Télécharger le manifeste
     - [x] Lire les métadonnées
@@ -54,13 +64,15 @@
 - [x] Créer un installateur
 - [x] Créer un système de mise à jour (Updater)
 - [x] Réécrire le lanceur en C/C++
-- [ ] Système d'amis et de chat
+- [x] Système d'amis et de chat
     - [x] Envoyer un message
-    - [ ] Inviter dans son monde
+    - [x] Inviter dans son monde (des déconnexions restent à corriger)
     - [x] Ajouter un ami
     - [x] Supprimer un ami
-- [ ] Create an Android App
-- [x] Support multilingue
+- [ ] Créer une application Android
+- [x] 20 langues
+
+Les détails et la suite sont dans la [roadmap](../../ROADMAP.md) (en anglais).
 
 ---
 
@@ -89,10 +101,10 @@ Tous les téléchargements et instructions pour CeroClient sont disponibles sur 
 | Composant | Langage | Rôle |
 |---|---|---|
 | `src/`, `include/` | C / C++ | Lanceur natif, IPC, chiffrement AES-GCM |
-| `husk/` | Rust | Husk UI, la bibliothèque graphique du lanceur |
-| `agent/` | Java | Service de mixin, remappeur MCP/ProGuard vers Tiny, classloader personnalisé |
+| `husk/` | Rust | Husk UI, la bibliothèque graphique du lanceur, avec des scènes 3D en Vulkan ([comment l'utiliser](../../husk/README.md)) |
+| `agent/` | Java | CeroClient en jeu : modules, menu, service de mixin, remappeur MCP/ProGuard vers Tiny, classloader personnalisé |
 | `bootstrapper/` | Rust | Installation et mise à jour automatique |
-| `server/` | Go | Authentification, amis, messagerie WebSocket |
+| `server/` | Go | Authentification, amis, messages, invitations dans un monde, skins, accès à CurseForge |
 | `server/commands/lua/` | Lua | Commandes serveur extensibles (kick, status, friends...) |
 | `assets/` | XML / JSON | Interface (écrans, thème, langues) |
 | `tools/`, `build.py` | Python | Pipeline de build, empaquetage d'assets |

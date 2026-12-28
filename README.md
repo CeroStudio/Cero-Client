@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/github/stars/CeroStudio/Cero-Client?style=flat" alt="Stars">
   <img src="https://img.shields.io/github/license/CeroStudio/Cero-Client?style=flat" alt="License">
-  <img src="https://img.shields.io/badge/Minecraft-1.7.10--26.3-green" alt="Versions">
+  <img src="https://img.shields.io/badge/Minecraft-1.7.10--26.4.1-green" alt="Versions">
   <img src="https://img.shields.io/github/v/release/CeroStudio/Cero-Client?style=flat" alt="Release">
 </p>
 
@@ -33,10 +33,20 @@
 
 ## Features & Tasks
 
-- [ ] **Instances**
-	- [x] Install a loader (e.g., Forge, Fabric, etc.)
-	- [x] Save and manage instances
-    - [ ] Download mods from the UI
+- [x] **Instances**, on every version of Minecraft
+    - [x] Fabric, Forge, NeoForge, Quilt or no loader
+    - [x] Mods, resource packs and shaders from Modrinth, with what they need and their updates
+    - [x] Modpacks from Modrinth, or from a file
+    - [ ] CurseForge (ready, waiting for the key of our server)
+    - [ ] Share a modpack with a friend through a key
+- [x] **CeroClient in game**, on 19 versions from 1.7.10 to 26.4.1
+    - [x] 23 modules: targeted block, keystrokes, CPS, armor, zoom...
+    - [x] Menu, HUD editor, profiles and themes
+    - [x] Friends and messages without leaving the game
+    - [x] Faster start than the original game on 1.16.5 and 1.21.11
+    - [x] First cape, seen by the other players of CeroClient
+    - [ ] More cosmetics
+    - [ ] Neutron, our own rendering optimizations
 - [x] **Play Minecraft**
 	- [x] Download Manifest
 	- [x] Read Metadata
@@ -54,13 +64,15 @@
 - [x] Create an Installer
 - [x] Create an Updater
 - [x] Rewrite the Launcher in C/C++
-- [ ] Friend & Chat system
+- [x] Friend & Chat system
     - [x] Send Message
-    - [ ] Invite in his world
+    - [x] Invite in his world (some disconnections still to fix)
     - [x] Add Friend
     - [x] Remove Friend
 - [ ] Create an Android App
-- [x] Multi Language Support
+- [x] 20 languages
+
+The details and what comes next are in the [roadmap](ROADMAP.md).
 
 ---
 
@@ -90,9 +102,9 @@ All downloads and instructions for CeroClient are available on our [Website](htt
 |---|---|---|
 | `src/`, `include/` | C / C++ | Native launcher, IPC, AES-GCM crypto |
 | `husk/` | Rust | Husk UI, the graphics library of the launcher, with 3D scenes in Vulkan ([how to use it](husk/README.md)) |
-| `agent/` | Java | Mixin service, MCP/ProGuard→Tiny remapper, custom classloader |
+| `agent/` | Java | CeroClient in game: modules, menu, mixin service, MCP/ProGuard→Tiny remapper, custom classloader |
 | `bootstrapper/` | Rust | Installation and auto-update |
-| `server/` | Go | Authentication, friends, WebSocket messaging |
+| `server/` | Go | Authentication, friends, messages, invitations to a world, skins, access to CurseForge |
 | `server/commands/lua/` | Lua | Extensible server commands (kick, status, friends...) |
 | `assets/` | XML / JSON | Interface (screens, theme, languages) |
 | `tools/`, `build.py` | Python | Build pipeline, asset packaging |

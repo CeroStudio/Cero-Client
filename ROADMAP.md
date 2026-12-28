@@ -1,6 +1,20 @@
-# Roadmap — CeroClient in game
+# Roadmap — CeroClient
 
-Goal: offer an experience close to Lunar Client in game (HUD, modules, menu, performance) on 19 versions of Minecraft.
+Goal: offer an experience close to Lunar Client in game (HUD, modules, menu, performance) on 19 versions of Minecraft, with a launcher that also manages instances with their mods, like Prism Launcher.
+
+## What is left
+
+Checked on 2026-12-28. The details are in each step.
+
+| Subject | To do |
+|---|---|
+| Invitation to a world | Find why players get disconnected |
+| Performance | Measure FPS and memory, then Neutron |
+| Modules | Item cooldowns, state of the toggles, degrees on the compass, moving the scoreboard and the boss bars |
+| Cosmetics | Our player model on the other versions, then other cosmetics |
+| Servers | API: forbidden modules, waypoints |
+| Instances | CurseForge with a real key, sharing a mod pack through a key |
+| Systems | Most features were only tested on Linux: Windows and macOS |
 
 ## Scope
 
@@ -104,7 +118,7 @@ The ten modules work on the 19 versions, with screenshots. The restart is tested
 
 ### New modules, 2026-12-28 (Linux)
 
-`run.py --modules <version>` turns on the 23 modules in a world and compares them with the game: they pass on the 18 versions of the Play menu.
+`run.py --modules <version>` turns on the 23 modules in a world and compares them with the game: they pass on 18 versions. The Play menu has 19: the missing one was not written down.
 
 - The targeted block never names an invisible entity: that would be cheating.
 - The custom crosshair replaces the whole crosshair, so the attack indicator of 1.9 and later is not shown with it.
@@ -113,7 +127,7 @@ The ten modules work on the 19 versions, with screenshots. The restart is tested
 
 - [x] Menu of the modules (right Shift): search, categories, settings, profiles
 - [x] HUD editor: move, resize, align
-- [x] Translations (French, English, German, Spanish), as in the launcher
+- [x] Translations in 20 languages, as in the launcher
 - [x] Title screen in the colors of CeroClient
 - [x] New style: font, Phosphor icons (MIT), rounded corners, cards, profiles always visible
 - [x] Layout and themes in XML: adapted to the size of the window, and that the player can change
@@ -127,7 +141,7 @@ A simulated player opens the menu, searches for a module, changes settings, crea
 
 - The Minecraft text was drawn over the title screen, from 1.15.2 to 1.21.4. The fix is checked on 1.15.2, 1.18.2 and 1.21.4 only.
 - Text input is fixed in 26.1 and 26.2. Chinese and Japanese were not tried.
-- The text is checked in French only: the three other languages are complete, but nobody looked at how they are displayed.
+- The text is checked in French only: the other languages are complete, but nobody looked at how they are displayed.
 
 ### New style
 
@@ -170,7 +184,8 @@ Seconds until the textures are ready, median of three starts taken in turns, on 
 
 - [x] Friends and messages in game, through the existing launcher and server
 - [x] CeroClient logo before the names of its players, in the tab list and above their heads
-- [x] Invitation to a world
+- [x] Invitation to a world: real players join each other
+- [ ] Disconnections in the world of a friend: cause not known yet
 - [x] Our own model of the player (`core/player`), the same for all the versions
 - [x] 1.7.10 drawn with it: every layer of the skins, and slim arms
 - [x] The same model on both pilots (1.8.9 and 1.21.11), and on 1.12.2
@@ -187,7 +202,8 @@ The traffic of the guests is therefore on this server (`server/README.md`).
 - Whole path with the real server and launchers, with fake games: `tests/native/worlds.py`.
 - Real Minecraft on 1.8.9, 1.16.5, 1.21.11 and 26.4.1, one side at a time against a script: `tests/launch/run.py --world`.
 - The guest needs the same version, and a real account: the world checks it.
-- Not tested: two real players in the same world, the delay on the Internet, the other versions, Windows and macOS.
+- Two real players, 2026-12-28: joining a friend works, but there are disconnections. To look at later.
+- Not tested: the delay on the Internet, the other versions, Windows and macOS.
 
 ### Cape, 2026-12-28 (Linux)
 
@@ -218,7 +234,17 @@ The game computes the pose, the light and the colors; we draw the shape. The tex
 - The heads placed in the world and worn still have a single layer.
 - Not tested: a skin downloaded from Mojang, armor and items in hand, Windows and macOS.
 
-## Launcher — Content of the instances
+## Launcher
+
+- [x] Own graphics library, Husk UI, instead of a web page
+- [x] Play page: versions as cards, with CeroClient or the original game
+- [x] Friends, messages with files, skins and capes
+- [x] Settings: game window, storage, network, Discord, interface, account
+- [x] Installer and updates on Windows, macOS, Linux and FreeBSD
+- [x] 20 languages
+- [ ] Move the folder of the game to another disk
+
+### Content of the instances
 
 The Play menu never loads the mods of Fabric or Forge: this is only for the instances.
 
