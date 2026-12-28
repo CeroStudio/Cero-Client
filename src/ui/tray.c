@@ -112,6 +112,10 @@ int tray_init(HWND main_hwnd, const char* icon_path,
             LR_LOADFROMFILE);
         log_msg("info", "[TRAY] LoadImage result: %p\n", (void*)hIcon);
     }
+    if (!hIcon) { // the one of CeroClient.exe: see src/icon.rc
+        hIcon = (HICON)LoadImageA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(1), IMAGE_ICON,
+            GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED);
+    }
     if (!hIcon) {
         hIcon = LoadIcon(NULL, IDI_APPLICATION);
         log_msg("info", "[TRAY] Fallback to IDI_APPLICATION: %p\n", (void*)hIcon);

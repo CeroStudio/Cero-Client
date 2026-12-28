@@ -16,7 +16,7 @@ use winit::dpi::LogicalSize;
 use winit::event::{ElementState, Ime, MouseButton, MouseScrollDelta, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::keyboard::{Key as Pressed, ModifiersState, NamedKey};
-use winit::window::{CursorIcon, Icon, Window, WindowId};
+use winit::window::{CursorIcon, Window, WindowId};
 
 const KEPT_DAMAGES: usize = 4;
 const PIXELS_PER_NOTCH: f64 = 60.0;
@@ -51,7 +51,6 @@ struct Screen {
 pub struct Host {
     pub shared: Arc<Shared>,
     pub settings: Settings,
-    pub icon: Option<Icon>,
     screen: Option<Screen>,
     proxy: EventLoopProxy<Message>,
     popup: Option<Popup>,
@@ -75,7 +74,6 @@ impl Host {
         Host {
             shared,
             settings,
-            icon: None,
             screen: None,
             proxy,
             popup: None,
@@ -103,7 +101,6 @@ impl Host {
             .with_title(&self.settings.title)
             .with_inner_size(size)
             .with_resizable(false)
-            .with_window_icon(self.icon.clone())
             .with_decorations(false)
             .with_transparent(!cfg!(windows));
         if let Some(monitor) = events.primary_monitor() {
@@ -126,6 +123,8 @@ impl Host {
             attributes = attributes.with_activation_token(winit::window::ActivationToken::from_raw(token));
         }
         let window = Rc::new(events.create_window(attributes).map_err(|e| e.to_string())?);
+        #[cfg(windows)]
+        crate::output::set_icon(&window);
         let output = Output::new(&window)?;
         self.screen = Some(Screen { output, window });
         self.resized();

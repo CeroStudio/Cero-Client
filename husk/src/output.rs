@@ -81,3 +81,35 @@ pub fn set_dock_icon(png: &[u8]) {
         }
     }
 }
+
+/// The icon of the program (resource 1 of its .exe), in the task bar and in Alt+Tab.
+#[cfg(windows)]
+pub fn set_icon(window: &Window) {
+    use std::ffi::c_void;
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    #[link(name = "user32")]
+    extern "system" {
+        fn GetSystemMetrics(index: i32) -> i32;
+        fn LoadImageW(module: *mut c_void, name: *const u16, kind: u32, width: i32, height: i32, flags: u32) -> *mut c_void;
+        fn SendMessageW(window: *mut c_void, message: u32, first: usize, second: isize) -> isize;
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetModuleHandleW(name: *const u16) -> *mut c_void;
+    }
+    const ICON: u32 = 1;
+    const SHARED: u32 = 0x8000;
+    const SET_ICON: u32 = 0x80;
+    let Ok(RawWindowHandle::Win32(handle)) = window.window_handle().map(|handle| handle.as_raw()) else { return };
+    // Which icon (small, big), and the metric with its width: the height is the next one.
+    for (which, metric) in [(0, 49), (1, 11)] {
+        unsafe {
+            let (width, height) = (GetSystemMetrics(metric), GetSystemMetrics(metric + 1));
+            // The program, not husk.dll. Shared: Windows frees it.
+            let icon = LoadImageW(GetModuleHandleW(std::ptr::null()), 1 as *const u16, ICON, width, height, SHARED);
+            if !icon.is_null() {
+                SendMessageW(handle.hwnd.get() as *mut c_void, SET_ICON, which, icon as isize);
+            }
+        }
+    }
+}

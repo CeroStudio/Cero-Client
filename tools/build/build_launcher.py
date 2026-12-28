@@ -59,10 +59,14 @@ CXXFLAGS = -O2 -std=c++17 -MMD -MP {inc_flags} {win_defs} -Wno-unused-function
 LDFLAGS  = {curl_static_deps} {win_libs}
 
 TARGET   = CeroClient.exe
-OBJS     = {objs_str}
+OBJS     = {objs_str} obj/icon.o
 
  $(TARGET): $(OBJS)
 {TAB}$(CXX) -o $(TARGET) $(OBJS) $(LDFLAGS)
+
+obj/icon.o: src/icon.rc assets/favicon.ico
+{TAB}@mkdir -p $(dir $@)
+{TAB}windres -Iassets $< $@
 
 obj/%.o: src/%.c
 {TAB}@mkdir -p $(dir $@)

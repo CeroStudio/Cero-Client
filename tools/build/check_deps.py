@@ -6,7 +6,7 @@ def run():
     step("Checking dependencies...")
 
     if sys.platform == "win32":
-        cmds = ["python", "gcc", "g++", "cargo"]
+        cmds = ["python", "gcc", "g++", "windres", "cargo"]
     else:
         cmds = ["python3", "cc", "c++", "pkg-config", "cargo"]
 

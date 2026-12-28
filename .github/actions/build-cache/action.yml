@@ -30,12 +30,12 @@ runs:
         key: husk-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('husk/Cargo.*') }}-${{ hashFiles('husk/**') }}
         restore-keys: husk-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('husk/Cargo.*') }}-
 
-    # Its window includes files of assets/ui.
+    # Its window includes files of assets/ui, and its .exe the icon.
     - id: bootstrapper
       uses: actions/cache@v4
       with:
         path: bootstrapper/target
-        key: bootstrapper-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('bootstrapper/Cargo.*') }}-${{ hashFiles('bootstrapper/**', 'assets/ui/**') }}
+        key: bootstrapper-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('bootstrapper/Cargo.*') }}-${{ hashFiles('bootstrapper/**', 'assets/ui/**', 'assets/favicon.ico') }}
         restore-keys: bootstrapper-${{ runner.os }}-${{ runner.arch }}-${{ inputs.rust }}-${{ hashFiles('bootstrapper/Cargo.*') }}-
 
     # Cargo only looks at the dates, and a checkout makes every file new. Only for a cache of these exact
@@ -45,7 +45,7 @@ runs:
       run: find husk -path husk/target -prune -o -type f -exec touch -t 202001010000 {} +
     - if: steps.bootstrapper.outputs.cache-hit == 'true'
       shell: bash
-      run: find bootstrapper assets/ui -path bootstrapper/target -prune -o -type f -exec touch -t 202001010000 {} +
+      run: find bootstrapper assets/ui assets/favicon.ico -path bootstrapper/target -prune -o -type f -exec touch -t 202001010000 {} +
 
     # The same file for every system. build_agent.py takes it as it is.
     - id: agent

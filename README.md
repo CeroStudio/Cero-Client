@@ -78,7 +78,7 @@ The details and what comes next are in the [roadmap](ROADMAP.md).
 
 ## Installation
 
-On Linux (x86_64, ARM64) or macOS (Apple Silicon), run this command in a terminal, without `sudo`:
+On Linux (x86_64, ARM64), run this command in a terminal, without `sudo`:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/CeroStudio/Cero-Client/main/installer/install.sh | sh
@@ -94,7 +94,7 @@ It opens the installer. Run it again to reinstall or uninstall CeroClient.
 
 All downloads and instructions for CeroClient are available on our [Website](https://cerostudio.fr/ceroclient) (not updated yet) or from releases.
 
-*Note: macOS is largely untested — we currently have no macOS testers.*
+*Note: there is no macOS release for now. It can still be [built from the sources](BUILDING.md#macos), but is largely untested.*
 
 ## Architecture
 

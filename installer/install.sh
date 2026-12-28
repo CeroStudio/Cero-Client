@@ -229,7 +229,8 @@ main() {
     Linux-x86_64) target=linux-x86_64 ;;
     Linux-aarch64 | Linux-arm64) target=linux-arm64 ;;
     FreeBSD-amd64) target=freebsd-x86_64 ;;
-    Darwin-arm64) target=macos-arm64 ;;
+    # Not released for now: see build-macos in .github/workflows/release.yml.
+    # Darwin-arm64) target=macos-arm64 ;;
     *) fail "$system $(uname -s) $(uname -m)" ;;
     esac
 

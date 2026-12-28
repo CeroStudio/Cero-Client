@@ -175,11 +175,11 @@ The CI runs the same test on a real Windows: its results are in the summary of t
 
 ## macOS
 
-The macOS client **is genuinely built and released in CI** (Apple Silicon
-only, no Intel/x86_64 release) — **no GTK on the macOS client side**.
+The macOS job of the release workflow is commented out for now, so **there is no
+macOS release** (it was for Apple Silicon only) — **no GTK on the macOS client side**.
 
 > That said, the project notes macOS is "largely untested, due to a lack of
-> testers": the build works in CI, but quality support isn't guaranteed.
+> testers": quality support isn't guaranteed.
 
 ### macOS implementation notes
 
@@ -189,9 +189,8 @@ only, no Intel/x86_64 release) — **no GTK on the macOS client side**.
   fallback when no arm64 build exists for that Java major).
 - **`-XstartOnFirstThread`** is added for Minecraft 1.13+ (LWJGL 3 / GLFW).
 - Browser opening uses `open` instead of `xdg-open`.
-- The release workflow starts the launcher for 15 seconds on `macos-15` and
-  uploads the log and a screenshot (`macos-smoke-test` artifact). For another
-  branch than `main` and `dev`, run `macOS check` from the Actions tab.
+- `macOS check`, run by hand from the Actions tab, builds the launcher, starts it for
+  15 seconds and uploads the log and a screenshot (`macos-smoke-test` artifact).
 
 ### Known limitations (macOS)
 
@@ -279,7 +278,7 @@ not touch the application, so its signature stays valid.
 from the latest release, checks it and runs it.
 
 `python3 tests/installer/run.py` tests it on Linux, with a fake release server. `tests/installer/macos.py` does it
-on the macOS runner of the CI: its results are in the summary of the run, its pictures in `macos-smoke-test`.
+on the macOS runner of the CI, when its job is on: its results are in the summary of the run, its pictures in `macos-smoke-test`.
 
 On Linux x86_64, CI installs Nim **2.0.16** from the official tarball; on
 ARM64/FreeBSD/macOS it uses the system package manager (`apt`/`pkg`/`brew`).
