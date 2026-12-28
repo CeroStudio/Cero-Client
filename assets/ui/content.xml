@@ -1,0 +1,68 @@
+<!-- Mods, resource packs and shaders of one instance. -->
+<column id="page:content" hidden="true" gap="14" drag="true">
+    <row gap="12">
+        <button id="content-back" class="tool" width="38" height="38"><icon name="back" width="18"/></button>
+        <column gap="2" grow="1">
+            <text id="content-name" class="title" size="18"/>
+            <text id="content-game" class="hint"/>
+        </column>
+        <button id="content-folder" class="ghost" height="38"><icon name="folder" width="14"/><text tr="content.folder" class="button-text"/></button>
+        <button id="content-browse" class="primary" height="38"><icon id="content-browse-icon" name="plus" width="13"/><text id="content-browse-text" class="button-text"/></button>
+    </row>
+    <row gap="6" height="36">
+        <button id="content-kind:mod" class="tab" active-background="hover"><text tr="content.mods" class="tab-text"/></button>
+        <button id="content-kind:pack" class="tab" active-background="hover"><text tr="content.packs" class="tab-text"/></button>
+        <button id="content-kind:shader" class="tab" active-background="hover"><text tr="content.shaders" class="tab-text"/></button>
+        <stack grow="1"/>
+        <row id="content-sites" gap="4" padding="3" background="field" border="line" radius="10" hidden="true">
+            <button id="content-site:modrinth" class="tab" active-background="track"><text text="Modrinth" class="tab-text"/></button>
+            <button id="content-site:curseforge" class="tab" active-background="track"><text text="CurseForge" class="tab-text"/></button>
+        </row>
+        <input id="content-search" placeholder="content.search" class="input" width="240" height="36" max="80"/>
+        <button id="content-update-all" class="ghost" height="36" hidden="true"><icon name="download" width="13"/><text id="content-update-text" class="button-text"/></button>
+    </row>
+    <text id="content-message" size="11.5" hidden="true" wrap="true"/>
+    <stack grow="1">
+        <scroll id="content-files">
+            <column id="files" gap="6">
+                <template id="file">
+                    <row class="card" radius="12" padding="10 14" gap="14">
+                        <stack width="36" height="36" radius="8" background="hover"><icon name="package" width="16" place="center center" color="muted"/><image id="icon" radius="8"/></stack>
+                        <column grow="1" gap="2">
+                            <text id="title" size="13" weight="bold"/>
+                            <text id="version" class="hint"/>
+                        </column>
+                        <button id="update" class="ghost" height="30" hidden="true"><icon name="download" width="12"/><text tr="content.update" class="button-text"/></button>
+                        <spinner id="busy" hidden="true" width="16" height="16" color="muted"/>
+                        <button id="remove" class="tool" hover-color="danger"><icon name="trash" width="14"/></button>
+                        <button id="enabled" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
+                    </row>
+                </template>
+            </column>
+        </scroll>
+        <scroll id="content-found" hidden="true">
+            <column gap="6">
+                <column id="found" gap="6">
+                    <template id="project">
+                        <row class="card" radius="12" padding="10 14" gap="14">
+                            <stack width="44" height="44" radius="8" background="hover"><icon name="package" width="16" place="center center" color="muted"/><image id="icon" radius="8"/></stack>
+                            <column grow="1" gap="2">
+                                <text id="title" size="13" weight="bold"/>
+                                <text id="summary" class="hint"/>
+                                <text id="details" class="hint" opacity="0.6"/>
+                            </column>
+                            <stack width="116" height="32">
+                                <button id="add" class="ghost" height="32" color="text"><icon name="download" width="12"/><text tr="content.install" class="button-text"/></button>
+                                <spinner id="busy" hidden="true" place="center center" width="16" height="16" color="muted"/>
+                                <row id="added" hidden="true" place="center center" gap="6" color="online"><icon name="check" width="12"/><text tr="content.installed" class="button-text"/></row>
+                            </stack>
+                        </row>
+                    </template>
+                </column>
+                <button id="content-more" class="ghost" hidden="true" height="36"><text tr="content.more" class="button-text"/></button>
+            </column>
+        </scroll>
+        <spinner id="content-loading" hidden="true" place="center center" width="22" height="22" color="muted"/>
+        <text id="content-empty" hidden="true" class="hint" size="12" wrap="true" text-align="center" place="center center" width="340"/>
+    </stack>
+</column>

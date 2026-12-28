@@ -22,14 +22,17 @@
                                 <row id="live" class="tag" hidden="true"><text tr="instances.running" size="10" weight="bold" color="online"/></row>
                             </row>
                             <text id="last" class="hint"/>
-                            <stack height="36">
-                                <button id="play" class="primary" height="36"><icon name="play-full" width="9"/><text tr="instances.play" class="button-text"/></button>
-                                <column id="progress" hidden="true" justify="center" gap="8">
-                                    <text id="step" size="11" color="muted"/>
-                                    <progress id="bar" height="3" radius="2" background="track" color="bright"/>
-                                </column>
-                                <button id="stop" hidden="true" class="primary" height="36" background="stop" hover-background="stop-hover" color="bright"><text id="stop-text" class="button-text"/></button>
-                            </stack>
+                            <row gap="8">
+                                <stack height="36" grow="1">
+                                    <button id="play" class="primary" height="36"><icon name="play-full" width="9"/><text tr="instances.play" class="button-text"/></button>
+                                    <column id="progress" hidden="true" justify="center" gap="8">
+                                        <text id="step" size="11" color="muted"/>
+                                        <progress id="bar" height="3" radius="2" background="track" color="bright"/>
+                                    </column>
+                                    <button id="stop" hidden="true" class="primary" height="36" background="stop" hover-background="stop-hover" color="bright"><text id="stop-text" class="button-text"/></button>
+                                </stack>
+                                <button id="content" class="ghost" width="36" height="36" padding="0"><icon name="package" width="15"/></button>
+                            </row>
                         </column>
                         <row reveal="true" place="right top" margin="10 10 0 0" gap="2">
                             <button id="edit" class="tool" width="28" height="28"><icon name="pencil" width="13"/></button>

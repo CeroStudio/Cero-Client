@@ -5,6 +5,7 @@
 #pragma once
 
 #include "../../../husk/include/husk.hpp"
+#include "content.hpp"
 #include "desktop.hpp"
 #include "storage.hpp"
 #include "tunnel.hpp"
@@ -83,6 +84,8 @@ public:
     // The last played first.
     const std::vector<Instance>& list() const { return instances_; }
     void launch(const std::string& id);
+    const Instance* find(const std::string& id) const;
+    static std::string loader_name(const std::string& id);
 
 private:
     enum class State { idle, preparing, running, closing };
@@ -94,7 +97,6 @@ private:
     };
 
     void load();
-    const Instance* find(const std::string& id) const;
     void show();
     void show_state(const std::string& id);
 
@@ -131,6 +133,50 @@ private:
     std::string edited_;
     long ram_ = 0;
     bool own_ram_ = false;
+};
+
+// Mods, resource packs and shaders of an instance.
+class Catalog {
+public:
+    explicit Catalog(App& app) : app_(app) {}
+    void start();
+    void open(const Instances::Instance& instance);
+    void refresh_text();
+
+private:
+    void choose(content::Kind kind);
+    void browse(bool browsing);
+    void say(const std::string& text, bool error);
+    bool changing_allowed();
+    void load(bool identify);
+    void show_files();
+    void show_file(size_t index);
+    void find_updates();
+    void search(bool more);
+    void show_found();
+    void show_project(size_t index);
+    void show_state();
+    void install(content::Site site, const std::vector<std::string>& projects);
+    void ask_remove(size_t index);
+    void show_picture(const std::string& key, const std::string& url);
+    void next_picture();
+    void forget_pictures();
+
+    App& app_;
+    std::string id_;
+    content::Target target_;
+    content::Kind kind_ = content::Kind::mod;
+    content::Site site_ = content::Site::modrinth;
+    bool browsing_ = false, loaded_ = false, searching_ = false, failed_ = false, more_ = false;
+    std::vector<content::Item> files_;
+    std::vector<content::Project> found_;
+    std::set<std::string> outdated_, busy_; // files, projects
+    std::set<std::string> pictures_; // by address
+    std::vector<std::string> wanted_pictures_;
+    int loading_pictures_ = 0;
+    bool curseforge_ = false;
+    unsigned view_ = 0; // changes with the instance or the kind
+    std::shared_ptr<std::atomic<unsigned>> question_ = std::make_shared<std::atomic<unsigned>>(0);
 };
 
 namespace net {
@@ -431,6 +477,7 @@ public:
     Chat& chat() { return chat_; }
     Worlds& worlds() { return worlds_; }
     Play& play() { return play_; }
+    Catalog& catalog() { return catalog_; }
 
 private:
     void bind();
@@ -445,6 +492,7 @@ private:
     Settings settings_{*this};
     Play play_{*this};
     Instances instances_{*this};
+    Catalog catalog_{*this};
     Friends friends_{*this};
     Chat chat_{*this};
     Worlds worlds_{*this};

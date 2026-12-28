@@ -64,6 +64,8 @@ func main() {
 	mux.HandleFunc("GET /api/library/skins/quota", authMiddleware(handleLibrarySkinsQuota))
 	mux.HandleFunc("GET /api/library/skins/{id}/file", authMiddleware(handleLibrarySkinsFile))
 
+	mux.HandleFunc("GET /api/curseforge/{path...}", authMiddleware(handleCurseforge))
+
 	var handler http.Handler = mux
 	handler = messagesRateLimit(handler)
 	handler = generalAPIRateLimit(handler)

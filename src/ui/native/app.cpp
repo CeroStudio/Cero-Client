@@ -131,6 +131,7 @@ void App::run() {
     settings_.start();
     play_.start();
     instances_.start();
+    catalog_.start();
     skins_.start();
     chat_.bind();
     friends_.bind();
@@ -177,9 +178,9 @@ void App::show_page(const std::string& page) {
     ui.set_hidden("tabs", login);
     refresh_tray();
     if (login) ui.set_text("player", "");
-    for (const char* name : {"play", "instances", "skins", "message", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
+    for (const char* name : {"play", "instances", "content", "skins", "message", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
     for (const char* name : {"play", "instances", "skins", "message", "settings"})
-        ui.set_active(std::string("tab:") + name, page == name);
+        ui.set_active(std::string("tab:") + name, page == name || (page == "content" && std::string(name) == "instances"));
     if (page == "instances") instances_.open();
     if (page == "skins") skins_.open();
     if (page == "message") chat_.look();
@@ -190,6 +191,7 @@ void App::show_page(const std::string& page) {
 void App::refresh_text() {
     play_.refresh_text();
     instances_.refresh_text();
+    catalog_.refresh_text();
     friends_.refresh_text();
     chat_.refresh_text();
     skins_.refresh_text();

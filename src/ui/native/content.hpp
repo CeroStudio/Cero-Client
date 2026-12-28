@@ -1,0 +1,60 @@
+// Mods, resource packs and shaders of an instance: search on the sites, files, dependencies and updates.
+// Everything here can take time: never on the main thread.
+#pragma once
+
+#include <string>
+#include <vector>
+
+namespace content {
+
+enum class Kind { mod, pack, shader };
+enum class Site { modrinth, curseforge };
+
+// The instance that receives the files.
+struct Target {
+    std::string folder, game, loader;
+};
+
+struct Project {
+    Site site = Site::modrinth;
+    std::string id, title, author, summary, icon;
+    double downloads = 0;
+};
+
+struct Item {
+    std::string file; // name without the end of the files that are turned off
+    std::string title, version, icon;
+    std::string project, release, sha1, date; // empty when no site knows the file
+    Site site = Site::modrinth;
+    bool stable = true, enabled = true;
+    std::vector<std::string> needs; // other projects of the same site
+};
+
+struct Found {
+    bool ok = false, more = false;
+    std::vector<Project> projects;
+};
+Found search(Site site, Kind kind, const Target& target, const std::string& text, int offset);
+// CurseForge needs a key, that only our server has.
+bool available(Site site);
+
+// The files in the folder of the instance, with what is known about them. "identify" asks Modrinth about the unknown ones.
+std::vector<Item> installed(Kind kind, const Target& target, bool identify);
+
+struct Result {
+    std::string error; // key of the text, empty if it worked
+    std::string name;  // what the error is about
+    int count = 0;     // files that were added
+};
+// With all it needs. Replaces the older file of the same project. Nothing changes if something is missing.
+Result install(Site site, Kind kind, const Target& target, const std::string& project);
+// Files whose project has a newer release.
+std::vector<std::string> outdated(Kind kind, const Target& target);
+bool remove(Kind kind, const Target& target, const std::string& file);
+bool enable(Kind kind, const Target& target, const std::string& file, bool enabled);
+
+const char* folder_of(Kind kind);
+// Shaders and mods do nothing without a loader.
+bool possible(Kind kind, const std::string& loader);
+
+} // namespace content

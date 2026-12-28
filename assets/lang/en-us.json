@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient cannot show its interface. Run the installer again to repair the files.\n\n{error}"
+  },
+  "content": {
+    "folder": "Open folder",
+    "mods": "Mods",
+    "packs": "Resource packs",
+    "shaders": "Shaders",
+    "search": "Search",
+    "back": "Back to files",
+    "update": "Update",
+    "updateAll": "Update all ({count})",
+    "install": "Install",
+    "installed": "Installed",
+    "more": "Show more",
+    "downloads": "{count} downloads",
+    "noMods": "No mods in this instance",
+    "noPacks": "No resource packs in this instance",
+    "noShaders": "No shaders in this instance",
+    "noResult": "No results for this version",
+    "addMods": "Add mods",
+    "addPacks": "Add packs",
+    "addShaders": "Add shaders",
+    "running": "Close the game of this instance first.",
+    "remove": "Delete",
+    "removeTitle": "Delete this file?",
+    "removeText": "\"{name}\" will be deleted from this instance.",
+    "removeNeeded": "\"{name}\" will be deleted, but these mods need it: {mods}.",
+    "withNeeds": "Installed, along with required mods: {count}.",
+    "error": {
+      "network": "The download failed. Nothing was changed.",
+      "search": "Could not reach the site.",
+      "need": "\"{name}\" is required, but does not exist for this version. Nothing was changed.",
+      "version": "\"{name}\" does not exist for this version.",
+      "refused": "The author of \"{name}\" only allows downloads on the CurseForge website.",
+      "taken": "Another file is already named {name}.",
+      "write": "Could not change the files.",
+      "generic": "Something went wrong. Nothing was changed."
+    }
   }
 }

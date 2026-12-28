@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient nemůže zobrazit své rozhraní. Spusťte znovu instalátor a opravte soubory.\n\n{error}"
+  },
+  "content": {
+    "folder": "Otevřít složku",
+    "mods": "Mody",
+    "packs": "Balíčky zdrojů",
+    "shaders": "Shadery",
+    "search": "Hledat",
+    "back": "Zpět na soubory",
+    "update": "Aktualizovat",
+    "updateAll": "Aktualizovat vše ({count})",
+    "install": "Nainstalovat",
+    "installed": "Nainstalováno",
+    "more": "Zobrazit další",
+    "downloads": "Stažení: {count}",
+    "noMods": "V této instanci nejsou žádné mody",
+    "noPacks": "V této instanci nejsou žádné balíčky zdrojů",
+    "noShaders": "V této instanci nejsou žádné shadery",
+    "noResult": "Žádné výsledky pro tuto verzi",
+    "addMods": "Přidat mody",
+    "addPacks": "Přidat balíčky",
+    "addShaders": "Přidat shadery",
+    "running": "Nejdřív zavřete hru této instance.",
+    "remove": "Smazat",
+    "removeTitle": "Smazat tento soubor?",
+    "removeText": "„{name}“ bude z této instance smazán.",
+    "removeNeeded": "„{name}“ bude smazán, ale potřebují ho tyto mody: {mods}.",
+    "withNeeds": "Nainstalováno včetně potřebných modů: {count}.",
+    "error": {
+      "network": "Stahování selhalo. Nic se nezměnilo.",
+      "search": "Web není dostupný.",
+      "need": "„{name}“ je potřeba, ale pro tuto verzi neexistuje. Nic se nezměnilo.",
+      "version": "„{name}“ pro tuto verzi neexistuje.",
+      "refused": "Autor „{name}“ povoluje stahování jen na webu CurseForge.",
+      "taken": "Jiný soubor se už jmenuje {name}.",
+      "write": "Soubory nelze změnit.",
+      "generic": "Došlo k chybě. Nic se nezměnilo."
+    }
   }
 }

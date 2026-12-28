@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient のインターフェースを表示できません。インストーラーをもう一度実行してファイルを修復してください。\n\n{error}"
+  },
+  "content": {
+    "folder": "フォルダーを開く",
+    "mods": "Mod",
+    "packs": "リソースパック",
+    "shaders": "シェーダー",
+    "search": "検索",
+    "back": "ファイルに戻る",
+    "update": "更新",
+    "updateAll": "すべて更新 ({count})",
+    "install": "インストール",
+    "installed": "インストール済み",
+    "more": "もっと表示",
+    "downloads": "{count} ダウンロード",
+    "noMods": "このインスタンスに Mod はありません",
+    "noPacks": "このインスタンスにリソースパックはありません",
+    "noShaders": "このインスタンスにシェーダーはありません",
+    "noResult": "このバージョンの結果はありません",
+    "addMods": "Mod を追加",
+    "addPacks": "パックを追加",
+    "addShaders": "シェーダーを追加",
+    "running": "先にこのインスタンスのゲームを閉じてください。",
+    "remove": "削除",
+    "removeTitle": "このファイルを削除しますか？",
+    "removeText": "「{name}」はこのインスタンスから削除されます。",
+    "removeNeeded": "「{name}」は削除されますが、次の Mod に必要です: {mods}。",
+    "withNeeds": "インストールしました。必要な Mod も追加しました: {count}。",
+    "error": {
+      "network": "ダウンロードに失敗しました。何も変更されていません。",
+      "search": "サイトに接続できません。",
+      "need": "「{name}」が必要ですが、このバージョン用はありません。何も変更されていません。",
+      "version": "「{name}」はこのバージョンにはありません。",
+      "refused": "「{name}」の作者は CurseForge のサイトでのダウンロードのみを許可しています。",
+      "taken": "{name} という名前のファイルがすでにあります。",
+      "write": "ファイルを変更できません。",
+      "generic": "エラーが発生しました。何も変更されていません。"
+    }
   }
 }

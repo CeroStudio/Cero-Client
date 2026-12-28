@@ -218,6 +218,18 @@ The game computes the pose, the light and the colors; we draw the shape. The tex
 - The heads placed in the world and worn still have a single layer.
 - Not tested: a skin downloaded from Mojang, armor and items in hand, Windows and macOS.
 
+## Launcher — Content of the instances
+
+The Play menu never loads the mods of Fabric or Forge: this is only for the instances.
+
+- [x] Catalog of Modrinth: mods, resource packs and shaders for the version and the loader of the instance
+- [x] Install with the required mods, update, turn off, delete, recognize the files added by hand
+- [x] CurseForge through our server (`server/curseforge.go`), shown once the server has a `CURSEFORGE_KEY`
+- [ ] Check CurseForge with a real key
+- [ ] Install a whole mod pack as a new instance (`.mrpack`, CurseForge)
+
+Test: `tests/native/content.py`, with the real Modrinth and a real game.
+
 ## Order of the ports
 
 1. **Pilots:** 1.8.9 and 1.21.11

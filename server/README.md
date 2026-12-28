@@ -40,6 +40,12 @@ Both games connect here, and the server passes on what they send: the players ne
 This traffic uses the connection of the server, twice: it comes in, then goes out. A guest is limited to 2 MB per second
 on average, a host to 7 guests, and the whole server to 100 guests (`RELAY_MAX`). Nothing is kept.
 
+## CurseForge
+
+The launcher finds the mods of CurseForge through this server, because its API needs a key that must stay secret.
+Ask for one on https://console.curseforge.com, then start `ceroboot` with `-docker-arg -e -docker-arg CURSEFORGE_KEY=...` at the end.
+Without it, the launcher only shows Modrinth.
+
 ## On your computer
 
 Without `TLS_CERT` and `TLS_KEY`, the server speaks HTTP. The launcher only accepts that from this computer:

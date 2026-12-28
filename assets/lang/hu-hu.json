@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "A CeroClient nem tudja megjeleníteni a felületét. Futtassa újra a telepítőt a fájlok javításához.\n\n{error}"
+  },
+  "content": {
+    "folder": "Mappa megnyitása",
+    "mods": "Modok",
+    "packs": "Erőforráscsomagok",
+    "shaders": "Shaderek",
+    "search": "Keresés",
+    "back": "Vissza a fájlokhoz",
+    "update": "Frissítés",
+    "updateAll": "Összes frissítése ({count})",
+    "install": "Telepítés",
+    "installed": "Telepítve",
+    "more": "Több megjelenítése",
+    "downloads": "{count} letöltés",
+    "noMods": "Nincs mod ebben a példányban",
+    "noPacks": "Nincs erőforráscsomag ebben a példányban",
+    "noShaders": "Nincs shader ebben a példányban",
+    "noResult": "Nincs találat ehhez a verzióhoz",
+    "addMods": "Modok hozzáadása",
+    "addPacks": "Csomagok hozzáadása",
+    "addShaders": "Shaderek hozzáadása",
+    "running": "Előbb zárja be a példány játékát.",
+    "remove": "Törlés",
+    "removeTitle": "Törli ezt a fájlt?",
+    "removeText": "„{name}” törlődik ebből a példányból.",
+    "removeNeeded": "„{name}” törlődik, de ezeknek a modoknak szükségük van rá: {mods}.",
+    "withNeeds": "Telepítve, a szükséges modokkal együtt: {count}.",
+    "error": {
+      "network": "A letöltés nem sikerült. Semmi sem változott.",
+      "search": "Az oldal nem érhető el.",
+      "need": "„{name}” szükséges, de nem létezik ehhez a verzióhoz. Semmi sem változott.",
+      "version": "„{name}” nem létezik ehhez a verzióhoz.",
+      "refused": "„{name}” szerzője csak a CurseForge oldalán engedélyezi a letöltést.",
+      "taken": "Már van egy {name} nevű fájl.",
+      "write": "A fájlok nem módosíthatók.",
+      "generic": "Hiba történt. Semmi sem változott."
+    }
   }
 }

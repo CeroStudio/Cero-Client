@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient nu își poate afișa interfața. Rulează din nou programul de instalare ca să repari fișierele.\n\n{error}"
+  },
+  "content": {
+    "folder": "Deschide dosarul",
+    "mods": "Moduri",
+    "packs": "Pachete de resurse",
+    "shaders": "Shadere",
+    "search": "Caută",
+    "back": "Înapoi la fișiere",
+    "update": "Actualizează",
+    "updateAll": "Actualizează tot ({count})",
+    "install": "Instalează",
+    "installed": "Instalat",
+    "more": "Arată mai multe",
+    "downloads": "{count} descărcări",
+    "noMods": "Niciun mod în această instanță",
+    "noPacks": "Niciun pachet de resurse în această instanță",
+    "noShaders": "Niciun shader în această instanță",
+    "noResult": "Niciun rezultat pentru această versiune",
+    "addMods": "Adaugă moduri",
+    "addPacks": "Adaugă pachete",
+    "addShaders": "Adaugă shadere",
+    "running": "Închideți mai întâi jocul acestei instanțe.",
+    "remove": "Șterge",
+    "removeTitle": "Ștergeți acest fișier?",
+    "removeText": "„{name}” va fi șters din această instanță.",
+    "removeNeeded": "„{name}” va fi șters, dar aceste moduri au nevoie de el: {mods}.",
+    "withNeeds": "Instalat, împreună cu modurile necesare: {count}.",
+    "error": {
+      "network": "Descărcarea a eșuat. Nu s-a modificat nimic.",
+      "search": "Site-ul nu poate fi accesat.",
+      "need": "„{name}” este necesar, dar nu există pentru această versiune. Nu s-a modificat nimic.",
+      "version": "„{name}” nu există pentru această versiune.",
+      "refused": "Autorul „{name}” permite descărcarea doar de pe site-ul CurseForge.",
+      "taken": "Un alt fișier se numește deja {name}.",
+      "write": "Fișierele nu pot fi modificate.",
+      "generic": "A apărut o eroare. Nu s-a modificat nimic."
+    }
   }
 }

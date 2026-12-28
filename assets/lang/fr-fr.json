@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient ne peut pas afficher son interface. Relance l'installateur pour réparer les fichiers.\n\n{error}"
+  },
+  "content": {
+    "folder": "Ouvrir le dossier",
+    "mods": "Mods",
+    "packs": "Packs de textures",
+    "shaders": "Shaders",
+    "search": "Rechercher",
+    "back": "Retour aux fichiers",
+    "update": "Mettre à jour",
+    "updateAll": "Tout mettre à jour ({count})",
+    "install": "Installer",
+    "installed": "Installé",
+    "more": "Afficher plus",
+    "downloads": "{count} téléchargements",
+    "noMods": "Aucun mod dans cette instance",
+    "noPacks": "Aucun pack de textures dans cette instance",
+    "noShaders": "Aucun shader dans cette instance",
+    "noResult": "Aucun résultat pour cette version",
+    "addMods": "Ajouter des mods",
+    "addPacks": "Ajouter des packs",
+    "addShaders": "Ajouter des shaders",
+    "running": "Fermez d'abord le jeu de cette instance.",
+    "remove": "Supprimer",
+    "removeTitle": "Supprimer ce fichier ?",
+    "removeText": "« {name} » sera supprimé de cette instance.",
+    "removeNeeded": "« {name} » sera supprimé, mais ces mods en ont besoin : {mods}.",
+    "withNeeds": "Installé, avec les mods nécessaires en plus : {count}.",
+    "error": {
+      "network": "Le téléchargement a échoué. Rien n'a été modifié.",
+      "search": "Impossible de joindre le site.",
+      "need": "« {name} » est nécessaire, mais n'existe pas pour cette version. Rien n'a été modifié.",
+      "version": "« {name} » n'existe pas pour cette version.",
+      "refused": "L'auteur de « {name} » n'autorise le téléchargement que sur le site de CurseForge.",
+      "taken": "Un autre fichier porte déjà le nom {name}.",
+      "write": "Impossible de modifier les fichiers.",
+      "generic": "Une erreur est survenue. Rien n'a été modifié."
+    }
   }
 }

@@ -26,12 +26,6 @@ constexpr long kRamStep = 512;
 // The C code keeps 127 bytes.
 constexpr size_t kMaxName = 120;
 
-std::string loader_name(const std::string& id) {
-    for (const Loader& loader : kLoaders)
-        if (id == loader.id) return loader.name;
-    return id;
-}
-
 std::string versions_url(const std::string& loader, const std::string& game) {
     if (loader == "fabric") return "https://meta.fabricmc.net/v2/versions/loader/" + net::escaped(game);
     if (loader == "quilt") return "https://meta.quiltmc.org/v3/versions/loader/" + net::escaped(game);
@@ -52,6 +46,12 @@ std::string shortened(std::string name) {
 }
 
 } // namespace
+
+std::string Instances::loader_name(const std::string& id) {
+    for (const Loader& loader : kLoaders)
+        if (id == loader.id) return loader.name;
+    return id;
+}
 
 Games find_all_games() {
     const std::string file = storage::path("version_manifest.json");
@@ -78,6 +78,8 @@ void Instances::start() {
         if (part == "stop") stop(id);
         if (part == "edit") open_edit(id);
         if (part == "remove") ask_remove(id);
+        if (part == "content")
+            if (const Instance* one = find(id)) app_.catalog().open(*one);
     });
 
     ui.on_click("instance-new-cancel", [this] { app_.ui.set_hidden("instance-new", true); });

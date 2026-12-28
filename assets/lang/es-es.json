@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient no puede mostrar su interfaz. Vuelve a ejecutar el instalador para reparar los archivos.\n\n{error}"
+  },
+  "content": {
+    "folder": "Abrir carpeta",
+    "mods": "Mods",
+    "packs": "Paquetes de recursos",
+    "shaders": "Shaders",
+    "search": "Buscar",
+    "back": "Volver a los archivos",
+    "update": "Actualizar",
+    "updateAll": "Actualizar todo ({count})",
+    "install": "Instalar",
+    "installed": "Instalado",
+    "more": "Mostrar más",
+    "downloads": "{count} descargas",
+    "noMods": "No hay mods en esta instancia",
+    "noPacks": "No hay paquetes de recursos en esta instancia",
+    "noShaders": "No hay shaders en esta instancia",
+    "noResult": "Sin resultados para esta versión",
+    "addMods": "Añadir mods",
+    "addPacks": "Añadir paquetes",
+    "addShaders": "Añadir shaders",
+    "running": "Cierra primero el juego de esta instancia.",
+    "remove": "Eliminar",
+    "removeTitle": "¿Eliminar este archivo?",
+    "removeText": "«{name}» se eliminará de esta instancia.",
+    "removeNeeded": "«{name}» se eliminará, pero estos mods lo necesitan: {mods}.",
+    "withNeeds": "Instalado, junto con los mods necesarios: {count}.",
+    "error": {
+      "network": "La descarga ha fallado. No se ha cambiado nada.",
+      "search": "No se puede acceder al sitio.",
+      "need": "«{name}» es necesario, pero no existe para esta versión. No se ha cambiado nada.",
+      "version": "«{name}» no existe para esta versión.",
+      "refused": "El autor de «{name}» solo permite descargarlo en la web de CurseForge.",
+      "taken": "Ya hay otro archivo llamado {name}.",
+      "write": "No se han podido modificar los archivos.",
+      "generic": "Se ha producido un error. No se ha cambiado nada."
+    }
   }
 }

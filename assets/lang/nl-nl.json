@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient kan zijn interface niet tonen. Voer de installer opnieuw uit om de bestanden te herstellen.\n\n{error}"
+  },
+  "content": {
+    "folder": "Map openen",
+    "mods": "Mods",
+    "packs": "Bronpakketten",
+    "shaders": "Shaders",
+    "search": "Zoeken",
+    "back": "Terug naar bestanden",
+    "update": "Bijwerken",
+    "updateAll": "Alles bijwerken ({count})",
+    "install": "Installeren",
+    "installed": "Geïnstalleerd",
+    "more": "Meer tonen",
+    "downloads": "{count} downloads",
+    "noMods": "Geen mods in deze instantie",
+    "noPacks": "Geen bronpakketten in deze instantie",
+    "noShaders": "Geen shaders in deze instantie",
+    "noResult": "Geen resultaten voor deze versie",
+    "addMods": "Mods toevoegen",
+    "addPacks": "Pakketten toevoegen",
+    "addShaders": "Shaders toevoegen",
+    "running": "Sluit eerst het spel van deze instantie.",
+    "remove": "Verwijderen",
+    "removeTitle": "Dit bestand verwijderen?",
+    "removeText": "\"{name}\" wordt uit deze instantie verwijderd.",
+    "removeNeeded": "\"{name}\" wordt verwijderd, maar deze mods hebben het nodig: {mods}.",
+    "withNeeds": "Geïnstalleerd, samen met vereiste mods: {count}.",
+    "error": {
+      "network": "De download is mislukt. Er is niets gewijzigd.",
+      "search": "De site is niet bereikbaar.",
+      "need": "\"{name}\" is vereist, maar bestaat niet voor deze versie. Er is niets gewijzigd.",
+      "version": "\"{name}\" bestaat niet voor deze versie.",
+      "refused": "De maker van \"{name}\" staat downloads alleen toe op de website van CurseForge.",
+      "taken": "Een ander bestand heet al {name}.",
+      "write": "De bestanden konden niet worden gewijzigd.",
+      "generic": "Er is iets misgegaan. Er is niets gewijzigd."
+    }
   }
 }

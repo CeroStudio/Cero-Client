@@ -1,0 +1,391 @@
+#include "app.hpp"
+#include "net.hpp"
+#include "text.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <cstdlib>
+#include <thread>
+
+extern "C" {
+#include "../../../include/instances/instance.h"
+#include "../../../include/launch/game_registry.h"
+}
+
+namespace {
+
+constexpr struct {
+    const char* id;
+    content::Kind kind;
+    const char *none, *add;
+} kKinds[] = {
+    {"mod", content::Kind::mod, "content.noMods", "content.addMods"},
+    {"pack", content::Kind::pack, "content.noPacks", "content.addPacks"},
+    {"shader", content::Kind::shader, "content.noShaders", "content.addShaders"},
+};
+constexpr unsigned kIcon = 88; // twice the size on the screen
+constexpr size_t kMaxIcon = 2 * 1024 * 1024;
+
+// While the player is still writing.
+constexpr auto kPause = std::chrono::milliseconds(300);
+
+// 12 345 678: 12.3M
+std::string shortened_number(const husk::Window& ui, double value) {
+    const char* unit = value >= 1e9 ? "B" : value >= 1e6 ? "M" : value >= 1e3 ? "K" : "";
+    const long tenths = static_cast<long>(value / (value >= 1e9 ? 1e9 : value >= 1e6 ? 1e6 : value >= 1e3 ? 1e3 : 1) * 10);
+    std::string text = std::to_string(tenths / 10);
+    if (*unit && tenths < 1000 && tenths % 10) text += ui.tr("instances.decimal") + std::to_string(tenths % 10);
+    return text + unit;
+}
+
+std::string key_of(const char* list, size_t index) { return std::string(list) + ":" + std::to_string(index); }
+
+bool picture_site(const std::string& url) {
+    return url.rfind("https://cdn.modrinth.com/", 0) == 0 || url.rfind("https://media.forgecdn.net/", 0) == 0;
+}
+
+} // namespace
+
+void Catalog::start() {
+    husk::Window& ui = app_.ui;
+    ui.on_click("content-back", [this] {
+        ++view_;
+        ++*question_;
+        forget_pictures();
+        app_.show_page("instances");
+    });
+    ui.on_click("content-folder", [this] {
+        const std::string folder = target_.folder + "/" + content::folder_of(kind_);
+        storage::write(folder + "/.keep", ""); // creates the folder
+        std::remove((folder + "/.keep").c_str());
+        app_.work([folder] { desktop::open_file(folder); });
+    });
+    ui.on_click("content-browse", [this] { browse(!browsing_); });
+    ui.on_row("click", "content-kind", [this](const std::string& id, const std::string&) {
+        for (const auto& one : kKinds)
+            if (id == one.id && one.kind != kind_) choose(one.kind);
+    });
+    ui.on_row("click", "content-site", [this](const std::string& id, const std::string&) {
+        site_ = id == "curseforge" ? content::Site::curseforge : content::Site::modrinth;
+        search(false);
+    });
+    ui.on("change", "content-search", [this](const std::string&) { search(false); });
+    ui.on_click("content-more", [this] { search(true); });
+    ui.on_click("content-update-all", [this] {
+        for (const content::Site site : {content::Site::modrinth, content::Site::curseforge}) {
+            std::vector<std::string> projects;
+            for (const content::Item& item : files_)
+                if (item.site == site && outdated_.count(item.file)) projects.push_back(item.project);
+            install(site, projects);
+        }
+    });
+    ui.on_row("click", "project", [this](const std::string& id, const std::string& part) {
+        const size_t index = std::strtoul(id.c_str(), nullptr, 10);
+        if (part == "add" && index < found_.size()) install(found_[index].site, {found_[index].id});
+    });
+    ui.on_row("click", "file", [this](const std::string& id, const std::string& part) {
+        const size_t index = std::strtoul(id.c_str(), nullptr, 10);
+        if (index >= files_.size()) return;
+        content::Item& item = files_[index];
+        if (part == "update") install(item.site, {item.project});
+        if (part == "remove") ask_remove(index);
+        if (part == "enabled" && changing_allowed()) {
+            if (content::enable(kind_, target_, item.file, !item.enabled)) item.enabled = !item.enabled;
+            else say(app_.ui.tr("content.error.write"), true);
+            show_file(index);
+        }
+    });
+}
+
+void Catalog::open(const Instances::Instance& instance) {
+    char folder[4096];
+    instance_get_dir(instance.id.c_str(), folder, sizeof(folder));
+    id_ = instance.id;
+    target_ = {folder, instance.game, instance.loader};
+    husk::Window& ui = app_.ui;
+    ui.set_text("content-name", instance.name);
+    ui.set_text("content-game", "Minecraft " + instance.game + " · " + Instances::loader_name(instance.loader));
+    for (const auto& one : kKinds) ui.set_hidden(std::string("content-kind:") + one.id, !content::possible(one.kind, instance.loader));
+    site_ = content::Site::modrinth;
+    app_.show_page("content");
+    choose(content::possible(content::Kind::mod, instance.loader) ? content::Kind::mod : content::Kind::pack);
+    app_.work([this] {
+        if (!content::available(content::Site::curseforge)) return;
+        app_.ui.post([this] {
+            curseforge_ = true;
+            show_state();
+        });
+    });
+}
+
+void Catalog::choose(content::Kind kind) {
+    kind_ = kind;
+    ++view_;
+    files_.clear();
+    outdated_.clear();
+    loaded_ = false;
+    app_.ui.set("content-search", "value", "");
+    for (const auto& one : kKinds) app_.ui.set_active(std::string("content-kind:") + one.id, one.kind == kind);
+    say("", false);
+    forget_pictures();
+    browse(false);
+    load(true);
+}
+
+void Catalog::browse(bool browsing) {
+    browsing_ = browsing;
+    app_.ui.set_hidden("content-files", browsing);
+    app_.ui.set_hidden("content-found", !browsing);
+    if (browsing) search(false);
+    else show_files();
+}
+
+void Catalog::refresh_text() {
+    if (id_.empty()) return;
+    show_files();
+    show_found();
+}
+
+void Catalog::say(const std::string& text, bool error) {
+    app_.ui.set_text("content-message", text);
+    app_.ui.set("content-message", "color", error ? "danger" : "online");
+    app_.ui.set_hidden("content-message", text.empty());
+}
+
+// The game keeps its files open.
+bool Catalog::changing_allowed() {
+    const bool running = game_registry_is_running(id_.c_str());
+    say(running ? app_.ui.tr("content.running") : "", true);
+    return !running;
+}
+
+// What does not depend on a row.
+void Catalog::show_state() {
+    husk::Window& ui = app_.ui;
+    for (const auto& one : kKinds) {
+        if (one.kind != kind_) continue;
+        ui.set("content-browse-icon", "name", browsing_ ? "back" : "plus");
+        ui.set_tr("content-browse-text", browsing_ ? "content.back" : one.add);
+        ui.set_tr("content-empty", !browsing_ ? one.none : failed_ ? "content.error.search" : "content.noResult");
+    }
+    ui.set_hidden("content-search", !browsing_);
+    ui.set_hidden("content-sites", !browsing_ || !curseforge_);
+    ui.set_active("content-site:modrinth", site_ == content::Site::modrinth);
+    ui.set_active("content-site:curseforge", site_ == content::Site::curseforge);
+    ui.set_hidden("content-more", !more_ || searching_);
+    ui.set_hidden("content-loading", browsing_ ? !searching_ || !found_.empty() : loaded_);
+    ui.set_hidden("content-empty", browsing_ ? searching_ || !found_.empty() : !loaded_ || !files_.empty());
+    ui.set_hidden("content-update-all", browsing_ || outdated_.empty());
+    ui.set_disabled("content-update-all", !busy_.empty());
+    ui.set_text("content-update-text", filled(ui.tr("content.updateAll"), "{count}", std::to_string(outdated_.size())));
+}
+
+// --- Files of the instance ---
+
+void Catalog::load(bool identify) {
+    const auto read = [this, view = view_, kind = kind_, target = target_](bool ask) {
+        auto files = content::installed(kind, target, ask);
+        app_.ui.post([this, view, files = std::move(files), ask]() mutable {
+            if (view != view_) return;
+            files_ = std::move(files);
+            loaded_ = true;
+            show_files();
+            for (size_t i = 0; i < found_.size(); ++i) show_project(i);
+            if (ask) find_updates();
+        });
+    };
+    app_.work([read, identify] {
+        read(false); // at once, then with the answer of the site
+        if (identify) read(true);
+    });
+}
+
+void Catalog::show_files() {
+    app_.ui.clear("files");
+    for (size_t i = 0; i < files_.size(); ++i) {
+        app_.ui.add("files", "file", key_of("file", i));
+        show_picture(key_of("file", i), files_[i].icon);
+        show_file(i);
+    }
+    show_state();
+}
+
+void Catalog::show_file(size_t index) {
+    husk::Window& ui = app_.ui;
+    const content::Item& item = files_[index];
+    const std::string key = key_of("file", index);
+    const bool busy = !item.project.empty() && busy_.count(item.project);
+    ui.set_text(key + "/title", item.title);
+    ui.set_text(key + "/version", item.version.empty() || item.version == item.file ? item.file : item.version + " · " + item.file);
+    ui.set(key + "/title", "opacity", item.enabled ? "1" : "0.45");
+    ui.set_active(key + "/enabled", item.enabled);
+    ui.set(key + "/enabled", "justify", item.enabled ? "end" : "start");
+    ui.set_hidden(key + "/busy", !busy);
+    ui.set_hidden(key + "/update", busy || !outdated_.count(item.file));
+    ui.set_disabled(key + "/remove", busy);
+    ui.set_disabled(key + "/enabled", busy);
+}
+
+void Catalog::find_updates() {
+    app_.work([this, view = view_, kind = kind_, target = target_] {
+        const auto files = content::outdated(kind, target);
+        app_.ui.post([this, view, files] {
+            if (view != view_) return;
+            outdated_ = {files.begin(), files.end()};
+            for (size_t i = 0; i < files_.size(); ++i) show_file(i);
+            show_state();
+        });
+    });
+}
+
+void Catalog::ask_remove(size_t index) {
+    const content::Item item = files_[index];
+    std::string users;
+    for (const content::Item& other : files_)
+        if (!item.project.empty() && other.site == item.site && std::count(other.needs.begin(), other.needs.end(), item.project))
+            users += (users.empty() ? "" : ", ") + other.title;
+    app_.confirm("content.removeTitle", "content.removeText", "content.remove", [this, item, kind = kind_, target = target_] {
+        if (!changing_allowed()) return;
+        if (!content::remove(kind, target, item.file)) say(app_.ui.tr("content.error.write"), true);
+        outdated_.erase(item.file);
+        load(false);
+    });
+    const std::string text = filled(app_.ui.tr(users.empty() ? "content.removeText" : "content.removeNeeded"), "{name}", item.title);
+    app_.ui.set_text("dialog-text", filled(text, "{mods}", users));
+}
+
+// --- Search ---
+
+void Catalog::search(bool more) {
+    if (!browsing_ || (more && searching_)) return;
+    if (!more) {
+        found_.clear();
+        app_.ui.clear("found");
+        app_.ui.set("content-found", "scroll", "start");
+        forget_pictures();
+    }
+    searching_ = true;
+    failed_ = false;
+    show_state();
+    const unsigned number = ++*question_;
+    app_.work([this, number, question = question_, site = site_, kind = kind_, target = target_, offset = static_cast<int>(found_.size()),
+               text = trimmed(app_.ui.value("content-search"))] {
+        if (!text.empty()) std::this_thread::sleep_for(kPause);
+        if (*question != number) return;
+        auto found = content::search(site, kind, target, text, offset);
+        app_.ui.post([this, number, found = std::move(found)]() mutable {
+            if (*question_ != number) return;
+            searching_ = false;
+            failed_ = !found.ok;
+            if (found.ok) more_ = found.more;
+            const size_t before = found_.size();
+            for (auto& project : found.projects) found_.push_back(std::move(project));
+            if (failed_ && before) say(app_.ui.tr("content.error.search"), true);
+            for (size_t i = before; i < found_.size(); ++i) {
+                app_.ui.add("found", "project", key_of("project", i));
+                show_picture(key_of("project", i), found_[i].icon);
+                show_project(i);
+            }
+            show_state();
+        });
+    });
+}
+
+void Catalog::show_found() {
+    for (size_t i = 0; i < found_.size(); ++i) show_project(i);
+    show_state();
+}
+
+void Catalog::show_project(size_t index) {
+    husk::Window& ui = app_.ui;
+    const content::Project& project = found_[index];
+    const std::string key = key_of("project", index);
+    const bool busy = busy_.count(project.id) > 0;
+    const bool added = std::any_of(files_.begin(), files_.end(), [&](const content::Item& item) { return item.site == project.site && item.project == project.id; });
+    ui.set_text(key + "/title", project.title);
+    ui.set_text(key + "/summary", project.summary);
+    ui.set_text(key + "/details", project.author + (project.author.empty() ? "" : " · ") + filled(ui.tr("content.downloads"), "{count}", shortened_number(ui, project.downloads)));
+    ui.set_hidden(key + "/busy", !busy);
+    ui.set_hidden(key + "/added", busy || !added);
+    ui.set_hidden(key + "/add", busy || added);
+}
+
+// --- Changes ---
+
+void Catalog::install(content::Site site, const std::vector<std::string>& projects) {
+    std::vector<std::string> wanted;
+    for (const std::string& project : projects)
+        if (!project.empty() && !busy_.count(project)) wanted.push_back(project);
+    if (wanted.empty() || !changing_allowed()) return;
+    busy_.insert(wanted.begin(), wanted.end());
+    const auto show = [this] {
+        for (size_t i = 0; i < files_.size(); ++i) show_file(i);
+        show_found();
+    };
+    show();
+    app_.work([this, show, site, wanted, view = view_, kind = kind_, target = target_] {
+        // One after the other: two mods often need the same one.
+        static std::mutex one_at_a_time;
+        std::lock_guard<std::mutex> lock(one_at_a_time);
+        content::Result last, failure;
+        for (const std::string& project : wanted) {
+            last = content::install(site, kind, target, project);
+            if (!last.error.empty()) failure = last;
+        }
+        // The list comes with the end of the work: the button must not come back in between.
+        auto files = content::installed(kind, target, false);
+        app_.ui.post([this, show, wanted, view, last, failure, files = std::move(files)]() mutable {
+            for (const std::string& project : wanted) busy_.erase(project);
+            if (view != view_) return show();
+            files_ = std::move(files);
+            show_files();
+            show_found();
+            if (!failure.error.empty()) say(filled(app_.ui.tr(failure.error), "{name}", failure.name), true);
+            else if (last.count > 1 && wanted.size() == 1) say(filled(app_.ui.tr("content.withNeeds"), "{count}", std::to_string(last.count - 1)), false);
+            find_updates();
+        });
+    });
+}
+
+// --- Pictures ---
+
+void Catalog::show_picture(const std::string& key, const std::string& url) {
+    if (!picture_site(url)) return;
+    app_.ui.set(key + "/icon", "src", "content-" + url);
+    if (!pictures_.insert(url).second) return;
+    wanted_pictures_.push_back(url);
+    if (loading_pictures_ >= 4) return;
+    ++loading_pictures_;
+    next_picture();
+}
+
+// A few at a time.
+void Catalog::next_picture() {
+    if (wanted_pictures_.empty()) {
+        --loading_pictures_;
+        return;
+    }
+    const std::string url = wanted_pictures_.front();
+    wanted_pictures_.erase(wanted_pictures_.begin());
+    app_.work([this, url] {
+        const net::Reply reply = net::download(url, "", kMaxIcon);
+        app_.ui.post([this, url, reply] {
+            if (reply.ok() && pictures_.count(url)) app_.ui.set_picture("content-" + url, reply.body, kIcon);
+            next_picture();
+        });
+    });
+}
+
+void Catalog::forget_pictures() {
+    std::set<std::string> kept;
+    for (const content::Item& item : files_) kept.insert(item.icon);
+    for (auto one = pictures_.begin(); one != pictures_.end();) {
+        if (kept.count(*one)) {
+            ++one;
+            continue;
+        }
+        app_.ui.set_picture("content-" + *one, "");
+        one = pictures_.erase(one);
+    }
+    wanted_pictures_.erase(std::remove_if(wanted_pictures_.begin(), wanted_pictures_.end(), [&](const std::string& url) { return !pictures_.count(url); }), wanted_pictures_.end());
+}

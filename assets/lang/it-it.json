@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient non può mostrare la sua interfaccia. Esegui di nuovo l'installer per riparare i file.\n\n{error}"
+  },
+  "content": {
+    "folder": "Apri cartella",
+    "mods": "Mod",
+    "packs": "Pacchetti di risorse",
+    "shaders": "Shader",
+    "search": "Cerca",
+    "back": "Torna ai file",
+    "update": "Aggiorna",
+    "updateAll": "Aggiorna tutto ({count})",
+    "install": "Installa",
+    "installed": "Installato",
+    "more": "Mostra altro",
+    "downloads": "{count} download",
+    "noMods": "Nessuna mod in questa istanza",
+    "noPacks": "Nessun pacchetto di risorse in questa istanza",
+    "noShaders": "Nessuno shader in questa istanza",
+    "noResult": "Nessun risultato per questa versione",
+    "addMods": "Aggiungi mod",
+    "addPacks": "Aggiungi pacchetti",
+    "addShaders": "Aggiungi shader",
+    "running": "Chiudi prima il gioco di questa istanza.",
+    "remove": "Elimina",
+    "removeTitle": "Eliminare questo file?",
+    "removeText": "\"{name}\" verrà eliminato da questa istanza.",
+    "removeNeeded": "\"{name}\" verrà eliminato, ma queste mod ne hanno bisogno: {mods}.",
+    "withNeeds": "Installato, insieme alle mod necessarie: {count}.",
+    "error": {
+      "network": "Il download non è riuscito. Non è stato modificato nulla.",
+      "search": "Impossibile raggiungere il sito.",
+      "need": "\"{name}\" è necessario, ma non esiste per questa versione. Non è stato modificato nulla.",
+      "version": "\"{name}\" non esiste per questa versione.",
+      "refused": "L'autore di \"{name}\" consente il download solo dal sito di CurseForge.",
+      "taken": "Un altro file si chiama già {name}.",
+      "write": "Impossibile modificare i file.",
+      "generic": "Si è verificato un errore. Non è stato modificato nulla."
+    }
   }
 }

@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient 无法显示界面。请重新运行安装程序以修复文件。\n\n{error}"
+  },
+  "content": {
+    "folder": "打开文件夹",
+    "mods": "模组",
+    "packs": "资源包",
+    "shaders": "光影",
+    "search": "搜索",
+    "back": "返回文件",
+    "update": "更新",
+    "updateAll": "全部更新 ({count})",
+    "install": "安装",
+    "installed": "已安装",
+    "more": "显示更多",
+    "downloads": "{count} 次下载",
+    "noMods": "此实例中没有模组",
+    "noPacks": "此实例中没有资源包",
+    "noShaders": "此实例中没有光影",
+    "noResult": "没有适用于此版本的结果",
+    "addMods": "添加模组",
+    "addPacks": "添加资源包",
+    "addShaders": "添加光影",
+    "running": "请先关闭此实例的游戏。",
+    "remove": "删除",
+    "removeTitle": "删除此文件？",
+    "removeText": "“{name}”将从此实例中删除。",
+    "removeNeeded": "“{name}”将被删除，但以下模组需要它：{mods}。",
+    "withNeeds": "已安装，同时安装了所需模组：{count} 个。",
+    "error": {
+      "network": "下载失败。未做任何更改。",
+      "search": "无法连接到网站。",
+      "need": "需要“{name}”，但它没有适用于此版本的文件。未做任何更改。",
+      "version": "“{name}”没有适用于此版本的文件。",
+      "refused": "“{name}”的作者只允许在 CurseForge 网站上下载。",
+      "taken": "已有名为 {name} 的其他文件。",
+      "write": "无法更改文件。",
+      "generic": "发生错误。未做任何更改。"
+    }
   }
 }

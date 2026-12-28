@@ -31,6 +31,7 @@
         <stack grow="1" padding="0 24">
             <include src="ui/play.xml"/>
             <include src="ui/instances.xml"/>
+            <include src="ui/content.xml"/>
             <include src="ui/skins.xml"/>
             <include src="ui/chat.xml"/>
             <include src="ui/settings.xml"/>

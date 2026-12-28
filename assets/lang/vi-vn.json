@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient không thể hiện giao diện. Hãy chạy lại trình cài đặt để sửa các tệp.\n\n{error}"
+  },
+  "content": {
+    "folder": "Mở thư mục",
+    "mods": "Mod",
+    "packs": "Gói tài nguyên",
+    "shaders": "Shader",
+    "search": "Tìm kiếm",
+    "back": "Quay lại tệp",
+    "update": "Cập nhật",
+    "updateAll": "Cập nhật tất cả ({count})",
+    "install": "Cài đặt",
+    "installed": "Đã cài đặt",
+    "more": "Hiện thêm",
+    "downloads": "{count} lượt tải",
+    "noMods": "Không có mod nào trong phiên bản cài đặt này",
+    "noPacks": "Không có gói tài nguyên nào trong phiên bản cài đặt này",
+    "noShaders": "Không có shader nào trong phiên bản cài đặt này",
+    "noResult": "Không có kết quả cho phiên bản này",
+    "addMods": "Thêm mod",
+    "addPacks": "Thêm gói",
+    "addShaders": "Thêm shader",
+    "running": "Hãy đóng trò chơi này trước.",
+    "remove": "Xóa",
+    "removeTitle": "Xóa tệp này?",
+    "removeText": "\"{name}\" sẽ bị xóa.",
+    "removeNeeded": "\"{name}\" sẽ bị xóa, nhưng các mod này cần nó: {mods}.",
+    "withNeeds": "Đã cài đặt, cùng các mod cần thiết: {count}.",
+    "error": {
+      "network": "Tải xuống thất bại. Không có gì thay đổi.",
+      "search": "Không thể kết nối tới trang web.",
+      "need": "Cần có \"{name}\" nhưng không có cho phiên bản này. Không có gì thay đổi.",
+      "version": "\"{name}\" không có cho phiên bản này.",
+      "refused": "Tác giả của \"{name}\" chỉ cho phép tải trên trang CurseForge.",
+      "taken": "Đã có tệp khác tên {name}.",
+      "write": "Không thể thay đổi các tệp.",
+      "generic": "Đã xảy ra lỗi. Không có gì thay đổi."
+    }
   }
 }

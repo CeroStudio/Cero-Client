@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient kan inte visa sitt gränssnitt. Kör installationsprogrammet igen för att reparera filerna.\n\n{error}"
+  },
+  "content": {
+    "folder": "Öppna mappen",
+    "mods": "Moddar",
+    "packs": "Resurspaket",
+    "shaders": "Shaders",
+    "search": "Sök",
+    "back": "Tillbaka till filerna",
+    "update": "Uppdatera",
+    "updateAll": "Uppdatera alla ({count})",
+    "install": "Installera",
+    "installed": "Installerad",
+    "more": "Visa fler",
+    "downloads": "{count} nedladdningar",
+    "noMods": "Inga moddar i den här instansen",
+    "noPacks": "Inga resurspaket i den här instansen",
+    "noShaders": "Inga shaders i den här instansen",
+    "noResult": "Inga resultat för den här versionen",
+    "addMods": "Lägg till moddar",
+    "addPacks": "Lägg till paket",
+    "addShaders": "Lägg till shaders",
+    "running": "Stäng först spelet i den här instansen.",
+    "remove": "Ta bort",
+    "removeTitle": "Ta bort filen?",
+    "removeText": "”{name}” tas bort från den här instansen.",
+    "removeNeeded": "”{name}” tas bort, men de här moddarna behöver den: {mods}.",
+    "withNeeds": "Installerad, tillsammans med nödvändiga moddar: {count}.",
+    "error": {
+      "network": "Nedladdningen misslyckades. Inget har ändrats.",
+      "search": "Det går inte att nå webbplatsen.",
+      "need": "”{name}” krävs men finns inte för den här versionen. Inget har ändrats.",
+      "version": "”{name}” finns inte för den här versionen.",
+      "refused": "Skaparen av ”{name}” tillåter bara nedladdning på CurseForges webbplats.",
+      "taken": "En annan fil heter redan {name}.",
+      "write": "Filerna kunde inte ändras.",
+      "generic": "Något gick fel. Inget har ändrats."
+    }
   }
 }

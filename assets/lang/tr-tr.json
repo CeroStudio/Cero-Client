@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient arayüzünü gösteremiyor. Dosyaları onarmak için kurulum programını yeniden çalıştırın.\n\n{error}"
+  },
+  "content": {
+    "folder": "Klasörü aç",
+    "mods": "Modlar",
+    "packs": "Kaynak paketleri",
+    "shaders": "Gölgelendiriciler",
+    "search": "Ara",
+    "back": "Dosyalara dön",
+    "update": "Güncelle",
+    "updateAll": "Tümünü güncelle ({count})",
+    "install": "Yükle",
+    "installed": "Yüklendi",
+    "more": "Daha fazla göster",
+    "downloads": "{count} indirme",
+    "noMods": "Bu kurulumda mod yok",
+    "noPacks": "Bu kurulumda kaynak paketi yok",
+    "noShaders": "Bu kurulumda gölgelendirici yok",
+    "noResult": "Bu sürüm için sonuç yok",
+    "addMods": "Mod ekle",
+    "addPacks": "Paket ekle",
+    "addShaders": "Gölgelendirici ekle",
+    "running": "Önce bu kurulumun oyununu kapatın.",
+    "remove": "Sil",
+    "removeTitle": "Bu dosya silinsin mi?",
+    "removeText": "\"{name}\" bu kurulumdan silinecek.",
+    "removeNeeded": "\"{name}\" silinecek, ancak şu modların ona ihtiyacı var: {mods}.",
+    "withNeeds": "Gerekli modlarla birlikte yüklendi: {count}.",
+    "error": {
+      "network": "İndirme başarısız oldu. Hiçbir şey değiştirilmedi.",
+      "search": "Siteye ulaşılamıyor.",
+      "need": "\"{name}\" gerekli, ancak bu sürüm için yok. Hiçbir şey değiştirilmedi.",
+      "version": "\"{name}\" bu sürüm için yok.",
+      "refused": "\"{name}\" yapımcısı yalnızca CurseForge sitesinden indirmeye izin veriyor.",
+      "taken": "{name} adlı başka bir dosya zaten var.",
+      "write": "Dosyalar değiştirilemedi.",
+      "generic": "Bir hata oluştu. Hiçbir şey değiştirilmedi."
+    }
   }
 }

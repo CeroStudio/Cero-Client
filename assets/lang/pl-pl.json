@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient nie może wyświetlić interfejsu. Uruchom ponownie instalator, aby naprawić pliki.\n\n{error}"
+  },
+  "content": {
+    "folder": "Otwórz folder",
+    "mods": "Mody",
+    "packs": "Paczki zasobów",
+    "shaders": "Shadery",
+    "search": "Szukaj",
+    "back": "Wróć do plików",
+    "update": "Aktualizuj",
+    "updateAll": "Aktualizuj wszystko ({count})",
+    "install": "Zainstaluj",
+    "installed": "Zainstalowano",
+    "more": "Pokaż więcej",
+    "downloads": "Pobrania: {count}",
+    "noMods": "Brak modów w tej instancji",
+    "noPacks": "Brak paczek zasobów w tej instancji",
+    "noShaders": "Brak shaderów w tej instancji",
+    "noResult": "Brak wyników dla tej wersji",
+    "addMods": "Dodaj mody",
+    "addPacks": "Dodaj paczki",
+    "addShaders": "Dodaj shadery",
+    "running": "Najpierw zamknij grę tej instancji.",
+    "remove": "Usuń",
+    "removeTitle": "Usunąć ten plik?",
+    "removeText": "„{name}” zostanie usunięty z tej instancji.",
+    "removeNeeded": "„{name}” zostanie usunięty, ale potrzebują go te mody: {mods}.",
+    "withNeeds": "Zainstalowano, razem z wymaganymi modami: {count}.",
+    "error": {
+      "network": "Pobieranie nie powiodło się. Nic nie zostało zmienione.",
+      "search": "Nie można połączyć się ze stroną.",
+      "need": "„{name}” jest wymagany, ale nie istnieje dla tej wersji. Nic nie zostało zmienione.",
+      "version": "„{name}” nie istnieje dla tej wersji.",
+      "refused": "Autor „{name}” zezwala na pobieranie tylko na stronie CurseForge.",
+      "taken": "Inny plik ma już nazwę {name}.",
+      "write": "Nie można zmienić plików.",
+      "generic": "Wystąpił błąd. Nic nie zostało zmienione."
+    }
   }
 }

@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient kann seine Oberfläche nicht anzeigen. Starte das Installationsprogramm erneut, um die Dateien zu reparieren.\n\n{error}"
+  },
+  "content": {
+    "folder": "Ordner öffnen",
+    "mods": "Mods",
+    "packs": "Ressourcenpakete",
+    "shaders": "Shader",
+    "search": "Suchen",
+    "back": "Zurück zu den Dateien",
+    "update": "Aktualisieren",
+    "updateAll": "Alle aktualisieren ({count})",
+    "install": "Installieren",
+    "installed": "Installiert",
+    "more": "Mehr anzeigen",
+    "downloads": "{count} Downloads",
+    "noMods": "Keine Mods in dieser Instanz",
+    "noPacks": "Keine Ressourcenpakete in dieser Instanz",
+    "noShaders": "Keine Shader in dieser Instanz",
+    "noResult": "Keine Ergebnisse für diese Version",
+    "addMods": "Mods hinzufügen",
+    "addPacks": "Pakete hinzufügen",
+    "addShaders": "Shader hinzufügen",
+    "running": "Schließe zuerst das Spiel dieser Instanz.",
+    "remove": "Löschen",
+    "removeTitle": "Diese Datei löschen?",
+    "removeText": "„{name}“ wird aus dieser Instanz gelöscht.",
+    "removeNeeded": "„{name}“ wird gelöscht, aber diese Mods brauchen es: {mods}.",
+    "withNeeds": "Installiert, zusätzlich benötigte Mods: {count}.",
+    "error": {
+      "network": "Der Download ist fehlgeschlagen. Es wurde nichts geändert.",
+      "search": "Die Website ist nicht erreichbar.",
+      "need": "„{name}“ wird benötigt, existiert aber nicht für diese Version. Es wurde nichts geändert.",
+      "version": "„{name}“ existiert nicht für diese Version.",
+      "refused": "Der Autor von „{name}“ erlaubt Downloads nur auf der CurseForge-Website.",
+      "taken": "Eine andere Datei heißt bereits {name}.",
+      "write": "Die Dateien konnten nicht geändert werden.",
+      "generic": "Ein Fehler ist aufgetreten. Es wurde nichts geändert."
+    }
   }
 }

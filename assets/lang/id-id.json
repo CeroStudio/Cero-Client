@@ -357,5 +357,42 @@
   },
   "startup": {
     "failed": "CeroClient tidak dapat menampilkan antarmukanya. Jalankan penginstal lagi untuk memperbaiki file.\n\n{error}"
+  },
+  "content": {
+    "folder": "Buka folder",
+    "mods": "Mod",
+    "packs": "Paket sumber daya",
+    "shaders": "Shader",
+    "search": "Cari",
+    "back": "Kembali ke file",
+    "update": "Perbarui",
+    "updateAll": "Perbarui semua ({count})",
+    "install": "Pasang",
+    "installed": "Terpasang",
+    "more": "Tampilkan lagi",
+    "downloads": "{count} unduhan",
+    "noMods": "Tidak ada mod di instance ini",
+    "noPacks": "Tidak ada paket sumber daya di instance ini",
+    "noShaders": "Tidak ada shader di instance ini",
+    "noResult": "Tidak ada hasil untuk versi ini",
+    "addMods": "Tambah mod",
+    "addPacks": "Tambah paket",
+    "addShaders": "Tambah shader",
+    "running": "Tutup dulu game dari instance ini.",
+    "remove": "Hapus",
+    "removeTitle": "Hapus file ini?",
+    "removeText": "\"{name}\" akan dihapus dari instance ini.",
+    "removeNeeded": "\"{name}\" akan dihapus, tetapi mod ini membutuhkannya: {mods}.",
+    "withNeeds": "Terpasang, bersama mod yang dibutuhkan: {count}.",
+    "error": {
+      "network": "Unduhan gagal. Tidak ada yang diubah.",
+      "search": "Situs tidak dapat dijangkau.",
+      "need": "\"{name}\" dibutuhkan, tetapi tidak ada untuk versi ini. Tidak ada yang diubah.",
+      "version": "\"{name}\" tidak ada untuk versi ini.",
+      "refused": "Pembuat \"{name}\" hanya mengizinkan unduhan di situs CurseForge.",
+      "taken": "File lain sudah bernama {name}.",
+      "write": "File tidak dapat diubah.",
+      "generic": "Terjadi kesalahan. Tidak ada yang diubah."
+    }
   }
 }
