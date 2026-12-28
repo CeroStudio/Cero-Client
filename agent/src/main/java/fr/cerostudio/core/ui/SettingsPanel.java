@@ -4,6 +4,7 @@ import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.api.input.Key;
 import fr.cerostudio.api.module.HudModule;
 import fr.cerostudio.api.module.Module;
+import fr.cerostudio.api.module.Sample;
 import fr.cerostudio.api.module.setting.BooleanSetting;
 import fr.cerostudio.api.module.setting.ChoiceSetting;
 import fr.cerostudio.api.module.setting.ColorSetting;
@@ -17,7 +18,7 @@ import java.util.List;
 import static fr.cerostudio.core.ui.Ui.CONTROL_HEIGHT;
 import static fr.cerostudio.core.ui.Ui.tr;
 
-/** Settings of one module, with a preview if it is on the HUD. */
+/** Settings of one module, with a preview if it shows something. */
 final class SettingsPanel {
 
     private static final int PREVIEW_HEIGHT = 96;
@@ -46,9 +47,9 @@ final class SettingsPanel {
         if (owner != module) color = null;
         owner = module;
         int bottom = y + height;
-        if (module instanceof HudModule) {
+        if (module instanceof Sample) {
             int previewHeight = height < SMALL_PANEL ? SMALL_PREVIEW_HEIGHT : PREVIEW_HEIGHT;
-            preview(ui, (HudModule) module, x, y, width, previewHeight);
+            preview(ui, (Sample) module, x, y, width, previewHeight);
             y += previewHeight + 12;
         }
         String title = color != null ? MenuScreen.settingName(color) : MenuScreen.name(module);
@@ -74,7 +75,7 @@ final class SettingsPanel {
         }
     }
 
-    private static void preview(Ui ui, HudModule module, int x, int y, int width, int height) {
+    private static void preview(Ui ui, Sample module, int x, int y, int width, int height) {
         ui.canvas().picture("preview.jpg", x, y, width, height, ui.theme().controlRadius);
         ui.over(draw -> module.renderSample(draw, ui.toGame(x), ui.toGame(y), ui.toGame(width), ui.toGame(height)));
     }

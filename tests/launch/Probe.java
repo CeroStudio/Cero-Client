@@ -1,6 +1,9 @@
 import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.api.capability.GameCapability;
+import fr.cerostudio.api.game.GameApi;
 import fr.cerostudio.api.game.GameKey;
+import fr.cerostudio.api.game.TargetInfo;
+import fr.cerostudio.api.module.Module;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -10,6 +13,7 @@ import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -20,6 +24,7 @@ import java.util.function.Consumer;
  * Roles: "menu" stops at the title screen, "host" plays a world and opens it, "join" connects to it twice,
  * "restart" checks the settings kept by "host". "invite" and "visit" are the two sides of an invitation to a world,
  * with run.py in the place of the other game. "player" compares our player with the one of the game.
+ * "modules" checks what the modules read from the game.
  */
 public class Probe {
 
@@ -40,6 +45,7 @@ public class Probe {
     private static int titleStep, titleWait;
     private static boolean quick; // only the title screen and the menu
     private static volatile boolean shooting;
+    private static int crosshairs;
 
     /** The same key for LWJGL 2, GLFW and SDL. */
     private static final int[] KEY_K = {37, 75, 14};
@@ -92,6 +98,7 @@ public class Probe {
                 finish("FAIL " + t);
             }
         });
+        register.invoke(bus, event(app, "Crosshair"), (Consumer<Object>) e -> crosshairs++);
     }
 
     private static Class<?> event(ClassLoader loader, String name) throws ClassNotFoundException {
@@ -135,6 +142,8 @@ public class Probe {
             visit(screen, title);
         } else if (role.equals("player")) {
             if (CeroApi.minecraftVersion().equals("1.7.10")) player(screen); else shape(screen);
+        } else if (role.equals("modules")) {
+            modules(screen);
         } else if (role.equals("host") || quick) {
             host(screen, title);
         } else {
@@ -567,7 +576,117 @@ public class Probe {
         }
     }
 
-    /** @param view 1: from behind, 2: from the front */
+    // --- Modules that read the game ---
+
+    private static void modules(Object screen) throws Exception {
+        if (shooting) return;
+        GameApi game = CeroApi.game();
+        String me = "Ceromodules";
+        String version = CeroApi.minecraftVersion();
+        int x = (int) Math.floor(game.x()), z = (int) Math.floor(game.z());
+        switch (step) {
+            case 0:
+                if (count("WorldJoin") == 0) click(screen, "Create New World", "Singleplayer");
+                else next(40);
+                break;
+            case 1:
+                if (screen != null) break;
+                for (Module module : CeroApi.modules().all()) module.setEnabled(true);
+                List<String> commands = new ArrayList<>(Arrays.asList("difficulty peaceful", "time set 30000"));
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 4; dz++) commands.add("setblock " + (x + dx) + " 199 " + (z + dz) + " minecraft:stone");
+                commands.add("setblock " + x + " 199 " + z + (isOld() ? " minecraft:wool 1" : " minecraft:orange_wool"));
+                commands.add("tp " + me + " " + (x + 0.5) + " 200 " + (z + 0.5));
+                command(commands.toArray(new String[0]));
+                next(40);
+                break;
+            case 2:
+                turn(0, 90);
+                // In 1.7.10, what is given falls at the feet of the player.
+                command("give " + me + " minecraft:cobblestone 40", "give " + me + " minecraft:cobblestone 40",
+                        version.equals("1.7.10") ? "effect " + me + " 1 600 1" : (isOld() ? "effect " : "effect give ") + me + " minecraft:speed 600 1");
+                if (!version.equals("1.7.10")) {
+                    command(version.matches("1\\.(8|12|14|15|16)\\..*") ? "replaceitem entity " + me + " " + (isOld() ? "slot." : "") + "armor.chest minecraft:diamond_chestplate"
+                            : "item replace entity " + me + " armor.chest with minecraft:diamond_chestplate");
+                }
+                next(50);
+                break;
+            case 3:
+                TargetInfo block = game.target();
+                if (block == null || block.getKind() != TargetInfo.Kind.BLOCK || !block.getName().equals("Orange Wool") || Math.abs(block.getDistance() - 1.62) > 0.02) {
+                    report.println("PROBLEM target: " + (block == null ? null : block.getName() + " at " + block.getDistance()));
+                }
+                if (game.heldItemTotal() != 80) report.println("PROBLEM held items: " + game.heldItemTotal());
+                if (game.worldTime() < 30000 || game.worldTime() > 31000) report.println("PROBLEM time of the world: " + game.worldTime());
+                if (game.saturation() < 0.5 || game.saturation() > 20) report.println("PROBLEM saturation: " + game.saturation());
+                report.println("BIOME " + game.biome());
+                if (game.biome().isEmpty() || game.biome().contains(".")) report.println("PROBLEM biome: " + game.biome());
+                if (block != null && block.getItem() == null) report.println("PROBLEM the block has no item");
+                if (!game.isFirstPerson()) report.println("PROBLEM not in first person");
+                if (crosshairs == 0) report.println("PROBLEM the crosshair of the game does not ask");
+                Object options = first(get(mc, "options"), get(mc, "field_71474_y"));
+                look(options, 1);
+                if (game.isFirstPerson()) report.println("PROBLEM still in first person from behind");
+                look(options, 0);
+                next(5);
+                break;
+            case 4:
+                screenshot("all-block");
+                next(0);
+                break;
+            case 5:
+                command("summon " + (version.equals("1.7.10") || version.equals("1.8.9") ? "Pig " : "minecraft:pig ") + (x + 0.5) + " 200 " + (z + 2.5) + " {NoAI:1b}");
+                turn(0, 32);
+                game.setDown(GameKey.SNEAK, true);
+                next(10);
+                break;
+            case 6:
+                game.setDown(GameKey.SNEAK, false);
+                next(5);
+                break;
+            case 7:
+                if (!game.isDown(GameKey.SNEAK)) report.println("PROBLEM sneak: stops when the key is released");
+                TargetInfo pig = game.target();
+                if (pig == null || !pig.getName().equals("Pig")) report.println("PROBLEM target: " + (pig == null ? null : pig.getName()) + " instead of the pig");
+                Hands hands = new Hands();
+                hands.press(true);
+                hands.press(false);
+                next(10);
+                break;
+            case 8:
+                Object combo = get(CeroApi.modules().get("combo"), "count"), reach = get(CeroApi.modules().get("reach"), "distance");
+                if (!Integer.valueOf(1).equals(combo)) report.println("PROBLEM combo: " + combo);
+                if (reach == null || (Double) reach < 1 || (Double) reach > 3) report.println("PROBLEM reach: " + reach);
+                screenshot("all-pig");
+                next(0);
+                break;
+            case 9:
+                if (version.equals("1.7.10")) {
+                    finish("OK"); // no command gives an effect to a pig
+                    return;
+                }
+                command(isOld() ? "effect @e[type=" + (version.equals("1.8.9") ? "Pig" : "minecraft:pig") + "] 14 60 0" : "effect give @e[type=minecraft:pig] minecraft:invisibility 60 0");
+                next(10);
+                break;
+            case 10:
+                if (game.target() != null && game.target().getKind() == TargetInfo.Kind.ENTITY) report.println("PROBLEM an invisible entity is shown");
+                next(100); // the notifications of the game hide the effects
+                break;
+            case 11:
+                screenshot("all-effects");
+                next(0);
+                break;
+            default:
+                finish("OK");
+        }
+    }
+
+    private static void turn(float yaw, float pitch) throws Exception {
+        Object player = first(get(mc, "player"), get(mc, "field_71439_g"));
+        set(player, isOld() ? "field_70177_z" : "yRot", yaw);
+        set(player, isOld() ? "field_70125_A" : "xRot", pitch);
+    }
+
+    /** @param view 0: first person, 1: from behind, 2: from the front */
     private static void look(Object options, int view) throws Exception {
         if (isOld()) {
             set(options, "field_74320_O", view);
@@ -575,7 +694,7 @@ public class Probe {
             set(options, "thirdPersonView", view);
         } else {
             Class<?> camera = Class.forName("net.minecraft.client.CameraType", true, gameLoader);
-            invoke(options, new String[]{"setCameraType"}, new Class<?>[]{camera}, camera.getField(view == 1 ? "THIRD_PERSON_BACK" : "THIRD_PERSON_FRONT").get(null));
+            invoke(options, new String[]{"setCameraType"}, new Class<?>[]{camera}, camera.getField(view == 0 ? "FIRST_PERSON" : view == 1 ? "THIRD_PERSON_BACK" : "THIRD_PERSON_FRONT").get(null));
         }
     }
 
@@ -833,7 +952,13 @@ public class Probe {
             for (Method m : manager.getClass().getMethods()) {
                 if (!m.getName().equals("func_71556_a")) continue;
                 m.setAccessible(true);
-                for (String command : commands) m.invoke(manager, server, command);
+                onServer(server, () -> {
+                    try {
+                        for (String command : commands) m.invoke(manager, server, command);
+                    } catch (ReflectiveOperationException e) {
+                        e.printStackTrace(report);
+                    }
+                });
                 return;
             }
         }
@@ -849,6 +974,23 @@ public class Probe {
                 e.printStackTrace(report);
             }
         });
+    }
+
+    /** Up to 1.12.2. From our thread, a command can change the world while the server reads it. */
+    @SuppressWarnings("unchecked")
+    private static void onServer(Object server, Runnable action) throws Exception {
+        if (find(server.getClass(), "func_152344_a", Runnable.class) != null) {
+            invoke(server, new String[]{"func_152344_a"}, new Class<?>[]{Runnable.class}, action);
+            return;
+        }
+        // 1.7.10 has no queue, but calls these objects at each tick.
+        Class<?> type = Class.forName("net.minecraft.server.gui.IUpdatePlayerListBox", true, gameLoader);
+        java.util.concurrent.atomic.AtomicBoolean done = new java.util.concurrent.atomic.AtomicBoolean();
+        Object once = java.lang.reflect.Proxy.newProxyInstance(gameLoader, new Class<?>[]{type}, (proxy, method, args) -> {
+            if (method.getName().equals("func_73660_a") && !done.getAndSet(true)) action.run();
+            return null;
+        });
+        ((List<Object>) get(server, "field_71322_p")).add(once);
     }
 
     /** K, middle click, then one notch up and down (see GameCheck.INPUT). */

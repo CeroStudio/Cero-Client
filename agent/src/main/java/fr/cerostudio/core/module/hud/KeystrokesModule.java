@@ -22,7 +22,7 @@ public final class KeystrokesModule extends HudModule {
     private final BooleanSetting jump = setting(new BooleanSetting("jump", true));
 
     public KeystrokesModule() {
-        super("keystrokes", false, Corner.BOTTOM_LEFT, 4, 60);
+        super("keystrokes", false, Corner.BOTTOM_LEFT, 4, 55);
     }
 
     @Override

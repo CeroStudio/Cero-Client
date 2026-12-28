@@ -1,7 +1,11 @@
 package fr.cerostudio.core.game;
 
+import fr.cerostudio.api.game.ItemInfo;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 /** Families B and C: 1.14.4 to 1.19.4. The context is a PoseStack from 1.16, nothing before. */
 final class ClassicDraw extends BaseDraw {
@@ -28,6 +32,15 @@ final class ClassicDraw extends BaseDraw {
     private final Method popPose;
     private final Method translatePose;
     private final Method scalePose;
+    private final Object itemRenderer;
+    private final Method item;
+    private final boolean itemUsesPose;  // 1.19.4
+    private final Method light;          // 1.14.4
+    private final Method noLight;
+    private final Method modelPose;      // 1.17 to 1.19.3
+    private final Method applyModelPose;
+    private final Deque<float[]> places = new ArrayDeque<>();
+    private float[] place = {0, 0, 1}; // x, y, scale
     private Object pose;
 
     ClassicDraw(Object minecraft) throws ReflectiveOperationException {
@@ -71,6 +84,18 @@ final class ClassicDraw extends BaseDraw {
             scalePose = null;
         }
 
+        itemRenderer = Reflect.call(Reflect.method(game, "getItemRenderer"), minecraft);
+        Class<?> stack = Reflect.type(loader, "net.minecraft.world.item.ItemStack");
+        Method poseItem = !usesPose ? null : Reflect.findMethod(itemRenderer.getClass(), new Class<?>[]{poseType, stack, i, i}, "renderGuiItem");
+        itemUsesPose = poseItem != null;
+        item = itemUsesPose ? poseItem : Reflect.method(itemRenderer.getClass(), new Class<?>[]{stack, i, i}, "renderGuiItem");
+        Class<?> lights = Reflect.findType(loader, "com.mojang.blaze3d.platform.Lighting");
+        light = lights == null ? null : Reflect.findMethod(lights, new Class<?>[0], "turnOnGui");
+        noLight = light == null ? null : Reflect.method(lights, "turnOff");
+        Class<?> system = Reflect.findType(loader, "com.mojang.blaze3d.systems.RenderSystem");
+        modelPose = system == null ? null : Reflect.findMethod(system, new Class<?>[0], "getModelViewStack");
+        applyModelPose = modelPose == null ? null : Reflect.method(system, "applyModelViewMatrix");
+
         identifier = resource.getConstructor(String.class);
         textureManager = Reflect.get(Reflect.field(game, "textureManager"), minecraft);
         bind = Reflect.findMethod(textureManager.getClass(), new Class<?>[]{resource}, "bind");
@@ -81,6 +106,8 @@ final class ClassicDraw extends BaseDraw {
     @Override
     void start(Object context) {
         pose = context;
+        places.clear();
+        place = new float[]{0, 0, 1};
         gl.begin();
     }
 
@@ -149,6 +176,38 @@ final class ClassicDraw extends BaseDraw {
     }
 
     @Override
+    public void item(ItemInfo value, int x, int y) {
+        gl.prepare();
+        if (itemUsesPose) {
+            Reflect.call(item, itemRenderer, pose, value.getStack(), x, y);
+        } else if (!usesPose) {
+            gl.rescaleNormals(true);
+            if (light != null) Reflect.call(light, null);
+            Reflect.call(item, itemRenderer, value.getStack(), x, y);
+            if (light != null) Reflect.call(noLight, null);
+            gl.rescaleNormals(false);
+        } else if (modelPose == null) {
+            // From 1.16 to 1.19.3, the items do not follow the place given to the rest.
+            gl.push();
+            gl.translate(place[0], place[1]);
+            gl.scale(place[2]);
+            gl.rescaleNormals(true);
+            Reflect.call(item, itemRenderer, value.getStack(), x, y);
+            gl.rescaleNormals(false);
+            gl.pop();
+        } else {
+            Object model = Reflect.call(modelPose, null);
+            Reflect.call(pushPose, model);
+            Reflect.call(translatePose, model, (double) place[0], (double) place[1], 0d);
+            Reflect.call(scalePose, model, place[2], place[2], 1f);
+            Reflect.call(item, itemRenderer, value.getStack(), x, y);
+            Reflect.call(popPose, model);
+            Reflect.call(applyModelPose, null);
+        }
+        gl.prepare();
+    }
+
+    @Override
     Object createTexture(String id) {
         try {
             return identifier.newInstance(id);
@@ -159,18 +218,22 @@ final class ClassicDraw extends BaseDraw {
 
     @Override
     void pushMatrix() {
+        places.push(place.clone());
         if (usesPose) Reflect.call(pushPose, pose);
         else gl.push();
     }
 
     @Override
     void popMatrix() {
+        place = places.pop();
         if (usesPose) Reflect.call(popPose, pose);
         else gl.pop();
     }
 
     @Override
     public void translate(float x, float y) {
+        place[0] += x * place[2];
+        place[1] += y * place[2];
         if (usesPose) Reflect.call(translatePose, pose, (double) x, (double) y, 0d);
         else gl.translate(x, y);
     }
@@ -183,6 +246,7 @@ final class ClassicDraw extends BaseDraw {
 
     @Override
     public void scale(float factor) {
+        place[2] *= factor;
         if (usesPose) Reflect.call(scalePose, pose, factor, factor, 1f);
         else gl.scale(factor);
     }

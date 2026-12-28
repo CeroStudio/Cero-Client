@@ -9,8 +9,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-public final class ArmorModule extends TextHudModule {
+public final class ArmorModule extends RowHudModule {
 
+    private final BooleanSetting icons = setting(new BooleanSetting("icons", true));
     private final BooleanSetting heldItem = setting(new BooleanSetting("held-item", true));
     private final BooleanSetting percent = setting(new BooleanSetting("percent", false));
 
@@ -19,25 +20,26 @@ public final class ArmorModule extends TextHudModule {
     }
 
     @Override
-    List<String> lines() {
+    List<Row> rows() {
         GameApi game = CeroApi.game();
         List<ItemInfo> items = new ArrayList<>(game.armor());
         ItemInfo held = heldItem.get() ? game.heldItem() : null;
         if (held != null) items.add(held);
-
-        List<String> lines = new ArrayList<>();
-        for (ItemInfo item : items) lines.add(item.getName() + durability(item));
-        return lines;
+        List<Row> rows = new ArrayList<>();
+        for (ItemInfo item : items) {
+            rows.add(icons.get() ? new Row(item, state(item)) : new Row((item.getName() + " " + state(item)).trim()));
+        }
+        return rows;
     }
 
     @Override
-    List<String> sample() {
-        return Arrays.asList("Diamond Helmet 363/363", "Diamond Boots 429/429");
+    List<Row> sampleRows() {
+        return Arrays.asList(new Row("Diamond Helmet 363/363"), new Row("Diamond Boots 429/429"));
     }
 
-    private String durability(ItemInfo item) {
-        if (item.getMaxDurability() <= 0) return item.getCount() > 1 ? " x" + item.getCount() : "";
-        if (percent.get()) return " " + 100 * item.getDurability() / item.getMaxDurability() + "%";
-        return " " + item.getDurability() + "/" + item.getMaxDurability();
+    private String state(ItemInfo item) {
+        if (item.getMaxDurability() <= 0) return item.getCount() > 1 ? "x" + item.getCount() : "";
+        if (percent.get()) return 100 * item.getDurability() / item.getMaxDurability() + "%";
+        return item.getDurability() + "/" + item.getMaxDurability();
     }
 }

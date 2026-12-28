@@ -23,6 +23,7 @@
     "MixinName$ModernPlayer",
     "MixinName$OpenedPacks",
     "MixinCape$Modern",
-    "MixinOldWorlds"
+    "MixinOldWorlds",
+    "MixinCrosshair$Modern"
   ]
 }

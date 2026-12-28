@@ -10,7 +10,7 @@ class GameModulesTest {
 
     @Test
     void onePressSprintsAndTheNextStops() {
-        SprintLatch latch = new SprintLatch();
+        KeyLatch latch = new KeyLatch();
         assertFalse(latch.update(false));
         assertFalse(latch.update(true));
         assertTrue(latch.update(false));
@@ -21,7 +21,7 @@ class GameModulesTest {
 
     @Test
     void aScreenDoesNotStopTheSprint() {
-        SprintLatch latch = new SprintLatch();
+        KeyLatch latch = new KeyLatch();
         latch.update(true);
         latch.update(false);
         latch.pause();

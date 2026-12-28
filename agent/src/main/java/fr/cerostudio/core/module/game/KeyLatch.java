@@ -1,10 +1,10 @@
 package fr.cerostudio.core.module.game;
 
 /**
- * Turns presses of the sprint key into an on/off state. While on, the module holds the key down itself:
+ * Turns presses of a key into an on/off state. While on, the module holds the key down itself:
  * the only visible sign of a new press is then the key found up when the player releases it.
  */
-final class SprintLatch {
+final class KeyLatch {
 
     private enum State {
         OFF, FIRST_PRESS, ON

@@ -6,6 +6,7 @@ import fr.cerostudio.api.draw.Draw;
 import fr.cerostudio.api.event.EventBus;
 import fr.cerostudio.api.event.client.MouseButtonEvent;
 import fr.cerostudio.api.game.GameApi;
+import fr.cerostudio.api.game.ItemInfo;
 import fr.cerostudio.api.input.Key;
 import fr.cerostudio.api.lang.LangApi;
 import fr.cerostudio.api.launcher.LauncherSettings;
@@ -181,10 +182,14 @@ class UiTest {
         click("module:ping");
         assertTrue(module("ping").isEnabled());
         picture("menu");
+        click("page:game");
+        click("settings:crosshair");
+        picture("crosshair");
         click("settings:zoom");
         picture("settings");
         click("setting:enabled");
         assertFalse(module("zoom").isEnabled());
+        click("page:all");
         click("search");
         type("LUMINO");
         assertNotNull(ui.find("module:brightness"));
@@ -583,6 +588,9 @@ class UiTest {
 
         @Override
         public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {}
+
+        @Override
+        public void item(ItemInfo item, int x, int y) {}
 
         @Override
         public void push() {

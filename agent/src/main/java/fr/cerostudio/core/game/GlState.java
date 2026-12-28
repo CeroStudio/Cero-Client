@@ -6,6 +6,7 @@ import java.lang.reflect.Method;
 final class GlState {
 
     private static final int GL_BLEND = 0x0BE2;
+    private static final int GL_RESCALE_NORMAL = 0x803A;
     private static final int SRC_ALPHA = 770;
     private static final int ONE_MINUS_SRC_ALPHA = 771;
 
@@ -38,10 +39,10 @@ final class GlState {
             disableBlend = null;
             blendFunc = null;
             color = Reflect.method(gl, floats(4), "glColor4f");
-            oldEnable = Reflect.method(gl, new Class<?>[]{int.class}, "glEnable");
-            oldDisable = Reflect.method(gl, new Class<?>[]{int.class}, "glDisable");
             oldBlendFunc = Reflect.method(gl, new Class<?>[]{int.class, int.class}, "glBlendFunc");
         }
+        oldEnable = Reflect.method(gl, new Class<?>[]{int.class}, "glEnable");
+        oldDisable = Reflect.method(gl, new Class<?>[]{int.class}, "glDisable");
         // Removed from the game when it switched to the core profile, in 1.17.
         pushMatrix = Reflect.findMethod(gl, new Class<?>[0], "glPushMatrix");
         popMatrix = Reflect.findMethod(gl, new Class<?>[0], "glPopMatrix");
@@ -49,9 +50,9 @@ final class GlState {
         scale = Reflect.findMethod(gl, floats(3), "glScalef");
     }
 
+    private final Method oldEnable;
+    private final Method oldDisable;
     // 1.7.10 has no state manager.
-    private Method oldEnable;
-    private Method oldDisable;
     private Method oldBlendFunc;
 
     static Class<?>[] floats(int count) {
@@ -83,6 +84,12 @@ final class GlState {
         else Reflect.call(oldDisable, null, GL_BLEND);
     }
 
+    /** Around the items, up to 1.16.5: keeps the light right when their size changes. */
+    void rescaleNormals(boolean enabled) {
+        if (pushMatrix == null) return;
+        Reflect.call(enabled ? oldEnable : oldDisable, null, GL_RESCALE_NORMAL);
+    }
+
     void push() {
         Reflect.call(pushMatrix, null);
     }
@@ -100,6 +107,7 @@ final class GlState {
     }
 
     void scale(float factor) {
-        Reflect.call(scale, null, factor, factor, 1f);
+        // In depth too: the light on a block depends on it.
+        Reflect.call(scale, null, factor, factor, factor);
     }
 }

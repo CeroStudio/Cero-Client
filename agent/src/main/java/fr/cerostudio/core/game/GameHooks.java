@@ -4,6 +4,7 @@ import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.api.capability.GameCapability;
 import fr.cerostudio.api.event.client.ChatEvent;
 import fr.cerostudio.api.event.client.ClientTickEvent;
+import fr.cerostudio.api.event.client.CrosshairEvent;
 import fr.cerostudio.api.event.client.FovEvent;
 import fr.cerostudio.api.event.client.GammaEvent;
 import fr.cerostudio.api.event.client.KeyEvent;
@@ -127,6 +128,10 @@ public final class GameHooks {
             }
             CeroApi.events().post(new ScreenOpenEvent(type, name));
         }
+    }
+
+    public static boolean hidesCrosshair() {
+        return CeroApi.events().post(new CrosshairEvent()).isCancelled();
     }
 
     static ScreenOpenEvent.Type screenType(String simpleName) {

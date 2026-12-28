@@ -13,6 +13,7 @@
     "MixinPlayer$SkinImage",
     "MixinPlayer$SkinDetails",
     "MixinPlayer$Player",
-    "MixinCape$OldQuestion"
+    "MixinCape$OldQuestion",
+    "MixinCrosshair$Oldest"
   ]
 }

@@ -1,5 +1,7 @@
 package fr.cerostudio.api.draw;
 
+import fr.cerostudio.api.game.ItemInfo;
+
 /**
  * Draws on the HUD, in scaled screen coordinates. Only valid during the event that provides it.
  * Colors are ARGB: an alpha of 0 is invisible, use 0xFFRRGGBB for an opaque color.
@@ -28,6 +30,9 @@ public interface Draw {
      * @param textureHeight size of the whole texture, in pixels
      */
     void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight);
+
+    /** Draws an item like in the inventory, 16 pixels wide and high, without its count or its durability. */
+    void item(ItemInfo item, int x, int y);
 
     /** Saves the current position and scale. Every push needs a matching {@link #pop}. */
     void push();

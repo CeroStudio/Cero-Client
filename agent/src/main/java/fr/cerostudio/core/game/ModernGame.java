@@ -4,9 +4,14 @@ import fr.cerostudio.api.game.EffectInfo;
 import fr.cerostudio.api.game.GameKey;
 import fr.cerostudio.api.game.ItemInfo;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Families B to F: 1.14.4 and later, Mojang names. */
@@ -57,6 +62,37 @@ final class ModernGame extends BaseGame {
     private final Method playerInfo;
     private final Method latency;
     private final Method uuid;
+    private final Field oldView;       // up to 1.15.2
+    private final Method view;
+    private final Method firstPerson;
+    private final Field inventory;
+    private final Field stacks;
+    private final Method offHand;
+    private final Method hitType;
+    private final Method hitPlace;
+    private final Method hitEntity;
+    private final Method hitBlock;
+    private final Field hitX;
+    private final Field hitY;
+    private final Field hitZ;
+    private final Method eyeHeight;
+    private final Method entityName;
+    private final Method time;
+    private final Method state;
+    private final Method blockOf;
+    private final Method blockName;
+    private final Constructor<?> newStack;
+    private final Method effectKey;
+    private final Method translate;
+    private final Method position;
+    private final Method biome;
+    private final Method biomeName;    // up to 1.15.2
+    private final Method registries;   // 1.16.5 and 1.17.1
+    private final Method registry;
+    private final Method registryKey;
+    private final Object biomeRegistry;
+    private final Method holderKey;    // 1.18.2 and later
+    private final Method keyId;
 
     ModernGame(Object minecraft) throws ReflectiveOperationException {
         super(minecraft);
@@ -140,6 +176,57 @@ final class ModernGame extends BaseGame {
         packetListener = Reflect.method(game, "getConnection");
         playerInfo = Reflect.method(packetListener.getReturnType(), new Class<?>[]{UUID.class}, "getPlayerInfo");
         latency = Reflect.method(playerInfo.getReturnType(), "getLatency");
+
+        oldView = Reflect.findField(options.getClass(), "thirdPersonView");
+        view = oldView != null ? null : Reflect.method(options.getClass(), "getCameraType");
+        firstPerson = view == null ? null : Reflect.method(view.getReturnType(), "isFirstPerson");
+        food = Reflect.method(playerType, "getFoodData");
+        saturation = Reflect.method(food.getReturnType(), "getSaturationLevel");
+        hurtTime = Reflect.field(playerType, "hurtTime");
+        eyeHeight = Reflect.method(playerType, "getEyeHeight");
+        itemType = Reflect.method(stack, "getItem");
+        inventory = Reflect.field(playerType, "inventory");
+        stacks = Reflect.field(inventory.getType(), "items");
+        offHand = Reflect.method(playerType, "getOffhandItem");
+
+        hit = Reflect.field(game, "hitResult");
+        hitType = Reflect.method(hit.getType(), "getType");
+        hitPlace = Reflect.method(hit.getType(), "getLocation");
+        hitX = Reflect.field(hitPlace.getReturnType(), "x");
+        hitY = Reflect.field(hitPlace.getReturnType(), "y");
+        hitZ = Reflect.field(hitPlace.getReturnType(), "z");
+        hitEntity = Reflect.method(Reflect.type(loader, "net.minecraft.world.phys.EntityHitResult"), "getEntity");
+        entityName = Reflect.method(hitEntity.getReturnType(), "getName");
+        invisible = Reflect.method(hitEntity.getReturnType(), "isInvisible");
+        hitBlock = Reflect.method(Reflect.type(loader, "net.minecraft.world.phys.BlockHitResult"), "getBlockPos");
+        Class<?> world = Reflect.type(loader, "net.minecraft.world.level.Level");
+        time = Reflect.method(world, "getDayTime", "getOverworldClockTime"); // renamed in 26.1
+        state = Reflect.method(world, new Class<?>[]{hitBlock.getReturnType()}, "getBlockState");
+        blockOf = Reflect.method(state.getReturnType(), "getBlock");
+        blockName = Reflect.method(Reflect.type(loader, "net.minecraft.world.level.block.Block"), "getName");
+
+        newStack = stack.getConstructor(Reflect.type(loader, "net.minecraft.world.level.ItemLike"));
+        effectKey = Reflect.method(mobEffect, "getDescriptionId");
+        translate = Reflect.method(Reflect.type(loader, "net.minecraft.client.resources.language.I18n"),
+                new Class<?>[]{String.class, Object[].class}, "get");
+        position = Reflect.method(playerType, "blockPosition", "getCommandSenderBlockPosition");
+        biome = Reflect.method(world, new Class<?>[]{position.getReturnType()}, "getBiome");
+        Class<?> biomeType = biome.getReturnType();
+        Class<?> resourceKey = Reflect.findType(loader, "net.minecraft.resources.ResourceKey");
+        holderKey = Reflect.findMethod(biomeType, none, "unwrapKey");
+        keyId = holderKey == null ? null : Reflect.method(resourceKey, "location", "identifier");
+        registries = holderKey != null ? null : Reflect.findMethod(world, none, "registryAccess");
+        biomeName = holderKey != null || registries != null ? null : Reflect.method(biomeType, "getName");
+        if (registries == null) {
+            registry = null;
+            registryKey = null;
+            biomeRegistry = null;
+        } else {
+            Class<?> registryType = Reflect.type(loader, "net.minecraft.core.Registry");
+            registry = Reflect.method(registries.getReturnType(), new Class<?>[]{resourceKey}, "registryOrThrow");
+            registryKey = Reflect.method(registryType, new Class<?>[]{Object.class}, "getKey");
+            biomeRegistry = Reflect.get(Reflect.field(registryType, "BIOME_REGISTRY"), null);
+        }
 
         key(GameKey.FORWARD, "keyUp");
         key(GameKey.LEFT, "keyLeft");
@@ -262,16 +349,94 @@ final class ModernGame extends BaseGame {
     }
 
     @Override
-    public ItemInfo heldItem() {
+    Object heldStack(Object player) {
+        return Reflect.call(heldItem, player);
+    }
+
+    @Override
+    Collection<?> carried(Object player) {
+        List<Object> result = new ArrayList<>((Collection<?>) Reflect.get(stacks, Reflect.get(inventory, player)));
+        result.add(Reflect.call(offHand, player));
+        return result;
+    }
+
+    @Override
+    Enum<?> hitKind(Object hit) {
+        return (Enum<?>) Reflect.call(hitType, hit);
+    }
+
+    @Override
+    Object hitEntity(Object hit) {
+        return Reflect.call(hitEntity, hit);
+    }
+
+    @Override
+    double hitDistance(Object hit, Object player) {
+        Object place = Reflect.call(hitPlace, hit);
+        return distance((Double) Reflect.get(hitX, place) - x(),
+                (Double) Reflect.get(hitY, place) - y() - (Float) Reflect.call(eyeHeight, player), (Double) Reflect.get(hitZ, place) - z());
+    }
+
+    @Override
+    String entityName(Object entity) {
+        return text(Reflect.call(entityName, entity));
+    }
+
+    @Override
+    Object block(Object hit, Object level) {
+        return Reflect.call(blockOf, Reflect.call(state, level, Reflect.call(hitBlock, hit)));
+    }
+
+    @Override
+    Object blockStack(Object hit, Object level, Object block) {
+        try {
+            return newStack.newInstance(block);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Override
+    String blockName(Object block) {
+        return text(Reflect.call(blockName, block));
+    }
+
+    @Override
+    public String biome() {
+        Object world = Reflect.get(level, minecraft);
         Object player = player();
-        return player == null ? null : describeItem(Reflect.call(heldItem, player));
+        if (world == null || player == null) return "";
+        Object found = Reflect.call(biome, world, Reflect.call(position, player));
+        if (biomeName != null) return text(Reflect.call(biomeName, found));
+        Object id;
+        if (holderKey != null) {
+            Optional<?> key = (Optional<?>) Reflect.call(holderKey, found);
+            if (!key.isPresent()) return "";
+            id = Reflect.call(keyId, key.get());
+        } else {
+            id = Reflect.call(registryKey, Reflect.call(registry, Reflect.call(registries, world), biomeRegistry), found);
+            if (id == null) return "";
+        }
+        return (String) Reflect.call(translate, null, "biome." + id.toString().replace(':', '.').replace('/', '.'), new Object[0]);
+    }
+
+    @Override
+    public long worldTime() {
+        Object world = Reflect.get(level, minecraft);
+        return world == null ? 0 : (Long) Reflect.call(time, world);
+    }
+
+    @Override
+    public boolean isFirstPerson() {
+        return oldView != null ? (Integer) Reflect.get(oldView, options) == 0
+                : (Boolean) Reflect.call(firstPerson, Reflect.call(view, options));
     }
 
     @Override
     ItemInfo describeItem(Object stack) {
         if ((Boolean) Reflect.call(itemEmpty, stack)) return null;
         return new ItemInfo(text(Reflect.call(itemName, stack)), Reflect.callInt(itemCount, stack),
-                Reflect.callInt(itemDamage, stack), Reflect.callInt(itemMaxDamage, stack));
+                Reflect.callInt(itemDamage, stack), Reflect.callInt(itemMaxDamage, stack), stack);
     }
 
     @Override
@@ -279,7 +444,7 @@ final class ModernGame extends BaseGame {
         Object type = Reflect.call(effectType, effect);
         if (holderValue != null) type = Reflect.call(holderValue, type);
         return new EffectInfo(text(Reflect.call(effectName, type)), Reflect.callInt(effectLevel, effect) + 1,
-                Reflect.callInt(effectDuration, effect));
+                Reflect.callInt(effectDuration, effect), effectIcon((String) Reflect.call(effectKey, type)));
     }
 
     private String text(Object component) {

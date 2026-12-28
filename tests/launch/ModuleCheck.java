@@ -34,7 +34,7 @@ final class ModuleCheck {
     List<String> defaults() {
         List<String> problems = new ArrayList<>();
         ModuleApi modules = CeroApi.modules();
-        if (modules.all().size() != 10) problems.add("modules : " + modules.all().size());
+        if (modules.all().size() != 23) problems.add("modules : " + modules.all().size());
         for (Module module : modules.all()) {
             boolean expected = module.id().equals("fps") || module.id().equals("zoom");
             if (module.isActive() != expected) problems.add("at first, " + module.id() + " active: " + module.isActive());

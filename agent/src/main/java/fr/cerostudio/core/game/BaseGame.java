@@ -4,6 +4,7 @@ import fr.cerostudio.api.game.EffectInfo;
 import fr.cerostudio.api.game.GameApi;
 import fr.cerostudio.api.game.GameKey;
 import fr.cerostudio.api.game.ItemInfo;
+import fr.cerostudio.api.game.TargetInfo;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -25,6 +26,12 @@ abstract class BaseGame implements GameApi {
     Method effects;
     Method health;
     Method maxHealth;
+    Method food;
+    Method saturation;
+    Field hurtTime;
+    Method invisible;
+    Field hit;
+    Method itemType;
     Method keyDown;
     Field keyState;
     final Map<GameKey, Field> keys = new EnumMap<>(GameKey.class);
@@ -62,6 +69,33 @@ abstract class BaseGame implements GameApi {
 
     abstract Object armorPiece(Object player, int index);
 
+    abstract Object heldStack(Object player);
+
+    /** Every stack the player carries, except the armor. */
+    abstract Collection<?> carried(Object player);
+
+    /** MISS, BLOCK or ENTITY. */
+    abstract Enum<?> hitKind(Object hit);
+
+    abstract Object hitEntity(Object hit);
+
+    abstract double hitDistance(Object hit, Object player);
+
+    abstract String entityName(Object entity);
+
+    abstract Object block(Object hit, Object level);
+
+    /** What the player would hold with this block, or null. */
+    abstract Object blockStack(Object hit, Object level, Object block);
+
+    abstract String blockName(Object block);
+
+    /** Effects of the recent versions have their own file. */
+    static EffectInfo.Icon effectIcon(String key) {
+        String[] parts = key.split("\\.", 3); // effect.minecraft.speed
+        return parts.length < 3 ? null : new EffectInfo.Icon(parts[1] + ":textures/mob_effect/" + parts[2] + ".png", 0, 0, EffectInfo.Icon.SIZE);
+    }
+
     final Object player() {
         return Reflect.get(player, minecraft);
     }
@@ -93,6 +127,75 @@ abstract class BaseGame implements GameApi {
             if (item != null) result.add(item);
         }
         return result;
+    }
+
+    @Override
+    public final ItemInfo heldItem() {
+        Object player = player();
+        return player == null ? null : describeItem(heldStack(player));
+    }
+
+    @Override
+    public final int heldItemTotal() {
+        Object player = player();
+        Object held = player == null ? null : heldStack(player);
+        ItemInfo wanted = held == null ? null : describeItem(held);
+        if (wanted == null) return 0;
+        Object type = Reflect.call(itemType, held);
+        int total = 0;
+        for (Object stack : carried(player)) {
+            // Two potions can be the same item: the name tells them apart.
+            ItemInfo item = stack == null || Reflect.call(itemType, stack) != type ? null : describeItem(stack);
+            if (item != null && item.getName().equals(wanted.getName())) total += item.getCount();
+        }
+        return total;
+    }
+
+    @Override
+    public final float saturation() {
+        Object player = player();
+        return player == null ? 0 : (Float) Reflect.call(saturation, Reflect.call(food, player));
+    }
+
+    @Override
+    public final int hurtTime() {
+        return hurtTime(player());
+    }
+
+    /** Only living entities can be hurt. */
+    private int hurtTime(Object entity) {
+        return hurtTime.getDeclaringClass().isInstance(entity) ? (Integer) Reflect.get(hurtTime, entity) : 0;
+    }
+
+    @Override
+    public final TargetInfo target() {
+        Object target = Reflect.get(hit, minecraft);
+        Object player = player();
+        Object world = Reflect.get(level, minecraft);
+        if (target == null || player == null || world == null) return null;
+        switch (hitKind(target).name()) {
+            case "BLOCK":
+                Object block = block(target, world);
+                Object stack = blockStack(target, world, block);
+                ItemInfo item = stack == null ? null : describeItem(stack);
+                return new TargetInfo(TargetInfo.Kind.BLOCK, nameOf(block, item), hitDistance(target, player), () -> 0, item);
+            case "ENTITY":
+                Object entity = hitEntity(target);
+                // Its name would betray a player who drank a potion.
+                if (entity == null || (Boolean) Reflect.call(invisible, entity)) return null;
+                return new TargetInfo(TargetInfo.Kind.ENTITY, entityName(entity), hitDistance(target, player), () -> hurtTime(entity), null);
+            default:
+                return null;
+        }
+    }
+
+    /** Up to 1.12.2, the item is more precise: every wool is the same block. */
+    String nameOf(Object block, ItemInfo item) {
+        return blockName(block);
+    }
+
+    static double distance(double x, double y, double z) {
+        return Math.sqrt(x * x + y * y + z * z);
     }
 
     @Override

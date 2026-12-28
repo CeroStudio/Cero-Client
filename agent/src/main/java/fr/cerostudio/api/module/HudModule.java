@@ -9,7 +9,7 @@ import fr.cerostudio.api.module.setting.ColorSetting;
 import fr.cerostudio.api.module.setting.NumberSetting;
 
 /** A module that shows a block on the HUD. Its position is relative to a corner of the screen. */
-public abstract class HudModule extends Module {
+public abstract class HudModule extends Module implements Sample {
 
     /** Part of the screen the position is relative to. A centered block ignores its horizontal distance. */
     public enum Corner {
@@ -98,7 +98,7 @@ public abstract class HudModule extends Module {
         }
     }
 
-    /** Draws an example in the middle of an area, reduced if there is not enough room. */
+    @Override
     public final void renderSample(Draw draw, int left, int top, int areaWidth, int areaHeight) {
         preview = true;
         try {

@@ -33,7 +33,27 @@ public interface GameApi {
     /** Item in the main hand, or null if it is empty. */
     ItemInfo heldItem();
 
+    /** Same items as the one in the main hand, in the whole inventory. */
+    int heldItemTotal();
+
     List<EffectInfo> effects();
+
+    /** Food kept in reserve, used before the hunger bar goes down. */
+    float saturation();
+
+    /** Ticks left since the last hit received by the player. */
+    int hurtTime();
+
+    /** Block or entity in front of the player, or null. An invisible entity is never given. */
+    TargetInfo target();
+
+    /** Time of the world in ticks: 24000 for a day, which starts at 6 in the morning. */
+    long worldTime();
+
+    /** Name of the biome around the player, in the language of the game. */
+    String biome();
+
+    boolean isFirstPerson();
 
     /** True while the key assigned to this action is held. */
     boolean isDown(GameKey key);

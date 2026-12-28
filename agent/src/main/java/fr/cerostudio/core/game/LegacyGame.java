@@ -4,8 +4,13 @@ import fr.cerostudio.api.game.EffectInfo;
 import fr.cerostudio.api.game.GameKey;
 import fr.cerostudio.api.game.ItemInfo;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /** Family A: 1.7.10 to 1.12.2, SRG names. */
@@ -48,6 +53,36 @@ final class LegacyGame extends BaseGame {
     private final Method playerName;
     private final Method latency;      // 1.8 and later
     private final Field oldLatency;    // 1.7.10
+    private final Field view;
+    private final Field inventory;
+    private final Field stacks;
+    private final Field offHand;       // 1.9 and later
+    private final Field hitType;
+    private final Field hitPlace;
+    private final Field hitEntity;
+    private final Method entityName;
+    private final Method hitBlock;     // 1.8 and later
+    private final Field hitX;
+    private final Field hitY;
+    private final Field hitZ;
+    private final Method eyeHeight;
+    private final Method time;
+    private final Method state;        // 1.8 and later
+    private final Method blockOf;
+    private final Method blockAt;      // 1.7.10
+    private final Method pick;         // 1.9 and later
+    private final Method pickItem;     // up to 1.8.9
+    private final Method pickDamage;
+    private final Constructor<?> newStack;
+    private final Method localizedName;
+    private final Method position;     // 1.8 and later
+    private final Method biome;
+    private final Field biomeName;
+    private final Method effectId;     // up to 1.8.9
+    private final Object[] potions;
+    private final Method potion;       // 1.9 and later
+    private final Method potionIcon;
+    private final Method hasPotionIcon;
 
     LegacyGame(Object minecraft) throws ReflectiveOperationException {
         super(minecraft);
@@ -109,6 +144,63 @@ final class LegacyGame extends BaseGame {
                 "net.minecraft.client.gui.GuiPlayerInfo");
         latency = Reflect.findMethod(info, new Class<?>[0], "func_178853_c");
         oldLatency = Reflect.findField(info, "field_78829_b");
+
+        view = Reflect.field(options.getClass(), "field_74320_O");
+        food = Reflect.method(playerType, "func_71024_bL");
+        saturation = Reflect.method(food.getReturnType(), "func_75115_e");
+        hurtTime = Reflect.field(playerType, "field_70737_aN");
+        eyeHeight = Reflect.method(playerType, "func_70047_e");
+        itemType = Reflect.method(stack, "func_77973_b");
+        inventory = Reflect.field(playerType, "field_71071_by");
+        stacks = Reflect.field(inventory.getType(), "field_70462_a");
+        offHand = Reflect.findField(inventory.getType(), "field_184439_c");
+
+        hit = Reflect.field(game, "field_71476_x");
+        hitType = Reflect.field(hit.getType(), "field_72313_a");
+        hitPlace = Reflect.field(hit.getType(), "field_72307_f");
+        hitEntity = Reflect.field(hit.getType(), "field_72308_g");
+        // Players have their own versions of these two methods.
+        entityName = Reflect.method(hitEntity.getType(), "func_70005_c_");
+        invisible = Reflect.method(hitEntity.getType(), "func_82150_aj");
+        hitX = Reflect.field(hitPlace.getType(), "field_72450_a");
+        hitY = Reflect.field(hitPlace.getType(), "field_72448_b");
+        hitZ = Reflect.field(hitPlace.getType(), "field_72449_c");
+        hitBlock = Reflect.findMethod(hit.getType(), new Class<?>[0], "func_178782_a");
+        Class<?> world = Reflect.type(loader, "net.minecraft.world.World");
+        time = Reflect.method(world, "func_72820_D");
+        Class<?> block = Reflect.type(loader, "net.minecraft.block.Block");
+        localizedName = Reflect.method(block, "func_149732_F");
+        if (hitBlock == null) {
+            Class<?>[] place = {int.class, int.class, int.class};
+            Class<?>[] worldPlace = {world, int.class, int.class, int.class};
+            state = null;
+            blockOf = null;
+            blockAt = Reflect.method(world, place, "func_147439_a");
+            pick = null;
+            pickItem = Reflect.method(block, worldPlace, "func_149694_d");
+            pickDamage = Reflect.method(block, worldPlace, "func_149643_k");
+        } else {
+            Class<?> place = hitBlock.getReturnType();
+            state = Reflect.method(world, new Class<?>[]{place}, "func_180495_p");
+            blockOf = Reflect.method(state.getReturnType(), "func_177230_c");
+            blockAt = null;
+            pick = Reflect.findMethod(block, new Class<?>[]{world, place, state.getReturnType()}, "func_185473_a");
+            pickItem = pick != null ? null : Reflect.method(block, new Class<?>[]{world, place}, "func_180665_b");
+            pickDamage = pick != null ? null : Reflect.method(block, new Class<?>[]{world, place}, "func_176222_j");
+        }
+        newStack = pick != null ? null : stack.getDeclaredConstructor(itemType.getReturnType(), int.class, int.class);
+
+        position = Reflect.findMethod(playerType, new Class<?>[0], "func_180425_c");
+        biome = position == null ? Reflect.method(world, new Class<?>[]{int.class, int.class}, "func_72807_a")
+                : Reflect.method(world, new Class<?>[]{position.getReturnType()}, "func_180494_b");
+        biomeName = Reflect.field(biome.getReturnType(), "field_76791_y");
+
+        Class<?> potionType = Reflect.type(loader, "net.minecraft.potion.Potion");
+        potion = Reflect.findMethod(effect, new Class<?>[0], "func_188419_a");
+        effectId = potion != null ? null : Reflect.method(effect, "func_76456_a");
+        potions = potion != null ? null : (Object[]) Reflect.get(Reflect.field(potionType, "field_76425_a"), null);
+        potionIcon = Reflect.method(potionType, "func_76392_e");
+        hasPotionIcon = Reflect.method(potionType, "func_76400_d");
 
         key(GameKey.FORWARD, "field_74351_w");
         key(GameKey.LEFT, "field_74370_x");
@@ -223,21 +315,128 @@ final class LegacyGame extends BaseGame {
     }
 
     @Override
-    public ItemInfo heldItem() {
+    Object heldStack(Object player) {
+        return Reflect.call(heldItem, player);
+    }
+
+    @Override
+    Collection<?> carried(Object player) {
+        Object owner = Reflect.get(inventory, player);
+        Object all = Reflect.get(stacks, owner);
+        if (all instanceof Object[]) return Arrays.asList((Object[]) all); // up to 1.8.9
+        List<Object> result = new ArrayList<>((Collection<?>) all);
+        result.addAll((Collection<?>) Reflect.get(offHand, owner));
+        return result;
+    }
+
+    @Override
+    Enum<?> hitKind(Object hit) {
+        return (Enum<?>) Reflect.get(hitType, hit);
+    }
+
+    @Override
+    Object hitEntity(Object hit) {
+        return Reflect.get(hitEntity, hit);
+    }
+
+    @Override
+    double hitDistance(Object hit, Object player) {
+        Object place = Reflect.get(hitPlace, hit);
+        // In 1.7.10, the position of the player is already the one of the eyes.
+        double eyes = hitBlock == null ? 0 : (Float) Reflect.call(eyeHeight, player);
+        return distance((Double) Reflect.get(hitX, place) - x(), (Double) Reflect.get(hitY, place) - y() - eyes,
+                (Double) Reflect.get(hitZ, place) - z());
+    }
+
+    @Override
+    String entityName(Object entity) {
+        return (String) Reflect.call(entityName, entity);
+    }
+
+    private Object[] place(Object hit) {
+        return hitBlock != null ? new Object[]{Reflect.call(hitBlock, hit)} : oldPlace(hit);
+    }
+
+    @Override
+    Object block(Object hit, Object level) {
+        return state == null ? Reflect.call(blockAt, level, place(hit)) : Reflect.call(blockOf, Reflect.call(state, level, place(hit)));
+    }
+
+    @Override
+    Object blockStack(Object hit, Object level, Object block) {
+        Object[] place = place(hit);
+        try {
+            return pick != null ? Reflect.call(pick, block, level, place[0], Reflect.call(state, level, place)) : picked(block, level, place);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return null; // some blocks have no item
+        }
+    }
+
+    @Override
+    String blockName(Object block) {
+        return (String) Reflect.call(localizedName, block);
+    }
+
+    @Override
+    String nameOf(Object block, ItemInfo item) {
+        return item != null ? item.getName() : blockName(block);
+    }
+
+    @Override
+    public String biome() {
+        Object world = Reflect.get(level, minecraft);
         Object player = player();
-        return player == null ? null : describeItem(Reflect.call(heldItem, player));
+        if (world == null || player == null) return "";
+        Object found = position == null ? Reflect.call(biome, world, (int) Math.floor(x()), (int) Math.floor(z()))
+                : Reflect.call(biome, world, Reflect.call(position, player));
+        return (String) Reflect.get(biomeName, found);
+    }
+
+    private Object picked(Object block, Object level, Object[] place) throws ReflectiveOperationException {
+        Object[] args = new Object[place.length + 1];
+        args[0] = level;
+        System.arraycopy(place, 0, args, 1, place.length);
+        Object item = Reflect.call(pickItem, block, args);
+        return item == null ? null : newStack.newInstance(item, 1, Reflect.call(pickDamage, block, args));
+    }
+
+    private static Object[] oldPlace(Object hit) {
+        Object[] place = new Object[3];
+        String[] names = {"field_72311_b", "field_72312_c", "field_72309_d"};
+        for (int i = 0; i < 3; i++) place[i] = Reflect.get(Reflect.findField(hit.getClass(), names[i]), hit);
+        return place;
+    }
+
+    @Override
+    public long worldTime() {
+        Object world = Reflect.get(level, minecraft);
+        return world == null ? 0 : (Long) Reflect.call(time, world);
+    }
+
+    @Override
+    public boolean isFirstPerson() {
+        return (Integer) Reflect.get(view, options) == 0;
     }
 
     @Override
     ItemInfo describeItem(Object stack) {
         if (stack == null || (itemEmpty != null && (Boolean) Reflect.call(itemEmpty, stack))) return null;
         return new ItemInfo((String) Reflect.call(itemName, stack), (Integer) Reflect.get(itemCount, stack),
-                Reflect.callInt(itemDamage, stack), Reflect.callInt(itemMaxDamage, stack));
+                Reflect.callInt(itemDamage, stack), Reflect.callInt(itemMaxDamage, stack), stack);
     }
 
     @Override
     EffectInfo describeEffect(Object effect) {
         String name = (String) Reflect.call(translate, null, Reflect.call(effectKey, effect), new Object[0]);
-        return new EffectInfo(name, Reflect.callInt(effectLevel, effect) + 1, Reflect.callInt(effectDuration, effect));
+        return new EffectInfo(name, Reflect.callInt(effectLevel, effect) + 1, Reflect.callInt(effectDuration, effect), icon(effect));
+    }
+
+    /** All in the picture of the inventory, under it, by rows of eight. */
+    private EffectInfo.Icon icon(Object effect) {
+        Object type = potion != null ? Reflect.call(potion, effect) : potions[Reflect.callInt(effectId, effect)];
+        if (type == null || !(Boolean) Reflect.call(hasPotionIcon, type)) return null;
+        int index = Reflect.callInt(potionIcon, type);
+        int size = EffectInfo.Icon.SIZE;
+        return new EffectInfo.Icon("textures/gui/container/inventory.png", index % 8 * size, 198 + index / 8 * size, 256);
     }
 }

@@ -1,5 +1,7 @@
 package fr.cerostudio.core.game;
 
+import fr.cerostudio.api.game.ItemInfo;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -23,6 +25,7 @@ final class GraphicsDraw extends BaseDraw {
     private final Method text;
     private final Method rect;
     private final Method blit;
+    private final Method item;
     private final Object blitMode; // null up to 1.21.1
     private final GlState gl;      // only up to 1.21.1
     private final Method parseId;  // null up to 1.20.6
@@ -53,6 +56,8 @@ final class GraphicsDraw extends BaseDraw {
         Class<?> f = float.class;
         text = Reflect.method(context, new Class<?>[]{font.getClass(), String.class, i, i, i, boolean.class}, "drawString", "text");
         rect = Reflect.method(context, new Class<?>[]{i, i, i, i, i}, "fill");
+
+        item = Reflect.method(context, new Class<?>[]{Reflect.type(loader, "net.minecraft.world.item.ItemStack"), i, i}, "renderItem", "item");
 
         Method simpleBlit = Reflect.findMethod(context, new Class<?>[]{resource, i, i, f, f, i, i, i, i}, "blit");
         if (simpleBlit != null) {
@@ -158,6 +163,11 @@ final class GraphicsDraw extends BaseDraw {
         } else {
             Reflect.call(blit, graphics, blitMode, textureId(id), x, y, u, v, width, height, textureWidth, textureHeight);
         }
+    }
+
+    @Override
+    public void item(ItemInfo value, int x, int y) {
+        Reflect.call(item, graphics, value.getStack(), x, y);
     }
 
     @Override

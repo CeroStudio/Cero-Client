@@ -1,5 +1,7 @@
 package fr.cerostudio.core.game;
 
+import fr.cerostudio.api.game.ItemInfo;
+
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -24,6 +26,10 @@ final class LegacyDraw extends BaseDraw {
     private final Method scaledWidth;
     private final Method scaledHeight;
     private final Method scaleFactor;
+    private final Object itemRenderer;
+    private final Method item;
+    private final Method light;
+    private final Method noLight;
     private int width;
     private int height;
     private int factor;
@@ -49,6 +55,20 @@ final class LegacyDraw extends BaseDraw {
         identifier = resource.getConstructor(String.class);
         textureManager = Reflect.method(game, "func_110434_K");
         bind = Reflect.method(textureManager.getReturnType(), new Class<?>[]{resource}, "func_110577_a");
+
+        Method renderer = Reflect.findMethod(game, new Class<?>[0], "func_175599_af");
+        Class<?> stack = Reflect.type(loader, "net.minecraft.item.ItemStack");
+        if (renderer != null) {
+            itemRenderer = Reflect.call(renderer, minecraft);
+            item = Reflect.method(renderer.getReturnType(), new Class<?>[]{stack, int.class, int.class}, "func_180450_b");
+        } else {
+            Class<?> type = Reflect.type(loader, "net.minecraft.client.renderer.entity.RenderItem"); // 1.7.10
+            itemRenderer = type.getConstructor().newInstance();
+            item = Reflect.method(type, new Class<?>[]{font.getType(), textureManager.getReturnType(), stack, int.class, int.class}, "func_82406_b");
+        }
+        Class<?> lights = Reflect.type(loader, "net.minecraft.client.renderer.RenderHelper");
+        light = Reflect.method(lights, "func_74520_c");
+        noLight = Reflect.method(lights, "func_74518_a");
 
         Class<?> scaled = Reflect.type(loader, "net.minecraft.client.gui.ScaledResolution");
         resolution = scaled.getConstructors()[0]; // (Minecraft), or (Minecraft, int, int) in 1.7.10
@@ -132,6 +152,18 @@ final class LegacyDraw extends BaseDraw {
         gl.prepare();
         Reflect.call(bind, Reflect.call(textureManager, minecraft), textureId(id));
         Reflect.call(blit, null, x, y, u, v, width, height, (float) textureWidth, (float) textureHeight);
+    }
+
+    @Override
+    public void item(ItemInfo value, int x, int y) {
+        gl.prepare();
+        gl.rescaleNormals(true);
+        Reflect.call(light, null);
+        if (intText) Reflect.call(item, itemRenderer, Reflect.get(font, minecraft), Reflect.call(textureManager, minecraft), value.getStack(), x, y);
+        else Reflect.call(item, itemRenderer, value.getStack(), x, y);
+        Reflect.call(noLight, null);
+        gl.rescaleNormals(false);
+        gl.prepare();
     }
 
     @Override

@@ -86,6 +86,10 @@ The same code (`tests/launch/GameCheck.java`) shows the same HUD on the 19 versi
 - [x] First HUD modules: FPS, CPS, keystrokes, coordinates, ping, armor, effects
 - [x] First game modules: zoom, toggle sprint, brightness
 - [x] Follow the rules of the servers: a forbidden module turns off on the server and comes back afterwards
+- [x] Thirteen more modules: targeted block (WAILA), crosshair, toggle sneak, compass, item count, reach, combo, speed, saturation, clock, session, memory, time of the world
+- [x] Pictures of the game in the HUD: blocks, items and effects
+- [ ] Item cooldowns, state of the toggles on screen, degrees on the compass
+- [ ] Move the scoreboard and the boss bars of the game
 
 **Done when:** ten modules work on both pilots and keep their settings after a restart.
 
@@ -97,6 +101,13 @@ The ten modules work on the 19 versions, with screenshots. The restart is tested
 - No server rule is provided: none of the ten modules should be concerned. They are added in `cero/config/server-rules.properties` (`module=domain1,domain2`).
 - A press of less than 50 ms on the sprint key may be missed by toggle sprint.
 - The zoom does not lower the sensitivity of the mouse.
+
+### New modules, 2026-12-28 (Linux)
+
+`run.py --modules <version>` turns on the 23 modules in a world and compares them with the game: they pass on the 18 versions of the Play menu.
+
+- The targeted block never names an invisible entity: that would be cheating.
+- The custom crosshair replaces the whole crosshair, so the attack indicator of 1.9 and later is not shown with it.
 
 ## Step 4 — Interface in game
 
@@ -129,7 +140,9 @@ The interface is drawn by the client at the exact size of the window, then shown
 
 ## Step 5 — Performance
 
-- [ ] Play menu: optimizations of the in-house loader, which does not load Fabric mods
+- [ ] Play menu: **Neutron**, our own rendering optimizations (the role of Sodium), because the in-house loader does not load Fabric mods
+  - Also on the versions before Fabric (1.7.10 to 1.12.2). It is harder there: the rendering code is spread over the whole game instead of being in one place
+  - To do after the measures below, one family of versions at a time
 - [x] Measure the startup time against the original game, and go under it on the recent versions
 - [ ] Measure FPS and memory against the original game
 
