@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "Memorie RAM alocată",
-      "desc": "Memoria maximă pentru Minecraft",
       "detected": "{size} detectați pe acest computer"
     },
     "launch": {
       "title": "Pornire",
       "hide": {
-        "label": "Închide launcherul la pornire",
-        "desc": "Ascunde fereastra când pornește Minecraft"
+        "label": "Închide launcherul la pornire"
       },
       "reopen": {
-        "label": "Redeschide la ieșire",
-        "desc": "Arată din nou launcherul când se închide Minecraft"
+        "label": "Redeschide la ieșire"
       },
       "quit": {
-        "label": "Ieșire la închiderea ferestrei",
-        "desc": "Altfel, launcherul rămâne deschis în bara de activități"
+        "label": "Ieșire la închiderea ferestrei"
       }
     },
     "appearance": {
       "title": "Aspect",
       "theme": {
-        "label": "Temă",
-        "desc": "Culoarea principală a interfeței"
+        "label": "Temă"
       },
       "lang": {
-        "label": "Limbă",
-        "desc": "Limba interfeței"
+        "label": "Limbă"
       }
     },
     "notifications": {
-      "label": "Notificări",
-      "desc": "Mesaje, invitații și cereri de prietenie, deasupra celorlalte aplicații"
+      "label": "Notificări"
     },
     "account": {
       "active": "Cont activ",
       "connected": "Conectat",
       "logout": {
         "label": "Deconectare",
-        "desc": "Elimină contul din acest launcher",
         "button": "Deconectare"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Date",
       "reset": {
         "label": "Resetează setările",
-        "desc": "Readuce toate setările la valorile implicite",
         "button": "Resetează",
         "title": "Resetezi setările?",
-        "confirm": "Toate setările revin la valorile inițiale. Contul, instanțele și skinurile nu se schimbă."
+        "confirm": "Contul, instanțele și skinurile nu se schimbă."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Fereastra jocului",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Ecran complet",
-        "desc": "Minecraft pornește pe ecran complet"
+        "label": "Ecran complet"
       },
       "size": {
-        "label": "Rezoluție",
-        "desc": "Lățimea și înălțimea ferestrei, în pixeli"
+        "label": "Rezoluție"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} liberi",
       "running": "Închideți mai întâi Minecraft",
       "title": "Ștergeți aceste fișiere?",
-      "confirm": "Vor fi descărcate din nou la următoarea pornire. Lumile, instanțele și capturile se păstrează.",
-      "confirmTemporary": "Jurnalele vechi și fișierele temporare vor fi șterse. Nimic altceva nu se schimbă.",
+      "confirm": "Vor fi descărcate din nou la următoarea pornire.",
+      "confirmTemporary": "Jurnalele vechi și fișierele temporare vor fi șterse.",
       "launcher": "Fișierele launcherului",
       "player": "Fișierele dvs.",
       "games": "Versiuni și biblioteci",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Limită de viteză",
-        "desc": "Pentru descărcările Minecraft și Java"
+        "label": "Limită de viteză"
       },
       "none": "Nelimitat",
       "rate": "{size} MB/s",
       "count": {
-        "label": "Descărcări simultane",
-        "desc": "Reduceți dacă se întrerupe conexiunea"
+        "label": "Descărcări simultane"
       }
     },
     "discord": {
       "show": {
-        "label": "Arată activitatea mea",
-        "desc": "Prietenii văd CeroClient pe profilul dvs."
+        "label": "Arată activitatea mea"
       },
       "details": {
-        "label": "Detaliile jocului",
-        "desc": "Versiune, meniuri, un jucător sau multiplayer"
+        "label": "Detaliile jocului"
       },
       "time": {
-        "label": "Timp scurs",
-        "desc": "De cât timp jucați"
+        "label": "Timp scurs"
       },
       "player": {
-        "label": "Cont Minecraft",
-        "desc": "Numele și capul skinului dvs."
+        "label": "Cont Minecraft"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Adaugă un cont offline",
       "microsoft": "Microsoft",
       "offline": "Cont offline",
-      "offlineHint": "Pentru a juca fără serverele Microsoft, singur sau pe serverele care permit asta. Prietenii, mesajele și skinurile cer un cont Microsoft.",
+      "offlineHint": "Prietenii, mesajele și skinurile cer un cont Microsoft.",
       "removeTitle": "Elimini acest cont?",
-      "removeText": "„{name}” va fi eliminat din acest launcher. Lumile și setările tale rămân."
+      "removeText": "„{name}” va fi eliminat din acest launcher."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Instanțele mele",
-    "subtitle": "Fiecare instanță are propria versiune, propriul loader, propriile moduri și lumi.",
     "new": "Instanță nouă",
     "empty": "Nicio instanță încă",
-    "emptyHint": "Creează prima instanță ca să joci cu un loader.",
     "play": "Joacă",
     "launching": "Se pornește...",
     "running": "În joc",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Bun venit",
-    "hint": "Conectează-te la contul tău Minecraft.",
     "button": "Conectare cu Microsoft",
     "progress": "Se conectează...",
     "failed": "Conectarea a eșuat, încearcă din nou."
@@ -348,19 +328,19 @@
     "wearing": "Se schimbă...",
     "delete": "Șterge",
     "deleteTitle": "Ștergi acest skin?",
-    "deleteHint": "Va fi eliminat din biblioteca ta. Skinul tău din Minecraft nu se schimbă.",
+    "deleteHint": "Skinul tău din Minecraft nu se schimbă.",
     "slim": "Brațe subțiri",
     "classic": "Brațe clasice",
-    "empty": "Niciun skin aici încă. Importă un fișier PNG de 64 × 64 pixeli.",
+    "empty": "Niciun skin aici încă.",
     "noFavorite": "Niciun favorit încă.",
     "error": {
-      "offline": "Serverul nu poate fi accesat. Încearcă mai târziu.",
+      "offline": "Serverul nu poate fi accesat.",
       "session": "Sesiune expirată, conectează-te din nou.",
       "file": "Acest fișier nu este un skin Minecraft valid.",
       "size": "Acest fișier depășește 1 MB.",
       "quota": "Limita de încărcări pentru azi a fost atinsă.",
-      "history": "laby.net nu poate fi contactat. Încercați mai târziu.",
-      "mojang": "Serviciile Minecraft nu răspund. Încercați mai târziu.",
+      "history": "laby.net nu poate fi contactat.",
+      "mojang": "Serviciile Minecraft nu răspund.",
       "generic": "Ceva nu a mers bine."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Nu mai sunteți prieteni.",
       "long": "Acest mesaj este prea lung.",
-      "fast": "Prea multe mesaje deodată. Încearcă din nou în câteva secunde.",
+      "fast": "Prea multe mesaje deodată.",
       "size": "Acest fișier depășește 25 MB.",
       "quota": "Limita de fișiere pentru azi a fost atinsă.",
       "type": "Sunt acceptate doar imagini, sunete și videoclipuri."
@@ -418,21 +398,20 @@
     "removeNeeded": "„{name}” va fi șters, dar aceste moduri au nevoie de el: {mods}.",
     "withNeeds": "Instalat, împreună cu modurile necesare: {count}.",
     "error": {
-      "network": "Descărcarea a eșuat. Nu s-a modificat nimic.",
+      "network": "Descărcarea a eșuat.",
       "search": "Site-ul nu poate fi accesat.",
-      "need": "„{name}” este necesar, dar nu există pentru această versiune. Nu s-a modificat nimic.",
+      "need": "„{name}” este necesar, dar nu există pentru această versiune.",
       "version": "„{name}” nu există pentru această versiune.",
       "refused": "Autorul „{name}” permite descărcarea doar de pe site-ul CurseForge.",
       "taken": "Un alt fișier se numește deja {name}.",
       "write": "Fișierele nu pot fi modificate.",
-      "generic": "A apărut o eroare. Nu s-a modificat nimic.",
+      "generic": "A apărut o eroare.",
       "pack": "Acest fișier nu este un pachet de moduri valid.",
       "packRefused": "Autorul acestui pachet de moduri permite descărcarea doar de pe site-ul CurseForge. Descărcați-l de acolo, apoi importați fișierul.",
       "noCurseforge": "Acest pachet de moduri vine de pe CurseForge, care nu este disponibil acum.",
       "gone": "Unele fișiere ale acestui pachet de moduri nu mai există pe CurseForge."
     },
     "modpacks": "Pachete de moduri",
-    "modpacksHint": "Fiecare pachet de moduri devine o instanță nouă.",
     "import": "Importă un fișier",
     "packVersion": "Versiunea pachetului de moduri",
     "noModpack": "Niciun pachet de moduri găsit",

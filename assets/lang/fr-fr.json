@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "RAM allouée",
-      "desc": "Mémoire maximale pour Minecraft",
       "detected": "{size} détectés sur cet ordinateur"
     },
     "launch": {
       "title": "Lancement",
       "hide": {
-        "label": "Fermer le launcher au lancement",
-        "desc": "Masque la fenêtre quand Minecraft démarre"
+        "label": "Fermer le launcher au lancement"
       },
       "reopen": {
-        "label": "Rouvrir au retour",
-        "desc": "Réaffiche le launcher quand Minecraft se ferme"
+        "label": "Rouvrir au retour"
       },
       "quit": {
-        "label": "Quitter en fermant la fenêtre",
-        "desc": "Sinon, le launcher reste ouvert dans la barre des tâches"
+        "label": "Quitter en fermant la fenêtre"
       }
     },
     "appearance": {
       "title": "Apparence",
       "theme": {
-        "label": "Thème",
-        "desc": "Couleur principale de l'interface"
+        "label": "Thème"
       },
       "lang": {
-        "label": "Langue",
-        "desc": "Langue de l'interface"
+        "label": "Langue"
       }
     },
     "notifications": {
-      "label": "Notifications",
-      "desc": "Messages, invitations et demandes d'amis, par-dessus les autres applications"
+      "label": "Notifications"
     },
     "account": {
       "active": "Compte actif",
       "connected": "Connecté",
       "logout": {
         "label": "Se déconnecter",
-        "desc": "Supprime le compte de ce launcher",
         "button": "Déconnexion"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Données",
       "reset": {
         "label": "Réinitialiser les paramètres",
-        "desc": "Remet tous les paramètres par défaut",
         "button": "Réinitialiser",
         "title": "Réinitialiser les paramètres ?",
-        "confirm": "Tous les paramètres reviennent à leur valeur d'origine. Le compte, les instances et les skins ne changent pas."
+        "confirm": "Le compte, les instances et les skins ne changent pas."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Fenêtre du jeu",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Plein écran",
-        "desc": "Minecraft démarre en plein écran"
+        "label": "Plein écran"
       },
       "size": {
-        "label": "Résolution",
-        "desc": "Largeur et hauteur de la fenêtre, en pixels"
+        "label": "Résolution"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} libres",
       "running": "Fermez d'abord Minecraft",
       "title": "Supprimer ces fichiers ?",
-      "confirm": "Ils seront téléchargés à nouveau au prochain lancement. Vos mondes, vos instances et vos captures sont gardés.",
-      "confirmTemporary": "Les anciens journaux et les fichiers temporaires seront supprimés. Rien d'autre ne change.",
+      "confirm": "Ils seront téléchargés à nouveau au prochain lancement.",
+      "confirmTemporary": "Les anciens journaux et les fichiers temporaires seront supprimés.",
       "launcher": "Fichiers du launcher",
       "player": "Vos fichiers",
       "games": "Versions et bibliothèques",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Limite de débit",
-        "desc": "Pour les téléchargements de Minecraft et de Java"
+        "label": "Limite de débit"
       },
       "none": "Illimité",
       "rate": "{size} Mo/s",
       "count": {
-        "label": "Téléchargements simultanés",
-        "desc": "À baisser si votre connexion décroche"
+        "label": "Téléchargements simultanés"
       }
     },
     "discord": {
       "show": {
-        "label": "Afficher mon activité",
-        "desc": "Vos amis voient CeroClient sur votre profil"
+        "label": "Afficher mon activité"
       },
       "details": {
-        "label": "Détails de la partie",
-        "desc": "Version, menus, solo ou multijoueur"
+        "label": "Détails de la partie"
       },
       "time": {
-        "label": "Temps écoulé",
-        "desc": "Depuis combien de temps vous jouez"
+        "label": "Temps écoulé"
       },
       "player": {
-        "label": "Compte Minecraft",
-        "desc": "Votre pseudo et la tête de votre skin"
+        "label": "Compte Minecraft"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Ajouter un compte hors-ligne",
       "microsoft": "Microsoft",
       "offline": "Compte hors-ligne",
-      "offlineHint": "Pour jouer sans les serveurs de Microsoft, en solo ou sur les serveurs qui l'acceptent. Les amis, les messages et les skins demandent un compte Microsoft.",
+      "offlineHint": "Les amis, les messages et les skins demandent un compte Microsoft.",
       "removeTitle": "Retirer ce compte ?",
-      "removeText": "« {name} » sera retiré de ce launcher. Vos mondes et vos paramètres restent."
+      "removeText": "« {name} » sera retiré de ce launcher."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Mes instances",
-    "subtitle": "Chaque instance a sa propre version, son loader, ses mods et ses mondes.",
     "new": "Nouvelle instance",
     "empty": "Aucune instance pour le moment",
-    "emptyHint": "Crée ta première instance pour jouer avec un loader.",
     "play": "Jouer",
     "launching": "Lancement...",
     "running": "En jeu",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Bienvenue",
-    "hint": "Connectez-vous à votre compte Minecraft.",
     "button": "Se connecter avec Microsoft",
     "progress": "Connexion en cours...",
     "failed": "Échec de la connexion, réessayez."
@@ -348,19 +328,19 @@
     "wearing": "Changement...",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer ce skin ?",
-    "deleteHint": "Il sera retiré de votre bibliothèque. Votre skin Minecraft ne change pas.",
+    "deleteHint": "Votre skin Minecraft ne change pas.",
     "slim": "Bras fins",
     "classic": "Bras classiques",
-    "empty": "Aucun skin ici pour le moment. Importez un fichier PNG de 64 × 64 pixels.",
+    "empty": "Aucun skin ici pour le moment.",
     "noFavorite": "Aucun favori pour le moment.",
     "error": {
-      "offline": "Le serveur est injoignable. Réessayez plus tard.",
+      "offline": "Le serveur est injoignable.",
       "session": "Session expirée, reconnectez-vous.",
       "file": "Ce fichier n'est pas un skin Minecraft valide.",
       "size": "Ce fichier dépasse 1 Mo.",
       "quota": "Limite d'envoi atteinte pour aujourd'hui.",
-      "history": "laby.net est injoignable. Réessayez plus tard.",
-      "mojang": "Les services de Minecraft ne répondent pas. Réessayez plus tard.",
+      "history": "laby.net est injoignable.",
+      "mojang": "Les services de Minecraft ne répondent pas.",
       "generic": "Une erreur est survenue."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Vous n'êtes plus amis.",
       "long": "Ce message est trop long.",
-      "fast": "Trop de messages d'un coup. Réessayez dans quelques secondes.",
+      "fast": "Trop de messages d'un coup.",
       "size": "Ce fichier dépasse 25 Mo.",
       "quota": "Limite d'envoi de fichiers atteinte pour aujourd'hui.",
       "type": "Seules les images, les sons et les vidéos sont acceptés."
@@ -418,21 +398,20 @@
     "removeNeeded": "« {name} » sera supprimé, mais ces mods en ont besoin : {mods}.",
     "withNeeds": "Installé, avec les mods nécessaires en plus : {count}.",
     "error": {
-      "network": "Le téléchargement a échoué. Rien n'a été modifié.",
+      "network": "Le téléchargement a échoué.",
       "search": "Impossible de joindre le site.",
-      "need": "« {name} » est nécessaire, mais n'existe pas pour cette version. Rien n'a été modifié.",
+      "need": "« {name} » est nécessaire, mais n'existe pas pour cette version.",
       "version": "« {name} » n'existe pas pour cette version.",
       "refused": "L'auteur de « {name} » n'autorise le téléchargement que sur le site de CurseForge.",
       "taken": "Un autre fichier porte déjà le nom {name}.",
       "write": "Impossible de modifier les fichiers.",
-      "generic": "Une erreur est survenue. Rien n'a été modifié.",
+      "generic": "Une erreur est survenue.",
       "pack": "Ce fichier n'est pas un modpack valide.",
       "packRefused": "L'auteur de ce modpack n'autorise le téléchargement que sur le site de CurseForge. Téléchargez-le là-bas, puis importez le fichier.",
       "noCurseforge": "Ce modpack vient de CurseForge, qui n'est pas disponible pour le moment.",
       "gone": "Des fichiers de ce modpack n'existent plus sur CurseForge."
     },
     "modpacks": "Modpacks",
-    "modpacksHint": "Chaque modpack devient une nouvelle instance.",
     "import": "Importer un fichier",
     "packVersion": "Version du modpack",
     "noModpack": "Aucun modpack trouvé",

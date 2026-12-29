@@ -158,7 +158,8 @@ void Catalog::open_modpacks() {
     files_.clear();
     outdated_.clear();
     ui.set_tr("content-name", "content.modpacks");
-    ui.set_tr("content-game", "content.modpacksHint");
+    ui.set_text("content-game", "");
+    ui.set_hidden("content-game", true);
     for (const auto& one : kKinds) ui.set_hidden(std::string("content-kind:") + one.id, true);
     ui.set("content-search", "value", "");
     say("", false);
@@ -184,6 +185,7 @@ void Catalog::open(const Instances::Instance& instance) {
     target_ = {folder, instance.game, instance.loader};
     husk::Window& ui = app_.ui;
     ui.set_text("content-name", instance.name);
+    ui.set_hidden("content-game", false);
     ui.set_text("content-game", "Minecraft " + instance.game + " · " + Instances::loader_name(instance.loader));
     for (const auto& one : kKinds) ui.set_hidden(std::string("content-kind:") + one.id, !content::possible(one.kind, instance.loader));
     site_ = content::Site::modrinth;

@@ -266,8 +266,8 @@ final class HudEditorScreen extends UiScreen {
         if (ui.button("hud-done", done, x + 16 + cancelWidth, y + 8, doneWidth, CONTROL_HEIGHT, Ui.Style.PRIMARY)) {
             ScreenHost.open(new MenuScreen());
         }
-        if (selected == null) {
-            String help = tr(empty ? "editor.empty" : "editor.help");
+        if (empty) {
+            String help = tr("editor.empty");
             int helpWidth = ui.textWidth(help) + 28;
             box(ui, (ui.width() - helpWidth) / 2, y - 40, helpWidth, 32);
             ui.label(help, (ui.width() - helpWidth) / 2 + 14, y - 40, helpWidth, 32, ui.theme().muted);

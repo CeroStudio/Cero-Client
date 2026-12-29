@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "RAM yang dialokasikan",
-      "desc": "Memori maksimum untuk Minecraft",
       "detected": "{size} terdeteksi di komputer ini"
     },
     "launch": {
       "title": "Peluncuran",
       "hide": {
-        "label": "Tutup launcher saat mulai",
-        "desc": "Menyembunyikan jendela saat Minecraft dimulai"
+        "label": "Tutup launcher saat mulai"
       },
       "reopen": {
-        "label": "Buka lagi saat keluar",
-        "desc": "Menampilkan launcher lagi saat Minecraft ditutup"
+        "label": "Buka lagi saat keluar"
       },
       "quit": {
-        "label": "Keluar saat jendela ditutup",
-        "desc": "Jika tidak, launcher tetap terbuka di bilah tugas"
+        "label": "Keluar saat jendela ditutup"
       }
     },
     "appearance": {
       "title": "Tampilan",
       "theme": {
-        "label": "Tema",
-        "desc": "Warna utama antarmuka"
+        "label": "Tema"
       },
       "lang": {
-        "label": "Bahasa",
-        "desc": "Bahasa antarmuka"
+        "label": "Bahasa"
       }
     },
     "notifications": {
-      "label": "Notifikasi",
-      "desc": "Pesan, undangan, dan permintaan pertemanan, di atas aplikasi lain"
+      "label": "Notifikasi"
     },
     "account": {
       "active": "Akun aktif",
       "connected": "Terhubung",
       "logout": {
         "label": "Keluar",
-        "desc": "Menghapus akun dari launcher ini",
         "button": "Keluar"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Data",
       "reset": {
         "label": "Atur ulang pengaturan",
-        "desc": "Mengembalikan semua pengaturan ke nilai bawaan",
         "button": "Atur ulang",
         "title": "Atur ulang pengaturan?",
-        "confirm": "Semua pengaturan kembali ke nilai awal. Akun, instance, dan skin Anda tidak berubah."
+        "confirm": "Akun, instance, dan skin Anda tidak berubah."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Jendela game",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Layar penuh",
-        "desc": "Minecraft dimulai dalam layar penuh"
+        "label": "Layar penuh"
       },
       "size": {
-        "label": "Resolusi",
-        "desc": "Lebar dan tinggi jendela, dalam piksel"
+        "label": "Resolusi"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} kosong",
       "running": "Tutup Minecraft dulu",
       "title": "Hapus file ini?",
-      "confirm": "File akan diunduh lagi saat peluncuran berikutnya. Dunia, instance, dan tangkapan layar Anda tetap ada.",
-      "confirmTemporary": "Log lama dan file sementara akan dihapus. Yang lain tidak berubah.",
+      "confirm": "File akan diunduh lagi saat peluncuran berikutnya.",
+      "confirmTemporary": "Log lama dan file sementara akan dihapus.",
       "launcher": "File launcher",
       "player": "File Anda",
       "games": "Versi dan pustaka",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Batas kecepatan",
-        "desc": "Untuk unduhan Minecraft dan Java"
+        "label": "Batas kecepatan"
       },
       "none": "Tanpa batas",
       "rate": "{size} MB/dtk",
       "count": {
-        "label": "Unduhan bersamaan",
-        "desc": "Kurangi jika koneksi terputus"
+        "label": "Unduhan bersamaan"
       }
     },
     "discord": {
       "show": {
-        "label": "Tampilkan aktivitas saya",
-        "desc": "Teman melihat CeroClient di profil Anda"
+        "label": "Tampilkan aktivitas saya"
       },
       "details": {
-        "label": "Detail permainan",
-        "desc": "Versi, menu, pemain tunggal atau multipemain"
+        "label": "Detail permainan"
       },
       "time": {
-        "label": "Waktu berlalu",
-        "desc": "Berapa lama Anda bermain"
+        "label": "Waktu berlalu"
       },
       "player": {
-        "label": "Akun Minecraft",
-        "desc": "Nama dan kepala skin Anda"
+        "label": "Akun Minecraft"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Tambah akun offline",
       "microsoft": "Microsoft",
       "offline": "Akun offline",
-      "offlineHint": "Untuk bermain tanpa server Microsoft, sendirian atau di server yang mengizinkannya. Teman, pesan, dan skin memerlukan akun Microsoft.",
+      "offlineHint": "Teman, pesan, dan skin memerlukan akun Microsoft.",
       "removeTitle": "Hapus akun ini?",
-      "removeText": "\"{name}\" akan dihapus dari launcher ini. Dunia dan pengaturan Anda tetap ada."
+      "removeText": "\"{name}\" akan dihapus dari launcher ini."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Instance saya",
-    "subtitle": "Setiap instance punya versi, loader, mod, dan dunianya sendiri.",
     "new": "Instance baru",
     "empty": "Belum ada instance",
-    "emptyHint": "Buat instance pertama Anda untuk bermain dengan loader.",
     "play": "Main",
     "launching": "Meluncurkan...",
     "running": "Dalam game",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Selamat datang",
-    "hint": "Masuk ke akun Minecraft Anda.",
     "button": "Masuk dengan Microsoft",
     "progress": "Sedang masuk...",
     "failed": "Gagal masuk, coba lagi."
@@ -348,19 +328,19 @@
     "wearing": "Mengubah...",
     "delete": "Hapus",
     "deleteTitle": "Hapus skin ini?",
-    "deleteHint": "Skin ini akan dihapus dari pustaka Anda. Skin Minecraft Anda tidak berubah.",
+    "deleteHint": "Skin Minecraft Anda tidak berubah.",
     "slim": "Lengan ramping",
     "classic": "Lengan klasik",
-    "empty": "Belum ada skin di sini. Impor file PNG berukuran 64 × 64 piksel.",
+    "empty": "Belum ada skin di sini.",
     "noFavorite": "Belum ada favorit.",
     "error": {
-      "offline": "Server tidak dapat dijangkau. Coba lagi nanti.",
+      "offline": "Server tidak dapat dijangkau.",
       "session": "Sesi berakhir, masuk lagi.",
       "file": "File ini bukan skin Minecraft yang valid.",
       "size": "File ini lebih besar dari 1 MB.",
       "quota": "Batas unggahan hari ini sudah tercapai.",
-      "history": "laby.net tidak dapat dihubungi. Coba lagi nanti.",
-      "mojang": "Layanan Minecraft tidak merespons. Coba lagi nanti.",
+      "history": "laby.net tidak dapat dihubungi.",
+      "mojang": "Layanan Minecraft tidak merespons.",
       "generic": "Terjadi kesalahan."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Kalian bukan teman lagi.",
       "long": "Pesan ini terlalu panjang.",
-      "fast": "Terlalu banyak pesan sekaligus. Coba lagi dalam beberapa detik.",
+      "fast": "Terlalu banyak pesan sekaligus.",
       "size": "File ini lebih besar dari 25 MB.",
       "quota": "Batas file hari ini sudah tercapai.",
       "type": "Hanya gambar, suara, dan video yang diterima."
@@ -418,21 +398,20 @@
     "removeNeeded": "\"{name}\" akan dihapus, tetapi mod ini membutuhkannya: {mods}.",
     "withNeeds": "Terpasang, bersama mod yang dibutuhkan: {count}.",
     "error": {
-      "network": "Unduhan gagal. Tidak ada yang diubah.",
+      "network": "Unduhan gagal.",
       "search": "Situs tidak dapat dijangkau.",
-      "need": "\"{name}\" dibutuhkan, tetapi tidak ada untuk versi ini. Tidak ada yang diubah.",
+      "need": "\"{name}\" dibutuhkan, tetapi tidak ada untuk versi ini.",
       "version": "\"{name}\" tidak ada untuk versi ini.",
       "refused": "Pembuat \"{name}\" hanya mengizinkan unduhan di situs CurseForge.",
       "taken": "File lain sudah bernama {name}.",
       "write": "File tidak dapat diubah.",
-      "generic": "Terjadi kesalahan. Tidak ada yang diubah.",
+      "generic": "Terjadi kesalahan.",
       "pack": "File ini bukan modpack yang valid.",
       "packRefused": "Pembuat modpack ini hanya mengizinkan unduhan di situs CurseForge. Unduh di sana, lalu impor filenya.",
       "noCurseforge": "Modpack ini berasal dari CurseForge, yang sedang tidak tersedia.",
       "gone": "Beberapa file modpack ini sudah tidak ada di CurseForge."
     },
     "modpacks": "Modpack",
-    "modpacksHint": "Setiap modpack menjadi instance baru.",
     "import": "Impor file",
     "packVersion": "Versi modpack",
     "noModpack": "Modpack tidak ditemukan",

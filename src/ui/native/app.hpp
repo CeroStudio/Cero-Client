@@ -602,7 +602,6 @@ private:
     std::string player_skin_, player_cape_;
     std::string game_player_; // the game keeps its account when another one is used here
     std::function<void()> confirmed_;
-    bool caped_ = false; // the player of the first page
     bool changing_account_ = false, signing_in_ = false;
     bool tray_ = false, hidden_ = false, focused_ = true;
     std::vector<desktop::Line> tray_lines_;

@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "RAM được cấp",
-      "desc": "Bộ nhớ tối đa cho Minecraft",
       "detected": "Phát hiện {size} trên máy tính này"
     },
     "launch": {
       "title": "Khởi chạy",
       "hide": {
-        "label": "Đóng launcher khi vào trò chơi",
-        "desc": "Ẩn cửa sổ khi Minecraft khởi động"
+        "label": "Đóng launcher khi vào trò chơi"
       },
       "reopen": {
-        "label": "Mở lại khi thoát",
-        "desc": "Hiện lại launcher khi Minecraft đóng"
+        "label": "Mở lại khi thoát"
       },
       "quit": {
-        "label": "Thoát khi đóng cửa sổ",
-        "desc": "Nếu không, launcher vẫn mở trên thanh tác vụ"
+        "label": "Thoát khi đóng cửa sổ"
       }
     },
     "appearance": {
       "title": "Hình thức",
       "theme": {
-        "label": "Chủ đề",
-        "desc": "Màu chính của giao diện"
+        "label": "Chủ đề"
       },
       "lang": {
-        "label": "Ngôn ngữ",
-        "desc": "Ngôn ngữ giao diện"
+        "label": "Ngôn ngữ"
       }
     },
     "notifications": {
-      "label": "Thông báo",
-      "desc": "Tin nhắn, lời mời và lời mời kết bạn, hiển thị trên các ứng dụng khác"
+      "label": "Thông báo"
     },
     "account": {
       "active": "Tài khoản đang dùng",
       "connected": "Đã kết nối",
       "logout": {
         "label": "Đăng xuất",
-        "desc": "Xóa tài khoản khỏi launcher này",
         "button": "Đăng xuất"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Dữ liệu",
       "reset": {
         "label": "Đặt lại cài đặt",
-        "desc": "Đưa mọi cài đặt về giá trị mặc định",
         "button": "Đặt lại",
         "title": "Đặt lại các cài đặt?",
-        "confirm": "Mọi cài đặt trở về giá trị ban đầu. Tài khoản, phiên bản riêng và skin của bạn không thay đổi."
+        "confirm": "Tài khoản, phiên bản riêng và skin của bạn không thay đổi."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Cửa sổ trò chơi",
       "auto": "Tự động",
       "fullscreen": {
-        "label": "Toàn màn hình",
-        "desc": "Minecraft khởi động ở chế độ toàn màn hình"
+        "label": "Toàn màn hình"
       },
       "size": {
-        "label": "Độ phân giải",
-        "desc": "Chiều rộng và chiều cao cửa sổ, tính bằng pixel"
+        "label": "Độ phân giải"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "Còn trống {size}",
       "running": "Hãy đóng Minecraft trước",
       "title": "Xóa các tệp này?",
-      "confirm": "Chúng sẽ được tải lại ở lần khởi chạy sau. Thế giới, phiên bản riêng và ảnh chụp của bạn được giữ lại.",
-      "confirmTemporary": "Nhật ký cũ và tệp tạm sẽ bị xóa. Không có gì khác thay đổi.",
+      "confirm": "Chúng sẽ được tải lại ở lần khởi chạy sau.",
+      "confirmTemporary": "Nhật ký cũ và tệp tạm sẽ bị xóa.",
       "launcher": "Tệp của launcher",
       "player": "Tệp của bạn",
       "games": "Phiên bản và thư viện",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Giới hạn tốc độ",
-        "desc": "Cho việc tải Minecraft và Java"
+        "label": "Giới hạn tốc độ"
       },
       "none": "Không giới hạn",
       "rate": "{size} MB/s",
       "count": {
-        "label": "Số lượt tải cùng lúc",
-        "desc": "Giảm xuống nếu kết nối bị rớt"
+        "label": "Số lượt tải cùng lúc"
       }
     },
     "discord": {
       "show": {
-        "label": "Hiện hoạt động của tôi",
-        "desc": "Bạn bè thấy CeroClient trên hồ sơ của bạn"
+        "label": "Hiện hoạt động của tôi"
       },
       "details": {
-        "label": "Chi tiết ván chơi",
-        "desc": "Phiên bản, menu, chơi đơn hoặc nhiều người"
+        "label": "Chi tiết ván chơi"
       },
       "time": {
-        "label": "Thời gian đã chơi",
-        "desc": "Bạn đã chơi được bao lâu"
+        "label": "Thời gian đã chơi"
       },
       "player": {
-        "label": "Tài khoản Minecraft",
-        "desc": "Tên và đầu skin của bạn"
+        "label": "Tài khoản Minecraft"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Thêm tài khoản ngoại tuyến",
       "microsoft": "Microsoft",
       "offline": "Tài khoản ngoại tuyến",
-      "offlineHint": "Để chơi không cần máy chủ của Microsoft, một mình hoặc trên các máy chủ cho phép. Bạn bè, tin nhắn và skin cần tài khoản Microsoft.",
+      "offlineHint": "Bạn bè, tin nhắn và skin cần tài khoản Microsoft.",
       "removeTitle": "Gỡ tài khoản này?",
-      "removeText": "\"{name}\" sẽ bị gỡ khỏi launcher này. Thế giới và cài đặt của bạn vẫn còn."
+      "removeText": "\"{name}\" sẽ bị gỡ khỏi launcher này."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Phiên bản riêng của tôi",
-    "subtitle": "Mỗi phiên bản riêng có phiên bản trò chơi, loader, mod và thế giới của nó.",
     "new": "Phiên bản riêng mới",
     "empty": "Chưa có phiên bản riêng nào",
-    "emptyHint": "Tạo phiên bản riêng đầu tiên để chơi với loader.",
     "play": "Chơi",
     "launching": "Đang khởi chạy...",
     "running": "Trong trò chơi",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Chào mừng",
-    "hint": "Đăng nhập vào tài khoản Minecraft của bạn.",
     "button": "Đăng nhập bằng Microsoft",
     "progress": "Đang đăng nhập...",
     "failed": "Đăng nhập thất bại, hãy thử lại."
@@ -348,19 +328,19 @@
     "wearing": "Đang thay đổi...",
     "delete": "Xóa",
     "deleteTitle": "Xóa skin này?",
-    "deleteHint": "Skin sẽ bị xóa khỏi thư viện của bạn. Skin Minecraft của bạn không thay đổi.",
+    "deleteHint": "Skin Minecraft của bạn không thay đổi.",
     "slim": "Tay mảnh",
     "classic": "Tay cổ điển",
-    "empty": "Chưa có skin nào ở đây. Hãy nhập một tệp PNG 64 × 64 pixel.",
+    "empty": "Chưa có skin nào ở đây.",
     "noFavorite": "Chưa có mục yêu thích.",
     "error": {
-      "offline": "Không thể kết nối máy chủ. Hãy thử lại sau.",
+      "offline": "Không thể kết nối máy chủ.",
       "session": "Phiên đăng nhập đã hết hạn, hãy đăng nhập lại.",
       "file": "Tệp này không phải là skin Minecraft hợp lệ.",
       "size": "Tệp này lớn hơn 1 MB.",
       "quota": "Đã đạt giới hạn tải lên hôm nay.",
-      "history": "Không thể kết nối laby.net. Hãy thử lại sau.",
-      "mojang": "Dịch vụ Minecraft không phản hồi. Hãy thử lại sau.",
+      "history": "Không thể kết nối laby.net.",
+      "mojang": "Dịch vụ Minecraft không phản hồi.",
       "generic": "Đã xảy ra lỗi."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Hai bạn không còn là bạn bè.",
       "long": "Tin nhắn này quá dài.",
-      "fast": "Quá nhiều tin nhắn cùng lúc. Hãy thử lại sau vài giây.",
+      "fast": "Quá nhiều tin nhắn cùng lúc.",
       "size": "Tệp này lớn hơn 25 MB.",
       "quota": "Đã đạt giới hạn tệp hôm nay.",
       "type": "Chỉ chấp nhận hình ảnh, âm thanh và video."
@@ -418,21 +398,20 @@
     "removeNeeded": "\"{name}\" sẽ bị xóa, nhưng các mod này cần nó: {mods}.",
     "withNeeds": "Đã cài đặt, cùng các mod cần thiết: {count}.",
     "error": {
-      "network": "Tải xuống thất bại. Không có gì thay đổi.",
+      "network": "Tải xuống thất bại.",
       "search": "Không thể kết nối tới trang web.",
-      "need": "Cần có \"{name}\" nhưng không có cho phiên bản này. Không có gì thay đổi.",
+      "need": "Cần có \"{name}\" nhưng không có cho phiên bản này.",
       "version": "\"{name}\" không có cho phiên bản này.",
       "refused": "Tác giả của \"{name}\" chỉ cho phép tải trên trang CurseForge.",
       "taken": "Đã có tệp khác tên {name}.",
       "write": "Không thể thay đổi các tệp.",
-      "generic": "Đã xảy ra lỗi. Không có gì thay đổi.",
+      "generic": "Đã xảy ra lỗi.",
       "pack": "Tệp này không phải là modpack hợp lệ.",
       "packRefused": "Tác giả của modpack này chỉ cho phép tải trên trang CurseForge. Hãy tải ở đó rồi nhập tệp.",
       "noCurseforge": "Modpack này đến từ CurseForge, hiện không khả dụng.",
       "gone": "Một số tệp của modpack này không còn trên CurseForge."
     },
     "modpacks": "Modpack",
-    "modpacksHint": "Mỗi modpack trở thành một bản cài đặt mới.",
     "import": "Nhập tệp",
     "packVersion": "Phiên bản modpack",
     "noModpack": "Không tìm thấy modpack",

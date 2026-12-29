@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "Toegewezen RAM",
-      "desc": "Maximaal geheugen voor Minecraft",
       "detected": "{size} gevonden op deze computer"
     },
     "launch": {
       "title": "Starten",
       "hide": {
-        "label": "Launcher sluiten bij het starten",
-        "desc": "Verbergt het venster als Minecraft start"
+        "label": "Launcher sluiten bij het starten"
       },
       "reopen": {
-        "label": "Opnieuw openen na afsluiten",
-        "desc": "Toont de launcher weer als Minecraft sluit"
+        "label": "Opnieuw openen na afsluiten"
       },
       "quit": {
-        "label": "Afsluiten bij het sluiten van het venster",
-        "desc": "Anders blijft de launcher open in de taakbalk"
+        "label": "Afsluiten bij het sluiten van het venster"
       }
     },
     "appearance": {
       "title": "Uiterlijk",
       "theme": {
-        "label": "Thema",
-        "desc": "Hoofdkleur van de interface"
+        "label": "Thema"
       },
       "lang": {
-        "label": "Taal",
-        "desc": "Taal van de interface"
+        "label": "Taal"
       }
     },
     "notifications": {
-      "label": "Meldingen",
-      "desc": "Berichten, uitnodigingen en vriendschapsverzoeken, boven de andere programma's"
+      "label": "Meldingen"
     },
     "account": {
       "active": "Actief account",
       "connected": "Verbonden",
       "logout": {
         "label": "Uitloggen",
-        "desc": "Verwijdert het account uit deze launcher",
         "button": "Uitloggen"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Gegevens",
       "reset": {
         "label": "Instellingen herstellen",
-        "desc": "Zet alle instellingen terug op de standaardwaarden",
         "button": "Herstellen",
         "title": "Instellingen herstellen?",
-        "confirm": "Alle instellingen krijgen hun oorspronkelijke waarden terug. Je account, instanties en skins veranderen niet."
+        "confirm": "Je account, instanties en skins veranderen niet."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Spelvenster",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Volledig scherm",
-        "desc": "Minecraft start in volledig scherm"
+        "label": "Volledig scherm"
       },
       "size": {
-        "label": "Resolutie",
-        "desc": "Breedte en hoogte van het venster, in pixels"
+        "label": "Resolutie"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} vrij",
       "running": "Sluit eerst Minecraft",
       "title": "Deze bestanden verwijderen?",
-      "confirm": "Ze worden bij de volgende start opnieuw gedownload. Je werelden, instanties en screenshots blijven bewaard.",
-      "confirmTemporary": "De oude logboeken en tijdelijke bestanden worden verwijderd. Verder verandert er niets.",
+      "confirm": "Ze worden bij de volgende start opnieuw gedownload.",
+      "confirmTemporary": "De oude logboeken en tijdelijke bestanden worden verwijderd.",
       "launcher": "Bestanden van de launcher",
       "player": "Je bestanden",
       "games": "Versies en bibliotheken",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Snelheidslimiet",
-        "desc": "Voor de downloads van Minecraft en Java"
+        "label": "Snelheidslimiet"
       },
       "none": "Onbeperkt",
       "rate": "{size} MB/s",
       "count": {
-        "label": "Gelijktijdige downloads",
-        "desc": "Verlaag dit als je verbinding wegvalt"
+        "label": "Gelijktijdige downloads"
       }
     },
     "discord": {
       "show": {
-        "label": "Mijn activiteit tonen",
-        "desc": "Je vrienden zien CeroClient op je profiel"
+        "label": "Mijn activiteit tonen"
       },
       "details": {
-        "label": "Speldetails",
-        "desc": "Versie, menu's, singleplayer of multiplayer"
+        "label": "Speldetails"
       },
       "time": {
-        "label": "Verstreken tijd",
-        "desc": "Hoelang je al speelt"
+        "label": "Verstreken tijd"
       },
       "player": {
-        "label": "Minecraft-account",
-        "desc": "Je naam en het hoofd van je skin"
+        "label": "Minecraft-account"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Offline account toevoegen",
       "microsoft": "Microsoft",
       "offline": "Offline account",
-      "offlineHint": "Om te spelen zonder de servers van Microsoft, alleen of op servers die dit toestaan. Voor vrienden, berichten en skins is een Microsoft-account nodig.",
+      "offlineHint": "Voor vrienden, berichten en skins is een Microsoft-account nodig.",
       "removeTitle": "Dit account verwijderen?",
-      "removeText": "\"{name}\" wordt uit deze launcher verwijderd. Je werelden en instellingen blijven."
+      "removeText": "\"{name}\" wordt uit deze launcher verwijderd."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Mijn instanties",
-    "subtitle": "Elke instantie heeft een eigen versie, loader, mods en werelden.",
     "new": "Nieuwe instantie",
     "empty": "Nog geen instanties",
-    "emptyHint": "Maak je eerste instantie om met een loader te spelen.",
     "play": "Spelen",
     "launching": "Bezig met starten...",
     "running": "In het spel",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Welkom",
-    "hint": "Log in met je Minecraft-account.",
     "button": "Inloggen met Microsoft",
     "progress": "Bezig met inloggen...",
     "failed": "Inloggen mislukt, probeer het opnieuw."
@@ -348,19 +328,19 @@
     "wearing": "Wijzigen...",
     "delete": "Verwijderen",
     "deleteTitle": "Deze skin verwijderen?",
-    "deleteHint": "Hij wordt uit je bibliotheek verwijderd. Je Minecraft-skin verandert niet.",
+    "deleteHint": "Je Minecraft-skin verandert niet.",
     "slim": "Smalle armen",
     "classic": "Klassieke armen",
-    "empty": "Hier zijn nog geen skins. Importeer een PNG-bestand van 64 × 64 pixels.",
+    "empty": "Hier zijn nog geen skins.",
     "noFavorite": "Nog geen favorieten.",
     "error": {
-      "offline": "De server is niet bereikbaar. Probeer het later opnieuw.",
+      "offline": "De server is niet bereikbaar.",
       "session": "Sessie verlopen, log opnieuw in.",
       "file": "Dit bestand is geen geldige Minecraft-skin.",
       "size": "Dit bestand is groter dan 1 MB.",
       "quota": "Uploadlimiet voor vandaag bereikt.",
-      "history": "laby.net is niet bereikbaar. Probeer het later opnieuw.",
-      "mojang": "De Minecraft-diensten reageren niet. Probeer het later opnieuw.",
+      "history": "laby.net is niet bereikbaar.",
+      "mojang": "De Minecraft-diensten reageren niet.",
       "generic": "Er is iets misgegaan."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Jullie zijn geen vrienden meer.",
       "long": "Dit bericht is te lang.",
-      "fast": "Te veel berichten tegelijk. Probeer het over een paar seconden opnieuw.",
+      "fast": "Te veel berichten tegelijk.",
       "size": "Dit bestand is groter dan 25 MB.",
       "quota": "Bestandslimiet voor vandaag bereikt.",
       "type": "Alleen afbeeldingen, geluiden en video's worden geaccepteerd."
@@ -418,21 +398,20 @@
     "removeNeeded": "\"{name}\" wordt verwijderd, maar deze mods hebben het nodig: {mods}.",
     "withNeeds": "Geïnstalleerd, samen met vereiste mods: {count}.",
     "error": {
-      "network": "De download is mislukt. Er is niets gewijzigd.",
+      "network": "De download is mislukt.",
       "search": "De site is niet bereikbaar.",
-      "need": "\"{name}\" is vereist, maar bestaat niet voor deze versie. Er is niets gewijzigd.",
+      "need": "\"{name}\" is vereist, maar bestaat niet voor deze versie.",
       "version": "\"{name}\" bestaat niet voor deze versie.",
       "refused": "De maker van \"{name}\" staat downloads alleen toe op de website van CurseForge.",
       "taken": "Een ander bestand heet al {name}.",
       "write": "De bestanden konden niet worden gewijzigd.",
-      "generic": "Er is iets misgegaan. Er is niets gewijzigd.",
+      "generic": "Er is iets misgegaan.",
       "pack": "Dit bestand is geen geldig modpack.",
       "packRefused": "De maker van dit modpack staat downloads alleen toe op de website van CurseForge. Download het daar en importeer daarna het bestand.",
       "noCurseforge": "Dit modpack komt van CurseForge, dat nu niet beschikbaar is.",
       "gone": "Sommige bestanden van dit modpack bestaan niet meer op CurseForge."
     },
     "modpacks": "Modpacks",
-    "modpacksHint": "Elk modpack wordt een nieuwe instantie.",
     "import": "Bestand importeren",
     "packVersion": "Versie van het modpack",
     "noModpack": "Geen modpacks gevonden",

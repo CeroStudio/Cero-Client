@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "Tilldelat RAM",
-      "desc": "Högsta mängd minne för Minecraft",
       "detected": "{size} hittades på den här datorn"
     },
     "launch": {
       "title": "Start",
       "hide": {
-        "label": "Stäng launchern vid start",
-        "desc": "Döljer fönstret när Minecraft startar"
+        "label": "Stäng launchern vid start"
       },
       "reopen": {
-        "label": "Öppna igen vid avslut",
-        "desc": "Visar launchern igen när Minecraft stängs"
+        "label": "Öppna igen vid avslut"
       },
       "quit": {
-        "label": "Avsluta när fönstret stängs",
-        "desc": "Annars ligger launchern kvar öppen i aktivitetsfältet"
+        "label": "Avsluta när fönstret stängs"
       }
     },
     "appearance": {
       "title": "Utseende",
       "theme": {
-        "label": "Tema",
-        "desc": "Gränssnittets huvudfärg"
+        "label": "Tema"
       },
       "lang": {
-        "label": "Språk",
-        "desc": "Gränssnittets språk"
+        "label": "Språk"
       }
     },
     "notifications": {
-      "label": "Aviseringar",
-      "desc": "Meddelanden, inbjudningar och vänförfrågningar, ovanpå andra program"
+      "label": "Aviseringar"
     },
     "account": {
       "active": "Aktivt konto",
       "connected": "Ansluten",
       "logout": {
         "label": "Logga ut",
-        "desc": "Tar bort kontot från den här launchern",
         "button": "Logga ut"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Data",
       "reset": {
         "label": "Återställ inställningarna",
-        "desc": "Återställer alla inställningar till standardvärdena",
         "button": "Återställ",
         "title": "Återställa inställningarna?",
-        "confirm": "Alla inställningar får tillbaka sina ursprungliga värden. Ditt konto, dina instanser och dina skins ändras inte."
+        "confirm": "Ditt konto, dina instanser och dina skins ändras inte."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Spelfönster",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Helskärm",
-        "desc": "Minecraft startar i helskärm"
+        "label": "Helskärm"
       },
       "size": {
-        "label": "Upplösning",
-        "desc": "Fönstrets bredd och höjd i pixlar"
+        "label": "Upplösning"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} ledigt",
       "running": "Stäng Minecraft först",
       "title": "Ta bort dessa filer?",
-      "confirm": "De laddas ner igen vid nästa start. Dina världar, instanser och skärmbilder behålls.",
-      "confirmTemporary": "Gamla loggar och tillfälliga filer tas bort. Inget annat ändras.",
+      "confirm": "De laddas ner igen vid nästa start.",
+      "confirmTemporary": "Gamla loggar och tillfälliga filer tas bort.",
       "launcher": "Launcherns filer",
       "player": "Dina filer",
       "games": "Versioner och bibliotek",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Hastighetsgräns",
-        "desc": "För nedladdningar av Minecraft och Java"
+        "label": "Hastighetsgräns"
       },
       "none": "Obegränsat",
       "rate": "{size} MB/s",
       "count": {
-        "label": "Samtidiga nedladdningar",
-        "desc": "Sänk om anslutningen bryts"
+        "label": "Samtidiga nedladdningar"
       }
     },
     "discord": {
       "show": {
-        "label": "Visa min aktivitet",
-        "desc": "Dina vänner ser CeroClient på din profil"
+        "label": "Visa min aktivitet"
       },
       "details": {
-        "label": "Speldetaljer",
-        "desc": "Version, menyer, enspelarläge eller flerspelarläge"
+        "label": "Speldetaljer"
       },
       "time": {
-        "label": "Förfluten tid",
-        "desc": "Hur länge du har spelat"
+        "label": "Förfluten tid"
       },
       "player": {
-        "label": "Minecraft-konto",
-        "desc": "Ditt namn och huvudet på ditt skin"
+        "label": "Minecraft-konto"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Lägg till ett offlinekonto",
       "microsoft": "Microsoft",
       "offline": "Offlinekonto",
-      "offlineHint": "För att spela utan Microsofts servrar, ensam eller på servrar som tillåter det. Vänner, meddelanden och skins kräver ett Microsoft-konto.",
+      "offlineHint": "Vänner, meddelanden och skins kräver ett Microsoft-konto.",
       "removeTitle": "Ta bort kontot?",
-      "removeText": "”{name}” tas bort från den här launchern. Dina världar och inställningar finns kvar."
+      "removeText": "”{name}” tas bort från den här launchern."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Mina instanser",
-    "subtitle": "Varje instans har sin egen version, loader, moddar och världar.",
     "new": "Ny instans",
     "empty": "Inga instanser än",
-    "emptyHint": "Skapa din första instans för att spela med en loader.",
     "play": "Spela",
     "launching": "Startar...",
     "running": "I spelet",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Välkommen",
-    "hint": "Logga in på ditt Minecraft-konto.",
     "button": "Logga in med Microsoft",
     "progress": "Loggar in...",
     "failed": "Inloggningen misslyckades, försök igen."
@@ -348,19 +328,19 @@
     "wearing": "Ändrar...",
     "delete": "Ta bort",
     "deleteTitle": "Ta bort detta skin?",
-    "deleteHint": "Det tas bort från ditt bibliotek. Ditt skin i Minecraft ändras inte.",
+    "deleteHint": "Ditt skin i Minecraft ändras inte.",
     "slim": "Smala armar",
     "classic": "Klassiska armar",
-    "empty": "Inga skins här än. Importera en PNG-fil på 64 × 64 pixlar.",
+    "empty": "Inga skins här än.",
     "noFavorite": "Inga favoriter än.",
     "error": {
-      "offline": "Servern kan inte nås. Försök igen senare.",
+      "offline": "Servern kan inte nås.",
       "session": "Sessionen har gått ut, logga in igen.",
       "file": "Den här filen är inte ett giltigt Minecraft-skin.",
       "size": "Den här filen är större än 1 MB.",
       "quota": "Dagens uppladdningsgräns är nådd.",
-      "history": "laby.net kan inte nås. Försök igen senare.",
-      "mojang": "Minecrafts tjänster svarar inte. Försök igen senare.",
+      "history": "laby.net kan inte nås.",
+      "mojang": "Minecrafts tjänster svarar inte.",
       "generic": "Något gick fel."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Ni är inte längre vänner.",
       "long": "Det här meddelandet är för långt.",
-      "fast": "För många meddelanden på en gång. Försök igen om några sekunder.",
+      "fast": "För många meddelanden på en gång.",
       "size": "Den här filen är större än 25 MB.",
       "quota": "Dagens filgräns är nådd.",
       "type": "Bara bilder, ljud och videor godtas."
@@ -418,21 +398,20 @@
     "removeNeeded": "”{name}” tas bort, men de här moddarna behöver den: {mods}.",
     "withNeeds": "Installerad, tillsammans med nödvändiga moddar: {count}.",
     "error": {
-      "network": "Nedladdningen misslyckades. Inget har ändrats.",
+      "network": "Nedladdningen misslyckades.",
       "search": "Det går inte att nå webbplatsen.",
-      "need": "”{name}” krävs men finns inte för den här versionen. Inget har ändrats.",
+      "need": "”{name}” krävs men finns inte för den här versionen.",
       "version": "”{name}” finns inte för den här versionen.",
       "refused": "Skaparen av ”{name}” tillåter bara nedladdning på CurseForges webbplats.",
       "taken": "En annan fil heter redan {name}.",
       "write": "Filerna kunde inte ändras.",
-      "generic": "Något gick fel. Inget har ändrats.",
+      "generic": "Något gick fel.",
       "pack": "Filen är inte ett giltigt modpaket.",
       "packRefused": "Modpaketets skapare tillåter bara nedladdning på CurseForges webbplats. Ladda ner det där och importera sedan filen.",
       "noCurseforge": "Modpaketet kommer från CurseForge, som inte är tillgängligt just nu.",
       "gone": "Vissa filer i modpaketet finns inte längre på CurseForge."
     },
     "modpacks": "Modpaket",
-    "modpacksHint": "Varje modpaket blir en ny instans.",
     "import": "Importera en fil",
     "packVersion": "Modpaketets version",
     "noModpack": "Inga modpaket hittades",

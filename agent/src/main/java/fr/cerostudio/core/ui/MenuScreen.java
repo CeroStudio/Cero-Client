@@ -394,7 +394,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private void themes(int x, int y, int width, int height) {
         Themes themes = ui.themes();
         Theme shown = ui.theme();
-        int footer = CONTROL_HEIGHT + 4 + 2 * 20;
+        int footer = CONTROL_HEIGHT + 4 + 20;
         int columns = Math.max(1, (width + GAP) / (CARD_WIDTH + 40 + GAP));
         int cardWidth = (width - GAP * (columns - 1)) / columns;
         int cardHeight = 92;
@@ -423,8 +423,8 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
         String copy = tr("menu.copy-theme");
         if (ui.button("copy-theme", copy, x, bottom, ui.buttonWidth(copy), CONTROL_HEIGHT, Ui.Style.OUTLINED)) themes.copy();
         boolean wrong = !themes.problem().isEmpty();
-        ui.label(wrong ? themes.problem() : tr("menu.theme-help"), x, bottom + CONTROL_HEIGHT + 6, width, 18, 12, false, wrong ? shown.danger : shown.muted);
-        ui.label(themes.folder().toString().replace(System.getProperty("user.home"), "~"), x, bottom + CONTROL_HEIGHT + 24, width, 18, 12, false, shown.muted);
+        String folder = themes.folder().toString().replace(System.getProperty("user.home"), "~");
+        ui.label(wrong ? themes.problem() : folder, x, bottom + CONTROL_HEIGHT + 6, width, 18, 12, false, wrong ? shown.danger : shown.muted);
         if (chosen != null) themes.use(chosen);
     }
 

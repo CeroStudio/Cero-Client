@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "Přidělená paměť RAM",
-      "desc": "Maximální paměť pro Minecraft",
       "detected": "Na tomto počítači zjištěno {size}"
     },
     "launch": {
       "title": "Spuštění",
       "hide": {
-        "label": "Zavřít launcher při spuštění hry",
-        "desc": "Skryje okno, když se spustí Minecraft"
+        "label": "Zavřít launcher při spuštění hry"
       },
       "reopen": {
-        "label": "Znovu otevřít po ukončení",
-        "desc": "Znovu zobrazí launcher, když se Minecraft zavře"
+        "label": "Znovu otevřít po ukončení"
       },
       "quit": {
-        "label": "Ukončit při zavření okna",
-        "desc": "Jinak launcher zůstane otevřený na hlavním panelu"
+        "label": "Ukončit při zavření okna"
       }
     },
     "appearance": {
       "title": "Vzhled",
       "theme": {
-        "label": "Motiv",
-        "desc": "Hlavní barva rozhraní"
+        "label": "Motiv"
       },
       "lang": {
-        "label": "Jazyk",
-        "desc": "Jazyk rozhraní"
+        "label": "Jazyk"
       }
     },
     "notifications": {
-      "label": "Oznámení",
-      "desc": "Zprávy, pozvánky a žádosti o přátelství nad ostatními aplikacemi"
+      "label": "Oznámení"
     },
     "account": {
       "active": "Aktivní účet",
       "connected": "Připojeno",
       "logout": {
         "label": "Odhlásit se",
-        "desc": "Odebere účet z tohoto launcheru",
         "button": "Odhlásit se"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Data",
       "reset": {
         "label": "Obnovit nastavení",
-        "desc": "Vrátí všechna nastavení na výchozí hodnoty",
         "button": "Obnovit",
         "title": "Obnovit nastavení?",
-        "confirm": "Všechna nastavení se vrátí na původní hodnoty. Účet, instance a skiny se nezmění."
+        "confirm": "Účet, instance a skiny se nezmění."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Okno hry",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Celá obrazovka",
-        "desc": "Minecraft se spustí na celou obrazovku"
+        "label": "Celá obrazovka"
       },
       "size": {
-        "label": "Rozlišení",
-        "desc": "Šířka a výška okna v pixelech"
+        "label": "Rozlišení"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "Volné: {size}",
       "running": "Nejdřív zavřete Minecraft",
       "title": "Smazat tyto soubory?",
-      "confirm": "Při příštím spuštění se stáhnou znovu. Světy, instance a snímky obrazovky zůstanou.",
-      "confirmTemporary": "Staré záznamy a dočasné soubory se smažou. Nic dalšího se nezmění.",
+      "confirm": "Při příštím spuštění se stáhnou znovu.",
+      "confirmTemporary": "Staré záznamy a dočasné soubory se smažou.",
       "launcher": "Soubory launcheru",
       "player": "Vaše soubory",
       "games": "Verze a knihovny",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Omezení rychlosti",
-        "desc": "Pro stahování Minecraftu a Javy"
+        "label": "Omezení rychlosti"
       },
       "none": "Bez omezení",
       "rate": "{size} MB/s",
       "count": {
-        "label": "Současná stahování",
-        "desc": "Snižte, pokud připojení vypadává"
+        "label": "Současná stahování"
       }
     },
     "discord": {
       "show": {
-        "label": "Zobrazit mou aktivitu",
-        "desc": "Přátelé uvidí CeroClient na vašem profilu"
+        "label": "Zobrazit mou aktivitu"
       },
       "details": {
-        "label": "Podrobnosti o hře",
-        "desc": "Verze, nabídky, hra jednoho nebo více hráčů"
+        "label": "Podrobnosti o hře"
       },
       "time": {
-        "label": "Uplynulý čas",
-        "desc": "Jak dlouho hrajete"
+        "label": "Uplynulý čas"
       },
       "player": {
-        "label": "Účet Minecraft",
-        "desc": "Vaše jméno a hlava vašeho skinu"
+        "label": "Účet Minecraft"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Přidat offline účet",
       "microsoft": "Microsoft",
       "offline": "Offline účet",
-      "offlineHint": "Pro hraní bez serverů Microsoftu, o samotě nebo na serverech, které to dovolují. Přátelé, zprávy a skiny vyžadují účet Microsoft.",
+      "offlineHint": "Přátelé, zprávy a skiny vyžadují účet Microsoft.",
       "removeTitle": "Odebrat tento účet?",
-      "removeText": "„{name}“ bude z tohoto launcheru odebrán. Vaše světy a nastavení zůstanou."
+      "removeText": "„{name}“ bude z tohoto launcheru odebrán."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Moje instance",
-    "subtitle": "Každá instance má vlastní verzi, loader, módy a světy.",
     "new": "Nová instance",
     "empty": "Zatím žádné instance",
-    "emptyHint": "Vytvořte první instanci a hrajte s loaderem.",
     "play": "Hrát",
     "launching": "Spouštění...",
     "running": "Ve hře",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Vítejte",
-    "hint": "Přihlaste se ke svému účtu Minecraft.",
     "button": "Přihlásit se přes Microsoft",
     "progress": "Přihlašování...",
     "failed": "Přihlášení se nezdařilo, zkuste to znovu."
@@ -348,19 +328,19 @@
     "wearing": "Měnění...",
     "delete": "Smazat",
     "deleteTitle": "Smazat tento skin?",
-    "deleteHint": "Bude odebrán z vaší knihovny. Váš skin v Minecraft se nezmění.",
+    "deleteHint": "Váš skin v Minecraft se nezmění.",
     "slim": "Tenké paže",
     "classic": "Klasické paže",
-    "empty": "Zatím tu nejsou žádné skiny. Importujte soubor PNG o velikosti 64 × 64 pixelů.",
+    "empty": "Zatím tu nejsou žádné skiny.",
     "noFavorite": "Zatím žádné oblíbené.",
     "error": {
-      "offline": "Server není dostupný. Zkuste to později.",
+      "offline": "Server není dostupný.",
       "session": "Relace vypršela, přihlaste se znovu.",
       "file": "Tento soubor není platný skin pro Minecraft.",
       "size": "Tento soubor je větší než 1 MB.",
       "quota": "Dnešní limit nahrávání byl vyčerpán.",
-      "history": "laby.net není dostupný. Zkuste to později.",
-      "mojang": "Služby Minecraftu neodpovídají. Zkuste to později.",
+      "history": "laby.net není dostupný.",
+      "mojang": "Služby Minecraftu neodpovídají.",
       "generic": "Něco se pokazilo."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Už nejste přátelé.",
       "long": "Tato zpráva je příliš dlouhá.",
-      "fast": "Příliš mnoho zpráv najednou. Zkuste to za pár sekund.",
+      "fast": "Příliš mnoho zpráv najednou.",
       "size": "Tento soubor je větší než 25 MB.",
       "quota": "Dnešní limit souborů byl vyčerpán.",
       "type": "Lze posílat jen obrázky, zvuky a videa."
@@ -418,21 +398,20 @@
     "removeNeeded": "„{name}“ bude smazán, ale potřebují ho tyto mody: {mods}.",
     "withNeeds": "Nainstalováno včetně potřebných modů: {count}.",
     "error": {
-      "network": "Stahování selhalo. Nic se nezměnilo.",
+      "network": "Stahování selhalo.",
       "search": "Web není dostupný.",
-      "need": "„{name}“ je potřeba, ale pro tuto verzi neexistuje. Nic se nezměnilo.",
+      "need": "„{name}“ je potřeba, ale pro tuto verzi neexistuje.",
       "version": "„{name}“ pro tuto verzi neexistuje.",
       "refused": "Autor „{name}“ povoluje stahování jen na webu CurseForge.",
       "taken": "Jiný soubor se už jmenuje {name}.",
       "write": "Soubory nelze změnit.",
-      "generic": "Došlo k chybě. Nic se nezměnilo.",
+      "generic": "Došlo k chybě.",
       "pack": "Tento soubor není platný modpack.",
       "packRefused": "Autor tohoto modpacku povoluje stahování jen na webu CurseForge. Stáhněte ho tam a pak soubor importujte.",
       "noCurseforge": "Tento modpack pochází z CurseForge, který teď není dostupný.",
       "gone": "Některé soubory tohoto modpacku už na CurseForge neexistují."
     },
     "modpacks": "Modpacky",
-    "modpacksHint": "Z každého modpacku se stane nová instance.",
     "import": "Importovat soubor",
     "packVersion": "Verze modpacku",
     "noModpack": "Nenalezeny žádné modpacky",

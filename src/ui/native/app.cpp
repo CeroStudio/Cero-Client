@@ -238,11 +238,8 @@ void App::tell_game_player() {
     bridge_send_to_game(print_json(json).c_str());
 }
 
-// From the front, a cape is hidden by the player. Only turns when it appears or goes: the mouse can turn it too.
 bool App::draw_cape(const std::string& png) {
     const bool drawn = ui.set_picture("player-cape", png) && !png.empty();
-    if (drawn != caped_) ui.set("player-skin", "yaw", drawn ? "115" : "26");
-    caped_ = drawn;
     player_cape_ = drawn ? png : "";
     return drawn;
 }

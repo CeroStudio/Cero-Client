@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "할당된 RAM",
-      "desc": "Minecraft가 사용할 최대 메모리",
       "detected": "이 컴퓨터에서 {size} 감지됨"
     },
     "launch": {
       "title": "실행",
       "hide": {
-        "label": "시작 시 런처 닫기",
-        "desc": "Minecraft가 시작되면 창을 숨깁니다"
+        "label": "시작 시 런처 닫기"
       },
       "reopen": {
-        "label": "종료 시 다시 열기",
-        "desc": "Minecraft가 닫히면 런처를 다시 표시합니다"
+        "label": "종료 시 다시 열기"
       },
       "quit": {
-        "label": "창을 닫으면 종료",
-        "desc": "끄면 런처가 작업 표시줄에 열린 채로 남습니다"
+        "label": "창을 닫으면 종료"
       }
     },
     "appearance": {
       "title": "모양",
       "theme": {
-        "label": "테마",
-        "desc": "인터페이스의 기본 색상"
+        "label": "테마"
       },
       "lang": {
-        "label": "언어",
-        "desc": "인터페이스 언어"
+        "label": "언어"
       }
     },
     "notifications": {
-      "label": "알림",
-      "desc": "메시지, 초대, 친구 요청을 다른 앱 위에 표시합니다"
+      "label": "알림"
     },
     "account": {
       "active": "활성 계정",
       "connected": "연결됨",
       "logout": {
         "label": "로그아웃",
-        "desc": "이 런처에서 계정을 제거합니다",
         "button": "로그아웃"
       }
     },
@@ -76,10 +68,9 @@
       "title": "데이터",
       "reset": {
         "label": "설정 초기화",
-        "desc": "모든 설정을 기본값으로 되돌립니다",
         "button": "초기화",
         "title": "설정을 초기화할까요?",
-        "confirm": "모든 설정이 원래 값으로 돌아갑니다. 계정, 인스턴스, 스킨은 바뀌지 않습니다."
+        "confirm": "계정, 인스턴스, 스킨은 바뀌지 않습니다."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "게임 창",
       "auto": "자동",
       "fullscreen": {
-        "label": "전체 화면",
-        "desc": "Minecraft를 전체 화면으로 시작합니다"
+        "label": "전체 화면"
       },
       "size": {
-        "label": "해상도",
-        "desc": "창의 너비와 높이(픽셀)"
+        "label": "해상도"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} 사용 가능",
       "running": "먼저 Minecraft를 닫으세요",
       "title": "이 파일을 삭제할까요?",
-      "confirm": "다음 실행 때 다시 다운로드됩니다. 세계, 인스턴스, 스크린샷은 유지됩니다.",
-      "confirmTemporary": "오래된 로그와 임시 파일이 삭제됩니다. 다른 것은 바뀌지 않습니다.",
+      "confirm": "다음 실행 때 다시 다운로드됩니다.",
+      "confirmTemporary": "오래된 로그와 임시 파일이 삭제됩니다.",
       "launcher": "런처 파일",
       "player": "내 파일",
       "games": "버전 및 라이브러리",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "속도 제한",
-        "desc": "Minecraft와 Java 다운로드에 적용됩니다"
+        "label": "속도 제한"
       },
       "none": "무제한",
       "rate": "{size} MB/초",
       "count": {
-        "label": "동시 다운로드",
-        "desc": "연결이 끊기면 줄이세요"
+        "label": "동시 다운로드"
       }
     },
     "discord": {
       "show": {
-        "label": "내 활동 표시",
-        "desc": "친구가 프로필에서 CeroClient를 볼 수 있습니다"
+        "label": "내 활동 표시"
       },
       "details": {
-        "label": "게임 세부 정보",
-        "desc": "버전, 메뉴, 싱글 또는 멀티플레이"
+        "label": "게임 세부 정보"
       },
       "time": {
-        "label": "경과 시간",
-        "desc": "플레이한 시간"
+        "label": "경과 시간"
       },
       "player": {
-        "label": "Minecraft 계정",
-        "desc": "사용자 이름과 스킨 머리"
+        "label": "Minecraft 계정"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "오프라인 계정 추가",
       "microsoft": "Microsoft",
       "offline": "오프라인 계정",
-      "offlineHint": "Microsoft 서버 없이 혼자 또는 이를 허용하는 서버에서 플레이할 수 있습니다. 친구, 메시지, 스킨에는 Microsoft 계정이 필요합니다.",
+      "offlineHint": "친구, 메시지, 스킨에는 Microsoft 계정이 필요합니다.",
       "removeTitle": "이 계정을 제거할까요?",
-      "removeText": "\"{name}\" 계정이 이 런처에서 제거됩니다. 월드와 설정은 유지됩니다."
+      "removeText": "\"{name}\" 계정이 이 런처에서 제거됩니다."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "내 인스턴스",
-    "subtitle": "인스턴스마다 버전, 로더, 모드, 세계가 따로 있습니다.",
     "new": "새 인스턴스",
     "empty": "아직 인스턴스가 없습니다",
-    "emptyHint": "첫 인스턴스를 만들어 로더로 플레이하세요.",
     "play": "플레이",
     "launching": "실행 중...",
     "running": "게임 중",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "환영합니다",
-    "hint": "Minecraft 계정으로 로그인하세요.",
     "button": "Microsoft로 로그인",
     "progress": "로그인 중...",
     "failed": "로그인하지 못했습니다. 다시 시도하세요."
@@ -348,19 +328,19 @@
     "wearing": "변경 중...",
     "delete": "삭제",
     "deleteTitle": "이 스킨을 삭제할까요?",
-    "deleteHint": "라이브러리에서 제거됩니다. Minecraft 스킨은 바뀌지 않습니다.",
+    "deleteHint": "Minecraft 스킨은 바뀌지 않습니다.",
     "slim": "얇은 팔",
     "classic": "기본 팔",
-    "empty": "아직 스킨이 없습니다. 64 × 64 픽셀 PNG 파일을 가져오세요.",
+    "empty": "아직 스킨이 없습니다.",
     "noFavorite": "아직 즐겨찾기가 없습니다.",
     "error": {
-      "offline": "서버에 연결할 수 없습니다. 나중에 다시 시도하세요.",
+      "offline": "서버에 연결할 수 없습니다.",
       "session": "세션이 만료되었습니다. 다시 로그인하세요.",
       "file": "이 파일은 올바른 Minecraft 스킨이 아닙니다.",
       "size": "이 파일은 1 MB보다 큽니다.",
       "quota": "오늘 업로드 한도에 도달했습니다.",
-      "history": "laby.net에 연결할 수 없습니다. 나중에 다시 시도하세요.",
-      "mojang": "Minecraft 서비스가 응답하지 않습니다. 나중에 다시 시도하세요.",
+      "history": "laby.net에 연결할 수 없습니다.",
+      "mojang": "Minecraft 서비스가 응답하지 않습니다.",
       "generic": "문제가 발생했습니다."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "더 이상 친구가 아닙니다.",
       "long": "메시지가 너무 깁니다.",
-      "fast": "한 번에 메시지를 너무 많이 보냈습니다. 몇 초 후 다시 시도하세요.",
+      "fast": "한 번에 메시지를 너무 많이 보냈습니다.",
       "size": "이 파일은 25 MB보다 큽니다.",
       "quota": "오늘 파일 한도에 도달했습니다.",
       "type": "이미지, 소리, 동영상만 보낼 수 있습니다."
@@ -418,21 +398,20 @@
     "removeNeeded": "\"{name}\" 파일이 삭제되지만 다음 모드에 필요합니다: {mods}.",
     "withNeeds": "설치했습니다. 함께 추가된 필수 모드: {count}개.",
     "error": {
-      "network": "다운로드에 실패했습니다. 변경된 내용이 없습니다.",
+      "network": "다운로드에 실패했습니다.",
       "search": "사이트에 연결할 수 없습니다.",
-      "need": "\"{name}\" 모드가 필요하지만 이 버전용이 없습니다. 변경된 내용이 없습니다.",
+      "need": "\"{name}\" 모드가 필요하지만 이 버전용이 없습니다.",
       "version": "\"{name}\" 항목은 이 버전용이 없습니다.",
       "refused": "\"{name}\" 제작자는 CurseForge 사이트에서만 다운로드를 허용합니다.",
       "taken": "{name} 이름의 다른 파일이 이미 있습니다.",
       "write": "파일을 변경할 수 없습니다.",
-      "generic": "오류가 발생했습니다. 변경된 내용이 없습니다.",
+      "generic": "오류가 발생했습니다.",
       "pack": "올바른 모드팩 파일이 아닙니다.",
       "packRefused": "이 모드팩의 제작자는 CurseForge 사이트에서만 다운로드를 허용합니다. 사이트에서 다운로드한 다음 파일을 가져오세요.",
       "noCurseforge": "이 모드팩은 CurseForge에서 제공되며 현재 사용할 수 없습니다.",
       "gone": "이 모드팩의 일부 파일이 CurseForge에 더 이상 없습니다."
     },
     "modpacks": "모드팩",
-    "modpacksHint": "모드팩마다 새 인스턴스가 만들어집니다.",
     "import": "파일 가져오기",
     "packVersion": "모드팩 버전",
     "noModpack": "모드팩을 찾을 수 없습니다",

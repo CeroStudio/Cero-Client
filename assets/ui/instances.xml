@@ -1,9 +1,6 @@
 <column id="page:instances" hidden="true" gap="16" drag="true">
     <row justify="between" gap="16">
-        <column gap="2" grow="1">
-            <text tr="instances.title" class="title" size="18"/>
-            <text tr="instances.subtitle" class="hint"/>
-        </column>
+        <text tr="instances.title" class="title" size="18" grow="1"/>
         <button id="modpacks" class="ghost" height="38"><icon name="package" width="14"/><text tr="content.modpacks" class="button-text"/></button>
         <button id="instance-create" class="primary" height="38"><icon name="plus" width="13"/><text tr="instances.new" class="button-text"/></button>
     </row>
@@ -48,7 +45,6 @@
         </scroll>
         <column id="instances-empty" hidden="true" place="center center" gap="4">
             <text tr="instances.empty" class="title" text-align="center"/>
-            <text tr="instances.emptyHint" class="hint" text-align="center"/>
         </column>
     </stack>
 </column>

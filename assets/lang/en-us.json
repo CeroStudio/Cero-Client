@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "Allocated RAM",
-      "desc": "Maximum memory for Minecraft",
       "detected": "{size} detected on this computer"
     },
     "launch": {
       "title": "Launch",
       "hide": {
-        "label": "Close launcher on start",
-        "desc": "Hides the window when Minecraft starts"
+        "label": "Close launcher on start"
       },
       "reopen": {
-        "label": "Reopen on exit",
-        "desc": "Shows the launcher again when Minecraft closes"
+        "label": "Reopen on exit"
       },
       "quit": {
-        "label": "Quit when the window closes",
-        "desc": "Otherwise the launcher stays open in the taskbar"
+        "label": "Quit when the window closes"
       }
     },
     "appearance": {
       "title": "Appearance",
       "theme": {
-        "label": "Theme",
-        "desc": "Main color of the interface"
+        "label": "Theme"
       },
       "lang": {
-        "label": "Language",
-        "desc": "Interface language"
+        "label": "Language"
       }
     },
     "notifications": {
-      "label": "Notifications",
-      "desc": "Messages, invitations and friend requests, above the other applications"
+      "label": "Notifications"
     },
     "account": {
       "active": "Active account",
       "connected": "Connected",
       "logout": {
         "label": "Log out",
-        "desc": "Removes the account from this launcher",
         "button": "Log out"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Data",
       "reset": {
         "label": "Reset settings",
-        "desc": "Restores all settings to their defaults",
         "button": "Reset",
         "title": "Reset the settings?",
-        "confirm": "All the settings go back to their original values. Your account, instances and skins do not change."
+        "confirm": "Your account, instances and skins do not change."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Game window",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Full screen",
-        "desc": "Minecraft starts in full screen"
+        "label": "Full screen"
       },
       "size": {
-        "label": "Resolution",
-        "desc": "Width and height of the window, in pixels"
+        "label": "Resolution"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} free",
       "running": "Close Minecraft first",
       "title": "Delete these files?",
-      "confirm": "They will be downloaded again at the next launch. Your worlds, instances and screenshots are kept.",
-      "confirmTemporary": "The old logs and temporary files will be deleted. Nothing else changes.",
+      "confirm": "They will be downloaded again at the next launch.",
+      "confirmTemporary": "The old logs and temporary files will be deleted.",
       "launcher": "Files of the launcher",
       "player": "Your files",
       "games": "Versions and libraries",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Speed limit",
-        "desc": "For the downloads of Minecraft and Java"
+        "label": "Speed limit"
       },
       "none": "Unlimited",
       "rate": "{size} MB/s",
       "count": {
-        "label": "Downloads at the same time",
-        "desc": "Lower it if your connection drops"
+        "label": "Downloads at the same time"
       }
     },
     "discord": {
       "show": {
-        "label": "Show my activity",
-        "desc": "Your friends see CeroClient on your profile"
+        "label": "Show my activity"
       },
       "details": {
-        "label": "Game details",
-        "desc": "Version, menus, singleplayer or multiplayer"
+        "label": "Game details"
       },
       "time": {
-        "label": "Elapsed time",
-        "desc": "How long you have been playing"
+        "label": "Elapsed time"
       },
       "player": {
-        "label": "Minecraft account",
-        "desc": "Your username and the head of your skin"
+        "label": "Minecraft account"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Add an offline account",
       "microsoft": "Microsoft",
       "offline": "Offline account",
-      "offlineHint": "To play without the Microsoft servers, alone or on servers that allow it. Friends, messages and skins need a Microsoft account.",
+      "offlineHint": "Friends, messages and skins need a Microsoft account.",
       "removeTitle": "Remove this account?",
-      "removeText": "\"{name}\" will be removed from this launcher. Your worlds and settings stay."
+      "removeText": "\"{name}\" will be removed from this launcher."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "My instances",
-    "subtitle": "Each instance has its own version, loader, mods and worlds.",
     "new": "New instance",
     "empty": "No instances yet",
-    "emptyHint": "Create your first instance to play with a loader.",
     "play": "Play",
     "launching": "Launching...",
     "running": "In game",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Welcome",
-    "hint": "Sign in to your Minecraft account.",
     "button": "Sign in with Microsoft",
     "progress": "Signing in...",
     "failed": "Sign-in failed, try again."
@@ -348,19 +328,19 @@
     "wearing": "Changing...",
     "delete": "Delete",
     "deleteTitle": "Delete this skin?",
-    "deleteHint": "It will be removed from your library. Your Minecraft skin does not change.",
+    "deleteHint": "Your Minecraft skin does not change.",
     "slim": "Slim arms",
     "classic": "Classic arms",
-    "empty": "No skins here yet. Import a 64 × 64 pixel PNG file.",
+    "empty": "No skins here yet.",
     "noFavorite": "No favorites yet.",
     "error": {
-      "offline": "The server cannot be reached. Try again later.",
+      "offline": "The server cannot be reached.",
       "session": "Session expired, sign in again.",
       "file": "This file is not a valid Minecraft skin.",
       "size": "This file is larger than 1 MB.",
       "quota": "Upload limit reached for today.",
-      "history": "laby.net cannot be reached. Try again later.",
-      "mojang": "Minecraft services are not answering. Try again later.",
+      "history": "laby.net cannot be reached.",
+      "mojang": "Minecraft services are not answering.",
       "generic": "Something went wrong."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "You are no longer friends.",
       "long": "This message is too long.",
-      "fast": "Too many messages at once. Try again in a few seconds.",
+      "fast": "Too many messages at once.",
       "size": "This file is larger than 25 MB.",
       "quota": "File limit reached for today.",
       "type": "Only images, sounds and videos are accepted."
@@ -418,21 +398,20 @@
     "removeNeeded": "\"{name}\" will be deleted, but these mods need it: {mods}.",
     "withNeeds": "Installed, along with required mods: {count}.",
     "error": {
-      "network": "The download failed. Nothing was changed.",
+      "network": "The download failed.",
       "search": "Could not reach the site.",
-      "need": "\"{name}\" is required, but does not exist for this version. Nothing was changed.",
+      "need": "\"{name}\" is required, but does not exist for this version.",
       "version": "\"{name}\" does not exist for this version.",
       "refused": "The author of \"{name}\" only allows downloads on the CurseForge website.",
       "taken": "Another file is already named {name}.",
       "write": "Could not change the files.",
-      "generic": "Something went wrong. Nothing was changed.",
+      "generic": "Something went wrong.",
       "pack": "This file is not a valid modpack.",
       "packRefused": "The author of this modpack only allows downloads on the CurseForge website. Download it there, then import the file.",
       "noCurseforge": "This modpack comes from CurseForge, which is not available right now.",
       "gone": "Some files of this modpack no longer exist on CurseForge."
     },
     "modpacks": "Modpacks",
-    "modpacksHint": "Each modpack becomes a new instance.",
     "import": "Import a file",
     "packVersion": "Modpack version",
     "noModpack": "No modpacks found",

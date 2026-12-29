@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "Lefoglalt RAM",
-      "desc": "Legfeljebb ennyi memória a Minecraft számára",
       "detected": "{size} található ezen a számítógépen"
     },
     "launch": {
       "title": "Indítás",
       "hide": {
-        "label": "Indító bezárása a játék indulásakor",
-        "desc": "Elrejti az ablakot, amikor a Minecraft elindul"
+        "label": "Indító bezárása a játék indulásakor"
       },
       "reopen": {
-        "label": "Újranyitás kilépéskor",
-        "desc": "Újra megjeleníti az indítót, amikor a Minecraft bezárul"
+        "label": "Újranyitás kilépéskor"
       },
       "quit": {
-        "label": "Kilépés az ablak bezárásakor",
-        "desc": "Különben az indító nyitva marad a tálcán"
+        "label": "Kilépés az ablak bezárásakor"
       }
     },
     "appearance": {
       "title": "Megjelenés",
       "theme": {
-        "label": "Téma",
-        "desc": "A felület fő színe"
+        "label": "Téma"
       },
       "lang": {
-        "label": "Nyelv",
-        "desc": "A felület nyelve"
+        "label": "Nyelv"
       }
     },
     "notifications": {
-      "label": "Értesítések",
-      "desc": "Üzenetek, meghívók és barátkérelmek a többi alkalmazás felett"
+      "label": "Értesítések"
     },
     "account": {
       "active": "Aktív fiók",
       "connected": "Csatlakozva",
       "logout": {
         "label": "Kijelentkezés",
-        "desc": "Eltávolítja a fiókot ebből az indítóból",
         "button": "Kijelentkezés"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Adatok",
       "reset": {
         "label": "Beállítások visszaállítása",
-        "desc": "Minden beállítást visszaállít az alapértékre",
         "button": "Visszaállítás",
         "title": "Visszaállítja a beállításokat?",
-        "confirm": "Minden beállítás visszakapja az eredeti értékét. A fiók, a példányok és a skinek nem változnak."
+        "confirm": "A fiók, a példányok és a skinek nem változnak."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "A játék ablaka",
       "auto": "Auto",
       "fullscreen": {
-        "label": "Teljes képernyő",
-        "desc": "A Minecraft teljes képernyőn indul"
+        "label": "Teljes képernyő"
       },
       "size": {
-        "label": "Felbontás",
-        "desc": "Az ablak szélessége és magassága képpontban"
+        "label": "Felbontás"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} szabad",
       "running": "Előbb zárja be a Minecraftot",
       "title": "Törli ezeket a fájlokat?",
-      "confirm": "A következő indításkor újra letöltődnek. A világok, a példányok és a képernyőképek megmaradnak.",
-      "confirmTemporary": "A régi naplók és az ideiglenes fájlok törlődnek. Más nem változik.",
+      "confirm": "A következő indításkor újra letöltődnek.",
+      "confirmTemporary": "A régi naplók és az ideiglenes fájlok törlődnek.",
       "launcher": "Az indító fájljai",
       "player": "Saját fájlok",
       "games": "Verziók és könyvtárak",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Sebességkorlát",
-        "desc": "A Minecraft és a Java letöltéséhez"
+        "label": "Sebességkorlát"
       },
       "none": "Korlátlan",
       "rate": "{size} MB/s",
       "count": {
-        "label": "Egyidejű letöltések",
-        "desc": "Csökkentse, ha megszakad a kapcsolat"
+        "label": "Egyidejű letöltések"
       }
     },
     "discord": {
       "show": {
-        "label": "Tevékenységem megjelenítése",
-        "desc": "Barátai látják a CeroClientet a profilján"
+        "label": "Tevékenységem megjelenítése"
       },
       "details": {
-        "label": "A játék részletei",
-        "desc": "Verzió, menük, egyjátékos vagy többjátékos"
+        "label": "A játék részletei"
       },
       "time": {
-        "label": "Eltelt idő",
-        "desc": "Mióta játszik"
+        "label": "Eltelt idő"
       },
       "player": {
-        "label": "Minecraft-fiók",
-        "desc": "A neve és a skinje feje"
+        "label": "Minecraft-fiók"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Offline fiók hozzáadása",
       "microsoft": "Microsoft",
       "offline": "Offline fiók",
-      "offlineHint": "Játék a Microsoft szerverei nélkül, egyedül vagy az ezt engedélyező szervereken. A barátokhoz, az üzenetekhez és a skinekhez Microsoft-fiók kell.",
+      "offlineHint": "A barátokhoz, az üzenetekhez és a skinekhez Microsoft-fiók kell.",
       "removeTitle": "Eltávolítod ezt a fiókot?",
-      "removeText": "„{name}” törlődik ebből az indítóból. A világok és a beállítások megmaradnak."
+      "removeText": "„{name}” törlődik ebből az indítóból."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Saját példányok",
-    "subtitle": "Minden példánynak saját verziója, betöltője, modjai és világai vannak.",
     "new": "Új példány",
     "empty": "Még nincsenek példányok",
-    "emptyHint": "Hozza létre az első példányt, hogy modbetöltővel játsszon.",
     "play": "Játék",
     "launching": "Indítás...",
     "running": "Játékban",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Üdvözöljük",
-    "hint": "Jelentkezzen be a Minecraft-fiókjába.",
     "button": "Bejelentkezés Microsoft-fiókkal",
     "progress": "Bejelentkezés...",
     "failed": "A bejelentkezés nem sikerült, próbálja újra."
@@ -348,19 +328,19 @@
     "wearing": "Módosítás...",
     "delete": "Törlés",
     "deleteTitle": "Törli ezt a skint?",
-    "deleteHint": "Lekerül a könyvtárából. A Minecraft-skinje nem változik.",
+    "deleteHint": "A Minecraft-skinje nem változik.",
     "slim": "Vékony karok",
     "classic": "Klasszikus karok",
-    "empty": "Itt még nincsenek skinek. Importáljon egy 64 × 64 képpontos PNG-fájlt.",
+    "empty": "Itt még nincsenek skinek.",
     "noFavorite": "Még nincsenek kedvencek.",
     "error": {
-      "offline": "A kiszolgáló nem érhető el. Próbálja újra később.",
+      "offline": "A kiszolgáló nem érhető el.",
       "session": "A munkamenet lejárt, jelentkezzen be újra.",
       "file": "Ez a fájl nem érvényes Minecraft-skin.",
       "size": "Ez a fájl nagyobb, mint 1 MB.",
       "quota": "Elérte a mai feltöltési korlátot.",
-      "history": "A laby.net nem érhető el. Próbálja újra később.",
-      "mojang": "A Minecraft szolgáltatásai nem válaszolnak. Próbálja újra később.",
+      "history": "A laby.net nem érhető el.",
+      "mojang": "A Minecraft szolgáltatásai nem válaszolnak.",
       "generic": "Valami hiba történt."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Már nem barátok.",
       "long": "Ez az üzenet túl hosszú.",
-      "fast": "Túl sok üzenet egyszerre. Próbálja újra néhány másodperc múlva.",
+      "fast": "Túl sok üzenet egyszerre.",
       "size": "Ez a fájl nagyobb, mint 25 MB.",
       "quota": "Elérte a mai fájlkorlátot.",
       "type": "Csak képek, hangok és videók küldhetők."
@@ -418,21 +398,20 @@
     "removeNeeded": "„{name}” törlődik, de ezeknek a modoknak szükségük van rá: {mods}.",
     "withNeeds": "Telepítve, a szükséges modokkal együtt: {count}.",
     "error": {
-      "network": "A letöltés nem sikerült. Semmi sem változott.",
+      "network": "A letöltés nem sikerült.",
       "search": "Az oldal nem érhető el.",
-      "need": "„{name}” szükséges, de nem létezik ehhez a verzióhoz. Semmi sem változott.",
+      "need": "„{name}” szükséges, de nem létezik ehhez a verzióhoz.",
       "version": "„{name}” nem létezik ehhez a verzióhoz.",
       "refused": "„{name}” szerzője csak a CurseForge oldalán engedélyezi a letöltést.",
       "taken": "Már van egy {name} nevű fájl.",
       "write": "A fájlok nem módosíthatók.",
-      "generic": "Hiba történt. Semmi sem változott.",
+      "generic": "Hiba történt.",
       "pack": "Ez a fájl nem érvényes modcsomag.",
       "packRefused": "A modcsomag szerzője csak a CurseForge oldalán engedélyezi a letöltést. Töltse le ott, majd importálja a fájlt.",
       "noCurseforge": "Ez a modcsomag a CurseForge-ról származik, amely most nem érhető el.",
       "gone": "A modcsomag néhány fájlja már nem létezik a CurseForge-on."
     },
     "modpacks": "Modcsomagok",
-    "modpacksHint": "Minden modcsomagból új példány lesz.",
     "import": "Fájl importálása",
     "packVersion": "A modcsomag verziója",
     "noModpack": "Nem található modcsomag",

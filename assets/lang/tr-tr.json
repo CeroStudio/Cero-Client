@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "Ayrılan RAM",
-      "desc": "Minecraft için en fazla bellek",
       "detected": "Bu bilgisayarda {size} algılandı"
     },
     "launch": {
       "title": "Başlatma",
       "hide": {
-        "label": "Oyun başlayınca başlatıcıyı kapat",
-        "desc": "Minecraft başladığında pencereyi gizler"
+        "label": "Oyun başlayınca başlatıcıyı kapat"
       },
       "reopen": {
-        "label": "Çıkışta yeniden aç",
-        "desc": "Minecraft kapandığında başlatıcıyı yeniden gösterir"
+        "label": "Çıkışta yeniden aç"
       },
       "quit": {
-        "label": "Pencere kapanınca çık",
-        "desc": "Aksi halde başlatıcı görev çubuğunda açık kalır"
+        "label": "Pencere kapanınca çık"
       }
     },
     "appearance": {
       "title": "Görünüm",
       "theme": {
-        "label": "Tema",
-        "desc": "Arayüzün ana rengi"
+        "label": "Tema"
       },
       "lang": {
-        "label": "Dil",
-        "desc": "Arayüz dili"
+        "label": "Dil"
       }
     },
     "notifications": {
-      "label": "Bildirimler",
-      "desc": "Mesajlar, davetler ve arkadaşlık istekleri, diğer uygulamaların üzerinde"
+      "label": "Bildirimler"
     },
     "account": {
       "active": "Etkin hesap",
       "connected": "Bağlı",
       "logout": {
         "label": "Çıkış yap",
-        "desc": "Hesabı bu başlatıcıdan kaldırır",
         "button": "Çıkış yap"
       }
     },
@@ -76,10 +68,9 @@
       "title": "Veriler",
       "reset": {
         "label": "Ayarları sıfırla",
-        "desc": "Tüm ayarları varsayılan değerlerine döndürür",
         "button": "Sıfırla",
         "title": "Ayarlar sıfırlansın mı?",
-        "confirm": "Tüm ayarlar ilk değerlerine döner. Hesabınız, kurulumlarınız ve görünümleriniz değişmez."
+        "confirm": "Hesabınız, kurulumlarınız ve görünümleriniz değişmez."
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "Oyun penceresi",
       "auto": "Oto",
       "fullscreen": {
-        "label": "Tam ekran",
-        "desc": "Minecraft tam ekran başlar"
+        "label": "Tam ekran"
       },
       "size": {
-        "label": "Çözünürlük",
-        "desc": "Pencerenin piksel olarak genişliği ve yüksekliği"
+        "label": "Çözünürlük"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "{size} boş",
       "running": "Önce Minecraft'ı kapatın",
       "title": "Bu dosyalar silinsin mi?",
-      "confirm": "Bir sonraki başlatmada yeniden indirilirler. Dünyalarınız, kurulumlarınız ve ekran görüntüleriniz korunur.",
-      "confirmTemporary": "Eski günlükler ve geçici dosyalar silinir. Başka bir şey değişmez.",
+      "confirm": "Bir sonraki başlatmada yeniden indirilirler.",
+      "confirmTemporary": "Eski günlükler ve geçici dosyalar silinir.",
       "launcher": "Başlatıcının dosyaları",
       "player": "Dosyalarınız",
       "games": "Sürümler ve kitaplıklar",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "Hız sınırı",
-        "desc": "Minecraft ve Java indirmeleri için"
+        "label": "Hız sınırı"
       },
       "none": "Sınırsız",
       "rate": "{size} MB/sn",
       "count": {
-        "label": "Eş zamanlı indirme",
-        "desc": "Bağlantınız kopuyorsa azaltın"
+        "label": "Eş zamanlı indirme"
       }
     },
     "discord": {
       "show": {
-        "label": "Etkinliğimi göster",
-        "desc": "Arkadaşlarınız profilinizde CeroClient'ı görür"
+        "label": "Etkinliğimi göster"
       },
       "details": {
-        "label": "Oyun ayrıntıları",
-        "desc": "Sürüm, menüler, tek veya çok oyunculu"
+        "label": "Oyun ayrıntıları"
       },
       "time": {
-        "label": "Geçen süre",
-        "desc": "Ne kadar süredir oynadığınız"
+        "label": "Geçen süre"
       },
       "player": {
-        "label": "Minecraft hesabı",
-        "desc": "Adınız ve görünümünüzün başı"
+        "label": "Minecraft hesabı"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "Çevrimdışı hesap ekle",
       "microsoft": "Microsoft",
       "offline": "Çevrimdışı hesap",
-      "offlineHint": "Microsoft sunucuları olmadan, tek başınıza veya buna izin veren sunucularda oynamak için. Arkadaşlar, mesajlar ve skinler Microsoft hesabı gerektirir.",
+      "offlineHint": "Arkadaşlar, mesajlar ve skinler Microsoft hesabı gerektirir.",
       "removeTitle": "Bu hesap kaldırılsın mı?",
-      "removeText": "\"{name}\" bu başlatıcıdan kaldırılacak. Dünyalarınız ve ayarlarınız kalır."
+      "removeText": "\"{name}\" bu başlatıcıdan kaldırılacak."
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "Kurulumlarım",
-    "subtitle": "Her kurulumun kendi sürümü, yükleyicisi, modları ve dünyaları vardır.",
     "new": "Yeni kurulum",
     "empty": "Henüz kurulum yok",
-    "emptyHint": "Mod yükleyicisiyle oynamak için ilk kurulumunuzu oluşturun.",
     "play": "Oyna",
     "launching": "Başlatılıyor...",
     "running": "Oyunda",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "Hoş geldiniz",
-    "hint": "Minecraft hesabınıza giriş yapın.",
     "button": "Microsoft ile giriş yap",
     "progress": "Giriş yapılıyor...",
     "failed": "Giriş başarısız, yeniden deneyin."
@@ -348,19 +328,19 @@
     "wearing": "Değiştiriliyor...",
     "delete": "Sil",
     "deleteTitle": "Bu görünüm silinsin mi?",
-    "deleteHint": "Kitaplığınızdan kaldırılacak. Minecraft görünümünüz değişmez.",
+    "deleteHint": "Minecraft görünümünüz değişmez.",
     "slim": "İnce kollar",
     "classic": "Klasik kollar",
-    "empty": "Burada henüz görünüm yok. 64 × 64 piksel bir PNG dosyası içe aktarın.",
+    "empty": "Burada henüz görünüm yok.",
     "noFavorite": "Henüz favori yok.",
     "error": {
-      "offline": "Sunucuya ulaşılamıyor. Daha sonra yeniden deneyin.",
+      "offline": "Sunucuya ulaşılamıyor.",
       "session": "Oturumun süresi doldu, yeniden giriş yapın.",
       "file": "Bu dosya geçerli bir Minecraft görünümü değil.",
       "size": "Bu dosya 1 MB'tan büyük.",
       "quota": "Bugünkü yükleme sınırına ulaşıldı.",
-      "history": "laby.net'e ulaşılamıyor. Daha sonra tekrar deneyin.",
-      "mojang": "Minecraft hizmetleri yanıt vermiyor. Daha sonra tekrar deneyin.",
+      "history": "laby.net'e ulaşılamıyor.",
+      "mojang": "Minecraft hizmetleri yanıt vermiyor.",
       "generic": "Bir şeyler ters gitti."
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "Artık arkadaş değilsiniz.",
       "long": "Bu mesaj çok uzun.",
-      "fast": "Aynı anda çok fazla mesaj. Birkaç saniye sonra yeniden deneyin.",
+      "fast": "Aynı anda çok fazla mesaj.",
       "size": "Bu dosya 25 MB'tan büyük.",
       "quota": "Bugünkü dosya sınırına ulaşıldı.",
       "type": "Yalnızca görüntü, ses ve video kabul edilir."
@@ -418,21 +398,20 @@
     "removeNeeded": "\"{name}\" silinecek, ancak şu modların ona ihtiyacı var: {mods}.",
     "withNeeds": "Gerekli modlarla birlikte yüklendi: {count}.",
     "error": {
-      "network": "İndirme başarısız oldu. Hiçbir şey değiştirilmedi.",
+      "network": "İndirme başarısız oldu.",
       "search": "Siteye ulaşılamıyor.",
-      "need": "\"{name}\" gerekli, ancak bu sürüm için yok. Hiçbir şey değiştirilmedi.",
+      "need": "\"{name}\" gerekli, ancak bu sürüm için yok.",
       "version": "\"{name}\" bu sürüm için yok.",
       "refused": "\"{name}\" yapımcısı yalnızca CurseForge sitesinden indirmeye izin veriyor.",
       "taken": "{name} adlı başka bir dosya zaten var.",
       "write": "Dosyalar değiştirilemedi.",
-      "generic": "Bir hata oluştu. Hiçbir şey değiştirilmedi.",
+      "generic": "Bir hata oluştu.",
       "pack": "Bu dosya geçerli bir mod paketi değil.",
       "packRefused": "Bu mod paketinin yapımcısı yalnızca CurseForge sitesinden indirmeye izin veriyor. Oradan indirin, ardından dosyayı içe aktarın.",
       "noCurseforge": "Bu mod paketi CurseForge'dan geliyor ve şu anda kullanılamıyor.",
       "gone": "Bu mod paketinin bazı dosyaları artık CurseForge'da yok."
     },
     "modpacks": "Mod paketleri",
-    "modpacksHint": "Her mod paketi yeni bir kurulum olur.",
     "import": "Dosya içe aktar",
     "packVersion": "Mod paketinin sürümü",
     "noModpack": "Mod paketi bulunamadı",

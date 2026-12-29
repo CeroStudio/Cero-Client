@@ -20,7 +20,6 @@
                     <row class="setting">
                         <column gap="2" grow="1">
                             <text tr="settings.ram.label" size="12"/>
-                            <text tr="settings.ram.desc" class="hint"/>
                             <text id="ram-total" class="hint"/>
                         </column>
                         <slider id="ram" width="240" min="512" step="512" color="accent"/>
@@ -39,18 +38,12 @@
                     <text tr="settings.window.title" class="label" margin="12 16 8"/>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.window.fullscreen.label" size="12"/>
-                            <text tr="settings.window.fullscreen.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.window.fullscreen.label" size="12" grow="1"/>
                         <button id="switch:gameFullscreen" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.window.size.label" size="12"/>
-                            <text tr="settings.window.size.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.window.size.label" size="12" grow="1"/>
                         <row gap="8">
                             <input id="game-width" placeholder="settings.window.auto" class="input" width="72" height="34" max="5"/>
                             <text text="×" size="12" color="muted"/>
@@ -62,26 +55,17 @@
                     <text tr="settings.launch.title" class="label" margin="12 16 8"/>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.launch.hide.label" size="12"/>
-                            <text tr="settings.launch.hide.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.launch.hide.label" size="12" grow="1"/>
                         <button id="switch:hideOnLaunch" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.launch.reopen.label" size="12"/>
-                            <text tr="settings.launch.reopen.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.launch.reopen.label" size="12" grow="1"/>
                         <button id="switch:reopenOnStop" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.launch.quit.label" size="12"/>
-                            <text tr="settings.launch.quit.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.launch.quit.label" size="12" grow="1"/>
                         <button id="switch:quitOnClose" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                     </row>
                 </column>
@@ -119,19 +103,13 @@
                     <text tr="settings.nav.network" class="label" margin="12 16 8"/>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.network.speed.label" size="12"/>
-                            <text tr="settings.network.speed.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.network.speed.label" size="12" grow="1"/>
                         <slider id="download-limit" width="240" min="0" max="50" step="1" color="accent"/>
                         <text id="download-limit-value" size="12" weight="bold" width="76" text-align="right"/>
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.network.count.label" size="12"/>
-                            <text tr="settings.network.count.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.network.count.label" size="12" grow="1"/>
                         <slider id="download-count" width="240" min="1" max="32" step="1" color="accent"/>
                         <text id="download-count-value" size="12" weight="bold" width="76" text-align="right"/>
                     </row>
@@ -143,35 +121,23 @@
                     <text text="Discord" class="label" margin="12 16 8"/>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.discord.show.label" size="12"/>
-                            <text tr="settings.discord.show.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.discord.show.label" size="12" grow="1"/>
                         <button id="switch:discord" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                     </row>
                     <column id="discord-options">
                         <stack class="separator"/>
                         <row class="setting">
-                            <column gap="2" grow="1">
-                                <text tr="settings.discord.details.label" size="12"/>
-                                <text tr="settings.discord.details.desc" class="hint"/>
-                            </column>
+                            <text tr="settings.discord.details.label" size="12" grow="1"/>
                             <button id="switch:discordDetails" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                         </row>
                         <stack class="separator"/>
                         <row class="setting">
-                            <column gap="2" grow="1">
-                                <text tr="settings.discord.time.label" size="12"/>
-                                <text tr="settings.discord.time.desc" class="hint"/>
-                            </column>
+                            <text tr="settings.discord.time.label" size="12" grow="1"/>
                             <button id="switch:discordTime" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                         </row>
                         <stack class="separator"/>
                         <row class="setting">
-                            <column gap="2" grow="1">
-                                <text tr="settings.discord.player.label" size="12"/>
-                                <text tr="settings.discord.player.desc" class="hint"/>
-                            </column>
+                            <text tr="settings.discord.player.label" size="12" grow="1"/>
                             <button id="switch:discordPlayer" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                         </row>
                     </column>
@@ -183,10 +149,7 @@
                     <text tr="settings.appearance.title" class="label" margin="12 16 8"/>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.appearance.theme.label" size="12"/>
-                            <text tr="settings.appearance.theme.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.appearance.theme.label" size="12" grow="1"/>
                         <row id="accents" gap="4">
                             <template id="accent-color">
                                 <stack width="26" height="26" radius="13" border="#00000000" hover-border="track" active-border="bright" click="true">
@@ -197,10 +160,7 @@
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.appearance.lang.label" size="12"/>
-                            <text tr="settings.appearance.lang.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.appearance.lang.label" size="12" grow="1"/>
                         <button id="choose-language" width="240" height="36" padding="0 12" radius="8" border="line" justify="between"
                                 hover-background="hover">
                             <text id="language" size="12" grow="1"/>
@@ -209,10 +169,7 @@
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.notifications.label" size="12"/>
-                            <text tr="settings.notifications.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.notifications.label" size="12" grow="1"/>
                         <button id="switch:notifications" class="switch"><stack width="14" height="14" radius="7" background="bright"/></button>
                     </row>
                 </column>
@@ -232,10 +189,7 @@
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.account.logout.label" size="12"/>
-                            <text tr="settings.account.logout.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.account.logout.label" size="12" grow="1"/>
                         <button id="logout" class="ghost" color="danger" hover-color="danger"><text tr="settings.account.logout.button" class="button-text"/></button>
                     </row>
                 </column>
@@ -267,10 +221,7 @@
                     <text tr="settings.data.title" class="label" margin="12 16 8"/>
                     <stack class="separator"/>
                     <row class="setting">
-                        <column gap="2" grow="1">
-                            <text tr="settings.data.reset.label" size="12"/>
-                            <text tr="settings.data.reset.desc" class="hint"/>
-                        </column>
+                        <text tr="settings.data.reset.label" size="12" grow="1"/>
                         <button id="settings-reset" class="ghost" color="danger" hover-color="danger"><text tr="settings.data.reset.button" class="button-text"/></button>
                     </row>
                 </column>

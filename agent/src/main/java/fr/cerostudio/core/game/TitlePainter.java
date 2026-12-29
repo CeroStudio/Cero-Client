@@ -28,8 +28,7 @@ final class TitlePainter {
     private static final float SMALL = 12;
     private static final float PLAYER_RATIO = 0.72f; // width of its picture for a height of 1
     private static final float BRAND_RATIO = 998f / 159; // of title.png
-    private static final double FRONT = 0.45;
-    private static final double CAPE_SIDE = 2; // the same as in the launcher: the cape is seen
+    private static final double FRONT = 0.45; // like in the launcher: the face is seen
     private static final double TURN_STEP = 0.05;
     private static final int SHADE = 0xA6000000; // behind a button, above a background
 
@@ -56,7 +55,7 @@ final class TitlePainter {
     private Wardrobe.Look look;
     private BufferedImage player;
     private int playerSteps;            // angle of the picture
-    private double turn;
+    private double turn = FRONT;
     private boolean held;
     private boolean turning;
     private int lastMouse;
@@ -169,7 +168,6 @@ final class TitlePainter {
         // Beside the buttons, above the line at the bottom.
         int playerTop = Math.max(64, Math.min((top + bottom - h) / 2, ui.height() - 60 - h));
 
-        if (look == null || (look.cape == null) != (worn.cape == null)) turn = worn.cape == null ? FRONT : CAPE_SIDE;
         if (clicked && ui.hover(left, playerTop, w, h)) {
             turning = true;
             lastMouse = ui.mouseX();

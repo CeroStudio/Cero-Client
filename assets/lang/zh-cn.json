@@ -30,45 +30,37 @@
     },
     "ram": {
       "label": "分配的内存",
-      "desc": "Minecraft 可使用的最大内存",
       "detected": "此电脑检测到 {size}"
     },
     "launch": {
       "title": "启动",
       "hide": {
-        "label": "游戏启动时关闭启动器",
-        "desc": "Minecraft 启动时隐藏窗口"
+        "label": "游戏启动时关闭启动器"
       },
       "reopen": {
-        "label": "退出游戏后重新打开",
-        "desc": "Minecraft 关闭后重新显示启动器"
+        "label": "退出游戏后重新打开"
       },
       "quit": {
-        "label": "关闭窗口时退出",
-        "desc": "否则启动器会在任务栏中保持打开"
+        "label": "关闭窗口时退出"
       }
     },
     "appearance": {
       "title": "外观",
       "theme": {
-        "label": "主题",
-        "desc": "界面的主色"
+        "label": "主题"
       },
       "lang": {
-        "label": "语言",
-        "desc": "界面语言"
+        "label": "语言"
       }
     },
     "notifications": {
-      "label": "通知",
-      "desc": "在其他应用上方显示消息、邀请和好友请求"
+      "label": "通知"
     },
     "account": {
       "active": "当前账号",
       "connected": "已连接",
       "logout": {
         "label": "退出登录",
-        "desc": "从此启动器中移除账号",
         "button": "退出登录"
       }
     },
@@ -76,10 +68,9 @@
       "title": "数据",
       "reset": {
         "label": "重置设置",
-        "desc": "将所有设置恢复为默认值",
         "button": "重置",
         "title": "要重置设置吗？",
-        "confirm": "所有设置将恢复为初始值。账号、实例和皮肤不会改变。"
+        "confirm": "账号、实例和皮肤不会改变。"
       }
     },
     "about": {
@@ -96,12 +87,10 @@
       "title": "游戏窗口",
       "auto": "自动",
       "fullscreen": {
-        "label": "全屏",
-        "desc": "Minecraft 以全屏启动"
+        "label": "全屏"
       },
       "size": {
-        "label": "分辨率",
-        "desc": "窗口的宽度和高度（像素）"
+        "label": "分辨率"
       }
     },
     "java": {
@@ -114,8 +103,8 @@
       "free": "可用 {size}",
       "running": "请先关闭 Minecraft",
       "title": "删除这些文件？",
-      "confirm": "下次启动时会重新下载。您的世界、实例和截图会保留。",
-      "confirmTemporary": "旧日志和临时文件将被删除，其他内容不变。",
+      "confirm": "下次启动时会重新下载。",
+      "confirmTemporary": "旧日志和临时文件将被删除。",
       "launcher": "启动器的文件",
       "player": "您的文件",
       "games": "版本和库",
@@ -126,32 +115,26 @@
     },
     "network": {
       "speed": {
-        "label": "速度限制",
-        "desc": "用于 Minecraft 和 Java 的下载"
+        "label": "速度限制"
       },
       "none": "不限",
       "rate": "{size} MB/秒",
       "count": {
-        "label": "同时下载数",
-        "desc": "连接中断时请调低"
+        "label": "同时下载数"
       }
     },
     "discord": {
       "show": {
-        "label": "显示我的动态",
-        "desc": "好友可在您的个人资料中看到 CeroClient"
+        "label": "显示我的动态"
       },
       "details": {
-        "label": "游戏详情",
-        "desc": "版本、菜单、单人或多人游戏"
+        "label": "游戏详情"
       },
       "time": {
-        "label": "已用时间",
-        "desc": "您已经玩了多久"
+        "label": "已用时间"
       },
       "player": {
-        "label": "Minecraft 账号",
-        "desc": "您的用户名和皮肤头像"
+        "label": "Minecraft 账号"
       }
     },
     "accounts": {
@@ -162,9 +145,9 @@
       "addOffline": "添加离线账号",
       "microsoft": "Microsoft",
       "offline": "离线账号",
-      "offlineHint": "无需 Microsoft 服务器即可单人游戏，或在允许离线的服务器上游戏。好友、消息和皮肤需要 Microsoft 账号。",
+      "offlineHint": "好友、消息和皮肤需要 Microsoft 账号。",
       "removeTitle": "移除此账号？",
-      "removeText": "“{name}”将从此启动器中移除。您的世界和设置会保留。"
+      "removeText": "“{name}”将从此启动器中移除。"
     }
   },
   "play": {
@@ -178,10 +161,8 @@
   },
   "instances": {
     "title": "我的实例",
-    "subtitle": "每个实例都有自己的版本、加载器、模组和世界。",
     "new": "新建实例",
     "empty": "还没有实例",
-    "emptyHint": "创建您的第一个实例，使用加载器来游戏。",
     "play": "开始游戏",
     "launching": "正在启动...",
     "running": "游戏中",
@@ -271,7 +252,6 @@
   },
   "login": {
     "title": "欢迎",
-    "hint": "登录您的 Minecraft 账号。",
     "button": "使用 Microsoft 登录",
     "progress": "正在登录...",
     "failed": "登录失败，请重试。"
@@ -348,19 +328,19 @@
     "wearing": "正在更换...",
     "delete": "删除",
     "deleteTitle": "要删除此皮肤吗？",
-    "deleteHint": "它将从您的皮肤库中移除。您的 Minecraft 皮肤不会改变。",
+    "deleteHint": "您的 Minecraft 皮肤不会改变。",
     "slim": "纤细手臂",
     "classic": "经典手臂",
-    "empty": "这里还没有皮肤。请导入 64 × 64 像素的 PNG 文件。",
+    "empty": "这里还没有皮肤。",
     "noFavorite": "还没有收藏。",
     "error": {
-      "offline": "无法连接服务器，请稍后重试。",
+      "offline": "无法连接服务器。",
       "session": "会话已过期，请重新登录。",
       "file": "此文件不是有效的 Minecraft 皮肤。",
       "size": "此文件超过 1 MB。",
       "quota": "已达到今天的上传上限。",
-      "history": "无法连接 laby.net，请稍后重试。",
-      "mojang": "Minecraft 服务没有响应，请稍后重试。",
+      "history": "无法连接 laby.net。",
+      "mojang": "Minecraft 服务没有响应。",
       "generic": "出了点问题。"
     }
   },
@@ -382,7 +362,7 @@
     "error": {
       "friends": "你们不再是好友了。",
       "long": "此消息太长。",
-      "fast": "消息发送过于频繁，请几秒后重试。",
+      "fast": "消息发送过于频繁。",
       "size": "此文件超过 25 MB。",
       "quota": "已达到今天的文件上限。",
       "type": "仅支持图片、音频和视频。"
@@ -418,21 +398,20 @@
     "removeNeeded": "“{name}”将被删除，但以下模组需要它：{mods}。",
     "withNeeds": "已安装，同时安装了所需模组：{count} 个。",
     "error": {
-      "network": "下载失败。未做任何更改。",
+      "network": "下载失败。",
       "search": "无法连接到网站。",
-      "need": "需要“{name}”，但它没有适用于此版本的文件。未做任何更改。",
+      "need": "需要“{name}”，但它没有适用于此版本的文件。",
       "version": "“{name}”没有适用于此版本的文件。",
       "refused": "“{name}”的作者只允许在 CurseForge 网站上下载。",
       "taken": "已有名为 {name} 的其他文件。",
       "write": "无法更改文件。",
-      "generic": "发生错误。未做任何更改。",
+      "generic": "发生错误。",
       "pack": "此文件不是有效的整合包。",
       "packRefused": "此整合包的作者只允许在 CurseForge 网站上下载。请在那里下载，然后导入文件。",
       "noCurseforge": "此整合包来自 CurseForge，目前无法使用。",
       "gone": "此整合包的部分文件在 CurseForge 上已不存在。"
     },
     "modpacks": "整合包",
-    "modpacksHint": "每个整合包都会成为一个新实例。",
     "import": "导入文件",
     "packVersion": "整合包版本",
     "noModpack": "未找到整合包",

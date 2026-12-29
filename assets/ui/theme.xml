@@ -55,7 +55,7 @@
     <style name="section" padding="0 10" height="32" gap="9" radius="8" color="muted" hover-color="text"
            hover-background="hover" active-color="text" active-background="hover"/>
     <style name="group" border="line" radius="12"/>
-    <style name="setting" padding="12 16" gap="16"/>
+    <style name="setting" padding="14 16" gap="16"/>
     <style name="separator" height="1" background="line"/>
     <style name="switch" width="36" height="20" radius="10" padding="3" background="track" active-background="accent"/>
 </theme>

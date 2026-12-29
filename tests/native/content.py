@@ -256,7 +256,7 @@ def packs(exe):
         check(one.shows("pack-error", "Ce fichier n'est pas un modpack valide.", 10) and not made() and wait(clean), "refused: " + name)
         one.click("pack-cancel")
     send(mrpack(sha1="1" * 40))
-    check(one.shows("pack-error", "Le téléchargement a échoué. Rien n'a été modifié.", 60) and not made() and wait(clean), "refused: another content")
+    check(one.shows("pack-error", "Le téléchargement a échoué.", 60) and not made() and wait(clean), "refused: another content")
     one.click("pack-cancel")
 
     send({**mrpack([server_only]), "overrides/config/a.txt": "server", "client-overrides/config/a.txt": "client", "overrides/config/é ü.txt": "x",
