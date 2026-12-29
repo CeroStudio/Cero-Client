@@ -1,5 +1,5 @@
 {
-  "name": "Latina (Gaulia)",
+  "name": "Latina (Gallia)",
   "nav": {
     "play": "Ludere",
     "instances": "Instantiae",
@@ -57,10 +57,10 @@
       "label": "Notificationes"
     },
     "account": {
-      "active": "Ratio activum",
+      "active": "Ratio activa",
       "connected": "Coniunctus",
       "logout": {
-        "label": "Disconnectere",
+        "label": "Disiungere",
         "button": "Disiunctio"
       }
     },
@@ -80,14 +80,14 @@
       "thanks": "Gratias iis qui ea creant."
     },
     "logoutModal": {
-      "confirm": "Ab hoc rationene discedere?",
-      "warning": "Ut iterum ludatis, per Microsoft denuo coniungendum erit."
+      "confirm": "Ab hac ratione discedere?",
+      "warning": "Ut iterum ludas, per Microsoft denuo coniungendum erit."
     },
     "window": {
       "title": "Fenestra ludi",
       "auto": "Automaticum",
       "fullscreen": {
-        "label": "Plenus velum"
+        "label": "Plenum velum"
       },
       "size": {
         "label": "Resolutio"
@@ -102,8 +102,8 @@
       "clear": "Delere",
       "free": "{size} libera",
       "running": "Primum Minecraft claude",
-      "title": "Haecne fascicula delere?",
-      "confirm": "Ad proximum initium iterum recepta erunt.",
+      "title": "Hosne fasciculos delere?",
+      "confirm": "Ad proximum initium iterum recipientur.",
       "confirmTemporary": "Acta vetera et fasciculi temporarii delebuntur.",
       "launcher": "Fasciculi launcher",
       "player": "Fasciculi tui",
@@ -115,7 +115,7 @@
     },
     "network": {
       "speed": {
-        "label": "Limitation celeritatis"
+        "label": "Limitatio celeritatis"
       },
       "none": "Sine limite",
       "rate": "{size} MB/s",
@@ -152,15 +152,15 @@
   },
   "play": {
     "launch": "Ludere",
-    "close": "Fermer",
+    "close": "Claudere",
     "search": "Quaerere...",
     "friends": "Amici",
     "online": "in linea",
-    "requests": "Petitio",
+    "requests": "Petitiones",
     "addFriend": "Amicum addere"
   },
   "instances": {
-    "title": "Mes instances",
+    "title": "Meae instantiae",
     "new": "Nova instantia",
     "empty": "Nunc nulla instantia",
     "play": "Ludere",
@@ -177,11 +177,11 @@
     "gameVersion": "Versio ludi",
     "loaderVersion": "Versio oneratoris",
     "showSnapshots": "Versiones experimentales et antiquas ostendere",
-    "loaderAuto": "Automaticum (novissima)",
-    "loadingVersions": "Onus...",
+    "loaderAuto": "Automatica (novissima)",
+    "loadingVersions": "Oneratur...",
     "stable": "stabilis",
     "recommended": "commendata",
-    "fetchError": "Versiones onerare non potest.",
+    "fetchError": "Versiones onerari non possunt.",
     "noLoaderVersion": "{loader} pro Minecraft {version} praesto non est.",
     "create": "Creare",
     "ram": "Memoria (RAM)",
@@ -211,7 +211,7 @@
     "ingame": "In ludo",
     "online": "In linea",
     "offline": "Extra lineam",
-    "loading": "Onus...",
+    "loading": "Oneratur...",
     "noRequests": "Nullae petitiones",
     "received": "Acceptae",
     "sent": "Missae",
@@ -244,9 +244,9 @@
   "tray": {
     "show": "CeroClient ostendere",
     "versions": "Versiones",
-    "folders": "Folder aperire",
+    "folders": "Directorium aperire",
     "game": "Ludus",
-    "screenshots": "Imagines tegumenti",
+    "screenshots": "Imagines veli",
     "packs": "Fasciculi opum",
     "report": "Problema nuntiare"
   },
@@ -296,15 +296,15 @@
       "waiting": "Alterum initium exspectatur..."
     },
     "error": {
-      "account": "Ratio invalida; iterum coniungere.",
+      "account": "Ratio invalida; iterum te coniunge.",
       "version": "Versio non inventa.",
-      "client": "Ludum recipere non potest.",
+      "client": "Ludus recipi non potest.",
       "client_hash": "Fasciculus ludi corruptus aut adulteratus est.",
       "java": "Java non invenitur.",
       "remap": "Praeparatio ludi defecit.",
       "version_file": "Fasciculus versionis legi non potest.",
       "instance": "Instantia non inventa.",
-      "start": "Ludum incipere non potest.",
+      "start": "Ludus incipi non potest.",
       "fabric": "Fabric institui non potuit.",
       "quilt": "Quilt institui non potuit.",
       "forge": "Forge institui non potuit.",
@@ -315,15 +315,15 @@
     "import": "Importare",
     "importing": "Missio in progressu...",
     "choose": "Speciem eligere",
-    "all": "Omnia",
-    "favorites": "Dilecta",
-    "history": "Antiqua",
+    "all": "Omnes",
+    "favorites": "Dilectae",
+    "history": "Antiquae",
     "noHistory": "laby.net nullam speciem antiquam huius rationis novit.",
     "capes": "Pallia",
     "noCape": "Nullum pallium",
     "wornCape": "Gestum",
     "current": "Species praesens",
-    "worn": "Gestum",
+    "worn": "Gesta",
     "wear": "Hanc speciem induere",
     "wearing": "Mutatio...",
     "delete": "Delere",
@@ -335,10 +335,10 @@
     "noFavorite": "Nunc nihil dilectum.",
     "error": {
       "offline": "Servitor attingi non potest.",
-      "session": "Sessio expiravit; iterum coniungere.",
+      "session": "Sessio expiravit; iterum te coniunge.",
       "file": "Hic fasciculus species Minecraft valida non est.",
       "size": "Hic fasciculus 1 MB excedit.",
-      "quota": "Limes missionis hodiernus attigit.",
+      "quota": "Limes missionis hodiernus attactus est.",
       "history": "laby.net attingi non potest.",
       "mojang": "Servitia Minecraft non respondent.",
       "generic": "Error accidit."
@@ -362,17 +362,17 @@
     "error": {
       "friends": "Iam amici non estis.",
       "long": "Hic nuntius nimis longus est.",
-      "fast": "Nimii nuntii simul missi sunt.",
+      "fast": "Nimis multi nuntii simul missi sunt.",
       "size": "Hic fasciculus 25 MB excedit.",
-      "quota": "Limes missionis fasciculorum hodiernus attigit.",
+      "quota": "Limes missionis fasciculorum hodiernus attactus est.",
       "type": "Solum imagines, soni et pelliculae accipiuntur."
     }
   },
   "startup": {
-    "failed": "CeroClient interfaciem ostendere non potest. Installatorem iterum mitte ut fasciculi reficiantur.\n\n{error}"
+    "failed": "CeroClient interfaciem ostendere non potest. Installatorem iterum exsequere ut fasciculi reficiantur.\n\n{error}"
   },
   "content": {
-    "folder": "Folder aperire",
+    "folder": "Directorium aperire",
     "mods": "Modi",
     "packs": "Fasciculi texturarum",
     "shaders": "Umbrae",
@@ -380,7 +380,7 @@
     "back": "Ad fasciculos redire",
     "update": "Renovare",
     "updateAll": "Omnia renovare ({count})",
-    "install": "Installer",
+    "install": "Instituere",
     "installed": "Institutum",
     "more": "Plura ostendere",
     "downloads": "{count} recepta",
@@ -399,12 +399,12 @@
     "withNeeds": "Institutum, cum modis necessariis additis: {count}.",
     "error": {
       "network": "Receptio defecit.",
-      "search": "Situm attingere non potest.",
+      "search": "Situs attingi non potest.",
       "need": "« {name} » necessarium est, sed pro hac versione non exstat.",
       "version": "« {name} » pro hac versione non exstat.",
       "refused": "Auctor « {name} » receptionem tantum in situ CurseForge permittit.",
       "taken": "Alius fasciculus nomen {name} iam habet.",
-      "write": "Fasciculos mutare non potest.",
+      "write": "Fasciculi mutari non possunt.",
       "generic": "Error accidit.",
       "pack": "Hic fasciculus modorum validus non est.",
       "packRefused": "Auctor huius fasciculi modorum receptionem tantum in situ CurseForge permittit. Ibi eum recipe, deinde fasciculum importa.",
@@ -427,6 +427,6 @@
     "license": "Licentia: {name}"
   },
   "files": {
-    "noPicker": "Haec ratio electorem fasciculorum non habet. xdg-desktop-portal institue."
+    "noPicker": "Hoc systema electorem fasciculorum non habet. xdg-desktop-portal institue."
   }
 }
