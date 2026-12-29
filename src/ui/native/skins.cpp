@@ -1,10 +1,15 @@
 #include "app.hpp"
 #include "desktop.hpp"
 #include "net.hpp"
+#include "socket.hpp"
 #include "text.hpp"
 
 #include <algorithm>
 #include <cstdio>
+
+extern "C" {
+#include "../../../include/ipc/bridge.h"
+}
 
 namespace {
 
@@ -55,7 +60,7 @@ void Skins::start() {
     ui.on_row("click", "cape", [this](const std::string& cape, const std::string&) { wear_cape(cape); });
     ui.on_click("wear", [this] {
         if (const Old* old = tab_ == Tab::history ? selected_old() : nullptr) wear_old(*old);
-        else wear();
+        else if (const Skin* skin = selected()) wear(skin->id);
     });
     ui.on_click("preview-star", [this] { toggle_favorite(); });
     ui.on_click("delete", [this] {
@@ -77,6 +82,8 @@ Skins::Skin* Skins::selected() {
 }
 
 void Skins::fail(const std::string& error) {
+    error_ = error;
+    tell_game();
     if (error.empty()) app_.ui.set_text("skins-message", "");
     else app_.ui.set_tr("skins-message", error);
 }
@@ -140,7 +147,10 @@ void Skins::open() {
                 for (const std::string& id : missing) {
                     const net::Reply file = net::request("GET", kSkins + "/" + id + "/file", token);
                     if (!file.ok() || !app_.ui.set_picture("skin-" + id, file.body)) continue;
-                    app_.ui.post([this, id, png = file.body] { pictures_[id] = png; });
+                    app_.ui.post([this, id, png = file.body] {
+                        pictures_[id] = png;
+                        tell_game_picture("skin-" + id, png);
+                    });
                 }
             });
         });
@@ -192,6 +202,7 @@ void Skins::show() {
     }
     show_history();
     show_selected();
+    tell_game();
 }
 
 // Without a selected skin, and with the capes, shows the one of the player.
@@ -236,15 +247,21 @@ void Skins::busy(bool busy) {
     app_.ui.set_tr("import-text", busy ? "skins.importing" : "skins.import");
 }
 
-void Skins::wear() {
-    const Skin* skin = selected();
-    if (!skin) return;
-    fail("");
+void Skins::wearing(bool wearing) {
+    wearing_ = wearing;
+    if (!wearing) return;
     app_.ui.set_disabled("wear", true);
     app_.ui.set_tr("wear-text", "skins.wearing");
-    app_.work([this, id = skin->id] {
+    fail("");
+}
+
+void Skins::wear(const std::string& id) {
+    if (wearing_) return;
+    wearing(true);
+    app_.work([this, id] {
         const net::Reply reply = net::request("POST", kSkins + "/" + id + "/apply", storage::token(), "{}");
         app_.ui.post([this, id, reply] {
+            wearing(false);
             if (reply.ok()) worn(id, "", pictures_.count(id) ? pictures_[id] : "");
             show();
             if (!reply.ok()) fail(error_of(reply));
@@ -255,7 +272,15 @@ void Skins::wear() {
 void Skins::worn(const std::string& id, const std::string& old, const std::string& png) {
     for (Skin& skin : skins_) skin.worn = skin.id == id;
     for (Old& one : history_) one.worn = one.hash == old;
-    if (!png.empty()) app_.set_player_skin(png);
+    if (png.empty()) return;
+    app_.set_player_skin(png);
+    if (!game_) return;
+    const auto skin = std::find_if(skins_.begin(), skins_.end(), [&](const Skin& one) { return one.id == id; });
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "worn_skin");
+    cJSON_AddBoolToObject(json.get(), "slim", skin != skins_.end() && skin->slim);
+    cJSON_AddStringToObject(json.get(), "data", net::base64(png).c_str());
+    bridge_send_to_game(print_json(json).c_str());
 }
 
 void Skins::toggle_favorite() {
@@ -349,7 +374,7 @@ void Skins::open_history() {
                 return;
             }
             if (!ok) {
-                if (tab_ == Tab::history) fail("skins.error.history");
+                if (tab_ == Tab::history || game_history_) fail("skins.error.history");
                 return;
             }
             history_ = history;
@@ -362,7 +387,10 @@ void Skins::open_history() {
                 for (const std::string& name : missing) {
                     const net::Reply file = net::request("GET", net::kLaby + "/texture/" + name.substr(4) + ".png");
                     if (!file.ok() || !app_.ui.set_picture(name, file.body)) continue;
-                    app_.ui.post([this, name, png = file.body] { pictures_[name] = png; });
+                    app_.ui.post([this, name, png = file.body] {
+                        pictures_[name] = png;
+                        tell_game_picture(name, png);
+                    });
                 }
             });
         });
@@ -396,13 +424,11 @@ void Skins::show_history() {
 // It goes in the library first, if it is not there: the server gives it to Mojang from there.
 void Skins::wear_old(const Old& old) {
     const auto picture = pictures_.find("old-" + old.hash);
-    if (picture == pictures_.end()) return;
+    if (wearing_ || picture == pictures_.end()) return;
     std::string known;
     for (const Skin& skin : skins_)
         if (pictures_.count(skin.id) && pictures_[skin.id] == picture->second) known = skin.id;
-    fail("");
-    app_.ui.set_disabled("wear", true);
-    app_.ui.set_tr("wear-text", "skins.wearing");
+    wearing(true);
     app_.work([this, old, known, png = picture->second] {
         const std::string token = storage::token();
         std::string id = known;
@@ -424,6 +450,7 @@ void Skins::wear_old(const Old& old) {
                 skins_.insert(skins_.begin(), skin);
                 pictures_[id] = png;
             }
+            wearing(false);
             const bool ok = reply.ok() && !id.empty();
             if (ok) worn(id, old.hash, png);
             show();
@@ -448,6 +475,7 @@ void Skins::load_capes() {
         const net::Reply mojang = !ask_mojang ? net::Reply{} : token.empty() ? none : net::request("GET", kProfile, token);
         std::vector<Cape> capes;
         std::string active;
+        std::map<std::string, std::string> pictures;
         const Json profile = parse_json(mojang.body);
         const cJSON* item;
         cJSON_ArrayForEach(item, cJSON_GetObjectItemCaseSensitive(profile.get(), "capes")) {
@@ -457,10 +485,10 @@ void Skins::load_capes() {
             if (cape.id.empty() || cape.id.find_first_not_of("0123456789abcdefABCDEF-") != std::string::npos || !is_hash(hash)) continue;
             if (text_of(item, "state") == "ACTIVE") active = cape.id;
             const net::Reply file = net::request("GET", net::kTextures + "/texture/" + hash);
-            if (file.ok()) app_.ui.set_picture("cape-" + cape.id, file.body);
+            if (file.ok() && app_.ui.set_picture("cape-" + cape.id, file.body)) pictures["cape-" + cape.id] = file.body;
             capes.push_back(std::move(cape));
         }
-        app_.ui.post([this, cero, mojang, ask_mojang, capes = std::move(capes), active, owner] {
+        app_.ui.post([this, cero, mojang, ask_mojang, capes = std::move(capes), pictures = std::move(pictures), active, owner] {
             cape_busy_ = false;
             if (owner != owner_) return load_capes();
             if (cero.ok()) {
@@ -476,11 +504,12 @@ void Skins::load_capes() {
             if (mojang.ok()) {
                 worn_.mojang = active;
                 mojang_capes_ = capes;
+                for (const auto& [name, png] : pictures) pictures_[name] = png;
             } else if (ask_mojang) {
                 mojang_asked_ = {};
             }
             show_capes();
-            if (tab_ != Tab::capes) return;
+            if (tab_ != Tab::capes && !game_page_) return;
             if (!cero.ok()) fail(error_of(cero));
             else if (ask_mojang && !mojang.ok()) fail(mojang.status == 401 ? "skins.error.session" : "skins.error.mojang");
         });
@@ -491,6 +520,7 @@ void Skins::show_capes() {
     husk::Window& ui = app_.ui;
     const std::string& shown = worn_.shown();
     ui.set("preview", "cape", shown.empty() ? "" : "cape-" + shown);
+    tell_game();
     ui.clear("capes");
     if (capes_.empty() && mojang_capes_.empty()) return;
     std::vector<Cape> all = {{"", ""}};
@@ -543,7 +573,106 @@ void Skins::wear_cape(const std::string& id) {
             cape_busy_ = false;
             worn_ = done;
             show_capes();
+            tell_game_cape();
             if (!error.empty()) fail(error);
         });
     });
+}
+
+// --- For the game ---
+
+void Skins::from_game(const std::string& request) {
+    if (request.empty()) {
+        game_ = game_page_ = game_history_ = false;
+        told_.clear();
+        return;
+    }
+    const Json json = parse_json(request);
+    const std::string type = text_of(json.get(), "type"), id = text_of(json.get(), "id");
+    if (type == "hello") {
+        game_ = true;
+        game_page_ = game_history_ = false;
+        told_.clear();
+    } else if (type == "wardrobe") {
+        game_page_ = true;
+        open();
+        tell_game();
+    } else if (type == "wardrobe_previous") {
+        game_history_ = true;
+        open_history();
+        tell_game();
+    } else if (type == "wear_skin") {
+        if (std::any_of(skins_.begin(), skins_.end(), [&](const Skin& skin) { return skin.id == id; })) wear(id);
+        tell_game();
+    } else if (type == "wear_old") {
+        const auto old = std::find_if(history_.begin(), history_.end(), [&](const Old& one) { return one.hash == id; });
+        if (old != history_.end()) wear_old(Old(*old));
+        tell_game();
+    } else if (type == "wear_cape") {
+        const auto has = [&](const std::vector<Cape>& capes) { return std::any_of(capes.begin(), capes.end(), [&](const Cape& cape) { return cape.id == id; }); };
+        if (id == "none" || has(capes_) || has(mojang_capes_)) wear_cape(id);
+        tell_game();
+    }
+}
+
+// Everything but the pictures, which are only given once.
+void Skins::tell_game() {
+    if (!game_ || !game_page_) return;
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "wardrobe");
+    cJSON_AddBoolToObject(json.get(), "loaded", loaded_);
+    cJSON_AddBoolToObject(json.get(), "previous_loaded", history_loaded_);
+    cJSON_AddBoolToObject(json.get(), "busy", wearing_ || cape_busy_);
+    cJSON_AddStringToObject(json.get(), "error", error_.empty() ? "" : app_.ui.tr(error_).c_str());
+    const auto add = [](cJSON* list, const std::string& id, const std::string& name, bool slim, bool worn) {
+        cJSON* item = cJSON_CreateObject();
+        cJSON_AddStringToObject(item, "id", id.c_str());
+        cJSON_AddStringToObject(item, "name", name.c_str());
+        cJSON_AddBoolToObject(item, "slim", slim);
+        cJSON_AddBoolToObject(item, "worn", worn);
+        cJSON_AddItemToArray(list, item);
+    };
+    cJSON* skins = cJSON_AddArrayToObject(json.get(), "skins");
+    for (const Skin& skin : skins_) add(skins, skin.id, skin.name, skin.slim, skin.worn);
+    cJSON* previous = cJSON_AddArrayToObject(json.get(), "previous");
+    if (game_history_)
+        for (const Old& old : history_) add(previous, old.hash, date_of(old), old.slim, old.worn);
+    cJSON* capes = cJSON_AddArrayToObject(json.get(), "capes");
+    for (const auto* list : {&capes_, &mojang_capes_})
+        for (const Cape& cape : *list) add(capes, cape.id, cape.name, false, cape.id == worn_.shown());
+    bridge_send_to_game(print_json(json).c_str());
+
+    std::string player;
+    if (storage::read(storage::path("skin.png"), player)) tell_game_picture("player", player);
+    const auto tell = [this](const std::string& name, const std::string& key) {
+        const auto picture = pictures_.find(key);
+        if (picture != pictures_.end()) tell_game_picture(name, picture->second);
+    };
+    for (const Skin& skin : skins_) tell("skin-" + skin.id, skin.id);
+    if (game_history_)
+        for (const Old& old : history_) tell("old-" + old.hash, "old-" + old.hash);
+    for (const Cape& cape : mojang_capes_) tell("cape-" + cape.id, "cape-" + cape.id);
+}
+
+void Skins::tell_game_picture(const std::string& name, const std::string& png) {
+    if (!game_ || !game_page_) return;
+    std::string& told = told_[name];
+    if (told == png) return;
+    told = png;
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "picture");
+    cJSON_AddStringToObject(json.get(), "id", name.c_str());
+    cJSON_AddStringToObject(json.get(), "data", net::base64(png).c_str());
+    bridge_send_to_game(print_json(json).c_str());
+}
+
+// The game only asks Mojang when it starts.
+void Skins::tell_game_cape() {
+    if (!game_) return;
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "worn_cape");
+    cJSON_AddStringToObject(json.get(), "id", worn_.shown().c_str());
+    const auto picture = pictures_.find("cape-" + worn_.shown());
+    if (worn_.cero.empty() && picture != pictures_.end()) cJSON_AddStringToObject(json.get(), "data", net::base64(picture->second).c_str());
+    bridge_send_to_game(print_json(json).c_str());
 }

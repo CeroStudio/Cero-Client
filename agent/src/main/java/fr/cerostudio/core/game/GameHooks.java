@@ -18,6 +18,7 @@ import fr.cerostudio.core.player.BodyPart;
 import fr.cerostudio.core.player.SkinHolder;
 import fr.cerostudio.core.social.Players;
 import fr.cerostudio.core.social.Social;
+import fr.cerostudio.core.social.Wardrobe;
 import fr.cerostudio.core.social.Worlds;
 import fr.cerostudio.core.world.WorldTracker;
 
@@ -505,10 +506,21 @@ public final class GameHooks {
 
     /** Up to 1.20.1. */
     public static Object cape(Object player, Object own) {
-        return dressed(own, capes -> {
-            Object ours = capes.of(player);
-            return ours != null ? ours : own;
-        });
+        return dressed(own, capes -> capes.cape(player, own));
+    }
+
+    /** 1.7.10 asks before it takes the picture. */
+    public static boolean hasCape(Object player, boolean own) {
+        return dressed(own ? player : null, capes -> capes.cape(player, own ? player : null)) != null;
+    }
+
+    public static Object skinTexture(Object player, Object own) {
+        // 1.7.10 only knows a part of a skin: OldPlayer draws it.
+        return playerRenderer != null ? own : dressed(own, capes -> capes.skinTexture(player, own));
+    }
+
+    public static String skinModel(Object player, String own) {
+        return (String) dressed(own, capes -> capes.model(player, own));
     }
 
     public static Object wings(Object player, Object own) {
@@ -551,7 +563,7 @@ public final class GameHooks {
             if (playerRenderer == null) return;
             if (oldPlayer == null) oldPlayer = new OldPlayer(GameHooks.class.getClassLoader(), playerRenderer);
             if (only == null && !oldPlayer.draws(model)) return;
-            oldPlayer.draw(player, only);
+            oldPlayer.draw(player, only, (Wardrobe.Worn) dressed(null, capes -> capes.skinOf(player)));
             drawn[0] = true;
         });
         return drawn[0];

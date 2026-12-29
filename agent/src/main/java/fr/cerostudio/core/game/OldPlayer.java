@@ -6,6 +6,7 @@ import fr.cerostudio.core.player.PlayerModel;
 import fr.cerostudio.core.player.Quad;
 import fr.cerostudio.core.player.SkinHolder;
 import fr.cerostudio.core.player.Skins;
+import fr.cerostudio.core.social.Wardrobe;
 
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Constructor;
@@ -94,12 +95,16 @@ final class OldPlayer {
         return model == this.model && !(Boolean) Reflect.get(isChild, model);
     }
 
-    /** @param only the part to draw, or null for all of them */
-    void draw(Object player, BodyPart only) throws ReflectiveOperationException {
+    /**
+     * @param only   the part to draw, or null for all of them
+     * @param chosen skin put on while the game runs, or null
+     */
+    void draw(Object player, BodyPart only, Wardrobe.Worn chosen) throws ReflectiveOperationException {
         Object kept = Reflect.call(textureOf, manager, Reflect.call(skin, player));
-        Object whole = whole(kept);
+        Object whole = chosen == null ? whole(kept) : textures.get(chosen);
+        if (chosen != null && whole == null) textures.put(chosen, whole = newTexture.newInstance(chosen.image));
         PlayerModel shape = whole == null ? PlayerModel.OLD
-                : ((SkinHolder) player).cero$isSlim() ? PlayerModel.SLIM : PlayerModel.WIDE;
+                : (chosen == null ? ((SkinHolder) player).cero$isSlim() : chosen.slim) ? PlayerModel.SLIM : PlayerModel.WIDE;
         Map<BodyPart, Integer> compiled = lists.get(shape);
         if (compiled == null) lists.put(shape, compiled = compile(shape));
 

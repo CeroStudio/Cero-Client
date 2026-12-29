@@ -9,6 +9,8 @@ typedef void CURL;
 
 namespace net {
 
+std::string base64(const std::string& bytes);
+
 class Socket {
 public:
     enum class Event { Text, Nothing, Closed };

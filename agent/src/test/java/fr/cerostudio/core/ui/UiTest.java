@@ -482,6 +482,89 @@ class UiTest {
         assertNull(Social.opened());
     }
 
+    private static String png(int width, int height, java.util.function.IntBinaryOperator color) throws Exception {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < width * height; i++) image.setRGB(i % width, i / width, color.applyAsInt(i % width, i / width));
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "png", out);
+        return java.util.Base64.getEncoder().encodeToString(out.toByteArray());
+    }
+
+    private static void wardrobe(boolean busy, String error) {
+        StringBuilder skins = new StringBuilder();
+        for (int i = 1; i < 30; i++) skins.append(i == 1 ? "" : ",").append("{\"id\":\"").append(i).append("\",\"name\":\"Skin ").append(i).append("\",\"slim\":").append(i == 2).append(",\"worn\":").append(i == 1).append("}");
+        Social.receive("{\"type\":\"wardrobe\",\"loaded\":true,\"previous_loaded\":true,\"busy\":" + busy + ",\"error\":\"" + error + "\",\"skins\":[" + skins
+                + "],\"previous\":[{\"id\":\"a1\",\"name\":\"15/12/2022\",\"slim\":false,\"worn\":false}],"
+                + "\"capes\":[{\"id\":\"ceroclient\",\"name\":\"CeroClient\",\"slim\":false,\"worn\":false},{\"id\":\"1a-1\",\"name\":\"Migrator\",\"slim\":false,\"worn\":true}]}");
+    }
+
+    private static void pictures() throws Exception {
+        // Each part of the body has its color, with a checkerboard.
+        java.util.function.IntBinaryOperator dressed = (x, y) -> {
+            if (y >= 32 && y < 48 || x >= 32 && y < 16 || y >= 48 && (x < 16 || x >= 48)) return 0;
+            int color = y < 16 ? 0xFFD8A078 : x >= 16 && x < 40 && y < 32 ? 0xFF3A7ACF : x < 16 || y >= 48 && x < 32 ? 0xFF3B3F70 : 0xFFC05A4A;
+            return (x + y) % 2 == 0 ? color : color - 0x101010;
+        };
+        for (String id : new String[]{"player", "skin-1", "skin-3", "skin-4", "skin-8"}) Social.receive("{\"type\":\"picture\",\"id\":\"" + id + "\",\"data\":\"" + png(64, 64, dressed) + "\"}");
+        Social.receive("{\"type\":\"picture\",\"id\":\"old-a1\",\"data\":\"" + png(64, 32, dressed) + "\"}");
+        Social.receive("{\"type\":\"picture\",\"id\":\"cape-1a-1\",\"data\":\"" + png(64, 32, (x, y) -> x == 1 || x == 10 || y == 1 || y == 16 ? 0xFFFFFFFF : 0xFFB02030) + "\"}");
+        Social.receive("{\"type\":\"picture\",\"id\":\"skin-2\",\"data\":\"" + png(20, 20, (x, y) -> -1) + "\"}"); // not a skin
+        Social.receive("{\"type\":\"picture\",\"id\":\"skin-5\",\"data\":\"AAAA\"}");
+    }
+
+    @Test
+    void skinsAndCapes() throws Exception {
+        frame();
+        click("page:skins"); // without the launcher
+        assertNull(ui.find("skins:capes"));
+        click("page:all");
+        List<String> asked = launcher();
+        click("page:skins");
+        assertEquals("{\"type\":\"wardrobe\"}", asked.get(1));
+        pictures();
+        wardrobe(false, "");
+        frame();
+        picture("skins");
+        click("skin-3");
+        assertTrue(fr.cerostudio.core.social.Wardrobe.picture("skin-2") == null && fr.cerostudio.core.social.Wardrobe.picture("skin-5") == null);
+        picture("skins-chosen");
+        click("wear");
+        assertEquals("{\"type\":\"wear_skin\",\"id\":\"3\"}", asked.get(2));
+        click("wear");
+        assertEquals(3, asked.size(), "asked twice");
+        wardrobe(false, "Le serveur est injoignable. R\u00e9essayez plus tard.");
+        click("skin-1"); // already worn
+        click("wear");
+        assertEquals(3, asked.size());
+
+        click("skins:previous");
+        assertEquals("{\"type\":\"wardrobe_previous\"}", asked.get(3));
+        click("old-a1");
+        picture("skins-previous");
+        click("wear");
+        assertEquals("{\"type\":\"wear_old\",\"id\":\"a1\"}", asked.get(4));
+        wardrobe(false, "");
+        Social.receive("{\"type\":\"worn_cape\",\"id\":\"ceroclient\"}");
+        click("skins:capes");
+        picture("skins-capes");
+        click("cape-1a-1"); // already worn
+        assertEquals(5, asked.size());
+        click("cape-ceroclient");
+        assertEquals("{\"type\":\"wear_cape\",\"id\":\"ceroclient\"}", asked.get(5));
+        wardrobe(false, "");
+        click("cape-none");
+        assertEquals("{\"type\":\"wear_cape\",\"id\":\"none\"}", asked.get(6));
+        width = 480;
+        height = 600;
+        wardrobe(false, "");
+        frame();
+        click("skins:skins");
+        click("skin-4");
+        picture("narrow-skins");
+        assertNotNull(ui.find("wear"));
+        assertTrue(ui.find("close")[0] * GAME_SCALE < width - 30, "the close button is out of the frame");
+    }
+
     @Test
     void longTexts() {
         for (String line : ui.wrap("A normal text\nhttps://" + String.join("", java.util.Collections.nCopies(60, "abcdef")), 200)) {

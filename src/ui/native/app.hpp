@@ -415,6 +415,8 @@ public:
     explicit Skins(App& app) : app_(app) {}
     void start();
     void refresh_text();
+    // From the game, through the bridge. Empty when it stops.
+    void from_game(const std::string& request);
     void open();
 
 private:
@@ -442,7 +444,7 @@ private:
     void show_selected();
     void select(const std::string& id);
     void receive(std::vector<Skin> skins);
-    void wear();
+    void wear(const std::string& id);
     void wear_old(const Old& old);
     void worn(const std::string& id, const std::string& old, const std::string& png);
     void toggle_favorite();
@@ -456,6 +458,10 @@ private:
     void wear_cape(const std::string& cape);
     void fail(const std::string& error);
     void busy(bool busy);
+    void wearing(bool wearing);
+    void tell_game();
+    void tell_game_picture(const std::string& name, const std::string& png);
+    void tell_game_cape();
     Skin* selected();
     const Old* selected_old() const;
 
@@ -473,6 +479,11 @@ private:
     bool loaded_ = false;
     bool history_loaded_ = false, history_asked_ = false;
     bool cape_busy_ = false;
+    bool wearing_ = false;
+    std::string error_;
+    // The game, and its page of the skins.
+    bool game_ = false, game_page_ = false, game_history_ = false;
+    std::map<std::string, std::string> told_; // pictures
 };
 
 // Color of the interface, chosen by the player.
@@ -537,6 +548,7 @@ public:
     Friends& friends() { return friends_; }
     Chat& chat() { return chat_; }
     Worlds& worlds() { return worlds_; }
+    Skins& skins() { return skins_; }
     Play& play() { return play_; }
     Catalog& catalog() { return catalog_; }
     Playtime& playtime() { return playtime_; }

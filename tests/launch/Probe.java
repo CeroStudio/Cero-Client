@@ -483,6 +483,8 @@ public class Probe {
                 }
                 next(0);
             }
+        } else if (part - 3 * VIEWS.length < WORN_STEPS) {
+            worn(options, part - 3 * VIEWS.length);
         } else {
             Object model = get(playerRenderer, "field_77109_a");
             renderer.set(null, null);
@@ -568,6 +570,10 @@ public class Probe {
             next(0);
         } else if (step == 6) {
             checkCape();
+            next(0);
+        } else if (step < 7 + WORN_STEPS) {
+            worn(options, step - 7);
+        } else if (step == 7 + WORN_STEPS) {
             if (CeroApi.minecraftVersion().equals("1.8.9")) {
                 finish("OK");
                 return;
@@ -575,12 +581,99 @@ public class Probe {
             boolean replace = CeroApi.minecraftVersion().matches("1\\.1[2456]\\..*");
             command(replace ? "replaceitem entity Ceroplayer " + (isOld() ? "slot." : "") + "armor.chest minecraft:elytra" : "item replace entity Ceroplayer armor.chest with minecraft:elytra");
             next(20);
-        } else if (step == 7) {
+        } else if (step == 8 + WORN_STEPS) {
             screenshot("player-elytra");
             next(0);
         } else {
             finish("OK");
         }
+    }
+
+    // --- What is chosen in the menu while the game runs ---
+
+    private static final int WORN_STEPS = 8;
+
+    /** A magenta skin with slim arms and a green cape, then no cape, then a skin with wide arms. */
+    private static void worn(Object options, int at) throws Exception {
+        switch (at) {
+            case 0:
+                look(options, 1);
+                receive("{\"type\":\"worn_skin\",\"slim\":true,\"data\":\"" + plain(64, 0xFFFF00FF) + "\"}");
+                receive("{\"type\":\"worn_cape\",\"id\":\"1a-1\",\"data\":\"" + plain(32, 0xFF00FF00) + "\"}");
+                next(20);
+                break;
+            case 1: screenshot("player-worn-back"); next(0); break;
+            case 2:
+                expectColors("player-worn-back", true, true);
+                look(options, 2);
+                next(20);
+                break;
+            case 3: screenshot("player-worn-front"); next(0); break;
+            case 4:
+                expectColors("player-worn-front", true, false);
+                look(options, 1);
+                receive("{\"type\":\"worn_cape\",\"id\":\"\"}");
+                receive("{\"type\":\"worn_skin\",\"slim\":false,\"data\":\"" + plain(32, 0xFFFF00FF) + "\"}"); // the old format
+                next(20);
+                break;
+            case 5: screenshot("player-worn-none"); next(0); break;
+            case 6:
+                expectColors("player-worn-none", true, false);
+                // Both from behind: 14 pixels of a skin, then 16.
+                int slim = across("player-worn-back"), wide = across("player-worn-none");
+                report.println("ARMS " + slim + " " + wide);
+                if (wide < slim * 1.06) report.println("PROBLEM player: the width of the arms does not change");
+                next(0);
+                break;
+            default: next(0);
+        }
+    }
+
+    private static void receive(String message) throws Exception {
+        Class.forName("fr.cerostudio.core.social.Social", true, gameLoader).getMethod("receive", String.class).invoke(null, message);
+    }
+
+    private static String plain(int height, int color) throws Exception {
+        java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(64, height, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < 64 * height; i++) image.setRGB(i % 64, i / 64, color);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "png", out);
+        return java.util.Base64.getEncoder().encodeToString(out.toByteArray());
+    }
+
+    /** Pixels of the skin, then of the cape. */
+    private static int[] colors(String name) throws Exception {
+        java.awt.image.BufferedImage picture = javax.imageio.ImageIO.read(new File(shared, name + ".png"));
+        int[] count = new int[2];
+        for (int y = 0; y < picture.getHeight(); y++) {
+            for (int x = 0; x < picture.getWidth(); x++) {
+                java.awt.Color c = new java.awt.Color(picture.getRGB(x, y));
+                if (c.getRed() > 70 && c.getBlue() > 70 && c.getGreen() * 3 < c.getRed()) count[0]++;
+                if (c.getGreen() > 90 && c.getRed() * 4 < c.getGreen() && c.getBlue() * 4 < c.getGreen()) count[1]++;
+            }
+        }
+        return count;
+    }
+
+    /** Width of the player, in pixels of the screen. */
+    private static int across(String name) throws Exception {
+        java.awt.image.BufferedImage picture = javax.imageio.ImageIO.read(new File(shared, name + ".png"));
+        int left = picture.getWidth(), right = 0;
+        for (int y = 240; y < 630; y++) {
+            for (int x = 500; x < 1060; x++) {
+                java.awt.Color c = new java.awt.Color(picture.getRGB(x, y));
+                if (c.getRed() <= 70 || c.getBlue() <= 70 || c.getGreen() * 3 >= c.getRed()) continue;
+                left = Math.min(left, x);
+                right = Math.max(right, x + 1);
+            }
+        }
+        return right - left;
+    }
+
+    private static void expectColors(String name, boolean skin, boolean cape) throws Exception {
+        int[] count = colors(name);
+        report.println("WORN " + name + " " + count[0] + " " + count[1]);
+        if (skin != count[0] > 2000 || cape != count[1] > 1000) report.println("PROBLEM " + name + ": skin " + count[0] + ", cape " + count[1]);
     }
 
     // --- Modules that read the game ---

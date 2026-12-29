@@ -32,6 +32,8 @@ std::string random_bytes(size_t count) {
     return bytes;
 }
 
+} // namespace
+
 std::string base64(const std::string& bytes) {
     const char* const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string text;
@@ -42,8 +44,6 @@ std::string base64(const std::string& bytes) {
     }
     return text;
 }
-
-} // namespace
 
 intptr_t Socket::handle() const {
     curl_socket_t socket = CURL_SOCKET_BAD;

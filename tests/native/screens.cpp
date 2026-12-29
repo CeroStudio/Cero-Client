@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <mutex>
 #include <thread>
 
 extern "C" {
@@ -15,7 +16,23 @@ extern "C" {
 #include "../../include/config/config.h"
 }
 
+// What the launcher tells the game.
+std::vector<std::string> told;
+std::mutex told_mutex;
+extern "C" void __wrap_bridge_send_to_game(const char* message) {
+    const std::lock_guard<std::mutex> lock(told_mutex);
+    told.push_back(message);
+}
+
 namespace {
+
+// The last message of this type with this text in it.
+std::string last(const std::string& type, const std::string& part = "") {
+    const std::lock_guard<std::mutex> lock(told_mutex);
+    for (auto line = told.rbegin(); line != told.rend(); ++line)
+        if (line->find("\"type\":\"" + type + "\"") != std::string::npos && line->find(part) != std::string::npos) return *line;
+    return "";
+}
 
 int failures = 0;
 
@@ -167,6 +184,32 @@ int main(int, char** argv) {
         shot("skins-old-worn");
         check(click("filter:capes"), "back to the capes");
         pause(300);
+        // The same page in the game.
+        auto ask = [&](const std::string& type, const std::string& id = "") {
+            ui.post([app, type, id] { app->skins().from_game("{\"type\":\"" + type + "\"" + (id.empty() ? "" : ",\"id\":\"" + id + "\"") + "}"); });
+            pause(400);
+        };
+        const auto idle = [](const std::string& text) { return text.find("\"busy\":false") != std::string::npos; };
+        check(last("wardrobe").empty() && last("worn_skin").empty(), "nothing is told without a game");
+        ask("hello");
+        ask("wardrobe");
+        check(idle(last("wardrobe")) && !last("wardrobe", "\"Migrator\"").empty() && last("wardrobe", "\"0a2\"").empty(), "the game receives the skins and the capes");
+        check(!last("picture", "\"player\"").empty() && !last("picture", "\"skin-5\"").empty() && !last("picture", "\"cape-1a-2\"").empty(), "with the pictures");
+        ask("wardrobe_previous");
+        check(!last("wardrobe", "\"30/11/2024\"").empty() && !last("picture", "\"old-0a2\"").empty(), "then the old skins");
+        ask("wear_skin", "5");
+        check(last("worn_skin").find("\"slim\":false,\"data\":\"iVBOR") != std::string::npos && idle(last("wardrobe")), "it wears a skin");
+        ask("wear_old", "0a1");
+        check(!last("worn_skin", "\"slim\":").empty() && last("worn_skin").find("\"slim\":true") != std::string::npos, "then an old one, with slim arms");
+        ask("wear_cape", "ceroclient");
+        check(last("worn_cape").find("\"id\":\"ceroclient\"") != std::string::npos && last("worn_cape").find("data") == std::string::npos, "it wears our cape");
+        ask("wear_cape", "1a-1");
+        check(!last("worn_cape", "\"id\":\"1a-1\",\"data\"").empty(), "then one of Mojang, with its picture");
+        const size_t before = told.size();
+        ask("wear_skin", "999");
+        ask("wear_cape", "../x");
+        check(told.size() == before + 2 && idle(last("wardrobe")), "what the player does not have changes nothing");
+        ask("wear_skin", "4");
         check(click("cape:none") && click("filter:all") && click("skin:5"), "takes it off");
 
         check(click("tab:settings"), "opens the settings");

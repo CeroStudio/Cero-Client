@@ -39,7 +39,7 @@ public final class Canvas {
     private static final FontRenderContext METRICS = new FontRenderContext(null, true, true);
 
     private enum Kind {
-        FILL, OUTLINE, TEXT, ICON, LOGO, PICTURE
+        FILL, OUTLINE, TEXT, ICON, LOGO, PICTURE, IMAGE
     }
 
     /** One drawing, in real pixels. */
@@ -96,6 +96,8 @@ public final class Canvas {
     private Font strong;
     private final Map<String, BufferedImage> pictures = new HashMap<>();
 
+    private final Map<String, BufferedImage> images = new HashMap<>(); // of this frame
+
     private int pixelWidth;
     private int pixelHeight;
     private float scale = 1;
@@ -117,6 +119,7 @@ public final class Canvas {
         this.pixelHeight = pixelHeight;
         this.scale = scale;
         clip = null;
+        images.clear();
         shapes.clear();
     }
 
@@ -240,6 +243,12 @@ public final class Canvas {
                         shape.y + (shape.height - height) / 2, width, height)));
                 graphics.fill(new RoundRectangle2D.Float(shape.x, shape.y, shape.width, shape.height, 2 * shape.size, 2 * shape.size));
                 break;
+            case IMAGE:
+                BufferedImage image = images.get(shape.text);
+                if (image.getWidth() < shape.width) graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+                graphics.drawImage(image, shape.x, shape.y, shape.width, shape.height, null);
+                graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                break;
             default:
                 graphics.drawImage(picture("logo.png"), shape.x, shape.y, shape.width, shape.height, null);
         }
@@ -284,6 +293,13 @@ public final class Canvas {
     /** @param file picture of the folder cero/ui, which fills the area */
     public void picture(String file, float x, float y, float width, float height, float radius) {
         add(Kind.PICTURE, x, y, width, height, radius * scale, 0xFFFFFFFF, file, false);
+    }
+
+    /** Made while the game runs. A new picture must be another object. */
+    public void image(String name, BufferedImage image, float x, float y, float width, float height) {
+        String key = name + "@" + System.identityHashCode(image.getRaster().getDataBuffer());
+        images.put(key, image);
+        add(Kind.IMAGE, x, y, width, height, 0, 0xFFFFFFFF, key, false);
     }
 
     /** Hides what is outside this area until {@link #unclip}. */

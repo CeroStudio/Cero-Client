@@ -378,6 +378,7 @@ void native_ui_game(const char* request) {
     if (!app) return;
     app->ui.post([app, text = std::string(request ? request : "")] {
         app->chat().from_game(text);
+        app->skins().from_game(text);
         app->worlds().from_game(text);
     });
 }

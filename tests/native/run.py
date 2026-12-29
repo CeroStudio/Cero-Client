@@ -27,13 +27,13 @@ def flags(*args):
     return shlex.split(subprocess.check_output(["pkg-config", *args], text=True))
 
 
-def build(lib, exe, source="screens.cpp"):
+def build(lib, exe, source="screens.cpp", *options):
     # Not the objects of sources that no longer exist.
     sources = glob.glob(os.path.join(ROOT, "src", "**", "*.c*"), recursive=True)
     objects = [os.path.join(ROOT, "obj", os.path.splitext(os.path.relpath(s, os.path.join(ROOT, "src")))[0] + ".o")
                for s in sources if s != os.path.join(ROOT, "src", "main.c")]
     subprocess.run(["c++", "-std=c++17", "-O2", "-o", exe, os.path.join(ROOT, "tests", "native", source), *objects,
-                    *flags("--libs", "gio-2.0", "libcurl"), "-ldl"], check=True)
+                    *flags("--libs", "gio-2.0", "libcurl"), "-ldl", *options], check=True)
     shutil.copy2(lib, os.path.dirname(exe))
 
 
@@ -60,7 +60,7 @@ def main():
     os.makedirs(os.path.join(home, ".ceroclient"))
     os.makedirs(runtime, mode=0o700)
     exe = os.path.join(OUT, "screens")
-    build(os.path.join(ROOT, "bin", "linux", "client", "libhusk.so"), exe)
+    build(os.path.join(ROOT, "bin", "linux", "client", "libhusk.so"), exe, "screens.cpp", "-Wl,--wrap=bridge_send_to_game")
 
     data = skins()
     # What the launcher keeps of the list of Mojang, which it cannot reach here.

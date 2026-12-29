@@ -217,12 +217,40 @@ final class MenuCheck {
                 hands.launcher("{\"type\":\"message\",\"uuid\":\"" + BRUNO + "\",\"name\":\"Bruno\",\"text\":\"Tu viens ?\"}");
                 break;
             case 81: hands.screenshot("notice"); break;
+            case 82: hands.key(MENU); break;
+            case 83: point("page:skins"); break;
+            case 84: click(); break;
+            case 85: wardrobe(); break;
+            case 86: point("skin-1"); break;
+            case 87: click(); break;
+            case 88:
+                expect(hands.find("wear") != null, "a skin cannot be worn");
+                hands.screenshot("skins");
+                break;
+            case 89: point("skins:capes"); break;
+            case 90: click(); break;
+            case 91: expect(hands.find("cape-ceroclient") != null, "the capes are not shown"); break;
+            case 92: hands.screenshot("capes"); break;
+            case 93: hands.key(ESCAPE); break;
+            case 94: break;
             default:
                 expect(hands.screen().equals("none"), "Escape leaves the screen " + hands.screen());
                 for (Module module : CeroApi.modules().all()) expect(module.isEnabled(), module.id() + " off at the end");
                 return true;
         }
         return false;
+    }
+
+    private void wardrobe() throws Exception {
+        java.awt.image.BufferedImage skin = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < 64 * 64; i++) skin.setRGB(i % 64, i / 64, i / 64 < 16 ? 0xFFD8A078 : i / 64 < 32 ? 0xFF3A7ACF : 0xFFC05A4A);
+        java.io.ByteArrayOutputStream png = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(skin, "png", png);
+        String data = java.util.Base64.getEncoder().encodeToString(png.toByteArray());
+        for (String id : new String[]{"player", "skin-1"}) hands.launcher("{\"type\":\"picture\",\"id\":\"" + id + "\",\"data\":\"" + data + "\"}");
+        hands.launcher("{\"type\":\"wardrobe\",\"loaded\":true,\"previous_loaded\":false,\"busy\":false,\"error\":\"\",\"previous\":[],"
+                + "\"skins\":[{\"id\":\"1\",\"name\":\"Blue\",\"slim\":false,\"worn\":false}],"
+                + "\"capes\":[{\"id\":\"ceroclient\",\"name\":\"CeroClient\",\"slim\":false,\"worn\":true}]}");
     }
 
     private void friends(int unread) throws Exception {

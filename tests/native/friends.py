@@ -188,6 +188,8 @@ class Player:
             f.write(f'#!/bin/sh\necho "$1" >> "{folder}/opened.txt"\n')
         os.chmod(os.path.join(tools, "xdg-open"), 0o755)
         env = {**os.environ, "PATH": tools + ":" + os.environ["PATH"], "HOME": home, "XDG_RUNTIME_DIR": runtime, "CERO_API": server.url,
+               # Nobody answers there.
+               **dict.fromkeys(("CERO_MOJANG", "CERO_TEXTURES", "CERO_LABY"), "http://127.0.0.1:1"),
                "http_proxy": "http://127.0.0.1:9", "https_proxy": "http://127.0.0.1:9", "no_proxy": "127.0.0.1",
                "KWIN_SCREENSHOT_NO_PERMISSION_CHECKS": "1", "KWIN_WAYLAND_NO_PERMISSION_CHECKS": "1"}
         for key in ("WAYLAND_DISPLAY", "DISPLAY", *(("http_proxy", "https_proxy") if online else ())):

@@ -14,7 +14,7 @@
   show-from, show-until  shown only if the window is at least, or less than, this wide
   hide-on                pages without this part: "friends", or "friends themes"
 
-  page     (tab, button, icon-button)  all, hud, game, friends, profiles, themes
+  page     (tab, button, icon-button)  all, hud, game, friends, skins, profiles, themes
   action   (button, icon-button)       edit-hud, close
   text     free text, or a key of the translations
 -->
@@ -27,6 +27,7 @@
       <tab page="hud"/>
       <tab page="game"/>
       <tab page="friends"/>
+      <tab page="skins"/>
       <icon-button icon="profiles" page="profiles" show-until="820"/>
       <icon-button icon="themes" page="themes"/>
       <icon-button icon="close" action="close"/>
@@ -37,13 +38,13 @@
         <button text="menu.edit-hud" action="edit-hud" style="primary"/>
       </column>
       <column grow="1" padding="16" gap="14">
-        <row gap="10" hide-on="friends">
+        <row gap="10" hide-on="friends skins">
           <search grow="1"/>
           <button text="menu.edit-hud" action="edit-hud" style="primary" show-until="820"/>
         </row>
         <content grow="1"/>
       </column>
-      <settings width="280" padding="16" line="left" show-from="980" hide-on="friends"/>
+      <settings width="280" padding="16" line="left" show-from="980" hide-on="friends skins"/>
     </row>
   </panel>
 </menu>

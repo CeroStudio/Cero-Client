@@ -145,6 +145,7 @@ public final class Social {
         conversation = null;
         failure = null;
         NOTICES.clear();
+        Wardrobe.clear();
         if (launcher != null) request("hello", null, null);
     }
 
@@ -152,6 +153,7 @@ public final class Social {
         if (!line.startsWith("{")) return;
         JsonObject json = new JsonParser().parse(line).getAsJsonObject();
         String type = json.get("type").getAsString();
+        if (Wardrobe.receive(type, json)) return;
         // Without the lock: Worlds has its own, and asks here while it holds it.
         if (!Worlds.receive(type, json)) read(type, json);
         else if (type.equals("invitation") && !json.get("version").getAsString().isEmpty()) announce(new Notice(json));

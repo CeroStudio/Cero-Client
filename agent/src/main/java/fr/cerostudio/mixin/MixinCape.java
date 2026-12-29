@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.Group;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** What the players wear on their back. */
+/** What the players wear: their skin and their cape. */
 public final class MixinCape {
 
     private MixinCape() {}
@@ -18,6 +18,17 @@ public final class MixinCape {
         @Inject(method = "func_110303_q", at = @At("RETURN"), cancellable = true)
         private void cero$cape(CallbackInfoReturnable<Object> cir) {
             cir.setReturnValue(GameHooks.cape(this, cir.getReturnValue()));
+        }
+
+        @Inject(method = "func_110306_p", at = @At("RETURN"), cancellable = true)
+        private void cero$skin(CallbackInfoReturnable<Object> cir) {
+            cir.setReturnValue(GameHooks.skinTexture(this, cir.getReturnValue()));
+        }
+
+        /** From 1.8. */
+        @Inject(method = "func_175154_l", at = @At("RETURN"), cancellable = true, require = 0)
+        private void cero$model(CallbackInfoReturnable<String> cir) {
+            cir.setReturnValue(GameHooks.skinModel(this, cir.getReturnValue()));
         }
 
         /** 1.12.2. */
@@ -33,7 +44,7 @@ public final class MixinCape {
 
         @Inject(method = "func_152122_n", at = @At("RETURN"), cancellable = true)
         private void cero$hasCape(CallbackInfoReturnable<Boolean> cir) {
-            if (!cir.getReturnValue() && GameHooks.cape(this, null) != null) cir.setReturnValue(true);
+            cir.setReturnValue(GameHooks.hasCape(this, cir.getReturnValue()));
         }
     }
 
@@ -50,6 +61,16 @@ public final class MixinCape {
         @Inject(method = "getElytraTextureLocation", at = @At("RETURN"), cancellable = true, require = 0)
         private void cero$wings(CallbackInfoReturnable<Object> cir) {
             cir.setReturnValue(GameHooks.wings(this, cir.getReturnValue()));
+        }
+
+        @Inject(method = "getSkinTextureLocation", at = @At("RETURN"), cancellable = true, require = 0)
+        private void cero$texture(CallbackInfoReturnable<Object> cir) {
+            cir.setReturnValue(GameHooks.skinTexture(this, cir.getReturnValue()));
+        }
+
+        @Inject(method = "getModelName", at = @At("RETURN"), cancellable = true, require = 0)
+        private void cero$model(CallbackInfoReturnable<String> cir) {
+            cir.setReturnValue(GameHooks.skinModel(this, cir.getReturnValue()));
         }
 
         @Group(name = "cape", min = 1)

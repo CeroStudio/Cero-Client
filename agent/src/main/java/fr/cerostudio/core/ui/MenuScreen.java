@@ -38,7 +38,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private static final int BRAND_SIZE = 28;
 
     private enum Page {
-        ALL, HUD, GAME, FRIENDS, PROFILES, THEMES
+        ALL, HUD, GAME, FRIENDS, SKINS, PROFILES, THEMES
     }
 
     private Ui ui;
@@ -48,6 +48,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private boolean settingsBeside;
     private final SettingsPanel settings = new SettingsPanel();
     private final FriendsPanel friends = new FriendsPanel();
+    private final SkinsPanel skins = new SkinsPanel();
     private String search = "";
     private String profileName;       // null when no profile is being created
     private String deleting;          // profile waiting for a second click
@@ -76,6 +77,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
 
     private void open(Page target) {
         if (target != Page.FRIENDS) friends.close();
+        if (target == Page.SKINS && page != target) skins.open();
         page = target;
         settingsOpen = false;
         deleting = null;
@@ -236,12 +238,13 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private void searchField(int x, int y, int width) {
         String before = search;
         search = ui.field("search", search, tr("menu.search"), x, y, width, 32);
-        if (!search.equals(before) && (page == Page.FRIENDS || page == Page.PROFILES || page == Page.THEMES || settingsOpen)) open(Page.ALL);
+        if (!search.equals(before) && (page == Page.FRIENDS || page == Page.SKINS || page == Page.PROFILES || page == Page.THEMES || settingsOpen)) open(Page.ALL);
     }
 
     private void content(int x, int y, int width, int height) {
         if (settingsOpen && !settingsBeside) settings.render(ui, module, () -> settingsOpen = false, x, y, width, height);
         else if (page == Page.FRIENDS) friends.render(ui, x, y, width, height);
+        else if (page == Page.SKINS) skins.render(ui, x, y, width, height);
         else if (page == Page.PROFILES) profiles(x, y, width, height);
         else if (page == Page.THEMES) themes(x, y, width, height);
         else modules(x, y, width, height);
