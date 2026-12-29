@@ -48,11 +48,17 @@ def settings(one):
 
 
 def change(exe):
-    one = start("change", exe, account("Alice"), account("Bruno"))
+    with open(os.path.join(run.ROOT, "assets", "ui", "img", "cape-ceroclient.png"), "rb") as f:
+        one = start("change", exe, account("Alice"), account("Bruno"), files={"cape.png": f.read()})
+    cape = os.path.join(one.root, "cape.png")
+    one.click("tab:play")
+    one.picture("cape")
+    check(os.path.exists(cape), "the last known cape, without the servers")
     check(one.shows("player", "Alice") and one.click("player-button"), "the name opens the accounts")
     check(one.do("value", "account-name") == "Alice" and one.do("value", f"account:{BRUNO}/name") == "Bruno", "one in use, one kept")
     one.picture("accounts")
     check(one.click(f"account:{BRUNO}/use") and one.shows("player", "Bruno"), "changes")
+    check(not os.path.exists(cape), "without the cape of the other one")
     check(one.shows("account-name", "Bruno") and one.shows(f"account:{ALICE}/name", "Alice") and saved(one)["name"] == "Bruno", "and keeps the other one")
     one.click("account-add-offline")
     for name in ("", "no", "a b c"):

@@ -428,6 +428,8 @@ public:
     // From the game, through the bridge. Empty when it stops.
     void from_game(const std::string& request);
     void open();
+    // The account changed: finds the cape it wears.
+    void follow_account();
 
 private:
     struct Skin {
@@ -465,6 +467,7 @@ private:
     std::string date_of(const Old& old) const;
     void load_capes();
     void show_capes();
+    void show_worn_cape();
     void wear_cape(const std::string& cape);
     void fail(const std::string& error);
     void busy(bool busy);
@@ -495,6 +498,9 @@ private:
     bool game_ = false, game_page_ = false, game_history_ = false;
     std::map<std::string, std::string> told_; // pictures
 };
+
+// One of the files that come with the launcher.
+bool read_asset(const char* path, std::string& content);
 
 // Color of the interface, chosen by the player.
 std::string accent_color();
@@ -536,6 +542,8 @@ public:
     void confirm(const std::string& title, const std::string& text, const std::string& action, std::function<void()> then);
     // Skin worn by the player, for the "Play" screen.
     void set_player_skin(const std::string& png);
+    // Empty without a cape.
+    void set_player_cape(const std::string& png);
     // A game started or stopped. From any thread.
     void game_changed(bool running);
     void set_playing(bool playing) { friends_.set_status(playing ? "ingame" : "online"); }
@@ -574,6 +582,7 @@ private:
     void bind();
     void enter(const std::string& page);
     void leave();
+    bool draw_cape(const std::string& png);
     // "job" changes the file of the accounts.
     void change_account(std::function<bool()> job, std::function<void()> failed = nullptr);
     void show_login();
@@ -582,6 +591,7 @@ private:
     std::string page_;
     storage::Account account_;
     std::function<void()> confirmed_;
+    bool caped_ = false; // the player of the first page
     bool changing_account_ = false, signing_in_ = false;
     bool tray_ = false, hidden_ = false, focused_ = true;
     std::vector<desktop::Line> tray_lines_;

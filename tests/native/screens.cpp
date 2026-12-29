@@ -167,6 +167,11 @@ int main(int, char** argv) {
         check(click("cape:1a-2"), "wears one of Mojang");
         pause(400);
         shot("capes-mojang");
+        click("tab:play");
+        std::string kept, other;
+        check(storage::read(storage::path("cape.png"), kept) && !kept.empty(), "the cape is on the first page, and kept for the next start");
+        shot("play-cape");
+        click("tab:skins");
         check(ui.value("skins-message").empty(), "without an error");
         net::request("GET", net::kApi + "/down/mojang");
         check(click("cape:1a-1") && text("skins-message", ui.tr("skins.error.mojang")), "Mojang does not answer");
@@ -209,12 +214,14 @@ int main(int, char** argv) {
         check(last("worn_cape").find("\"id\":\"ceroclient\"") != std::string::npos && last("worn_cape").find("data") == std::string::npos, "it wears our cape");
         ask("wear_cape", "1a-1");
         check(!last("worn_cape", "\"id\":\"1a-1\",\"data\"").empty(), "then one of Mojang, with its picture");
+        check(storage::read(storage::path("cape.png"), other) && !other.empty() && other != kept, "the first page follows");
         const size_t before = told.size();
         ask("wear_skin", "999");
         ask("wear_cape", "../x");
         check(told.size() == before + 2 && idle(last("wardrobe")), "what the player does not have changes nothing");
         ask("wear_skin", "4");
         check(click("cape:none") && click("filter:all") && click("skin:5"), "takes it off");
+        check(wait([] { std::string none; return !storage::read(storage::path("cape.png"), none); }), "also on the first page");
 
         check(click("tab:settings"), "opens the settings");
         ui.set("settings-scroll", "scroll", "end");

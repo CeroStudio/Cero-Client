@@ -22,6 +22,15 @@ extern "C" {
 #include "../../../include/ui/native.h"
 }
 
+bool read_asset(const char* path, std::string& content) {
+    const uint8_t* data = nullptr;
+    size_t size = 0;
+    if (!assets_get_file(path, &data, &size)) return false;
+    content.assign(reinterpret_cast<const char*>(data), size);
+    assets_free_buffer(data);
+    return true;
+}
+
 namespace {
 
 constexpr int kWidth = 1100, kHeight = 600;
@@ -40,15 +49,6 @@ const char kSteve[] = "8667ba71b85a4004af54457a9734eed7";
 // For the functions of the C code that have no argument. Never deleted: its threads can still work when
 // the application stops.
 std::atomic<App*> g_app{nullptr};
-
-bool read_asset(const char* path, std::string& content) {
-    const uint8_t* data = nullptr;
-    size_t size = 0;
-    if (!assets_get_file(path, &data, &size)) return false;
-    content.assign(reinterpret_cast<const char*>(data), size);
-    assets_free_buffer(data);
-    return true;
-}
 
 // When Husk cannot be loaded, its translations cannot either.
 std::string startup_text(const std::string& key) {
@@ -176,6 +176,10 @@ void App::enter(const std::string& page) {
     show_page(page);
     std::string saved;
     if (!offline && storage::read(storage::path("skin.png"), saved)) ui.set_picture("player", saved);
+    saved.clear();
+    if (!offline) storage::read(storage::path("cape.png"), saved);
+    draw_cape(saved);
+    skins_.follow_account();
     work([this, uuid = account_.uuid, offline] {
         const std::string shown = offline ? kSteve : uuid;
         const auto receive = [&](const std::string& address, std::function<void(const std::string&)> then) {
@@ -197,6 +201,20 @@ void App::enter(const std::string& page) {
 void App::set_player_skin(const std::string& png) {
     // Kept for the next start.
     if (ui.set_picture("player", png)) storage::write(storage::path("skin.png"), png);
+}
+
+void App::set_player_cape(const std::string& png) {
+    const std::string file = storage::path("cape.png");
+    if (draw_cape(png)) storage::write(file, png);
+    else remove(file.c_str());
+}
+
+// From the front, a cape is hidden by the player. Only turns when it appears or goes: the mouse can turn it too.
+bool App::draw_cape(const std::string& png) {
+    const bool drawn = ui.set_picture("player-cape", png) && !png.empty();
+    if (drawn != caped_) ui.set("player-skin", "yaw", drawn ? "115" : "26");
+    caped_ = drawn;
+    return drawn;
 }
 
 void App::show_page(const std::string& page) {
@@ -463,8 +481,9 @@ void App::ask_remove_account(const storage::Account& account) {
 // Nothing of the account must stay on the screen.
 void App::leave() {
     if (account_.uuid != storage::account().uuid) {
-        remove(storage::path("skin.png").c_str());
+        for (const char* file : {"skin.png", "cape.png"}) remove(storage::path(file).c_str());
         for (const char* picture : {"player", "player-head"}) ui.set_picture(picture, "");
+        draw_cape("");
     }
     chat_.sign_out();
     worlds_.sign_out();

@@ -103,8 +103,7 @@ void Skins::open_tab(Tab tab) {
     if (tab == Tab::capes) load_capes();
 }
 
-// Asks the server for the list, then for the pictures that are not here yet.
-void Skins::open() {
+void Skins::follow_account() {
     if (owner_ != app_.account().uuid) {
         owner_ = app_.account().uuid;
         history_.clear();
@@ -115,7 +114,12 @@ void Skins::open() {
         mojang_asked_ = {};
         show_capes();
     }
-    load_capes();
+    if (!app_.account().offline) load_capes();
+}
+
+// Asks the server for the list, then for the pictures that are not here yet.
+void Skins::open() {
+    follow_account();
     if (tab_ == Tab::history) open_history();
     app_.work([this] {
         const std::string token = storage::token();
@@ -509,6 +513,8 @@ void Skins::load_capes() {
                 mojang_asked_ = {};
             }
             show_capes();
+            // Without an answer, the last known one stays.
+            if (cero.ok() && (mojang.ok() || !ask_mojang || !worn_.cero.empty())) show_worn_cape();
             if (tab_ != Tab::capes && !game_page_) return;
             if (!cero.ok()) fail(error_of(cero));
             else if (ask_mojang && !mojang.ok()) fail(mojang.status == 401 ? "skins.error.session" : "skins.error.mojang");
@@ -538,6 +544,18 @@ void Skins::show_capes() {
         ui.set_hidden(key + "/worn", none || cape.id != shown);
         ui.set_active(key, cape.id == shown);
     }
+}
+
+// On the player of the first page. Kept for the next start.
+void Skins::show_worn_cape() {
+    if (owner_ != app_.account().uuid) return; // signed out since
+    const std::string& shown = worn_.shown();
+    const auto picture = pictures_.find("cape-" + shown);
+    std::string png;
+    if (shown == "ceroclient") read_asset("ui/img/cape-ceroclient.png", png);
+    else if (picture != pictures_.end()) png = picture->second;
+    else if (!shown.empty()) return;
+    app_.set_player_cape(png);
 }
 
 // Only one is chosen. With one of CeroClient, the other players still see the one of Mojang.
@@ -573,6 +591,7 @@ void Skins::wear_cape(const std::string& id) {
             cape_busy_ = false;
             worn_ = done;
             show_capes();
+            show_worn_cape();
             tell_game_cape();
             if (!error.empty()) fail(error);
         });

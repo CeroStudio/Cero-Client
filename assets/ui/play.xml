@@ -1,6 +1,6 @@
 <row id="page:play" gap="16" align="stretch">
     <stack grow="1" class="card">
-        <skin id="player-skin" src="player"/>
+        <skin id="player-skin" src="player" cape="player-cape"/>
         <column place="left bottom" margin="0 0 16 16" gap="2">
             <text id="version-loader" class="label"/>
             <text id="version" class="title" text="—"/>

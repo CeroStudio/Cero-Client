@@ -178,8 +178,8 @@ class Player:
         for path, content in (files or {}).items():
             path = os.path.join(home, ".ceroclient", path)
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(content)
+            with open(path, "wb") as f:
+                f.write(content if isinstance(content, bytes) else content.encode())
         # Nothing answers at the address of the proxy: only the local server can be reached.
         # What the launcher opens with another application is only noted.
         tools = os.path.join(folder, "tools")
