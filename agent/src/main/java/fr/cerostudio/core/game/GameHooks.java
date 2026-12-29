@@ -42,7 +42,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE, INTRO, MENU_BACKGROUND
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE, INTRO, MENU_BACKGROUND, WIDGETS
     }
 
     private interface Action {
@@ -319,13 +319,37 @@ public final class GameHooks {
     }
 
     private static void paint(Object context, Painter painter) throws ReflectiveOperationException {
-        if (draw == null) draw = BaseDraw.create(game.minecraft, isLegacy());
-        draw.begin(context);
+        draw().begin(context);
         try {
             painter.paint(draw);
         } finally {
             draw.end();
         }
+    }
+
+    private static BaseDraw draw() throws ReflectiveOperationException {
+        if (draw == null) draw = BaseDraw.create(game.minecraft, isLegacy());
+        return draw;
+    }
+
+    // --- Look of the buttons ---
+
+    /** When the first button is made: the main menu can be drawn before the first tick. */
+    public static String buttons() {
+        // Up to 1.12.2, there is no pack to give the picture.
+        if (isLegacy()) guard(Hook.WIDGETS, () -> {
+            if (draw == null) {
+                Class<?> type = Reflect.type(GameHooks.class.getClassLoader(), "net.minecraft.client.Minecraft");
+                draw = BaseDraw.create(Reflect.call(Reflect.method(type, "func_71410_x"), null), true);
+            }
+            draw.textureId(Widgets.BUTTONS);
+        });
+        return Widgets.BUTTONS;
+    }
+
+    /** Before the game draws the knob of a slider with a part of a button. */
+    public static void sliderKnob() {
+        if (game != null) guard(Hook.WIDGETS, () -> draw().bind(Widgets.KNOB));
     }
 
     // --- Camera and light ---

@@ -1,9 +1,11 @@
 package fr.cerostudio.core.ui;
 
 import fr.cerostudio.api.CeroApi;
+import fr.cerostudio.core.social.Pictures;
 import fr.cerostudio.core.social.Social;
 import fr.cerostudio.core.social.Worlds;
 
+import java.awt.image.BufferedImage;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -25,6 +27,9 @@ final class FriendsPanel {
     private static final int BUBBLE_MARGIN = 11;
     private static final int TIME_HEIGHT = 20;
     private static final int DAY_HEIGHT = 32;
+    private static final int HEAD = 28;
+    private static final int PICTURE_HEIGHT = 150;
+    private static final int PICTURE_WIDTH = 240;
     private static final int MAX_LENGTH = 500;
     private static final String INPUT = "message";
     private static final String MESSAGES = "messages";
@@ -35,11 +40,23 @@ final class FriendsPanel {
         String title; // time or day
         final List<String> lines = new ArrayList<>();
         int files; // the first lines are names of files
+        final List<Shot> shots = new ArrayList<>(); // above the lines
+        int shotsHeight;
         int y;
         int width;
         int height;
     }
 
+    /** A picture of a message, at the size of its place. */
+    private static final class Shot {
+        String id;
+        int y;
+        int width;
+        int height;
+    }
+
+    private String viewed; // picture that hides the rest
+    private int shownPictures;
     private final Map<String, String> drafts = new HashMap<>();
     private String error = "";
     private Social.Conversation shown;
@@ -52,6 +69,10 @@ final class FriendsPanel {
 
     /** Leaves the conversation when it hides the list. */
     boolean back() {
+        if (viewed != null) {
+            viewed = null;
+            return true;
+        }
         if (both || Social.opened() == null) return false;
         close();
         return true;
@@ -60,6 +81,7 @@ final class FriendsPanel {
     void close() {
         Social.close();
         shown = null;
+        viewed = null;
         error = "";
     }
 
@@ -72,6 +94,11 @@ final class FriendsPanel {
         }
         both = width >= BOTH_WIDTH;
         String opened = Social.opened();
+        if (opened == null) viewed = null;
+        if (viewed != null) {
+            view(ui, x, y, width, height);
+            return;
+        }
         if (both || opened == null) list(ui, x, y, both ? LIST_WIDTH : width, height);
         if (both) {
             ui.canvas().fill(x + LIST_WIDTH + 14, y, 1, height, 0, ui.theme().line);
@@ -110,11 +137,11 @@ final class FriendsPanel {
         float hover = ui.animate("hover " + id, selected || ui.hover(x, y, width, ROW_HEIGHT));
         ui.canvas().fill(x, y, width, ROW_HEIGHT, theme.controlRadius, Theme.mix(theme.raised & 0xFFFFFF, theme.raised, hover));
         boolean offline = friend.status.equals("offline");
-        ui.canvas().fill(x + 12, y + 19, 8, 8, 4, dot(theme, friend));
-        int textWidth = width - 32 - (friend.unread > 0 ? 34 : 8);
-        ui.label(friend.name, x + 30, y + 6, textWidth, 18, Ui.TEXT_SIZE, friend.unread > 0, offline ? theme.muted : theme.text);
+        head(ui, friend, x + 10, y + (ROW_HEIGHT - HEAD) / 2);
+        int textWidth = width - 50 - (friend.unread > 0 ? 34 : 8);
+        ui.label(friend.name, x + 48, y + 6, textWidth, 18, Ui.TEXT_SIZE, friend.unread > 0, offline ? theme.muted : theme.text);
         boolean invites = Worlds.invitation(friend.uuid) != null;
-        ui.label(tr(invites ? "world.invites" : "social." + friend.status), x + 30, y + 24, textWidth, 16, 11, false, invites ? theme.text : theme.muted);
+        ui.label(tr(invites ? "world.invites" : "social." + friend.status), x + 48, y + 24, textWidth, 16, 11, false, invites ? theme.text : theme.muted);
         if (friend.unread > 0) {
             String count = friend.unread > 9 ? "9+" : String.valueOf(friend.unread);
             float badge = Math.max(18, ui.canvas().textWidth(count, 11, true) + 10);
@@ -122,6 +149,16 @@ final class FriendsPanel {
             ui.canvas().text(count, x + width - 10 - (badge + ui.canvas().textWidth(count, 11, true)) / 2, y + 16, 11, true, Theme.on(theme.accent));
         }
         return ui.click(x, y, width, ROW_HEIGHT);
+    }
+
+    /** With the state in the corner. */
+    private static void head(Ui ui, Social.Friend friend, int x, int y) {
+        Theme theme = ui.theme();
+        BufferedImage head = Pictures.head(friend.uuid);
+        if (head != null) ui.canvas().image("head", head, x, y, HEAD, HEAD, 6);
+        else ui.canvas().fill(x, y, HEAD, HEAD, 6, theme.line);
+        ui.canvas().fill(x + HEAD - 7, y + HEAD - 7, 11, 11, 5.5f, theme.panel | 0xFF000000);
+        ui.canvas().fill(x + HEAD - 5, y + HEAD - 5, 7, 7, 3.5f, dot(theme, friend));
     }
 
     private static int dot(Theme theme, Social.Friend friend) {
@@ -140,9 +177,9 @@ final class FriendsPanel {
             }
             left += 38;
         }
-        ui.canvas().fill(left, y + 10, 8, 8, 4, dot(theme, friend));
+        head(ui, friend, left, y);
         int button = world(ui, friend, x + width, y);
-        ui.label(friend.name, left + 18, y, width - (left - x) - 26 - button, 28, 15, true, theme.text);
+        ui.label(friend.name, left + 40, y, width - (left - x) - 48 - button, 28, 15, true, theme.text);
 
         Social.Failure failure = Social.takeFailure();
         if (failure != null) {
@@ -205,7 +242,7 @@ final class FriendsPanel {
             shown = conversation;
             return;
         }
-        if (conversation != shown || width != shownWidth) update(ui, conversation, width);
+        if (conversation != shown || width != shownWidth || Pictures.version() != shownPictures) update(ui, conversation, width);
         int up = ui.scrollArea(MESSAGES, x, y, width, height, contentHeight);
         float target = ui.scrolled(MESSAGES);
         atEnd = target >= contentHeight - height - 4;
@@ -236,20 +273,60 @@ final class FriendsPanel {
         ui.zone("message:" + block.message.id, left, y, block.width, bubbleHeight);
         canvas.fill(left, y, block.width, bubbleHeight, theme.controlRadius, mine ? theme.raised : theme.card);
         if (!mine) canvas.outline(left, y, block.width, bubbleHeight, theme.controlRadius, 1, theme.line);
+        for (Shot shot : block.shots) shot(ui, shot, left + BUBBLE_MARGIN, y + shot.y);
         for (int i = 0; i < block.lines.size(); i++) {
-            canvas.text(block.lines.get(i), left + BUBBLE_MARGIN, y + 8 + i * LINE_HEIGHT, Ui.TEXT_SIZE, false, i < block.files ? theme.muted : theme.text);
+            canvas.text(block.lines.get(i), left + BUBBLE_MARGIN, y + block.shotsHeight + 8 + i * LINE_HEIGHT, Ui.TEXT_SIZE, false, i < block.files ? theme.muted : theme.text);
         }
         canvas.text(block.title, mine ? x + width - titleWidth : x, y + bubbleHeight + 2, 11, false, theme.muted);
+    }
+
+    private void shot(Ui ui, Shot shot, int x, int y) {
+        ui.zone("picture:" + shot.id, x, y, shot.width, shot.height);
+        BufferedImage picture = Pictures.get(shot.id, Pictures.SMALL);
+        if (picture == null) {
+            ui.canvas().fill(x, y, shot.width, shot.height, 8, ui.theme().line);
+            return;
+        }
+        ui.canvas().image("picture", picture, x, y, shot.width, shot.height, 8);
+        if (ui.click(x, y, shot.width, shot.height)) viewed = shot.id;
+    }
+
+    /** One picture, as big as possible. The small one is there until the other arrives. */
+    private void view(Ui ui, int x, int y, int width, int height) {
+        if (ui.iconButton("back", "back", x, y, 28, false, ui.theme().text)) {
+            viewed = null;
+            return;
+        }
+        BufferedImage picture = Pictures.get(viewed, Pictures.LARGE);
+        if (picture == null) picture = Pictures.known(viewed, Pictures.SMALL);
+        if (picture == null) return;
+        int top = y + 38;
+        int room = height - 38;
+        float ratio = Math.min((float) width / picture.getWidth(), (float) room / picture.getHeight());
+        int shownWidth = Math.max(1, Math.round(picture.getWidth() * ratio));
+        int shownHeight = Math.max(1, Math.round(picture.getHeight() * ratio));
+        int left = x + (width - shownWidth) / 2;
+        ui.zone("viewed", left, top, shownWidth, shownHeight);
+        ui.canvas().image("viewed", picture, left, top + (room - shownHeight) / 2f, shownWidth, shownHeight, 8);
     }
 
     /** Places the messages again, without moving what the player reads. */
     private void update(Ui ui, Social.Conversation conversation, int width) {
         boolean same = shown != null && shown.uuid.equals(conversation.uuid) && !shown.messages.isEmpty();
-        boolean older = same && conversation.messages.get(0).id < shown.messages.get(0).id;
-        int before = contentHeight;
+        // The first message on the screen stays where it is.
+        float scrolled = ui.scrolled(MESSAGES);
+        long kept = -1;
+        int before = 0;
+        for (Block block : blocks) {
+            if (!same || block.message == null || block.y + block.height <= scrolled) continue;
+            kept = block.message.id;
+            before = block.y;
+            break;
+        }
+        shownPictures = Pictures.version();
         place(ui, conversation, width);
         if (!same || atEnd) ui.scrollToEnd(MESSAGES);
-        else if (older) ui.scrollBy(MESSAGES, contentHeight - before);
+        else for (Block block : blocks) if (block.message != null && block.message.id == kept) ui.scrollBy(MESSAGES, block.y - before);
         if (!same) olderAsked = false;
         shown = conversation;
         shownWidth = width;
@@ -274,13 +351,38 @@ final class FriendsPanel {
             Block block = new Block();
             block.message = message;
             block.title = times.format(date) + (message.edited ? " · " + tr("social.edited") : "");
-            for (String file : message.files) block.lines.add(ui.fit(file, maxWidth, Ui.TEXT_SIZE, false));
+            for (int i = 0; i < message.files.size(); i++) {
+                String picture = message.pictures.get(i);
+                if (picture.isEmpty() || Pictures.isMissing(picture, Pictures.SMALL)) block.lines.add(ui.fit(message.files.get(i), maxWidth, Ui.TEXT_SIZE, false));
+                else block.shots.add(shot(picture, maxWidth));
+            }
+            int shotsBottom = 0;
+            for (Shot shot : block.shots) {
+                shot.y = shotsBottom + BUBBLE_MARGIN;
+                shotsBottom = shot.y + shot.height;
+                block.width = Math.max(block.width, shot.width);
+            }
+            block.shotsHeight = shotsBottom;
             block.files = block.lines.size();
             if (!message.text.isEmpty()) block.lines.addAll(ui.wrap(message.text, maxWidth));
             for (String line : block.lines) block.width = Math.max(block.width, ui.textWidth(line));
             block.width += 2 * BUBBLE_MARGIN;
-            add(block, block.lines.size() * LINE_HEIGHT + 16 + TIME_HEIGHT);
+            int linesHeight = block.lines.isEmpty() ? BUBBLE_MARGIN : block.lines.size() * LINE_HEIGHT + 16;
+            add(block, block.shotsHeight + linesHeight + TIME_HEIGHT);
         }
+    }
+
+    private static Shot shot(String id, int maxWidth) {
+        Shot shot = new Shot();
+        shot.id = id;
+        shot.width = Math.min(PICTURE_WIDTH, maxWidth);
+        shot.height = PICTURE_HEIGHT;
+        BufferedImage picture = Pictures.known(id, Pictures.SMALL);
+        if (picture == null) return shot;
+        float ratio = Math.min(1, Math.min((float) shot.width / picture.getWidth(), (float) shot.height / picture.getHeight()));
+        shot.width = Math.max(1, Math.round(picture.getWidth() * ratio));
+        shot.height = Math.max(1, Math.round(picture.getHeight() * ratio));
+        return shot;
     }
 
     private void add(Block block, int height) {

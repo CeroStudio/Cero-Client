@@ -30,6 +30,11 @@ public final class Skins {
         return whole(skin);
     }
 
+    /** The arms of three pixels leave this column empty. */
+    public static boolean isSlim(BufferedImage skin) {
+        return skin.getRGB(54, 20) >>> 24 == 0;
+    }
+
     /** An arm or a leg: two squares at the top, then four sides. */
     private static void mirror(BufferedImage skin, int fromX, int fromY, int toX, int toY) {
         int[][] faces = {{4, 0, 4, 4}, {8, 0, 8, 4}, {0, 4, 8, 12}, {4, 4, 4, 12}, {8, 4, 0, 12}, {12, 4, 12, 12}}; // x, y, new x, height

@@ -25,8 +25,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 
 /**
- * From 1.14, a resource pack in memory that adds the logo to the fonts of the game, and our capes. The packs chosen by the
- * player are not changed, and this one is not in their list.
+ * From 1.14, a resource pack in memory that adds the logo to the fonts of the game, our capes, and the look of the buttons.
+ * It goes above the packs chosen by the player, and is not in their list.
  */
 final class LogoPack implements InvocationHandler {
 
@@ -127,7 +127,14 @@ final class LogoPack implements InvocationHandler {
     private byte[] file(Object packType, Object id) {
         if (!isClient(packType)) return null;
         byte[] file = files.get(id.toString());
+        if (file == null) file = Widgets.file(id.toString());
         return file != null ? file : MADE.get(id.toString());
+    }
+
+    private List<String> names() {
+        List<String> names = new ArrayList<>(files.keySet());
+        for (String name : Widgets.names()) names.add(name);
+        return names;
     }
 
     private static Object supplier(Class<?> type, byte[] file) {
@@ -159,7 +166,7 @@ final class LogoPack implements InvocationHandler {
         String namespace = args.length == 5 ? args[1] + ":" : "";
         String folder = args[args.length - 3] + "/";
         Predicate<String> filter = (Predicate<String>) args[args.length - 1];
-        for (String file : files.keySet()) {
+        for (String file : names()) {
             String path = file.substring(file.indexOf(':') + 1);
             if (file.startsWith(namespace) && path.startsWith(folder) && filter.test(path.substring(path.lastIndexOf('/') + 1))) found.add(id(idType, file));
         }
@@ -171,9 +178,9 @@ final class LogoPack implements InvocationHandler {
     private void give(Object[] args) throws ReflectiveOperationException {
         if (!isClient(args[0])) return;
         Class<?> supplier = Reflect.type(LogoPack.class.getClassLoader(), "net.minecraft.server.packs.resources.IoSupplier");
-        for (Map.Entry<String, byte[]> file : files.entrySet()) {
-            if (file.getKey().startsWith(args[1] + ":" + args[2] + "/")) {
-                ((BiConsumer<Object, Object>) args[3]).accept(id(idType, file.getKey()), supplier(supplier, file.getValue()));
+        for (String file : names()) {
+            if (file.startsWith(args[1] + ":" + args[2] + "/")) {
+                ((BiConsumer<Object, Object>) args[3]).accept(id(idType, file), supplier(supplier, files.containsKey(file) ? files.get(file) : Widgets.file(file)));
             }
         }
     }

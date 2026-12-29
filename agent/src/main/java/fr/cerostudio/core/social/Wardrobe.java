@@ -59,6 +59,20 @@ public final class Wardrobe {
         }
     }
 
+    /** The player of the launcher, for the main menu. */
+    public static final class Look {
+        public final String name;
+        public final BufferedImage skin;
+        public final BufferedImage cape; // or null
+
+        private Look(String name, BufferedImage skin, BufferedImage cape) {
+            this.name = name;
+            this.skin = skin;
+            this.cape = cape;
+        }
+    }
+
+    private static volatile Look look;
     private static List<Item> skins = Collections.emptyList();
     private static List<Item> previous = Collections.emptyList();
     private static List<Item> capes = Collections.emptyList();
@@ -79,6 +93,7 @@ public final class Wardrobe {
         loaded = previousLoaded = busy = false;
         error = "";
         skin = cape = null;
+        look = null;
     }
 
     /** False if the message is not for the wardrobe. */
@@ -90,6 +105,11 @@ public final class Wardrobe {
                     return true;
                 case "picture":
                     picture(json.get("id").getAsString(), json);
+                    return true;
+                case "player":
+                    BufferedImage own = Skins.normal(image(json, "skin"));
+                    BufferedImage cloth = json.has("cape") ? image(json, "cape") : null;
+                    if (own != null) look = new Look(json.get("name").getAsString(), own, isCape(cloth) ? cloth : null);
                     return true;
                 case "worn_skin":
                     BufferedImage worn = Skins.normal(image(json));
@@ -144,7 +164,11 @@ public final class Wardrobe {
     }
 
     private static BufferedImage image(JsonObject json) throws IOException {
-        return ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(json.get("data").getAsString())));
+        return image(json, "data");
+    }
+
+    private static BufferedImage image(JsonObject json, String key) throws IOException {
+        return ImageIO.read(new ByteArrayInputStream(Base64.getDecoder().decode(json.get(key).getAsString())));
     }
 
     private static boolean isCape(BufferedImage image) {
@@ -220,6 +244,11 @@ public final class Wardrobe {
     }
 
     // --- For the game ---
+
+    /** Null without the launcher, or until it knows the skin. */
+    public static Look look() {
+        return look;
+    }
 
     /** Skin put on since the game started, or null. */
     public static Worn skin() {

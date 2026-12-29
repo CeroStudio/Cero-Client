@@ -78,6 +78,9 @@ int husk_language(const Husk* husk, HuskGive give, void* target);
 int husk_languages(const Husk* husk, HuskGive give, void* target);
 int husk_translate(const Husk* husk, const char* key, HuskGive give, void* target);
 
+/* Gives a picture again as a PNG whose longest side is at most "max". Works on any thread, without a window. */
+int husk_shrink(const uint8_t* data, size_t size, int max, HuskGive give, void* target);
+
 /* Clicks in the middle of an element. Returns 0 if it cannot be clicked: for the tests. */
 int husk_click(const Husk* husk, const char* id);
 /* Draws the interface in a PNG file, without window: for the tests. */

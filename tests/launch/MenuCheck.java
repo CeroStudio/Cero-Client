@@ -121,11 +121,11 @@ final class MenuCheck {
             case 25: point("page:themes"); break;
             case 26: click(); break;
             case 27: hands.screenshot("themes"); break;
-            case 28: point("theme:braise"); break;
+            case 28: point("theme:black"); break;
             case 29: click(); break;
             case 30: point("page:all"); break;
             case 31: click(); break;
-            case 32: hands.screenshot("braise"); break;
+            case 32: hands.screenshot("black"); break;
             case 33: point("page:themes"); break;
             case 34: click(); break;
             case 35: point("theme:cero"); break;
@@ -166,15 +166,15 @@ final class MenuCheck {
             case 57: click(); break;
             case 58:
                 expect(!isEnabled("fps"), "the editor does not remove the module");
-                point("hud-add");
+                point("hud-cancel");
                 break;
             case 59: click(); break;
-            case 60: point("add:fps"); break;
-            case 61: click(); break;
-            case 62:
-                expect(isEnabled("fps"), "the editor does not put the module back");
-                hands.key(ESCAPE); // closes its settings
+            case 60:
+                expect(isEnabled("fps"), "Cancel does not put the module back");
+                point("edit-hud");
                 break;
+            case 61: click(); break;
+            case 62: break;
             case 63: point("hud:fps"); break;
             case 64: hands.press(true); break;
             case 65: hands.move(screenWidth / 2, 40); break;

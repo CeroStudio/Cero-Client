@@ -2,11 +2,15 @@ package fr.cerostudio.core.game;
 
 import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.api.event.client.MouseButtonEvent;
+import fr.cerostudio.core.player.Portrait;
+import fr.cerostudio.core.player.Skins;
+import fr.cerostudio.core.social.Wardrobe;
 import fr.cerostudio.core.ui.Canvas;
 import fr.cerostudio.core.ui.MenuScreen;
 import fr.cerostudio.core.ui.Theme;
 import fr.cerostudio.core.ui.Ui;
 
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -22,6 +26,11 @@ final class TitlePainter {
 
     private static final String COPYRIGHT = "Copyright Mojang AB. Do not distribute!";
     private static final float SMALL = 12;
+    private static final float PLAYER_RATIO = 0.72f; // width of its picture for a height of 1
+    private static final float BRAND_RATIO = 998f / 159; // of title.png
+    private static final double FRONT = 0.45;
+    private static final double CAPE_SIDE = 2; // the same as in the launcher: the cape is seen
+    private static final double TURN_STEP = 0.05;
     private static final int SHADE = 0xA6000000; // behind a button, above a background
 
     private final BaseGame game;
@@ -43,6 +52,14 @@ final class TitlePainter {
     private Method messageText;
     private boolean clicked;
     private boolean onScene;
+    // The player at the right of the buttons, that the mouse turns.
+    private Wardrobe.Look look;
+    private BufferedImage player;
+    private int playerSteps;            // angle of the picture
+    private double turn;
+    private boolean held;
+    private boolean turning;
+    private int lastMouse;
     private Ui ui;
 
     TitlePainter(BaseGame game) throws ReflectiveOperationException {
@@ -65,7 +82,9 @@ final class TitlePainter {
         Class<?> language = Reflect.findType(game.loader, "net.minecraft.client.resources.language.I18n");
         translate = language == null ? null : Reflect.findMethod(language, new Class<?>[]{String.class, Object[].class}, "get");
         CeroApi.events().register(MouseButtonEvent.class, event -> {
-            if (event.getButton() == MouseButtonEvent.LEFT && event.isPressed()) clicked = true;
+            if (event.getButton() != MouseButtonEvent.LEFT) return;
+            held = event.isPressed();
+            if (held) clicked = true;
         });
     }
 
@@ -108,7 +127,7 @@ final class TitlePainter {
             if (text(widget).startsWith("Copyright")) copyrightShown = true;
             else firstButton = Math.min(firstButton, unit(y, widget));
         }
-        if (!scene) brand(canvas, theme, firstButton);
+        if (!scene) brand(canvas, firstButton);
         Object named = null;
         for (Object widget : widgets) {
             if (!isIcon(widget)) widget(canvas, theme, widget);
@@ -125,18 +144,58 @@ final class TitlePainter {
         int bottom = ui.height() - 24;
         canvas.text("Minecraft " + CeroApi.minecraftVersion(), 12, bottom, SMALL, false, theme.muted);
         if (!copyrightShown) canvas.text(COPYRIGHT, ui.width() - canvas.textWidth(COPYRIGHT, SMALL, false) - 12, bottom, SMALL, false, theme.muted);
+        player(canvas, theme, widgets);
         if (named != null) name(canvas, theme, named);
     }
 
+    /** Only drawn again when it turns or changes. */
+    private void player(Canvas canvas, Theme theme, List<Object> widgets) {
+        Wardrobe.Look worn = Wardrobe.look();
+        if (worn == null) return;
+        int right = ui.width() / 2;
+        int top = ui.height();
+        int bottom = 0;
+        for (Object widget : widgets) {
+            if (text(widget).startsWith("Copyright") || widget.getClass().getSimpleName().equals("PlainTextButton")) continue;
+            right = Math.max(right, unit(x, widget) + unit(width, widget));
+            top = Math.min(top, unit(y, widget));
+            bottom = Math.max(bottom, unit(y, widget) + unit(height, widget));
+        }
+        int room = ui.width() - right - 32;
+        int h = Math.min(Math.min(Math.round(ui.height() * 0.5f), Math.round(room / PLAYER_RATIO)), 420);
+        if (h < 130) return;
+        int w = Math.round(h * PLAYER_RATIO);
+        int left = right + 16 + (room - w) / 2;
+        // Beside the buttons, above the line at the bottom.
+        int playerTop = Math.max(64, Math.min((top + bottom - h) / 2, ui.height() - 60 - h));
+
+        if (look == null || (look.cape == null) != (worn.cape == null)) turn = worn.cape == null ? FRONT : CAPE_SIDE;
+        if (clicked && ui.hover(left, playerTop, w, h)) {
+            turning = true;
+            lastMouse = ui.mouseX();
+        }
+        turning &= held;
+        if (turning) {
+            turn -= (ui.mouseX() - lastMouse) * 0.012;
+            lastMouse = ui.mouseX();
+        }
+        int steps = (int) Math.round(turn / TURN_STEP);
+        int pixels = Math.round(h * canvas.scale());
+        if (player == null || look != worn || steps != playerSteps || player.getHeight() != pixels) {
+            player = Portrait.draw(worn.skin, Skins.isSlim(worn.skin), worn.cape, steps * TURN_STEP, Math.round(pixels * PLAYER_RATIO), pixels);
+            look = worn;
+            playerSteps = steps;
+        }
+        canvas.image("title-player", player, left, playerTop, w, h);
+        float nameWidth = canvas.textWidth(worn.name, 14, true);
+        canvas.text(worn.name, left + (w - nameWidth) / 2, playerTop + h + 4, 14, true, theme.text);
+    }
+
     /** Centered between the top of the window and the first button. */
-    private void brand(Canvas canvas, Theme theme, int bottom) {
-        float size = Math.max(24, Math.min(46, bottom * 0.3f));
-        float logo = size * 1.5f;
-        float textWidth = canvas.textWidth("CeroClient", size, true);
-        float left = (ui.width() - logo - size * 0.4f - textWidth) / 2;
-        float middle = bottom * 0.54f;
-        canvas.logo(left, middle - logo / 2, logo);
-        canvas.text("CeroClient", left + logo + size * 0.4f, middle - size * 0.64f, size, true, theme.text);
+    private void brand(Canvas canvas, int bottom) {
+        float w = Math.min(ui.width() * 0.7f, bottom * 0.62f * BRAND_RATIO);
+        float h = w / BRAND_RATIO;
+        canvas.picture("title.png", (ui.width() - w) / 2, bottom * 0.54f - h / 2, w, h, 0);
     }
 
     private int unit(Field field, Object widget) {

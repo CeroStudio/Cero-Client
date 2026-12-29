@@ -28,6 +28,8 @@
     "MixinCape$Modern",
     "MixinOldWorlds",
     "MixinCrosshair$Modern",
-    "MixinEffects$Modern"
+    "MixinEffects$Modern",
+    "MixinWidgets$Button",
+    "MixinWidgets$PoseSlider"
   ]
 }

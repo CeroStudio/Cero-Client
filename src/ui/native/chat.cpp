@@ -1,6 +1,7 @@
 #include "app.hpp"
 #include "desktop.hpp"
 #include "net.hpp"
+#include "socket.hpp"
 #include "text.hpp"
 
 #include <algorithm>
@@ -15,6 +16,7 @@ namespace {
 
 constexpr int kPage = 50;
 constexpr size_t kMaxFile = 25 * 1024 * 1024;
+constexpr int kGamePicture = 1280;
 constexpr size_t kMaxUploads = 8;
 // Pictures are kept in memory at the size of the messages, for a screen with a scale of 2.
 constexpr unsigned kThumbnail = 480, kSmall = 128, kFull = 2400;
@@ -773,6 +775,7 @@ void Chat::from_game(const std::string& request) {
     const std::string type = text_of(json.get(), "type");
     if (type == "hello") {
         game_ = true;
+        game_heads_.clear();
         app_.friends().set_client(true);
         tell_game_people();
     } else if (type == "open") {
@@ -789,6 +792,8 @@ void Chat::from_game(const std::string& request) {
         game_open_.clear();
     } else if (type == "players") {
         ask_players(cJSON_GetObjectItemCaseSensitive(json.get(), "players"));
+    } else if (type == "file") {
+        tell_game_picture(text_of(json.get(), "id"), static_cast<int>(number_of(json.get(), "size")));
     } else if (type == "older") {
         if (!game_open_.empty() && !conversations_[game_open_].complete) load(game_open_, true);
     } else if (type == "send" && !game_open_.empty()) {
@@ -861,6 +866,40 @@ void Chat::tell_game_people() {
     }
     if (!open) game_open_.clear();
     bridge_send_to_game(print_json(json).c_str());
+    for (const Friends::Friend& one : friends.list()) tell_game_head(one.uuid);
+}
+
+void Chat::tell_game_head(const std::string& uuid) {
+    const std::string png = app_.friends().head(uuid);
+    if (!game_ || png.empty() || !game_heads_.insert(uuid).second) return;
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "head");
+    cJSON_AddStringToObject(json.get(), "uuid", uuid.c_str());
+    cJSON_AddStringToObject(json.get(), "data", net::base64(png).c_str());
+    bridge_send_to_game(print_json(json).c_str());
+}
+
+// A picture of the conversation, small enough for the game and in a format that it reads. Always answers.
+void Chat::tell_game_picture(const std::string& id, int size) {
+    const auto tell = [this, id, size](const std::string& png) {
+        if (!game_) return;
+        Json json(cJSON_CreateObject());
+        cJSON_AddStringToObject(json.get(), "type", "file");
+        cJSON_AddStringToObject(json.get(), "id", id.c_str());
+        cJSON_AddNumberToObject(json.get(), "size", size);
+        if (!png.empty()) cJSON_AddStringToObject(json.get(), "data", net::base64(png).c_str());
+        bridge_send_to_game(print_json(json).c_str());
+    };
+    bool known = false;
+    if (!game_open_.empty())
+        for (const Message& message : conversations_[game_open_].messages)
+            for (const File& file : message.files) known |= file.id == id && file.kind == "image";
+    if (!known) return tell("");
+    ask([this, id, side = std::clamp(size, 64, kGamePicture)](const std::string& token) {
+        net::Reply reply = net::download(file_url(id), token, kMaxFile);
+        reply.body = reply.ok() ? app_.ui.shrunk(reply.body, side) : "";
+        return reply;
+    }, [tell](const net::Reply& reply) { tell(reply.body); });
 }
 
 void Chat::tell_game_messages(const std::string& uuid) {
@@ -881,7 +920,11 @@ void Chat::tell_game_messages(const std::string& uuid) {
         cJSON_AddBoolToObject(item, "edited", message.edited);
         cJSON_AddStringToObject(item, "text", message.text.c_str());
         cJSON* files = cJSON_AddArrayToObject(item, "files");
-        for (const File& file : message.files) cJSON_AddItemToArray(files, cJSON_CreateString(file.name.c_str()));
+        cJSON* pictures = cJSON_AddArrayToObject(item, "pictures"); // one for each file, empty for the others
+        for (const File& file : message.files) {
+            cJSON_AddItemToArray(files, cJSON_CreateString(file.name.c_str()));
+            cJSON_AddItemToArray(pictures, cJSON_CreateString(file.kind == "image" ? file.id.c_str() : ""));
+        }
         cJSON_AddItemToArray(list, item);
     }
     bridge_send_to_game(print_json(json).c_str());

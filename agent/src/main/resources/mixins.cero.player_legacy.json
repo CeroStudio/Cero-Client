@@ -10,6 +10,7 @@
   "mixins": [
     "MixinPlayer$LegacyShape",
     "MixinCrosshair$Legacy",
-    "MixinEffects$Legacy"
+    "MixinEffects$Legacy",
+    "MixinWidgets$LegacyWorldSlider"
   ]
 }

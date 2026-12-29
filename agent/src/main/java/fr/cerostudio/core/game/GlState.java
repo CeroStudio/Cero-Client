@@ -41,6 +41,7 @@ final class GlState {
             color = Reflect.method(gl, floats(4), "glColor4f");
             oldBlendFunc = Reflect.method(gl, new Class<?>[]{int.class, int.class}, "glBlendFunc");
         }
+        textureParameter = Reflect.method(gl, new Class<?>[]{int.class, int.class, int.class}, "glTexParameteri");
         oldEnable = Reflect.method(gl, new Class<?>[]{int.class}, "glEnable");
         oldDisable = Reflect.method(gl, new Class<?>[]{int.class}, "glDisable");
         // Removed from the game when it switched to the core profile, in 1.17.
@@ -50,6 +51,12 @@ final class GlState {
         scale = Reflect.findMethod(gl, floats(3), "glScalef");
     }
 
+    private static final int GL_TEXTURE_2D = 0x0DE1;
+    private static final int GL_LINEAR = 0x2601;
+    private static final int GL_TEXTURE_MAG_FILTER = 0x2800;
+    private static final int GL_TEXTURE_MIN_FILTER = 0x2801;
+
+    private final Method textureParameter;
     private final Method oldEnable;
     private final Method oldDisable;
     // 1.7.10 has no state manager.
@@ -80,6 +87,11 @@ final class GlState {
     /** For the next textures, until prepare(). */
     void tint(int argb) {
         Reflect.call(color, null, (argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f, (argb & 0xFF) / 255f, (argb >>> 24) / 255f);
+    }
+
+    /** The current texture has more pixels than the screen. */
+    void smoothTexture() {
+        for (int filter : new int[]{GL_TEXTURE_MIN_FILTER, GL_TEXTURE_MAG_FILTER}) Reflect.call(textureParameter, null, GL_TEXTURE_2D, filter, GL_LINEAR);
     }
 
     void end() {

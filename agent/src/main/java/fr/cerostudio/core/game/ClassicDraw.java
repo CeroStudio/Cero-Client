@@ -170,8 +170,7 @@ final class ClassicDraw extends BaseDraw {
     public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int argb) {
         gl.prepare();
         gl.tint(argb);
-        if (bind != null) Reflect.call(bind, textureManager, textureId(id));
-        else Reflect.call(shaderTexture, null, 0, textureId(id));
+        bind(id);
         if (usesPose) Reflect.call(blit, null, pose, x, y, u, v, width, height, textureWidth, textureHeight);
         else Reflect.call(blit, null, x, y, u, v, width, height, textureWidth, textureHeight);
     }
@@ -206,6 +205,12 @@ final class ClassicDraw extends BaseDraw {
             Reflect.call(applyModelPose, null);
         }
         gl.prepare();
+    }
+
+    @Override
+    void bind(String id) {
+        if (bind != null) Reflect.call(bind, textureManager, textureId(id));
+        else Reflect.call(shaderTexture, null, 0, textureId(id));
     }
 
     @Override

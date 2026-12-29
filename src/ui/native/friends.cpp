@@ -340,12 +340,24 @@ void Friends::refresh_text() {
 
 void Friends::show_head(const std::string& key, const std::string& uuid) {
     app_.ui.set(key + "/head", "src", "head-" + uuid);
-    if (!heads_.insert(uuid).second) return;
+    if (!heads_.emplace(uuid, "").second) return;
     app_.work([this, uuid] {
         const net::Reply head = net::request("GET", "https://mc-heads.net/avatar/" + escaped(uuid) + "/32");
-        if (head.ok()) app_.ui.set_picture("head-" + uuid, head.body);
-        else app_.ui.post([this, uuid] { heads_.erase(uuid); });
+        const bool shown = head.ok() && app_.ui.set_picture("head-" + uuid, head.body);
+        app_.ui.post([this, uuid, shown, png = head.body] {
+            if (!shown) {
+                heads_.erase(uuid);
+                return;
+            }
+            heads_[uuid] = png;
+            app_.chat().tell_game_head(uuid);
+        });
     });
+}
+
+std::string Friends::head(const std::string& uuid) const {
+    const auto known = heads_.find(uuid);
+    return known == heads_.end() ? "" : known->second;
 }
 
 void Friends::show() {

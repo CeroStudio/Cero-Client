@@ -347,6 +347,19 @@ pub unsafe extern "C" fn husk_translate(husk: *const Husk, key: *const c_char, g
     })
 }
 
+/// Gives a picture again as a PNG whose longest side is at most `max`: for programs that read fewer formats.
+#[no_mangle]
+pub unsafe extern "C" fn husk_shrink(data: *const u8, size: usize, max: c_int, give: Give, target: *mut c_void) -> c_int {
+    if data.is_null() {
+        return 0;
+    }
+    let data = std::slice::from_raw_parts(data, size);
+    let made = catch_unwind(|| crate::image::decode(data, max.max(1) as u32)?.encode_png().map_err(|e| e.to_string()));
+    let Ok(Ok(png)) = made else { return 0 };
+    give(target, png.as_ptr(), png.len());
+    1
+}
+
 /// Like a click of the mouse: for the tests.
 #[no_mangle]
 pub unsafe extern "C" fn husk_click(husk: *const Husk, id: *const c_char) -> c_int {

@@ -28,6 +28,7 @@
     "MixinName$OpenedPacks",
     "MixinCape$Modern",
     "MixinCrosshair$Modern",
-    "MixinEffects$Modern"
+    "MixinEffects$Modern",
+    "MixinWidgets$Button"
   ]
 }

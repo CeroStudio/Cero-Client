@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<theme name="Braise" background="#1c0f08" veil="#1c0f0888" panel="#1c110cf2" card="#ffd9b80d" raised="#ffd9b81f"
-       line="#ffd9b826" text="#ffeedd" muted="#b89b86" accent="#d9541e" danger="#ff8a70"
-       radius="6" card-radius="6" control-radius="4" scale="1"/>

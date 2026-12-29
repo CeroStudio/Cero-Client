@@ -22,7 +22,7 @@
     use(husk_minimize) use(husk_post) use(husk_load_theme) use(husk_set_color) use(husk_load) \
     use(husk_add) use(husk_remove) use(husk_clear) use(husk_set) use(husk_value) \
     use(husk_set_picture) use(husk_set_model) use(husk_copy) use(husk_add_language) use(husk_set_language) use(husk_language) \
-    use(husk_languages) use(husk_translate) use(husk_click) use(husk_snapshot)
+    use(husk_languages) use(husk_shrink) use(husk_translate) use(husk_click) use(husk_snapshot)
 
 namespace husk {
 
@@ -164,6 +164,13 @@ public:
         std::string text;
         lib_.husk_translate(husk_, key.c_str(), append, &text);
         return text;
+    }
+
+    // Another copy of a picture, in PNG, at most this wide and high. Empty if it cannot be read. From any thread.
+    std::string shrunk(const std::string& data, int max_side) const {
+        std::string png;
+        lib_.husk_shrink(reinterpret_cast<const uint8_t*>(data.data()), data.size(), max_side, append, &png);
+        return png;
     }
 
     bool click(const std::string& id) { return lib_.husk_click(husk_, id.c_str()); }

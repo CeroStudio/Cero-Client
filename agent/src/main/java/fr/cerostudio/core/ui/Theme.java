@@ -3,7 +3,7 @@ package fr.cerostudio.core.ui;
 import fr.cerostudio.api.CeroApi;
 import org.w3c.dom.Element;
 
-/** Colors and shapes of the interface, read from a theme file. */
+/** Colors of the interface, read from a theme file. */
 public final class Theme {
 
     public final String name;
@@ -17,9 +17,10 @@ public final class Theme {
     public final int muted;
     public final int accent;
     public final int danger;
-    public final float radius;
-    public final float cardRadius;
-    public final float controlRadius;
+    /** The same in every theme: panels, cards, then buttons and fields. */
+    public final float radius = 20;
+    public final float cardRadius = 14;
+    public final float controlRadius = 10;
     public final float scale;
 
     private Theme(Element xml, int launcherAccent) {
@@ -35,9 +36,6 @@ public final class Theme {
         muted = color(xml, "muted");
         accent = xml.getAttribute("accent").equals("launcher") ? launcherAccent : color(xml, "accent");
         danger = color(xml, "danger");
-        radius = number(xml, "radius", 0, 60);
-        cardRadius = number(xml, "card-radius", 0, 60);
-        controlRadius = number(xml, "control-radius", 0, 60);
         scale = number(xml, "scale", 0.6f, 2);
     }
 

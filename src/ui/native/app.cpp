@@ -1,6 +1,7 @@
 #include "app.hpp"
 #include "desktop.hpp"
 #include "net.hpp"
+#include "socket.hpp"
 #include "text.hpp"
 
 #include <algorithm>
@@ -14,6 +15,7 @@ extern "C" {
 #include "../../../include/config/config.h"
 #include "../../../include/core/logger.h"
 #include "../../../include/discord/rpc_helpers.h"
+#include "../../../include/ipc/bridge.h"
 #include "../../../include/launch/account_store.h"
 #include "../../../include/launch/game_registry.h"
 #include "../../../include/net/ms_auth.h"
@@ -176,9 +178,11 @@ void App::enter(const std::string& page) {
     show_page(page);
     std::string saved;
     if (!offline && storage::read(storage::path("skin.png"), saved)) ui.set_picture("player", saved);
+    player_skin_ = saved;
     saved.clear();
     if (!offline) storage::read(storage::path("cape.png"), saved);
     draw_cape(saved);
+    tell_game_player();
     skins_.follow_account();
     work([this, uuid = account_.uuid, offline] {
         const std::string shown = offline ? kSteve : uuid;
@@ -189,8 +193,10 @@ void App::enter(const std::string& page) {
             });
         };
         receive("skin/" + shown, [this, offline](const std::string& png) {
-            if (offline) ui.set_picture("player", png);
-            else set_player_skin(png);
+            if (!offline) return set_player_skin(png);
+            if (!ui.set_picture("player", png)) return;
+            player_skin_ = png;
+            tell_game_player();
         });
         receive("avatar/" + shown + "/64", [this](const std::string& png) { ui.set_picture("player-head", png); });
     });
@@ -199,14 +205,37 @@ void App::enter(const std::string& page) {
 }
 
 void App::set_player_skin(const std::string& png) {
+    if (!ui.set_picture("player", png)) return;
     // Kept for the next start.
-    if (ui.set_picture("player", png)) storage::write(storage::path("skin.png"), png);
+    storage::write(storage::path("skin.png"), png);
+    player_skin_ = png;
+    tell_game_player();
 }
 
 void App::set_player_cape(const std::string& png) {
     const std::string file = storage::path("cape.png");
     if (draw_cape(png)) storage::write(file, png);
     else remove(file.c_str());
+    tell_game_player();
+}
+
+void App::from_game(const std::string& request) {
+    if (request.empty()) {
+        game_player_.clear();
+    } else if (text_of(parse_json(request).get(), "type") == "hello") {
+        game_player_ = account_.uuid;
+        tell_game_player();
+    }
+}
+
+void App::tell_game_player() {
+    if (game_player_.empty() || game_player_ != account_.uuid || player_skin_.empty()) return;
+    Json json(cJSON_CreateObject());
+    cJSON_AddStringToObject(json.get(), "type", "player");
+    cJSON_AddStringToObject(json.get(), "name", account_.name.c_str());
+    cJSON_AddStringToObject(json.get(), "skin", net::base64(player_skin_).c_str());
+    if (!player_cape_.empty()) cJSON_AddStringToObject(json.get(), "cape", net::base64(player_cape_).c_str());
+    bridge_send_to_game(print_json(json).c_str());
 }
 
 // From the front, a cape is hidden by the player. Only turns when it appears or goes: the mouse can turn it too.
@@ -214,6 +243,7 @@ bool App::draw_cape(const std::string& png) {
     const bool drawn = ui.set_picture("player-cape", png) && !png.empty();
     if (drawn != caped_) ui.set("player-skin", "yaw", drawn ? "115" : "26");
     caped_ = drawn;
+    player_cape_ = drawn ? png : "";
     return drawn;
 }
 
@@ -507,6 +537,7 @@ void native_ui_game(const char* request) {
     App* app = g_app;
     if (!app) return;
     app->ui.post([app, text = std::string(request ? request : "")] {
+        app->from_game(text);
         app->chat().from_game(text);
         app->skins().from_game(text);
         app->worlds().from_game(text);

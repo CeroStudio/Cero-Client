@@ -3,8 +3,10 @@
 
     python3 tests/native/game.py [--image NAME]
 
-After build.py. The pictures go to tests/out/game.
+After build.py, with Pillow. The pictures go to tests/out/game.
 """
+import base64
+import io
 import json
 import os
 import re
@@ -12,8 +14,10 @@ import socket
 import threading
 import time
 
+from PIL import Image
+
 import friends
-from chat import become_friends, chat_with, post, unread, write
+from chat import become_friends, chat_with, post, unread, upload, write
 from friends import check, dashed, wait
 
 friends.OUT = os.path.join(friends.run.ROOT, "tests", "out", "game")
@@ -208,5 +212,54 @@ def capes(server, start):
     check(farid.click("cape:none") and wait(lambda: seen("Farid") == {}), "takes it off")
 
 
+def pictures(server, start):
+    """The player, and the pictures of the messages: small, in PNG, only those of the open conversation."""
+    become_friends(server, "Gina", "Hugo")
+    # The heads come from the Internet, that this test does not reach.
+    skin, cape = encoded(Image.new("RGBA", (64, 64), (90, 60, 160, 255))), encoded(Image.new("RGBA", (64, 32), (200, 40, 60, 255)))
+    gina = start("Gina", files={"skin.png": skin, "cape.png": cape})
+    game = Game(gina)
+    check(wait(lambda: game.friend("Hugo")), "Gina plays")
+    check(wait(lambda: game.last("player")), "the player of the main menu")
+    player = game.last("player")
+    check(player["name"] == "Gina" and [base64.b64decode(player[key]) for key in ("skin", "cape")] == [skin, cape], "with the skin and the cape")
+
+    out = io.BytesIO()
+    Image.effect_noise((1600, 900), 60).convert("RGB").save(out, "WEBP")
+    photo = upload(server, "Hugo", "photo.webp", "image/webp", out.getvalue())
+    fake = upload(server, "Hugo", "fake.png", "image/png", b"not a picture")
+    sound = upload(server, "Hugo", "son.ogg", "audio/ogg", b"OggS")
+    for one in (photo, fake, sound):
+        server.ask("Hugo", "POST", "/api/messages", {"to": dashed("Gina"), "content": "", "attachment_ids": [one["id"]]})
+
+    def asked(id, size):
+        before = len(game.lines)
+        game.ask("file", id=id, size=size)
+        wait(lambda: any(line["type"] == "file" for line in game.lines[before:]))
+        return next((line for line in game.lines[before:] if line["type"] == "file"), {})
+
+    game.ask("open", uuid=dashed("Hugo"))
+    check(wait(lambda: len(game.last("conversation").get("messages", [])) == 3), "three files")
+    ids = [message["pictures"][0] for message in game.last("conversation")["messages"]]
+    check(ids[0] and ids[1] and ids[2] == "", f"two pictures: {ids}")
+    for wanted, size in ((480, (480, 270)), (1280, (1280, 720)), (99999, (1280, 720))):
+        answer = asked(ids[0], wanted)
+        check(answer.get("size") == wanted and "data" in answer and decoded(answer).size == size and decoded(answer).format == "PNG", f"a WebP becomes a PNG of {size}")
+    check(asked(ids[1], 480).get("id") == ids[1] and "data" not in game.last("file"), "what is not a picture is refused")
+    check("data" not in asked("../../me", 480), "nothing else can be downloaded")
+    game.ask("close")
+    check("data" not in asked(ids[0], 480), "nor from a closed conversation")
+
+
+def encoded(image):
+    out = io.BytesIO()
+    image.save(out, "PNG")
+    return out.getvalue()
+
+
+def decoded(line):
+    return Image.open(io.BytesIO(base64.b64decode(line["data"])))
+
+
 if __name__ == "__main__":
-    friends.main([(messages, "messages"), (frozen, "frozen"), (capes, "capes")])
+    friends.main([(messages, "messages"), (frozen, "frozen"), (capes, "capes"), (pictures, "pictures")])

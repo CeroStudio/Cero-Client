@@ -413,7 +413,7 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
             ui.canvas().fill(left, top, cardWidth, cardHeight, theme.cardRadius, theme.background | 0xFF000000);
             ui.canvas().fill(left, top, cardWidth, cardHeight, theme.cardRadius, theme.card);
             ui.canvas().outline(left, top, cardWidth, cardHeight, theme.cardRadius, used ? 2 : 1, used ? theme.text : shown.line);
-            ui.label(theme.name, left + 14, top + 12, cardWidth - 28, 18, Ui.TEXT_SIZE, true, theme.text);
+            ui.label(CeroApi.lang().get("theme." + id, theme.name), left + 14, top + 12, cardWidth - 28, 18, Ui.TEXT_SIZE, true, theme.text);
             int[] colors = {theme.text, theme.muted, theme.accent};
             for (int c = 0; c < colors.length; c++) ui.canvas().fill(left + 14 + c * 28, top + cardHeight - 36, 22, 22, theme.controlRadius, colors[c]);
             if (ui.click(left, top, cardWidth, cardHeight)) chosen = id;

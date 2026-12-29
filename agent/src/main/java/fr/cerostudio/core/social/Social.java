@@ -47,6 +47,8 @@ public final class Social {
         public final boolean edited;
         public final String text;
         public final List<String> files;
+        /** One for each file: what to ask to {@link Pictures}, or nothing if it is not a picture. */
+        public final List<String> pictures;
 
         private Message(JsonObject json) {
             id = json.get("id").getAsLong();
@@ -57,6 +59,10 @@ public final class Social {
             List<String> names = new ArrayList<>();
             for (JsonElement file : json.getAsJsonArray("files")) names.add(file.getAsString());
             files = Collections.unmodifiableList(names);
+            // Not with an older launcher.
+            List<String> ids = json.has("pictures") ? strings(json, "pictures") : new ArrayList<>();
+            while (ids.size() < names.size()) ids.add("");
+            pictures = Collections.unmodifiableList(ids);
         }
     }
 
@@ -146,6 +152,7 @@ public final class Social {
         failure = null;
         NOTICES.clear();
         Wardrobe.clear();
+        Pictures.clear();
         if (launcher != null) request("hello", null, null);
     }
 
@@ -153,7 +160,7 @@ public final class Social {
         if (!line.startsWith("{")) return;
         JsonObject json = new JsonParser().parse(line).getAsJsonObject();
         String type = json.get("type").getAsString();
-        if (Wardrobe.receive(type, json)) return;
+        if (Wardrobe.receive(type, json) || Pictures.receive(type, json)) return;
         // Without the lock: Worlds has its own, and asks here while it holds it.
         if (!Worlds.receive(type, json)) read(type, json);
         else if (type.equals("invitation") && !json.get("version").getAsString().isEmpty()) announce(new Notice(json));
@@ -278,6 +285,7 @@ public final class Social {
         if (uuid.equals(opened)) return;
         forget();
         opened = uuid;
+        Pictures.retry();
         request("open", "uuid", uuid);
     }
 

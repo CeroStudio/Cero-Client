@@ -47,6 +47,9 @@ abstract class BaseDraw implements Draw {
     /** Creates the Minecraft identifier of a texture. */
     abstract Object createTexture(String id);
 
+    /** For what the game draws next. Up to 1.18.2. */
+    void bind(String id) {}
+
     final Object textureId(String id) {
         return textures.computeIfAbsent(id, this::createTexture);
     }

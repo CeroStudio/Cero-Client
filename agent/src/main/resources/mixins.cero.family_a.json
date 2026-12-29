@@ -26,6 +26,8 @@
     "MixinName$LegacyDrawing",
     "MixinName$LegacyPlayer",
     "MixinName$LegacyFont",
-    "MixinCape$Legacy"
+    "MixinCape$Legacy",
+    "MixinWidgets$LegacyButton",
+    "MixinWidgets$LegacySlider"
   ]
 }

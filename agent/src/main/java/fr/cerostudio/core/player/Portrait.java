@@ -29,10 +29,14 @@ public final class Portrait {
      * @param back seen from behind
      */
     public static BufferedImage draw(BufferedImage skin, boolean slim, BufferedImage cape, boolean back, int width, int height) {
+        return draw(skin, slim, cape, back ? Math.PI + TURN : TURN, width, height);
+    }
+
+    /** @param turn in radians, 0 from the front */
+    public static BufferedImage draw(BufferedImage skin, boolean slim, BufferedImage cape, double turn, int width, int height) {
         Portrait portrait = new Portrait(width * SAMPLES, height * SAMPLES);
         PlayerModel model = slim ? PlayerModel.SLIM : PlayerModel.WIDE;
         int[] texture = pixels(skin);
-        double turn = back ? Math.PI + TURN : TURN;
         for (BodyPart part : BodyPart.values()) {
             for (Layer layer : Layer.values()) {
                 for (Quad quad : model.mesh(part, layer).quads()) portrait.quad(quad, texture, skin.getWidth(), skin.getHeight(), joint(part), swing(part), false, turn);

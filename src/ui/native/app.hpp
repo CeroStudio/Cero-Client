@@ -247,6 +247,8 @@ public:
     bool loaded() const { return loaded_; }
     // Picture of a player in the element "key/head".
     void show_head(const std::string& key, const std::string& uuid);
+    // The same picture, or nothing yet.
+    std::string head(const std::string& uuid) const;
 
 private:
     void live();
@@ -262,7 +264,7 @@ private:
 
     App& app_;
     std::vector<Friend> friends_, incoming_, outgoing_;
-    std::set<std::string> heads_;
+    std::map<std::string, std::string> heads_; // empty until it arrives
     bool reachable_ = true;
     bool loaded_ = false;
     bool adding_ = false;
@@ -302,6 +304,8 @@ public:
     void refresh_text();
     // Request of the menu in the game. Empty when the game stops.
     void from_game(const std::string& request);
+    // Each head is given once to a game.
+    void tell_game_head(const std::string& uuid);
 
 private:
     struct File {
@@ -366,6 +370,7 @@ private:
     void notify(const std::string& uuid, const Message& message);
     void tell_game_new(const std::string& uuid, const Message& message);
     void tell_game_failure(const std::string& uuid, const std::string& text, const std::string& error);
+    void tell_game_picture(const std::string& id, int size);
     void ask_players(const cJSON* ids);
     void send_from_game(const std::string& uuid, const std::string& text);
     void fail(const std::string& error);
@@ -376,6 +381,7 @@ private:
     std::string open_, editing_, viewing_, last_day_;
     bool game_ = false;
     std::string game_open_; // conversation shown in the game
+    std::set<std::string> game_heads_;
     std::map<std::string, bool> pictures_; // false: cannot be shown
     bool loading_picture_ = false;
     int uploads_ = 0;
@@ -544,6 +550,8 @@ public:
     void set_player_skin(const std::string& png);
     // Empty without a cape.
     void set_player_cape(const std::string& png);
+    // The menu of the game shows the player too.
+    void from_game(const std::string& request);
     // A game started or stopped. From any thread.
     void game_changed(bool running);
     void set_playing(bool playing) { friends_.set_status(playing ? "ingame" : "online"); }
@@ -583,6 +591,7 @@ private:
     void enter(const std::string& page);
     void leave();
     bool draw_cape(const std::string& png);
+    void tell_game_player();
     // "job" changes the file of the accounts.
     void change_account(std::function<bool()> job, std::function<void()> failed = nullptr);
     void show_login();
@@ -590,6 +599,8 @@ private:
 
     std::string page_;
     storage::Account account_;
+    std::string player_skin_, player_cape_;
+    std::string game_player_; // the game keeps its account when another one is used here
     std::function<void()> confirmed_;
     bool caped_ = false; // the player of the first page
     bool changing_account_ = false, signing_in_ = false;

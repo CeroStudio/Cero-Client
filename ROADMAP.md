@@ -134,6 +134,8 @@ The ten modules work on the 19 versions, with screenshots. The restart is tested
 - [x] HUD editor: move, resize, align
 - [x] Translations in 20 languages, as in the launcher
 - [x] Title screen in the colors of CeroClient
+- [x] Name made from its Blockbench model (`tools/title/title.gltf`, drawn by `tools/title.py`), and the player beside the buttons
+- [x] Buttons, sliders and tabs of the game in the style of the menu
 - [x] New style: font, Phosphor icons (MIT), rounded corners, cards, profiles always visible
 - [x] Layout and themes in XML: adapted to the size of the window, and that the player can change
 - [x] Complete HUD editor: add, remove and configure in place
@@ -152,7 +154,7 @@ A simulated player opens the menu, searches for a module, changes settings, crea
 
 The interface is drawn by the client at the exact size of the window, then shown by the game: it looks the same everywhere.
 
-- **Themes:** the button that creates a theme copies the current one to `cero/themes/`. `theme.xml` holds the colors and the corners, `menu.xml` the layout, `icons/` optional SVG icons. An error in a file is shown, and the original theme takes over.
+- **Themes:** the button that creates a theme copies the current one to `cero/themes/`. `theme.xml` holds the colors (the corners are the same everywhere), `menu.xml` the layout, `icons/` optional SVG icons. An error in a file is shown, and the original theme takes over.
 - **Tests:** `run.py --quick <version>` checks the screens in about a minute. `UiTest` draws the interface without starting the game, in `agent/build/ui`.
 - **Versions checked:** 1.7.10, 1.8.9, 1.14.4, 1.15.2, 1.16.5, 1.18.2, 1.21.4, 1.21.11 and 26.4.1. The new style was not tried on the others.
 - **Measured cost, menu open (854 × 480 window):** about 0.4 ms per frame at rest and 3 ms when a control changes. Painting everything again takes about 27 ms in 1080p and 79 ms in 4K: this happens when the menu opens, and partly while scrolling.
@@ -188,6 +190,7 @@ Seconds until the textures are ready, median of three starts taken in turns, on 
 ## Step 6 — Social and cosmetics
 
 - [x] Friends and messages in game, through the existing launcher and server
+- [x] Heads of the friends and pictures of the messages in game
 - [x] CeroClient logo before the names of its players, in the tab list and above their heads
 - [x] Invitation to a world: real players join each other
 - [ ] Disconnections in the world of a friend: cause not known yet

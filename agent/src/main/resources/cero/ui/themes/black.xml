@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<theme name="Black" background="#000000" veil="#000000b3" panel="#000000" card="#ffffff08" raised="#ffffff1a"
+       line="#ffffff2e" text="#ffffff" muted="#a1a1aa" accent="launcher" danger="#f87171"
+       scale="1"/>

@@ -56,12 +56,11 @@ final class Intro {
     private static final int STUDIOS_FROM = 320;
     private static final int STUDIOS_FADE = 150;
 
-    /** Widths of the letters of "CeroClient" for a size of 1, in the order of letters.png. */
-    private static final float[] LETTERS = {0.772f, 0.611f, 0.386f, 0.651f, 0.772f, 0.26f, 0.26f, 0.611f, 0.599f, 0.421f};
-    private static final int CELL = 192;           // pixels in letters.png, five in a row
-    private static final float CELL_SIZE = 150;    // size of the letters there
-    private static final float BASELINE = 0.78f;   // in a cell
-    private static final float BASELINE_BELOW = 0.36f; // of the middle of the name
+    // letters.png, made by tools/title.py: the letters of the name, five in a row.
+    private static final int CELL = 336;
+    private static final int NAME_WIDTH = 2048;
+    private static final int[] LETTERS = {147, 346, 546, 745, 998, 1189, 1325, 1477, 1689, 1885};
+    private static final int[] ORDER = {0, 1, 2, 3, 9, 8, 7, 6, 5, 4}; // the middle hides the sides of the others
 
     // In ms since the game is ready.
     private static final int MOVE_FROM = 600;
@@ -347,7 +346,7 @@ final class Intro {
         if (!sequenceShown) return;
         stage.raise(1);
         cover(SEQUENCE, w, h, 0xFFFFFFFF);
-        fallingName(w, h, time);
+        name(w, h, time);
     }
 
     /** Where the game draws it. Until the game is ready, every letter becomes another one, lying or upside down. */
@@ -464,7 +463,7 @@ final class Intro {
             float hidden = 1 - Math.max(0, time - TITLE_FROM) / (float) BUTTONS_FADE;
             cover(LAST, w, h, Math.round(hidden * 255) << 24 | 0xFFFFFF);
         }
-        fallingName(w, h, time < 0 ? Integer.MAX_VALUE : time);
+        name(w, h, time < 0 ? Integer.MAX_VALUE : time);
         stage.end();
     }
 
@@ -476,46 +475,24 @@ final class Intro {
                 shownWidth, shownHeight, WIDTH, HEIGHT, color);
     }
 
-    private static float nameWidth() {
-        float sum = 0;
-        for (float letter : LETTERS) sum += letter;
-        return sum;
-    }
-
-    /** The title: the letters fall one after the other. */
-    private void fallingName(int w, int h, long time) {
+    /** The title: the letters come down one after the other, like the steps of a stair. */
+    private void name(int w, int h, long time) {
         if (!nameShown) return;
         // Above the buttons of the title.
-        float size = Math.min((h / 4f + 48) * 0.5f, w * 0.7f / nameWidth());
-        float x = (w - size * nameWidth()) / 2;
-        float middle = (h / 4f + 48) * 0.52f;
-        for (int i = 0; i < LETTERS.length; i++) {
-            float done = Math.min(1, (time - FALL_FROM - i * FALL_STEP) / (float) FALL_TIME);
-            if (done > 0) {
-                float left = (1 - done) * (1 - done);
-                float centerX = x + LETTERS[i] * size / 2 + left * size * 1.4f;
-                float centerY = middle - left * h * 0.45f;
-                float angle = left * 130;
-                float depth = size * 0.022f;
-                for (int layer = 6; layer > 0; layer--) {
-                    letter(i, centerX, centerY + layer * depth, size, angle, layer == 6 ? 0xFF120A1C : 0xFF6B6080);
-                }
-                letter(i, centerX, centerY, size, angle, 0xFFFFFFFF);
-            }
-            x += LETTERS[i] * size;
+        float room = h / 4f + 48;
+        float unit = Math.min(w * 0.72f, room * 3) / NAME_WIDTH;
+        float left = (w - NAME_WIDTH * unit) / 2;
+        float top = room * 0.5f - CELL * unit / 2;
+        for (int i : ORDER) {
+            float done = Math.max(0, Math.min(1, (time - FALL_FROM - i * FALL_STEP) / (float) FALL_TIME));
+            if (done == 0) continue;
+            float above = 1 - done;
+            stage.push();
+            stage.translate(left + (LETTERS[i] - CELL / 2f) * unit, top - above * above * above * (top + CELL * unit));
+            stage.scale(unit);
+            stage.draw(NAME, 0, 0, CELL, CELL, i % 5 * CELL, i / 5 * CELL, CELL, CELL, CELL * 5, CELL * 2, 0xFFFFFFFF);
+            stage.pop();
         }
-    }
-
-    /** @param x middle of the letter, and y the middle of the line */
-    private void letter(int letter, float x, float y, float size, float degrees, int color) {
-        float unit = size / CELL_SIZE;
-        stage.push();
-        stage.translate(x, y);
-        stage.rotate(degrees);
-        stage.scale(unit);
-        stage.translate(-CELL / 2f, BASELINE_BELOW * CELL_SIZE - BASELINE * CELL);
-        stage.draw(NAME, 0, 0, CELL, CELL, letter % 5 * CELL, letter / 5 * CELL, CELL, CELL, CELL * 5, CELL * 2, color);
-        stage.pop();
     }
 
     /** Gives the pictures of the sequence back. The last one stays for the title. */

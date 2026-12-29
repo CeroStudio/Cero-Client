@@ -123,6 +123,11 @@ public final class Canvas {
         shapes.clear();
     }
 
+    /** Real pixels in a unit. */
+    public float scale() {
+        return scale;
+    }
+
     /** Paints what changed, then shows everything. Returns how many tiles were painted. */
     public int end(Surface surface) {
         int columns = (pixelWidth + TILE - 1) / TILE;
@@ -246,7 +251,12 @@ public final class Canvas {
             case IMAGE:
                 BufferedImage image = images.get(shape.text);
                 if (image.getWidth() < shape.width) graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
-                graphics.drawImage(image, shape.x, shape.y, shape.width, shape.height, null);
+                if (shape.size <= 0) {
+                    graphics.drawImage(image, shape.x, shape.y, shape.width, shape.height, null);
+                } else {
+                    graphics.setPaint(new TexturePaint(image, new Rectangle2D.Float(shape.x, shape.y, shape.width, shape.height)));
+                    graphics.fill(new RoundRectangle2D.Float(shape.x, shape.y, shape.width, shape.height, 2 * shape.size, 2 * shape.size));
+                }
                 graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
                 break;
             default:
@@ -297,9 +307,13 @@ public final class Canvas {
 
     /** Made while the game runs. A new picture must be another object. */
     public void image(String name, BufferedImage image, float x, float y, float width, float height) {
+        image(name, image, x, y, width, height, 0);
+    }
+
+    public void image(String name, BufferedImage image, float x, float y, float width, float height, float radius) {
         String key = name + "@" + System.identityHashCode(image.getRaster().getDataBuffer());
         images.put(key, image);
-        add(Kind.IMAGE, x, y, width, height, 0, 0xFFFFFFFF, key, false);
+        add(Kind.IMAGE, x, y, width, height, radius * scale, 0xFFFFFFFF, key, false);
     }
 
     /** Hides what is outside this area until {@link #unclip}. */

@@ -937,8 +937,9 @@ public class Probe {
         if (shooting) return;
         switch (titleStep++) {
             case 0:
+                showPlayer();
                 pointAtIcon(screen);
-                wait = 20;
+                wait = 130;
                 break;
             case 1:
                 screenshot("title");
@@ -950,6 +951,20 @@ public class Probe {
                 break;
             default:
         }
+    }
+
+    /** What the launcher sends: the player at the right of the buttons, here the default one of the game. */
+    private static void showPlayer() throws Exception {
+        for (String path : new String[]{"entity/player/wide/steve.png", "entity/steve.png"}) {
+            try (java.io.InputStream in = Probe.class.getClassLoader().getResourceAsStream("assets/minecraft/textures/" + path)) {
+                if (in == null) continue;
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                for (int b = in.read(); b >= 0; b = in.read()) out.write(b);
+                hands.launcher("{\"type\":\"player\",\"name\":\"Steve\",\"skin\":\"" + java.util.Base64.getEncoder().encodeToString(out.toByteArray()) + "\"}");
+                return;
+            }
+        }
+        report.println("PROBLEM title: no skin in the game");
     }
 
     /** Pictures of screens opened from the title: buttons, a long list, then the creation of a world. */

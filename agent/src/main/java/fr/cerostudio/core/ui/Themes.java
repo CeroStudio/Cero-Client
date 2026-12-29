@@ -23,7 +23,7 @@ import java.util.Set;
  */
 public final class Themes {
 
-    private static final List<String> BUILT_IN = Arrays.asList("cero", "braise");
+    private static final List<String> BUILT_IN = Arrays.asList("cero", "gray", "black");
     private static final String THEME_FILE = "theme.xml";
     private static final String LAYOUT_FILE = "menu.xml";
     private static final long CHECK_DELAY_MS = 1000;

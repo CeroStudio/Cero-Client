@@ -403,6 +403,56 @@ class UiTest {
         assertNotNull(ui.find("notice"));
     }
 
+    private static String encoded(int width, int height, int color) throws Exception {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) image.setRGB(x, y, (x / 8 + y / 8) % 2 == 0 ? color : 0xFFFFFFFF);
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        ImageIO.write(image, "png", out);
+        return java.util.Base64.getEncoder().encodeToString(out.toByteArray());
+    }
+
+    @Test
+    void headsAndPictures() throws Exception {
+        List<String> asked = launcher();
+        friends(0);
+        for (String uuid : new String[]{"a", "b"}) Social.receive("{\"type\":\"head\",\"uuid\":\"" + uuid + "\",\"data\":\"" + encoded(32, 32, 0xFF8040C0) + "\"}");
+        frame();
+        click("page:friends");
+        click("friend:a");
+        StringBuilder messages = new StringBuilder();
+        for (int id = 1; id <= 12; id++) {
+            messages.append(id == 1 ? "" : ",").append("{\"id\":").append(id).append(",\"sent\":1798300000000,\"mine\":").append(id % 2 == 0).append(",\"edited\":false,\"text\":\"")
+                    .append(id == 12 ? "" : "Message " + id).append("\",\"files\":[").append(id > 9 ? "\"" + id + ".png\"" : "").append("],\"pictures\":[").append(id > 9 ? "\"p" + id + "\"" : "").append("]}");
+        }
+        Social.receive("{\"type\":\"conversation\",\"uuid\":\"a\",\"loaded\":true,\"complete\":true,\"sending\":false,\"messages\":[" + messages + "]}");
+        frame();
+        settle();
+        // One at a time.
+        String first = asked.get(asked.size() - 1);
+        assertTrue(first.startsWith("{\"type\":\"file\",\"id\":\"p1") && first.endsWith(",\"size\":480}"), first);
+        frame();
+        assertEquals(first, asked.get(asked.size() - 1));
+        for (int id = 10; id <= 12; id++) {
+            Social.receive("{\"type\":\"file\",\"id\":\"p" + id + "\",\"size\":480" + (id == 10 ? "" : ",\"data\":\"" + encoded(480, id == 11 ? 270 : 100, 0xFF308060) + "\"") + "}");
+            frame();
+        }
+        settle();
+        picture("conversation-pictures");
+        assertNull(ui.find("picture:p10"), "a picture that cannot be shown must be a name");
+        assertNotNull(ui.find("message:12"), "the pictures move the end of the conversation");
+        click("picture:p12");
+        frame();
+        assertEquals("{\"type\":\"file\",\"id\":\"p12\",\"size\":1280}", asked.get(asked.size() - 1));
+        assertNotNull(ui.find("viewed"));
+        assertNull(ui.find("friend:a"));
+        Social.receive("{\"type\":\"file\",\"id\":\"p12\",\"size\":1280,\"data\":\"" + encoded(1280, 267, 0xFF308060) + "\"}");
+        picture("viewed-picture");
+        screen.onEscape();
+        frame();
+        assertNull(ui.find("viewed"));
+        assertNotNull(ui.find("friend:a"));
+    }
+
     @Test
     void worlds() throws Exception {
         List<String> asked = launcher();
@@ -638,10 +688,10 @@ class UiTest {
         frame();
         click("page:themes");
         picture("themes");
-        click("theme:braise");
-        assertEquals("braise", themes.current());
+        click("theme:black");
+        assertEquals("black", themes.current());
         click("page:all");
-        picture("braise");
+        picture("black");
         click("page:themes");
         click("copy-theme");
         assertEquals("theme-1", themes.current());
@@ -704,12 +754,16 @@ class UiTest {
         click("hud-remove");
         assertFalse(fps.isEnabled());
         double scale = fps.scale.get();
-        click("hud-add");
-        picture("hud-add");
-        click("add:fps");
+        assertTrue(scale > 1.2);
+        // Everything goes back to what it was when the editor opened.
+        click("hud-cancel");
         assertTrue(fps.isEnabled());
-        assertEquals(scale, fps.scale.get());
+        assertEquals(1, fps.scale.get());
+        assertEquals(HudModule.Corner.TOP_LEFT, fps.corner.get());
+        assertFalse(fps.textColor.get() == 0xFFF87171);
+        screen = new HudEditorScreen();
         frame();
+        click("hud:fps");
         ui.key(Key.DELETE);
         frame();
         assertFalse(fps.isEnabled());

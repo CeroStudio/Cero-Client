@@ -1,6 +1,7 @@
 package fr.cerostudio.core.ui;
 
 import fr.cerostudio.core.player.Portrait;
+import fr.cerostudio.core.player.Skins;
 import fr.cerostudio.core.social.Social;
 import fr.cerostudio.core.social.Wardrobe;
 
@@ -118,17 +119,12 @@ final class SkinsPanel {
         if (skin == null || room < 40) return;
         BufferedImage cape = null;
         for (Wardrobe.Item item : Wardrobe.capes()) if (item.worn) cape = Wardrobe.picture(item.id);
-        portrait(ui, skin, chosen == null ? isSlim(skin) : chosen.slim, cape, tab == Tab.CAPES, x + 8, y + 12, width - 16, Math.min(room, 300));
+        portrait(ui, skin, chosen == null ? Skins.isSlim(skin) : chosen.slim, cape, tab == Tab.CAPES, x + 8, y + 12, width - 16, Math.min(room, 300));
     }
 
     /** What the others see, once something changed. */
     private static List<String> note(Ui ui, int width) {
         return Wardrobe.skin() == null && Wardrobe.cape() == null ? Collections.emptyList() : ui.wrap(tr("skins.others"), width);
-    }
-
-    /** The arms of three pixels leave this column empty. */
-    private static boolean isSlim(BufferedImage skin) {
-        return skin.getRGB(54, 20) >>> 24 == 0;
     }
 
     private void wear(Ui ui, Wardrobe.Item item, int x, int y, int width) {

@@ -6,18 +6,21 @@ import fr.cerostudio.api.input.Key;
 import fr.cerostudio.api.module.HudModule;
 import fr.cerostudio.api.module.HudModule.Bounds;
 import fr.cerostudio.api.module.Module;
+import fr.cerostudio.api.module.setting.Setting;
 import fr.cerostudio.core.game.ScreenHost;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static fr.cerostudio.core.ui.Ui.CONTROL_HEIGHT;
 import static fr.cerostudio.core.ui.Ui.tr;
 
-/** Adds, moves, resizes, configures and removes the modules, on the real HUD. */
+/** Moves, resizes, configures and removes the modules, on the real HUD. They are turned on in the menu. */
 final class HudEditorScreen extends UiScreen {
 
     private static final int HANDLE = 14;
@@ -33,18 +36,25 @@ final class HudEditorScreen extends UiScreen {
     private HudModule resized;
     private int grabX;
     private int grabY;
-    private boolean adding;
+    private final Map<HudModule, Map<Setting<?>, String>> before = new LinkedHashMap<>(); // to cancel
+    private final Set<HudModule> enabledBefore = new HashSet<>();
     private final List<int[]> covers = new ArrayList<>(); // boxes of the last frame, in front of the modules
 
     HudEditorScreen() {
         HudModule.setEditing(true);
+        for (Module module : CeroApi.modules().all()) {
+            if (!(module instanceof HudModule)) continue;
+            Map<Setting<?>, String> values = new LinkedHashMap<>();
+            for (Setting<?> setting : module.settings()) values.put(setting, setting.save());
+            before.put((HudModule) module, values);
+            if (module.isEnabled()) enabledBefore.add((HudModule) module);
+        }
     }
 
     @Override
     public void onEscape() {
-        if (selected != null || adding) {
+        if (selected != null) {
             selected = null;
-            adding = false;
         } else {
             ScreenHost.open(new MenuScreen());
         }
@@ -110,7 +120,6 @@ final class HudEditorScreen extends UiScreen {
         if (hovered == null) {
             if (ui.click(0, 0, ui.width(), ui.height())) {
                 selected = null;
-                adding = false;
             }
             return null;
         }
@@ -118,7 +127,6 @@ final class HudEditorScreen extends UiScreen {
         int[] box = box(ui, bounds);
         if (ui.click(box[0], box[1], box[2], box[3])) {
             selected = moved = hovered;
-            adding = false;
             grabX = ui.toGame(ui.mouseX()) - bounds.x;
             grabY = ui.toGame(ui.mouseY()) - bounds.y;
         }
@@ -185,6 +193,14 @@ final class HudEditorScreen extends UiScreen {
         selected = null;
     }
 
+    /** Everything as it was when the editor opened. */
+    private void cancel() {
+        before.forEach((module, values) -> {
+            values.forEach(Setting::load);
+            module.setEnabled(enabledBefore.contains(module));
+        });
+    }
+
     // --- Boxes ---
 
     private void box(Ui ui, int x, int y, int width, int height) {
@@ -234,53 +250,27 @@ final class HudEditorScreen extends UiScreen {
     }
 
     private void bar(Ui ui, boolean empty) {
-        String add = tr("editor.add");
+        String cancel = tr("editor.cancel");
         String done = tr("editor.done");
-        int addWidth = ui.buttonWidth(add) + 12;
+        int cancelWidth = ui.buttonWidth(cancel) + 12;
         int doneWidth = ui.buttonWidth(done) + 12;
-        int width = addWidth + doneWidth + 24;
+        int width = cancelWidth + doneWidth + 24;
         int x = (ui.width() - width) / 2;
         int y = ui.height() - Math.round(ui.fromGame(HOTBAR_HEIGHT)) - CONTROL_HEIGHT - 24;
         box(ui, x, y, width, CONTROL_HEIGHT + 16);
-        if (ui.button("hud-add", add, x + 8, y + 8, addWidth, CONTROL_HEIGHT, Ui.Style.OUTLINED)) {
-            adding = !adding;
-            selected = null;
+        if (ui.button("hud-cancel", cancel, x + 8, y + 8, cancelWidth, CONTROL_HEIGHT, Ui.Style.OUTLINED)) {
+            cancel();
+            ScreenHost.open(new MenuScreen());
+            return;
         }
-        if (ui.button("hud-done", done, x + 16 + addWidth, y + 8, doneWidth, CONTROL_HEIGHT, Ui.Style.PRIMARY)) {
+        if (ui.button("hud-done", done, x + 16 + cancelWidth, y + 8, doneWidth, CONTROL_HEIGHT, Ui.Style.PRIMARY)) {
             ScreenHost.open(new MenuScreen());
         }
-        if (adding) {
-            addList(ui, y - 8);
-        } else if (selected == null) {
+        if (selected == null) {
             String help = tr(empty ? "editor.empty" : "editor.help");
             int helpWidth = ui.textWidth(help) + 28;
             box(ui, (ui.width() - helpWidth) / 2, y - 40, helpWidth, 32);
             ui.label(help, (ui.width() - helpWidth) / 2 + 14, y - 40, helpWidth, 32, ui.theme().muted);
-        }
-    }
-
-    private void addList(Ui ui, int bottom) {
-        List<HudModule> removed = new ArrayList<>();
-        for (Module module : CeroApi.modules().all()) {
-            if (module instanceof HudModule && !module.isEnabled() && !module.isBlocked()) removed.add((HudModule) module);
-        }
-        int width = 240;
-        int row = 36;
-        int height = Math.max(1, removed.size()) * row + 12;
-        int x = (ui.width() - width) / 2;
-        int y = bottom - height;
-        box(ui, x, y, width, height);
-        if (removed.isEmpty()) ui.label(tr("editor.all-shown"), x + 16, y + 6, width - 32, row, ui.theme().muted);
-        for (HudModule module : removed) {
-            int top = y + 6 + removed.indexOf(module) * row;
-            if (ui.entry("add:" + module.id(), "", false, x + 6, top, width - 12, row)) {
-                module.setEnabled(true);
-                selected = module;
-                adding = false;
-            }
-            int color = ui.hover(x + 6, top, width - 12, row) ? ui.theme().text : ui.theme().muted;
-            ui.canvas().icon(module.id(), false, x + 16, top + 8, 20, color);
-            ui.label(MenuScreen.name(module), x + 46, top, width - 60, row, color);
         }
     }
 }

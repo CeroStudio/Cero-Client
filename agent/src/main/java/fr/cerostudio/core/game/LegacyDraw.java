@@ -171,12 +171,24 @@ final class LegacyDraw extends BaseDraw {
     @Override
     Object createTexture(String id) {
         try {
-            BufferedImage own = OwnPictures.image(id);
+            BufferedImage own = Widgets.image(id);
+            if (own != null) {
+                Object texture = Capes.register(minecraft.getClass().getClassLoader(), id, own);
+                Reflect.call(bind, Reflect.call(textureManager, minecraft), texture);
+                gl.smoothTexture();
+                return texture;
+            }
+            own = OwnPictures.image(id);
             if (own != null) return Capes.register(minecraft.getClass().getClassLoader(), id, own);
             return identifier.newInstance(id);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    @Override
+    void bind(String id) {
+        Reflect.call(bind, Reflect.call(textureManager, minecraft), textureId(id));
     }
 
     @Override
