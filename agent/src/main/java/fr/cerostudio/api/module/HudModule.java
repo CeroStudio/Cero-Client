@@ -59,6 +59,7 @@ public abstract class HudModule extends Module implements Sample {
     public final NumberSetting scale;
     public final ColorSetting textColor;
     public final ColorSetting backgroundColor;
+    public final NumberSetting radius;
     public final BooleanSetting shadow;
 
     protected HudModule(String id, boolean enabledByDefault, Corner corner, int x, int y) {
@@ -69,6 +70,7 @@ public abstract class HudModule extends Module implements Sample {
         this.scale = setting(new NumberSetting("scale", 1, 0.5, 4, 0.05));
         this.textColor = setting(new ColorSetting("text-color", 0xFFFFFFFF));
         this.backgroundColor = setting(new ColorSetting("background-color", 0x80000000));
+        this.radius = setting(new NumberSetting("radius", 4, 0, 12, 1));
         this.shadow = setting(new BooleanSetting("shadow", true));
         listen(RenderHudEvent.class, event -> {
             if (!editing && !CeroApi.game().isDebugScreenOpen()) render(event.getDraw());
@@ -151,6 +153,11 @@ public abstract class HudModule extends Module implements Sample {
     static int position(int side, int offset, float size, int screen) {
         float position = side == 0 ? offset : side == 1 ? (screen - size) / 2 : screen - offset - size;
         return Math.round(Math.max(0, Math.min(position, screen - size)));
+    }
+
+    /** With the rounded corners chosen by the player. */
+    protected final void background(Draw draw, int x, int y, int width, int height, int argb) {
+        draw.roundRect(x, y, width, height, radius.asFloat(), argb);
     }
 
     protected final void drawText(Draw draw, String text, int x, int y) {

@@ -167,8 +167,9 @@ final class ClassicDraw extends BaseDraw {
     }
 
     @Override
-    public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
+    public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int argb) {
         gl.prepare();
+        gl.tint(argb);
         if (bind != null) Reflect.call(bind, textureManager, textureId(id));
         else Reflect.call(shaderTexture, null, 0, textureId(id));
         if (usesPose) Reflect.call(blit, null, pose, x, y, u, v, width, height, textureWidth, textureHeight);
@@ -209,6 +210,7 @@ final class ClassicDraw extends BaseDraw {
 
     @Override
     Object createTexture(String id) {
+        OwnPictures.serve(id);
         try {
             return identifier.newInstance(id);
         } catch (ReflectiveOperationException e) {
@@ -245,7 +247,7 @@ final class ClassicDraw extends BaseDraw {
     }
 
     @Override
-    public void scale(float factor) {
+    void scaleMatrix(float factor) {
         place[2] *= factor;
         if (usesPose) Reflect.call(scalePose, pose, factor, factor, 1f);
         else gl.scale(factor);

@@ -9,6 +9,7 @@
   },
   "mixins": [
     "MixinHud$ExtractGui",
-    "MixinCrosshair$ExtractGui"
+    "MixinCrosshair$ExtractGui",
+    "MixinEffects$ExtractGui"
   ]
 }

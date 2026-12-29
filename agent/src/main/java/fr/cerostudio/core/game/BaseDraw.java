@@ -2,24 +2,30 @@ package fr.cerostudio.core.game;
 
 import fr.cerostudio.api.draw.Draw;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
 
 /** One instance is reused for every frame. */
 abstract class BaseDraw implements Draw {
 
+    private static final int MAX_RADIUS = 128;
+
     private final Map<String, Object> textures = new HashMap<>();
-    private int depth;
+    private final Deque<Float> sizes = new ArrayDeque<>();
+    private float size = 1; // everything given to scale()
 
     /** @param context the drawing object given by the game to its HUD, or null before 1.16 */
     final void begin(Object context) {
-        depth = 0;
+        sizes.clear();
+        size = 1;
         start(context);
     }
 
     final void end() {
         // A listener that failed between push and pop must not move the rest of the game screen.
-        while (depth > 0) pop();
+        while (!sizes.isEmpty()) pop();
         stop();
     }
 
@@ -58,16 +64,61 @@ abstract class BaseDraw implements Draw {
     void raise() {}
 
     @Override
+    public final void pushAboveHud() {
+        push();
+        raiseAboveHud();
+    }
+
+    void raiseAboveHud() {
+        raise();
+    }
+
+    @Override
     public final void push() {
-        depth++;
+        sizes.push(size);
         pushMatrix();
     }
 
     @Override
     public final void pop() {
-        if (depth == 0) throw new IllegalStateException("pop() without push()");
-        depth--;
+        if (sizes.isEmpty()) throw new IllegalStateException("pop() without push()");
+        size = sizes.pop();
         popMatrix();
+    }
+
+    @Override
+    public final void scale(float factor) {
+        size *= factor;
+        scaleMatrix(factor);
+    }
+
+    abstract void scaleMatrix(float factor);
+
+    /** In real pixels, whatever the size of the interface: four corners of a disc, then three rectangles. */
+    @Override
+    public final void roundRect(float x, float y, float width, float height, float radius, int argb) {
+        if (argb >>> 24 == 0) return;
+        float unit = (float) guiScale() * size;
+        int left = Math.round(x * unit), top = Math.round(y * unit);
+        int right = Math.round((x + width) * unit), bottom = Math.round((y + height) * unit);
+        int r = Math.min(MAX_RADIUS, Math.min(Math.round(radius * unit), Math.min(right - left, bottom - top) / 2));
+        push();
+        scale(1 / unit);
+        if (r < 1) {
+            rect(left, top, right - left, bottom - top, argb);
+        } else {
+            String disc = OwnPictures.DISC + r + ".png";
+            texture(disc, left, top, 0, 0, r, r, 2 * r, 2 * r, argb);
+            texture(disc, right - r, top, r, 0, r, r, 2 * r, 2 * r, argb);
+            texture(disc, left, bottom - r, 0, r, r, r, 2 * r, 2 * r, argb);
+            texture(disc, right - r, bottom - r, r, r, r, r, 2 * r, 2 * r, argb);
+            if (right - left > 2 * r) rect(left + r, top, right - left - 2 * r, bottom - top, argb);
+            if (bottom - top > 2 * r) {
+                rect(left, top + r, r, bottom - top - 2 * r, argb);
+                rect(right - r, top + r, r, bottom - top - 2 * r, argb);
+            }
+        }
+        pop();
     }
 
     static BaseDraw create(Object minecraft, boolean legacy) throws ReflectiveOperationException {

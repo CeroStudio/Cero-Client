@@ -36,13 +36,13 @@ public final class CompassModule extends HudModule {
             LangApi lang = CeroApi.lang();
             letters = letters(lang.get("direction.0"), lang.get("direction.2"), lang.get("direction.4"), lang.get("direction.6"));
         }
-        draw.rect(0, 0, width, height, backgroundColor.get());
+        background(draw, 0, 0, width, height, backgroundColor.get());
         float yaw = CeroApi.game().yaw();
         for (int angle = 0; angle < 360; angle += STEP) {
             float side = side(angle, yaw);
             if (Math.abs(side) >= VISIBLE) continue;
             int x = Math.round(width / 2f + side * width / 2 / VISIBLE);
-            int color = fade(textColor.get(), Math.min(1, (VISIBLE - Math.abs(side)) / FADE));
+            int color = Draw.fade(textColor.get(), Math.min(1, (VISIBLE - Math.abs(side)) / FADE));
             if (color >>> 24 < 8) continue; // the game shows an almost invisible text as opaque
             if (angle % 90 == 0) {
                 String letter = letters[angle / 90];
@@ -60,10 +60,6 @@ public final class CompassModule extends HudModule {
     static float side(float angle, float yaw) {
         float turn = (angle - yaw) % 360;
         return turn >= 180 ? turn - 360 : turn < -180 ? turn + 360 : turn;
-    }
-
-    private static int fade(int argb, float strength) {
-        return Math.round((argb >>> 24) * strength) << 24 | argb & 0xFFFFFF;
     }
 
     /** Shortest start that no other direction has: usually a letter, but north and south look alike in Polish. */

@@ -98,6 +98,7 @@ class UiTest {
         themes = Themes.create(icons);
         canvas = new Canvas(icons);
         ui = new Ui(canvas, themes);
+        MenuScreen.forget();
         screen = new MenuScreen();
     }
 
@@ -565,6 +566,25 @@ class UiTest {
         assertTrue(ui.find("close")[0] * GAME_SCALE < width - 30, "the close button is out of the frame");
     }
 
+    private Object shownModule() throws Exception {
+        Field field = MenuScreen.class.getDeclaredField("module");
+        field.setAccessible(true);
+        return field.get(screen);
+    }
+
+    @Test
+    void opensWhereItWasClosed() throws Exception {
+        frame();
+        click("page:hud");
+        click("settings:compass");
+        screen.onClose();
+        ui.reset();
+        screen = new MenuScreen();
+        frame();
+        assertNull(ui.find("module:zoom"), "back on the first page");
+        assertEquals(module("compass"), shownModule(), "the settings of another module");
+    }
+
     @Test
     void longTexts() {
         for (String line : ui.wrap("A normal text\nhttps://" + String.join("", java.util.Collections.nCopies(60, "abcdef")), 200)) {
@@ -764,10 +784,21 @@ class UiTest {
         }
 
         @Override
-        public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {}
+        public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int argb) {}
+
+        @Override
+        public void roundRect(float x, float y, float width, float height, float radius, int argb) {
+            graphics.setColor(new Color(argb, true));
+            graphics.fill(new java.awt.geom.RoundRectangle2D.Float(x, y, width, height, 2 * radius, 2 * radius));
+        }
 
         @Override
         public void item(ItemInfo item, int x, int y) {}
+
+        @Override
+        public void pushAboveHud() {
+            push();
+        }
 
         @Override
         public void push() {

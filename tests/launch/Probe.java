@@ -46,6 +46,7 @@ public class Probe {
     private static boolean quick; // only the title screen and the menu
     private static volatile boolean shooting;
     private static int crosshairs;
+    private static int effectsAsked;
 
     /** The same key for LWJGL 2, GLFW and SDL. */
     private static final int[] KEY_K = {37, 75, 14};
@@ -99,6 +100,7 @@ public class Probe {
             }
         });
         register.invoke(bus, event(app, "Crosshair"), (Consumer<Object>) e -> crosshairs++);
+        CeroApi.events().register(fr.cerostudio.api.event.client.EffectsHudEvent.class, fr.cerostudio.api.event.EventPriority.HIGHEST, e -> effectsAsked++);
     }
 
     private static Class<?> event(ClassLoader loader, String name) throws ClassNotFoundException {
@@ -761,7 +763,8 @@ public class Probe {
                 break;
             case 9:
                 if (version.equals("1.7.10")) {
-                    finish("OK"); // no command gives an effect to a pig
+                    step = 11; // no command gives an effect to a pig
+                    next(0);
                     return;
                 }
                 command(isOld() ? "effect @e[type=" + (version.equals("1.8.9") ? "Pig" : "minecraft:pig") + "] 14 60 0" : "effect give @e[type=minecraft:pig] minecraft:invisibility 60 0");
@@ -773,6 +776,46 @@ public class Probe {
                 break;
             case 11:
                 screenshot("all-effects");
+                next(0);
+                break;
+            case 12:
+                boolean asks = !version.equals("1.7.10") && !version.equals("1.8.9"); // their HUD has no effects
+                if (asks != effectsAsked > 0) report.println("PROBLEM the effects of the game ask: " + effectsAsked);
+                ModuleCheck.setting("effects", "style").load("list");
+                command("gamemode " + (isOld() ? "0" : "survival") + " " + me, "give " + me + " minecraft:bread 1");
+                next(40);
+                break;
+            case 13:
+                Object self = first(get(mc, "player"), get(mc, "field_71439_g"));
+                Object inventory = first(get(self, "inventory"), get(self, "field_71071_by"));
+                set(inventory, isOld() ? "field_70461_c" : "selected", 2);
+                next(10);
+                break;
+            case 14:
+                // Each time: in peaceful, the hunger bar fills by itself.
+                Object eater = first(get(mc, "player"), get(mc, "field_71439_g"));
+                Object food = invoke(eater, new String[]{"getFoodData", "func_71024_bL"}, new Class<?>[0]);
+                set(food, isOld() ? "field_75127_a" : "foodLevel", 11);
+                set(food, isOld() ? "field_75125_b" : "saturationLevel", 5f);
+                if (game.hunger() != 11 || !game.showsHunger()) report.println("PROBLEM hunger: " + game.hunger() + ", shown: " + game.showsHunger());
+                if (game.heldFood() == null || game.heldFood().getHunger() != 5 || Math.abs(game.heldFood().getSaturation() - 6) > 0.01) {
+                    report.println("PROBLEM held food: " + (game.heldFood() == null ? null : game.heldFood().getHunger() + " " + game.heldFood().getSaturation()));
+                }
+                if (System.currentTimeMillis() % 1400 < 550 || System.currentTimeMillis() % 1400 > 850) break; // when it flashes
+                screenshot("all-food");
+                next(0);
+                break;
+            case 15:
+                int gold = 0;
+                java.awt.image.BufferedImage picture = javax.imageio.ImageIO.read(new File(shared, "all-food.png"));
+                for (int py = picture.getHeight() / 2; py < picture.getHeight(); py++) {
+                    for (int px = picture.getWidth() / 2; px < picture.getWidth(); px++) {
+                        int rgb = picture.getRGB(px, py) & 0xFFFFFF;
+                        if (rgb == 0xFFC83D) gold++;
+                    }
+                }
+                report.println("SATURATION " + gold);
+                if (gold < 100) report.println("PROBLEM saturation: its outline is not on the hunger bar, " + gold);
                 next(0);
                 break;
             default:

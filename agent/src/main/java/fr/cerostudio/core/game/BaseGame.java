@@ -1,6 +1,7 @@
 package fr.cerostudio.core.game;
 
 import fr.cerostudio.api.game.EffectInfo;
+import fr.cerostudio.api.game.FoodInfo;
 import fr.cerostudio.api.game.GameApi;
 import fr.cerostudio.api.game.GameKey;
 import fr.cerostudio.api.game.ItemInfo;
@@ -28,6 +29,9 @@ abstract class BaseGame implements GameApi {
     Method maxHealth;
     Method food;
     Method saturation;
+    Method hunger;
+    Field gameMode;
+    Method losesHealth;
     Field hurtTime;
     Method invisible;
     Field hit;
@@ -66,6 +70,12 @@ abstract class BaseGame implements GameApi {
     abstract ItemInfo describeItem(Object stack);
 
     abstract EffectInfo describeEffect(Object effect);
+
+    /** What the player rides, or null. */
+    abstract Object vehicle(Object player);
+
+    /** Null if this stack is not food. */
+    abstract FoodInfo food(Object stack);
 
     abstract Object armorPiece(Object player, int index);
 
@@ -155,6 +165,27 @@ abstract class BaseGame implements GameApi {
     public final float saturation() {
         Object player = player();
         return player == null ? 0 : (Float) Reflect.call(saturation, Reflect.call(food, player));
+    }
+
+    @Override
+    public final int hunger() {
+        Object player = player();
+        return player == null ? 0 : Reflect.callInt(hunger, Reflect.call(food, player));
+    }
+
+    @Override
+    public final boolean showsHunger() {
+        Object player = player();
+        Object mode = Reflect.get(gameMode, minecraft);
+        if (player == null || mode == null || !(Boolean) Reflect.call(losesHealth, mode)) return false;
+        return !hurtTime.getDeclaringClass().isInstance(vehicle(player)); // only living entities have health
+    }
+
+    @Override
+    public final FoodInfo heldFood() {
+        Object player = player();
+        Object held = player == null ? null : heldStack(player);
+        return held == null || describeItem(held) == null ? null : food(held);
     }
 
     @Override

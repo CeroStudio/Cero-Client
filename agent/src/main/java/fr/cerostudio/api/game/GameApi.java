@@ -41,6 +41,15 @@ public interface GameApi {
     /** Food kept in reserve, used before the hunger bar goes down. */
     float saturation();
 
+    /** From 0 to 20: 2 for each icon of the bar. */
+    int hunger();
+
+    /** False in creative, and on a horse: its health takes the place of the bar. */
+    boolean showsHunger();
+
+    /** What the item in the main hand gives when it is eaten, or null. */
+    FoodInfo heldFood();
+
     /** Ticks left since the last hit received by the player. */
     int hurtTime();
 

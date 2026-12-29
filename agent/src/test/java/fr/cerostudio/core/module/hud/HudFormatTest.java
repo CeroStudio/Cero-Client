@@ -1,5 +1,6 @@
 package fr.cerostudio.core.module.hud;
 
+import fr.cerostudio.api.game.FoodInfo;
 import fr.cerostudio.api.game.TargetInfo;
 import org.junit.jupiter.api.Test;
 
@@ -11,6 +12,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HudFormatTest {
 
@@ -23,6 +25,24 @@ class HudFormatTest {
         assertEquals(3, counter.perSecond(999));
         assertEquals(2, counter.perSecond(1000));
         assertEquals(0, counter.perSecond(5000));
+    }
+
+    @Test
+    void foodInReserve() {
+        assertEquals(0, SaturationModule.pixels(-0.5f));
+        assertEquals(1, SaturationModule.pixels(0.01f));
+        assertEquals(5, SaturationModule.pixels(0.5f));
+        assertEquals(9, SaturationModule.pixels(3));
+        assertEquals(12, SaturationModule.after(12, 10, new FoodInfo(5, 6)));
+        assertEquals(7, SaturationModule.after(12, 1, new FoodInfo(5, 6)));
+    }
+
+    @Test
+    void endingEffectsBlink() {
+        assertEquals(1, EffectsModule.strength(-1));
+        assertEquals(1, EffectsModule.strength(201));
+        for (int ticks = 0; ticks <= 200; ticks++) assertTrue(EffectsModule.strength(ticks) >= 0 && EffectsModule.strength(ticks) <= 1);
+        assertTrue(Math.abs(EffectsModule.strength(50) - EffectsModule.strength(55)) > 0.1);
     }
 
     @Test

@@ -36,6 +36,7 @@ final class GraphicsDraw extends BaseDraw {
     private final Method translate;
     private final Method scale;
     private final boolean flatPose; // two-dimensional from 1.21.6
+    private final boolean layered;  // from 1.20.5 to 1.21.5, each part of the HUD is 200 in front of the one before
     private Object graphics;
 
     GraphicsDraw(Object minecraft) throws ReflectiveOperationException {
@@ -68,7 +69,7 @@ final class GraphicsDraw extends BaseDraw {
             blitMode = findBlitMode(loader, resource);
             gl = null;
             Class<?> modeType = blitMode instanceof Function ? Function.class : blitMode.getClass();
-            blit = Reflect.method(context, new Class<?>[]{modeType, resource, i, i, f, f, i, i, i, i}, "blit");
+            blit = Reflect.method(context, new Class<?>[]{modeType, resource, i, i, f, f, i, i, i, i, i}, "blit");
         }
 
         parseId = Reflect.findMethod(resource, new Class<?>[]{String.class}, "parse");
@@ -78,6 +79,7 @@ final class GraphicsDraw extends BaseDraw {
         Class<?> poseType = pose.getReturnType();
         Method flatPush = Reflect.findMethod(poseType, new Class<?>[0], "pushMatrix");
         flatPose = flatPush != null;
+        layered = Reflect.findType(loader, "net.minecraft.client.gui.LayeredDraw") != null;
         push = flatPose ? flatPush : Reflect.method(poseType, "pushPose");
         pop = Reflect.method(poseType, "popMatrix", "popPose");
         translate = Reflect.method(poseType, GlState.floats(flatPose ? 2 : 3), "translate");
@@ -156,12 +158,14 @@ final class GraphicsDraw extends BaseDraw {
     }
 
     @Override
-    public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
+    public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int argb) {
         if (blitMode == null) {
             gl.prepare();
+            gl.tint(argb);
             Reflect.call(blit, graphics, textureId(id), x, y, u, v, width, height, textureWidth, textureHeight);
+            gl.tint(0xFFFFFFFF);
         } else {
-            Reflect.call(blit, graphics, blitMode, textureId(id), x, y, u, v, width, height, textureWidth, textureHeight);
+            Reflect.call(blit, graphics, blitMode, textureId(id), x, y, u, v, width, height, textureWidth, textureHeight, argb);
         }
     }
 
@@ -172,6 +176,7 @@ final class GraphicsDraw extends BaseDraw {
 
     @Override
     Object createTexture(String id) {
+        OwnPictures.serve(id);
         if (parseId != null) return Reflect.call(parseId, null, id);
         try {
             return newId.newInstance(id);
@@ -202,7 +207,12 @@ final class GraphicsDraw extends BaseDraw {
     }
 
     @Override
-    public void scale(float factor) {
+    void raiseAboveHud() {
+        if (!flatPose) Reflect.call(translate, Reflect.call(pose, graphics), 0f, 0f, layered ? 1000f : 1f);
+    }
+
+    @Override
+    void scaleMatrix(float factor) {
         if (flatPose) Reflect.call(scale, Reflect.call(pose, graphics), factor, factor);
         else Reflect.call(scale, Reflect.call(pose, graphics), factor, factor, 1f);
     }

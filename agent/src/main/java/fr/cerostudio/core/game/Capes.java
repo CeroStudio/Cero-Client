@@ -87,7 +87,7 @@ final class Capes {
         return CeroApi.class.getResourceAsStream("/cero/capes/" + name + ".png");
     }
 
-    private static Object register(ClassLoader loader, String name, BufferedImage image) throws ReflectiveOperationException {
+    static Object register(ClassLoader loader, String name, BufferedImage image) throws ReflectiveOperationException {
         Class<?> game = Reflect.type(loader, "net.minecraft.client.Minecraft");
         Object id = Reflect.type(loader, "net.minecraft.util.ResourceLocation").getConstructor(String.class).newInstance(name);
         Object textures = Reflect.call(Reflect.method(game, "func_110434_K"), Reflect.call(Reflect.method(game, "func_71410_x"), null));
@@ -117,7 +117,7 @@ final class Capes {
             picture = register(loader, "cero:worn/" + worn.name, worn.image);
         } else {
             String file = "cero:textures/worn/" + worn.name + ".png";
-            LogoPack.WORN.put(file, worn.png);
+            LogoPack.MADE.put(file, worn.png);
             picture = picture(loader, "cero:worn/" + worn.name, file);
         }
         pictures.put(worn.name, picture);

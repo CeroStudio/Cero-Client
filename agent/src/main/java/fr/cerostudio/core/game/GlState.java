@@ -77,6 +77,11 @@ final class GlState {
         Reflect.call(color, null, 1f, 1f, 1f, 1f);
     }
 
+    /** For the next textures, until prepare(). */
+    void tint(int argb) {
+        Reflect.call(color, null, (argb >> 16 & 0xFF) / 255f, (argb >> 8 & 0xFF) / 255f, (argb & 0xFF) / 255f, (argb >>> 24) / 255f);
+    }
+
     void end() {
         prepare();
         if (blendWasEnabled) return;

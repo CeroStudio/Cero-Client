@@ -26,6 +26,7 @@
     "MixinName$GivenPacks",
     "MixinCape$Modern",
     "MixinOldWorlds",
-    "MixinCrosshair$Modern"
+    "MixinCrosshair$Modern",
+    "MixinEffects$Modern"
   ]
 }

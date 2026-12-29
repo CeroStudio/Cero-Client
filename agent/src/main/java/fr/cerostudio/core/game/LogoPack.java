@@ -34,8 +34,8 @@ final class LogoPack implements InvocationHandler {
     private static final String FONT = "{\"providers\":[{\"type\":\"bitmap\",\"file\":\"cero:font/logo.png\",\"ascent\":8,\"height\":9,"
             + "\"chars\":[\"" + NameLogo.LETTER + "\"]}]}";
 
-    /** The skin and the cape chosen while the game runs. The game reads them the first time that it draws them. */
-    static final Map<String, byte[]> WORN = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Made while the game runs: the skin and the cape just chosen, the pictures of the HUD. Read when they are first drawn. */
+    static final Map<String, byte[]> MADE = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final Map<String, byte[]> files = new LinkedHashMap<>();
     private final Object other; // answers what a pack must say about itself
@@ -127,7 +127,7 @@ final class LogoPack implements InvocationHandler {
     private byte[] file(Object packType, Object id) {
         if (!isClient(packType)) return null;
         byte[] file = files.get(id.toString());
-        return file != null ? file : WORN.get(id.toString());
+        return file != null ? file : MADE.get(id.toString());
     }
 
     private static Object supplier(Class<?> type, byte[] file) {

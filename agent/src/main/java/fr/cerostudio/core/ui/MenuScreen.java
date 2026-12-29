@@ -53,7 +53,23 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
     private String profileName;       // null when no profile is being created
     private String deleting;          // profile waiting for a second click
 
-    public MenuScreen() {}
+    /** Where the player was when the menu was closed. */
+    private static Page lastPage = Page.ALL;
+    private static Module lastModule;
+    private static boolean lastSettingsOpen;
+
+    public MenuScreen() {
+        open(lastPage);
+        module = lastModule;
+        settingsOpen = lastSettingsOpen;
+    }
+
+    /** The next menu opens on its first page. */
+    static void forget() {
+        lastPage = Page.ALL;
+        lastModule = null;
+        lastSettingsOpen = false;
+    }
 
     /** Opens the settings of a module directly. */
     MenuScreen(Module module) {
@@ -100,6 +116,9 @@ public final class MenuScreen extends UiScreen implements Layout.Parts {
         String shown = page.name().toLowerCase(Locale.ROOT);
         settingsBeside = layout.shows("settings", shown, ui.width());
         layout.render(this, shown, ui.width(), ui.height());
+        lastPage = page;
+        lastModule = module;
+        lastSettingsOpen = settingsOpen;
     }
 
     // --- Parts of the layout ---

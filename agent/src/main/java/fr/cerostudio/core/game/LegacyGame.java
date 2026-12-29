@@ -1,6 +1,7 @@
 package fr.cerostudio.core.game;
 
 import fr.cerostudio.api.game.EffectInfo;
+import fr.cerostudio.api.game.FoodInfo;
 import fr.cerostudio.api.game.GameKey;
 import fr.cerostudio.api.game.ItemInfo;
 
@@ -45,6 +46,11 @@ final class LegacyGame extends BaseGame {
     private final Field itemCount;
     private final Method itemEmpty;    // 1.11 and later: an empty slot is no longer null
     private final Method effectKey;
+    private final Method vehicle;
+    private final Field oldVehicle;    // up to 1.8.9
+    private final Class<?> foodType;
+    private final Method foodHunger;
+    private final Method foodReserve;
     private final Method effectLevel;
     private final Method effectDuration;
     private final Method translate;
@@ -150,6 +156,14 @@ final class LegacyGame extends BaseGame {
         view = Reflect.field(options.getClass(), "field_74320_O");
         food = Reflect.method(playerType, "func_71024_bL");
         saturation = Reflect.method(food.getReturnType(), "func_75115_e");
+        hunger = Reflect.method(food.getReturnType(), "func_75116_a");
+        gameMode = Reflect.field(game, "field_71442_b");
+        losesHealth = Reflect.method(gameMode.getType(), "func_78755_b");
+        vehicle = Reflect.findMethod(playerType, new Class<?>[0], "func_184187_bx");
+        oldVehicle = vehicle != null ? null : Reflect.field(playerType, "field_70154_o");
+        foodType = Reflect.type(loader, "net.minecraft.item.ItemFood");
+        foodHunger = Reflect.method(foodType, new Class<?>[]{stack}, "func_150905_g");
+        foodReserve = Reflect.method(foodType, new Class<?>[]{stack}, "func_150906_h");
         hurtTime = Reflect.field(playerType, "field_70737_aN");
         eyeHeight = Reflect.method(playerType, "func_70047_e");
         itemType = Reflect.method(stack, "func_77973_b");
@@ -431,6 +445,19 @@ final class LegacyGame extends BaseGame {
         if (stack == null || (itemEmpty != null && (Boolean) Reflect.call(itemEmpty, stack))) return null;
         return new ItemInfo((String) Reflect.call(itemName, stack), (Integer) Reflect.get(itemCount, stack),
                 Reflect.callInt(itemDamage, stack), Reflect.callInt(itemMaxDamage, stack), stack);
+    }
+
+    @Override
+    Object vehicle(Object player) {
+        return vehicle != null ? Reflect.call(vehicle, player) : Reflect.get(oldVehicle, player);
+    }
+
+    @Override
+    FoodInfo food(Object stack) {
+        Object item = Reflect.call(itemType, stack);
+        if (!foodType.isInstance(item)) return null;
+        int hunger = Reflect.callInt(foodHunger, item, stack);
+        return new FoodInfo(hunger, hunger * (Float) Reflect.call(foodReserve, item, stack) * 2);
     }
 
     @Override

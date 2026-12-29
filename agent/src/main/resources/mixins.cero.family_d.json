@@ -27,6 +27,7 @@
     "MixinName$NameTag",
     "MixinName$OpenedPacks",
     "MixinCape$Modern",
-    "MixinCrosshair$Modern"
+    "MixinCrosshair$Modern",
+    "MixinEffects$Modern"
   ]
 }

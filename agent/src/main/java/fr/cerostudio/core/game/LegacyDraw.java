@@ -2,6 +2,7 @@ package fr.cerostudio.core.game;
 
 import fr.cerostudio.api.game.ItemInfo;
 
+import java.awt.image.BufferedImage;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -148,8 +149,9 @@ final class LegacyDraw extends BaseDraw {
     }
 
     @Override
-    public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight) {
+    public void texture(String id, int x, int y, float u, float v, int width, int height, int textureWidth, int textureHeight, int argb) {
         gl.prepare();
+        gl.tint(argb);
         Reflect.call(bind, Reflect.call(textureManager, minecraft), textureId(id));
         Reflect.call(blit, null, x, y, u, v, width, height, (float) textureWidth, (float) textureHeight);
     }
@@ -169,6 +171,8 @@ final class LegacyDraw extends BaseDraw {
     @Override
     Object createTexture(String id) {
         try {
+            BufferedImage own = OwnPictures.image(id);
+            if (own != null) return Capes.register(minecraft.getClass().getClassLoader(), id, own);
             return identifier.newInstance(id);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
@@ -191,7 +195,7 @@ final class LegacyDraw extends BaseDraw {
     }
 
     @Override
-    public void scale(float factor) {
+    void scaleMatrix(float factor) {
         gl.scale(factor);
     }
 }

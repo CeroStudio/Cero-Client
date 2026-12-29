@@ -83,7 +83,6 @@ public final class Ui {
         dragged = focused = capturing = null;
         byWord = false;
         animations.clear();
-        scrolls.clear();
         clearInput();
     }
 

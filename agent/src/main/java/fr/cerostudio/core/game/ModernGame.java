@@ -1,6 +1,7 @@
 package fr.cerostudio.core.game;
 
 import fr.cerostudio.api.game.EffectInfo;
+import fr.cerostudio.api.game.FoodInfo;
 import fr.cerostudio.api.game.GameKey;
 import fr.cerostudio.api.game.ItemInfo;
 
@@ -83,6 +84,12 @@ final class ModernGame extends BaseGame {
     private final Method blockName;
     private final Constructor<?> newStack;
     private final Method effectKey;
+    private final Method vehicle;
+    private final Method itemFood;      // up to 1.20.4
+    private final Method component;     // later
+    private final Object foodComponent;
+    private final Method foodHunger;
+    private final Method foodReserve;
     private final Method translate;
     private final Method position;
     private final Method biome;
@@ -182,9 +189,24 @@ final class ModernGame extends BaseGame {
         firstPerson = view == null ? null : Reflect.method(view.getReturnType(), "isFirstPerson");
         food = Reflect.method(playerType, "getFoodData");
         saturation = Reflect.method(food.getReturnType(), "getSaturationLevel");
+        hunger = Reflect.method(food.getReturnType(), "getFoodLevel");
+        gameMode = Reflect.field(game, "gameMode");
+        losesHealth = Reflect.method(gameMode.getType(), "canHurtPlayer");
+        vehicle = Reflect.method(playerType, "getVehicle");
         hurtTime = Reflect.field(playerType, "hurtTime");
         eyeHeight = Reflect.method(playerType, "getEyeHeight");
         itemType = Reflect.method(stack, "getItem");
+        itemFood = Reflect.findMethod(itemType.getReturnType(), none, "getFoodProperties");
+        if (itemFood == null) {
+            component = Reflect.method(stack, new Class<?>[]{Reflect.type(loader, "net.minecraft.core.component.DataComponentType")}, "get");
+            foodComponent = Reflect.get(Reflect.field(Reflect.type(loader, "net.minecraft.core.component.DataComponents"), "FOOD"), null);
+        } else {
+            component = null;
+            foodComponent = null;
+        }
+        Class<?> foodType = Reflect.type(loader, "net.minecraft.world.food.FoodProperties");
+        foodHunger = Reflect.method(foodType, "getNutrition", "nutrition");
+        foodReserve = Reflect.method(foodType, "getSaturationModifier", "saturation");
         inventory = Reflect.field(playerType, "inventory");
         stacks = Reflect.field(inventory.getType(), "items");
         offHand = Reflect.method(playerType, "getOffhandItem");
@@ -437,6 +459,20 @@ final class ModernGame extends BaseGame {
         if ((Boolean) Reflect.call(itemEmpty, stack)) return null;
         return new ItemInfo(text(Reflect.call(itemName, stack)), Reflect.callInt(itemCount, stack),
                 Reflect.callInt(itemDamage, stack), Reflect.callInt(itemMaxDamage, stack), stack);
+    }
+
+    @Override
+    Object vehicle(Object player) {
+        return Reflect.call(vehicle, player);
+    }
+
+    @Override
+    FoodInfo food(Object stack) {
+        Object found = itemFood != null ? Reflect.call(itemFood, Reflect.call(itemType, stack)) : Reflect.call(component, stack, foodComponent);
+        if (found == null) return null;
+        int hunger = Reflect.callInt(foodHunger, found);
+        float reserve = (Float) Reflect.call(foodReserve, found);
+        return new FoodInfo(hunger, itemFood != null ? hunger * reserve * 2 : reserve);
     }
 
     @Override

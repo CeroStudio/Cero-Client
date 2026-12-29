@@ -58,7 +58,7 @@ public final class KeystrokesModule extends HudModule {
     private void key(Draw draw, GameKey key, String label, int x, int y, int width, int height) {
         GameApi game = CeroApi.game();
         boolean pressed = game.isDown(key);
-        draw.rect(x, y, width, height, pressed ? pressedColor.get() : backgroundColor.get());
+        background(draw, x, y, width, height, pressed ? pressedColor.get() : backgroundColor.get());
         int color = pressed ? pressedTextColor.get() : textColor.get();
         boolean shadowed = shadow.get() && !pressed;
         if (label == null) label = fit(draw, game.keyName(key), width);

@@ -102,6 +102,11 @@ The same code (`tests/launch/GameCheck.java`) shows the same HUD on the 19 versi
 - [x] Follow the rules of the servers: a forbidden module turns off on the server and comes back afterwards
 - [x] Thirteen more modules: targeted block (WAILA), crosshair, toggle sneak, compass, item count, reach, combo, speed, saturation, clock, session, memory, time of the world
 - [x] Pictures of the game in the HUD: blocks, items and effects
+- [x] Rounded backgrounds, with a setting for the radius
+- [x] The name of the targeted block melts into the next one, and its box follows (the picture grows and shrinks: the game cannot draw a transparent item)
+- [x] Saturation on the hunger bar and preview of the held food, like AppleSkin (exhaustion is missing: the servers do not send it)
+- [x] Effects: our icons or our list take the place of those of the game
+- [x] The menu opens where it was closed
 - [ ] Item cooldowns, state of the toggles on screen, degrees on the compass
 - [ ] Move the scoreboard and the boss bars of the game
 

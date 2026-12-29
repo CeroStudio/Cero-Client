@@ -9,6 +9,7 @@
   },
   "mixins": [
     "MixinPlayer$LegacyShape",
-    "MixinCrosshair$Legacy"
+    "MixinCrosshair$Legacy",
+    "MixinEffects$Legacy"
   ]
 }

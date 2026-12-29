@@ -24,6 +24,7 @@
     "MixinName$OpenedPacks",
     "MixinPlayer$AvatarShape",
     "MixinCape$Modern",
-    "MixinCrosshair$Modern"
+    "MixinCrosshair$Modern",
+    "MixinEffects$Modern"
   ]
 }

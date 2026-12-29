@@ -12,6 +12,7 @@ import java.util.List;
 abstract class RowHudModule extends HudModule {
 
     private static final int PADDING = 3;
+    private static final int SIDE_PADDING = 5; // the corners are rounded
     private static final int SPACING = 1;
     private static final int PICTURE_SPACING = 3;
     private static final int ITEM_SIZE = 16;
@@ -65,7 +66,7 @@ abstract class RowHudModule extends HudModule {
     abstract List<Row> sampleRows();
 
     @Override
-    protected final int width(Draw draw) {
+    protected int width(Draw draw) {
         rows = rows();
         if (rows.isEmpty() && isPreview()) rows = sampleRows();
         int width = 0;
@@ -73,23 +74,23 @@ abstract class RowHudModule extends HudModule {
             int picture = row.pictureSize() == 0 ? 0 : row.pictureSize() + PICTURE_SPACING;
             for (String line : row.lines) width = Math.max(width, picture + draw.textWidth(line));
         }
-        return rows.isEmpty() ? 0 : width + 2 * PADDING;
+        return rows.isEmpty() ? 0 : width + 2 * SIDE_PADDING;
     }
 
     @Override
-    protected final int height(Draw draw) {
+    protected int height(Draw draw) {
         int height = 2 * PADDING - SPACING;
         for (Row row : rows) height += row.height(draw) + SPACING;
         return height;
     }
 
     @Override
-    protected final void draw(Draw draw, int width, int height) {
-        draw.rect(0, 0, width, height, backgroundColor.get());
+    protected void draw(Draw draw, int width, int height) {
+        background(draw, 0, 0, width, height, backgroundColor.get());
         int y = PADDING;
         for (Row row : rows) {
             int rowHeight = row.height(draw);
-            int x = PADDING;
+            int x = SIDE_PADDING;
             if (row.item != null) draw.item(row.item, x, y + (rowHeight - ITEM_SIZE) / 2);
             if (row.icon != null) {
                 draw.texture(row.icon.texture, x, y + (rowHeight - EffectInfo.Icon.SIZE) / 2, row.icon.u, row.icon.v,
