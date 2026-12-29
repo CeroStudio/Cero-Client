@@ -29,6 +29,11 @@
     "MixinCrosshair$Modern",
     "MixinEffects$Modern",
     "MixinWidgets$Button",
-    "MixinWidgets$DirectSlider"
+    "MixinWidgets$DirectSlider",
+    "MixinScreens$Open",
+    "MixinScreens$World",
+    "MixinScreens$Text",
+    "MixinWidgets$Label",
+    "MixinHotbar$Direct"
   ]
 }

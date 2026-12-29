@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  * Roles: "menu" stops at the title screen, "host" plays a world and opens it, "join" connects to it twice,
  * "restart" checks the settings kept by "host". "invite" and "visit" are the two sides of an invitation to a world,
  * with run.py in the place of the other game. "player" compares our player with the one of the game.
- * "modules" checks what the modules read from the game.
+ * "modules" checks what the modules read from the game. "screens" takes pictures of the screens of the game and of the hotbar.
  */
 public class Probe {
 
@@ -152,6 +152,8 @@ public class Probe {
             if (CeroApi.minecraftVersion().equals("1.7.10")) player(screen); else shape(screen);
         } else if (role.equals("modules")) {
             modules(screen);
+        } else if (role.equals("screens")) {
+            screens(screen);
         } else if (role.equals("host") || quick) {
             host(screen, title);
         } else {
@@ -676,6 +678,105 @@ public class Probe {
         int[] count = colors(name);
         report.println("WORN " + name + " " + count[0] + " " + count[1]);
         if (skin != count[0] > 2000 || cape != count[1] > 1000) report.println("PROBLEM " + name + ": skin " + count[0] + ", cape " + count[1]);
+    }
+
+    // --- Screens of the game ---
+
+    private static final int[] KEY_E = {18, 69, 8};
+
+    private static void screens(Object screen) throws Exception {
+        if (shooting) return;
+        String name = screen == null ? "" : screen.getClass().getSimpleName();
+        switch (step) {
+            case 0:
+                if (screen == null) break;
+                click(screen, "Options...");
+                next(5);
+                break;
+            case 1:
+                pointAt(screen, "Language...");
+                next(5);
+                break;
+            case 2:
+                screenshot("all-options");
+                next(0);
+                break;
+            case 3:
+                pressKey(MenuCheck.ESCAPE);
+                next(5);
+                break;
+            case 4:
+                if (count("WorldJoin") == 0) click(screen, "Create New World", "Singleplayer");
+                else next(40);
+                break;
+            case 5:
+                if (screen != null) break;
+                List<String> commands = new ArrayList<>(Arrays.asList("time set 6000", (isOld() ? "gamemode 0 " : "gamemode survival ") + "Ceroscreens"));
+                for (String item : new String[]{"cobblestone 40", "stone 3", "diamond_sword 1", "torch 12"}) commands.add("give Ceroscreens minecraft:" + item);
+                if (!isOld() || CeroApi.minecraftVersion().equals("1.12.2")) {
+                    commands.add(CeroApi.minecraftVersion().matches("1\\.1[2456]\\..*")
+                            ? "replaceitem entity Ceroscreens " + (isOld() ? "slot." : "") + "weapon.offhand minecraft:torch 5"
+                            : "item replace entity Ceroscreens weapon.offhand with minecraft:torch 5");
+                }
+                command(commands.toArray(new String[0]));
+                next(40);
+                break;
+            case 6:
+                hands.scroll(-1);
+                next(20);
+                break;
+            case 7:
+                screenshot("all-hotbar");
+                next(0);
+                break;
+            case 8:
+                CeroApi.modules().get("hotbar").setEnabled(false);
+                next(5);
+                break;
+            case 9:
+                screenshot("all-hotbar-game");
+                next(0);
+                break;
+            case 10:
+                CeroApi.modules().get("hotbar").setEnabled(true);
+                pressKey(KEY_E);
+                next(10);
+                break;
+            case 11:
+                if (!name.contains("Inventory")) report.println("PROBLEM inventory: not opened, screen " + name);
+                screenshot("all-inventory");
+                next(0);
+                break;
+            case 12:
+                pressKey(MenuCheck.ESCAPE);
+                next(5);
+                break;
+            case 13:
+                pause();
+                next(10);
+                break;
+            case 14:
+                screenshot("all-pause");
+                next(0);
+                break;
+            default:
+                Class<?> hooks = Class.forName("fr.cerostudio.core.game.GameHooks", true, gameLoader);
+                Field failed = hooks.getDeclaredField("FAILED");
+                failed.setAccessible(true);
+                if (!((Collection<?>) failed.get(null)).isEmpty()) report.println("PROBLEM hooks turned off: " + failed.get(null));
+                finish("OK");
+        }
+    }
+
+    private static void pointAt(Object screen, String label) throws Exception {
+        List<Object> widgets = new ArrayList<>();
+        collect(screen, widgets, new IdentityHashMap<>());
+        for (Object widget : widgets) {
+            if (!label.equals(text(widget))) continue;
+            moveMouse((Integer) first(get(widget, "x"), get(widget, "field_146128_h")) + 10, (Integer) first(get(widget, "y"), get(widget, "field_146129_i")) + 10);
+            return;
+        }
+        report.println("PROBLEM no button " + label);
     }
 
     // --- Modules that read the game ---

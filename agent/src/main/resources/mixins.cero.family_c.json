@@ -30,6 +30,13 @@
     "MixinCrosshair$Modern",
     "MixinEffects$Modern",
     "MixinWidgets$Button",
-    "MixinWidgets$PoseSlider"
+    "MixinWidgets$PoseSlider",
+    "MixinScreens$Open",
+    "MixinScreens$World",
+    "MixinScreens$Text",
+    "MixinWidgets$Label",
+    "MixinWidgets$ButtonLabel",
+    "MixinWidgets$SlicedSlider",
+    "MixinHotbar$Pose"
   ]
 }

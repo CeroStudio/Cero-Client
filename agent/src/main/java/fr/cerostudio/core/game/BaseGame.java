@@ -77,6 +77,12 @@ abstract class BaseGame implements GameApi {
     /** Null if this stack is not food. */
     abstract FoodInfo food(Object stack);
 
+    /** Place of the chosen item in the hotbar, from 0. */
+    abstract int selectedSlot();
+
+    /** Where the item of the other hand is shown: -1 at the left of the hotbar, 1 at the right, 0 if there is none. */
+    abstract int offHandSide();
+
     abstract Object armorPiece(Object player, int index);
 
     abstract Object heldStack(Object player);

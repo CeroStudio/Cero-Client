@@ -28,6 +28,11 @@
     "MixinName$LegacyFont",
     "MixinCape$Legacy",
     "MixinWidgets$LegacyButton",
-    "MixinWidgets$LegacySlider"
+    "MixinWidgets$LegacySlider",
+    "MixinScreens$LegacyOpen",
+    "MixinScreens$LegacyWorld",
+    "MixinScreens$LegacyText",
+    "MixinScreens$LegacyPictures",
+    "MixinWidgets$LegacyLabel"
   ]
 }

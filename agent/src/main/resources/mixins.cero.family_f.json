@@ -21,6 +21,11 @@
     "MixinName$ModernList",
     "MixinName$NameTag",
     "MixinName$OpenedPacks",
-    "MixinCape$Modern"
+    "MixinCape$Modern",
+    "MixinScreens$World",
+    "MixinScreens$PreparedText",
+    "MixinScreens$AddedText",
+    "MixinWidgets$ExtractLabel",
+    "MixinWidgets$ExtractSlider"
   ]
 }

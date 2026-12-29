@@ -44,6 +44,9 @@ abstract class BaseDraw implements Draw {
 
     abstract double guiScale();
 
+    /** Reads the size of the window again, outside of begin() and end(). */
+    void measure() {}
+
     /** Creates the Minecraft identifier of a texture. */
     abstract Object createTexture(String id);
 

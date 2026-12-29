@@ -101,6 +101,7 @@ The same code (`tests/launch/GameCheck.java`) shows the same HUD on the 19 versi
 - [x] First game modules: zoom, toggle sprint, brightness
 - [x] Follow the rules of the servers: a forbidden module turns off on the server and comes back afterwards
 - [x] Thirteen more modules: targeted block (WAILA), crosshair, toggle sneak, compass, item count, reach, combo, speed, saturation, clock, session, memory, time of the world
+- [x] Screens of the game in our style: buttons, sliders, dark inventories, our font, and a module for the hotbar
 - [x] Pictures of the game in the HUD: blocks, items and effects
 - [x] Rounded backgrounds, with a setting for the radius
 - [x] The name of the targeted block melts into the next one, and its box follows (the picture grows and shrinks: the game cannot draw a transparent item)

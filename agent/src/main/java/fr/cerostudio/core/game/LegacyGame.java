@@ -64,6 +64,8 @@ final class LegacyGame extends BaseGame {
     private final Field inventory;
     private final Field stacks;
     private final Field offHand;       // 1.9 and later
+    private final Field selected;
+    private final Method mainArm;      // 1.9 and later
     private final Field hitType;
     private final Field hitPlace;
     private final Field hitEntity;
@@ -170,6 +172,8 @@ final class LegacyGame extends BaseGame {
         inventory = Reflect.field(playerType, "field_71071_by");
         stacks = Reflect.field(inventory.getType(), "field_70462_a");
         offHand = Reflect.findField(inventory.getType(), "field_184439_c");
+        selected = Reflect.field(inventory.getType(), "field_70461_c");
+        mainArm = Reflect.findMethod(playerType, new Class<?>[0], "func_184591_cq");
 
         hit = Reflect.field(game, "field_71476_x");
         hitType = Reflect.field(hit.getType(), "field_72313_a");
@@ -334,6 +338,20 @@ final class LegacyGame extends BaseGame {
         return armorByIndex != null
                 ? Reflect.call(armorByIndex, player, 3 - index)
                 : Reflect.call(armorBySlot, player, slots[index]);
+    }
+
+    @Override
+    int selectedSlot() {
+        return (Integer) Reflect.get(selected, Reflect.get(inventory, Reflect.get(player, minecraft)));
+    }
+
+    @Override
+    int offHandSide() {
+        if (offHand == null) return 0;
+        Object self = Reflect.get(player, minecraft);
+        Object stack = ((List<?>) Reflect.get(offHand, Reflect.get(inventory, self))).get(0);
+        if (describeItem(stack) == null) return 0;
+        return ((Enum<?>) Reflect.call(mainArm, self)).name().equals("RIGHT") ? -1 : 1;
     }
 
     @Override

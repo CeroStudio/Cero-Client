@@ -42,7 +42,8 @@ final class Widgets {
     private static final String SMOOTH = "{\"texture\":{\"blur\":true}}";
 
     private enum State {
-        DISABLED(0xA60A0A0B, 0x1FFFFFFF), NORMAL(0xCC101012, 0x47FFFFFF), POINTED(0xE62E2E32, 0xB3FFFFFF);
+        // The same as the buttons of the title: a dark veil then a light one, and white under the mouse.
+        DISABLED(over(0xA6000000, 0x0DFFFFFF), 0x1FFFFFFF), NORMAL(over(0xA6000000, 0x17FFFFFF), 0x47FFFFFF), POINTED(0xFFFFFFFF, 0xB3FFFFFF);
 
         final int fill;
         final int line;
@@ -51,6 +52,17 @@ final class Widgets {
             this.fill = fill;
             this.line = line;
         }
+    }
+
+    /** The color of the first one covered by the second one. */
+    private static int over(int below, int above) {
+        float a = (above >>> 24) / 255f, b = (below >>> 24) / 255f;
+        float alpha = a + b * (1 - a);
+        int result = Math.round(alpha * 255) << 24;
+        for (int shift = 0; shift < 24; shift += 8) {
+            result |= Math.round(((above >> shift & 0xFF) * a + (below >> shift & 0xFF) * b * (1 - a)) / alpha) << shift;
+        }
+        return result;
     }
 
     private interface Maker {
@@ -78,7 +90,7 @@ final class Widgets {
         for (boolean pointed : new boolean[]{false, true}) {
             String end = pointed ? "_highlighted" : "";
             sprite("slider" + end, 40, HEIGHT, 6, 6, pen -> pen.track(0, 0, 40, pointed));
-            sprite("slider_handle" + end, 8, HEIGHT, 3, 4, pen -> pen.fill(0, 0, 8, HEIGHT, 3, knob(pointed)));
+            sprite("slider_handle" + end, 8, HEIGHT, 3, 4, pen -> {}); // drawn by SliderPainter
             sprite("text_field" + end, 40, HEIGHT, 5, 5, pen -> pen.box(0, 0, 40, HEIGHT, 4, 0xCC0A0A0B, pointed ? 0xCCFFFFFF : 0x47FFFFFF));
             sprite("checkbox" + end, HEIGHT, HEIGHT, 0, 0, pen -> pen.checkbox(0, 0, false, pointed));
             sprite("checkbox_selected" + end, HEIGHT, HEIGHT, 0, 0, pen -> pen.checkbox(0, 0, true, pointed));
@@ -172,7 +184,7 @@ final class Widgets {
 
     private static BufferedImage knobs() {
         return draw(256, 256, pen -> {
-            for (int row : BUTTON_ROWS) pen.splitKnob(row, row == BUTTON_ROWS[2]);
+            // Nothing: drawn by SliderPainter.
         });
     }
 
@@ -181,8 +193,6 @@ final class Widgets {
         return draw(256, 256, pen -> {
             pen.track(0, 0, BUTTON_WIDTH, false);
             pen.track(0, HEIGHT, BUTTON_WIDTH, true);
-            pen.splitKnob(2 * HEIGHT, false);
-            pen.splitKnob(3 * HEIGHT, true);
         });
     }
 
@@ -231,7 +241,7 @@ final class Widgets {
         }
 
         void box(float x, float y, float width, float height, float radius, State state) {
-            box(x, y, width, height, radius, state.fill, state.line);
+            fill(x, y, width, height, radius, state.fill);
         }
 
         void box(float x, float y, float width, float height, float radius, int fill, int line) {
@@ -242,23 +252,11 @@ final class Widgets {
         }
 
         void track(int x, int y, int width, boolean pointed) {
-            box(x, y, width, HEIGHT, RADIUS, State.DISABLED.fill, pointed ? State.POINTED.line : State.NORMAL.line);
-        }
-
-        /** A knob of 8 units, cut in two: one half at each end of a button. */
-        void splitKnob(int y, boolean pointed) {
-            java.awt.Shape before = graphics.getClip();
-            graphics.clipRect(0, y, 4, HEIGHT);
-            fill(0, y, 8, HEIGHT, 3, knob(pointed));
-            graphics.setClip(before);
-            graphics.clipRect(BUTTON_WIDTH - 4, y, 4, HEIGHT);
-            fill(BUTTON_WIDTH - 8, y, 8, HEIGHT, 3, knob(pointed));
-            graphics.setClip(before);
+            fill(x, y, width, HEIGHT, RADIUS, pointed ? over(State.NORMAL.fill, 0x17FFFFFF) : State.NORMAL.fill);
         }
 
         void checkbox(int x, int y, boolean selected, boolean pointed) {
-            State state = pointed ? State.POINTED : State.NORMAL;
-            box(x + 1, y + 1, HEIGHT - 2, HEIGHT - 2, RADIUS, selected ? knob(false) : state.fill, state.line);
+            box(x + 1, y + 1, HEIGHT - 2, HEIGHT - 2, RADIUS, selected ? knob(pointed) : State.NORMAL.fill, (pointed ? State.POINTED : State.NORMAL).line);
             if (!selected) return;
             Path2D check = new Path2D.Float();
             check.moveTo(x + 6, y + 10.3);
@@ -279,7 +277,7 @@ final class Widgets {
 
         void lock(int x, int y, State state, boolean closed) {
             box(x, y, HEIGHT, HEIGHT, RADIUS, state);
-            int color = state == State.DISABLED ? 0xFF71717A : 0xFFFFFFFF;
+            int color = state == State.DISABLED ? 0xFF71717A : state == State.POINTED ? 0xFF0A0A0B : 0xFFFFFFFF;
             fill(x + 6, y + 9.5f, 8, 6, 1.2f, color);
             graphics.setStroke(new BasicStroke(1.3f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND));
             float left = closed ? x + 7.6f : x + 11.6f;

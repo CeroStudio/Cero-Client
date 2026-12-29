@@ -25,6 +25,13 @@
     "MixinPlayer$AvatarShape",
     "MixinCape$Modern",
     "MixinCrosshair$Modern",
-    "MixinEffects$Modern"
+    "MixinEffects$Modern",
+    "MixinScreens$Open",
+    "MixinScreens$World",
+    "MixinScreens$PreparedText",
+    "MixinScreens$SubmittedText",
+    "MixinWidgets$ButtonLabel",
+    "MixinWidgets$GraphicsSlider",
+    "MixinHotbar$Graphics"
   ]
 }

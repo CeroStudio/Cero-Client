@@ -8,6 +8,7 @@ import fr.cerostudio.api.event.client.CrosshairEvent;
 import fr.cerostudio.api.event.client.EffectsHudEvent;
 import fr.cerostudio.api.event.client.FovEvent;
 import fr.cerostudio.api.event.client.GammaEvent;
+import fr.cerostudio.api.event.client.HotbarEvent;
 import fr.cerostudio.api.event.client.KeyEvent;
 import fr.cerostudio.api.event.client.MouseButtonEvent;
 import fr.cerostudio.api.event.client.MouseScrollEvent;
@@ -25,6 +26,7 @@ import fr.cerostudio.core.world.WorldTracker;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.EnumSet;
@@ -42,7 +44,7 @@ public final class GameHooks {
     private static final Logger LOGGER = Logger.getLogger("CeroClient-Game");
 
     private enum Hook {
-        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE, INTRO, MENU_BACKGROUND, WIDGETS
+        GAME, HUD, MENU, TITLE, KEYBOARD, MOUSE, CHAT, SCREEN, LOGO, WORLD, PLAYER, CAPE, INTRO, MENU_BACKGROUND, WIDGETS, FONT, HOTBAR
     }
 
     private interface Action {
@@ -64,6 +66,9 @@ public final class GameHooks {
     private static Field gammaField;
     private static NameLogo nameLogo;
     private static LegacyLogo legacyLogo;
+    private static LegacyMenuFont legacyFont;
+    private static SliderPainter sliders;
+    private static boolean hotbarReplaced;
     private static Object playerRenderer;
     private static OldPlayer oldPlayer;
     private static PlayerShape playerShape;
@@ -166,6 +171,7 @@ public final class GameHooks {
 
     /** @param context the drawing object of the game, or null before 1.16 */
     public static void hud(Object context) {
+        away(false);
         if (game == null) return;
         guard(Hook.HUD, () -> {
             if (!game.inWorld() || game.isHudHidden()) return;
@@ -174,6 +180,86 @@ public final class GameHooks {
                 ScreenHost.renderNotices(game, draw);
             });
         });
+    }
+
+    /** Before the game draws the background of its hotbar. */
+    public static void hotbar(Object context) {
+        hotbarReplaced = false;
+        if (game == null) return;
+        guard(Hook.HOTBAR, () -> paint(context, draw ->
+                hotbarReplaced = CeroApi.events().post(new HotbarEvent(draw, game.selectedSlot(), game.offHandSide())).isCancelled()));
+    }
+
+    /** Width of a picture of the hotbar: the bar, the selection and the other hand, but not the attack indicator. */
+    public static int hotbarWidth(int width) {
+        return hotbarReplaced && (width == 182 || width == 24 || width == 29) ? 0 : width;
+    }
+
+    // --- Font and colors of the screens of the game ---
+
+    public static void screenChanges(Object next) {
+        guardFont(() -> MenuFont.screen(next, isLegacy()));
+    }
+
+    /** Around the world and the HUD, which keep the font of the game. */
+    public static void away(boolean starts) {
+        guardFont(() -> MenuFont.away(starts));
+    }
+
+    private static void guardFont(Action action) {
+        guard(Hook.FONT, action);
+    }
+
+    public static int textColor(int argb) {
+        return FAILED.contains(Hook.FONT) ? argb : MenuFont.color(argb);
+    }
+
+    public static boolean textShadow(boolean shadow) {
+        return FAILED.contains(Hook.FONT) ? shadow : MenuFont.shadow(shadow);
+    }
+
+    /** From 1.21.6, the texts are only made at the end of the frame: too late to know where they are from. */
+    public static void textAdded(Object text) {
+        if (!MenuFont.isOpen()) return;
+        guardFont(() -> Reflect.call(Reflect.method(text.getClass(), "ensurePrepared"), text));
+    }
+
+    /** The button becomes white when the mouse is on it. */
+    public static void button(Object button) {
+        guard(Hook.WIDGETS, () -> {
+            Method pointed = Reflect.method(button.getClass(), "isHighlighted", "isHoveredOrFocused", "isHovered");
+            boolean enabled = (Boolean) Reflect.get(Reflect.field(button.getClass(), "active"), button);
+            MenuFont.onLight(enabled && !isSlider(button) && (Boolean) Reflect.call(pointed, button));
+        });
+    }
+
+    private static boolean isSlider(Object button) {
+        for (Class<?> type = button.getClass(); type != null; type = type.getSuperclass()) if (type.getSimpleName().equals("AbstractSliderButton")) return true;
+        return false;
+    }
+
+    public static void legacyButton(Object button) {
+        guard(Hook.WIDGETS, () -> {
+            boolean pointed = (Boolean) Reflect.get(Reflect.field(button.getClass(), "field_146123_n"), button);
+            // The game always answers 0 for its sliders.
+            MenuFont.onLight(Reflect.callInt(Reflect.method(button.getClass(), new Class<?>[]{boolean.class}, "func_146114_a"), button, pointed) == 2);
+        });
+    }
+
+    public static void afterButton() {
+        MenuFont.onLight(false);
+    }
+
+    /** Up to 1.12.2. */
+    public static InputStream gamePicture(Object id, InputStream own) {
+        if (!DarkPictures.changes(id.toString()) || !usesDarkPictures()) return own;
+        InputStream dark = DarkPictures.stream(id.toString());
+        return dark == null ? own : dark;
+    }
+
+    private static boolean usesDarkPictures() {
+        guard(Hook.WIDGETS, () -> DarkPictures.use(!LegacyPacks.replace(GameHooks.class.getClassLoader(), DarkPictures.WITNESSES)));
+        return DarkPictures.isActive();
     }
 
     // --- Screens ---
@@ -347,9 +433,14 @@ public final class GameHooks {
         return Widgets.BUTTONS;
     }
 
-    /** Before the game draws the knob of a slider with a part of a button. */
-    public static void sliderKnob() {
-        if (game != null) guard(Hook.WIDGETS, () -> draw().bind(Widgets.KNOB));
+    /** Before the game draws the knob of a slider, which is transparent: ours is drawn here. */
+    public static void sliderKnob(Object context, Object slider) {
+        if (game == null) return;
+        guard(Hook.WIDGETS, () -> {
+            if (sliders == null) sliders = new SliderPainter(game.loader);
+            paint(context, draw -> sliders.draw(draw, slider));
+            draw.bind(Widgets.KNOB);
+        });
     }
 
     // --- Camera and light ---
@@ -504,15 +595,43 @@ public final class GameHooks {
         });
     }
 
-    /** Up to 1.12.2: width of the logo if this letter is the logo, or 0. */
+    /** Up to 1.12.2: width of the letter if it is the logo or if the font is ours, or 0. */
     public static float letter(Object font, char letter, boolean draw) {
-        if (letter != NameLogo.LETTER) return 0;
         float[] width = {0};
+        if (letter != NameLogo.LETTER) {
+            if (MenuFont.isActive()) guardFont(() -> {
+                LegacyMenuFont own = legacyFont();
+                if (own.has(font, letter)) width[0] = draw ? own.draw(letter) : own.width(letter);
+            });
+            return width[0];
+        }
         guard(Hook.LOGO, () -> {
             if (legacyLogo == null) legacyLogo = new LegacyLogo(GameHooks.class.getClassLoader(), font.getClass());
             width[0] = draw ? legacyLogo.draw(font) : LegacyLogo.WIDTH;
         });
         return width[0];
+    }
+
+    private static LegacyMenuFont legacyFont() throws ReflectiveOperationException {
+        if (legacyFont == null) {
+            ClassLoader loader = GameHooks.class.getClassLoader();
+            Object minecraft = Reflect.call(Reflect.method(Reflect.type(loader, "net.minecraft.client.Minecraft"), "func_71410_x"), null);
+            if (draw == null) draw = BaseDraw.create(minecraft, true);
+            legacyFont = new LegacyMenuFont(loader, draw, minecraft);
+        }
+        return legacyFont;
+    }
+
+    /** Up to 1.12.2. */
+    public static void textDrawn() {
+        if (legacyFont != null) guardFont(legacyFont::end);
+    }
+
+    /** Up to 1.12.2: the game would add whole numbers. Negative to let it do so. */
+    public static int textWidth(Object font, String text) {
+        int[] result = {-1};
+        if (text != null && MenuFont.isActive()) guardFont(() -> result[0] = legacyFont().width(font, text));
+        return result[0];
     }
 
     // --- Capes ---

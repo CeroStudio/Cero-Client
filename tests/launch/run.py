@@ -54,6 +54,7 @@ EXPECTED = {
     "visit": ["GameStart"],
     "player": ["GameStart", "WorldJoin"],
     "modules": ["GameStart", "WorldJoin"],
+    "screens": ["GameStart", "WorldJoin"],
     "host": ["GameStart", "WorldJoin", "WorldLeave"],
     "join": ["GameStart"] + [f"ServerConnect {ADDRESS}", "ServerDisconnect"] * 2,
 }
@@ -342,6 +343,7 @@ def main():
     parser.add_argument("--world", action="store_true", help="only the invitation to a world")
     parser.add_argument("--player", action="store_true", help="only the shape of the player")
     parser.add_argument("--modules", action="store_true", help="only the modules, on a block, items and a pig")
+    parser.add_argument("--screens", action="store_true", help="only the screens of the game and its hotbar")
     parser.add_argument("--timeout", type=int, default=300, help="secondes par version")
     args = parser.parse_args()
 
@@ -351,7 +353,7 @@ def main():
         sys.exit("Lance d'abord python3 build.py.")
     os.makedirs(os.path.join(OUT, "logs"), exist_ok=True)
 
-    roles = ["menu"] if args.menu else ["quick"] if args.quick else ["invite"] if args.world else ["player"] if args.player else ["modules"] if args.modules else ["host", "join"]
+    roles = ["menu"] if args.menu else ["quick"] if args.quick else ["invite"] if args.world else ["player"] if args.player else ["modules"] if args.modules else ["screens"] if args.screens else ["host", "join"]
     with tempfile.TemporaryDirectory(prefix="cero-tools-") as work:
         tools = build_tools(work)
         failed = []
@@ -359,7 +361,7 @@ def main():
             ok = run_version(version, roles, tools, args.timeout)
             if ok and args.world:
                 ok = run_version(version, ["visit"], tools, args.timeout)
-            elif ok and not args.menu and not args.quick and not args.player and not args.modules and version in PILOTS:
+            elif ok and not args.menu and not args.quick and not args.player and not args.modules and not args.screens and version in PILOTS:
                 ok = run_version(version, ["restart"], tools, args.timeout)
             if not ok:
                 failed.append(version)

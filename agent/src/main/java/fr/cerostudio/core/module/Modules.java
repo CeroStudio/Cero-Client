@@ -14,6 +14,7 @@ import fr.cerostudio.core.module.hud.CoordinatesModule;
 import fr.cerostudio.core.module.hud.CpsModule;
 import fr.cerostudio.core.module.hud.EffectsModule;
 import fr.cerostudio.core.module.hud.FpsModule;
+import fr.cerostudio.core.module.hud.HotbarModule;
 import fr.cerostudio.core.module.hud.ItemCountModule;
 import fr.cerostudio.core.module.hud.KeystrokesModule;
 import fr.cerostudio.core.module.hud.MemoryModule;
@@ -49,6 +50,7 @@ public final class Modules {
         modules.register(new WorldTimeModule());
         modules.register(new SessionModule());
         modules.register(new MemoryModule());
+        modules.register(new HotbarModule());
         modules.register(new CrosshairModule());
         modules.register(new ZoomModule());
         modules.register(new ToggleSprintModule());

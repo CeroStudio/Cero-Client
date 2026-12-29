@@ -10,6 +10,8 @@
   "mixins": [
     "MixinHud$ExtractHud",
     "MixinCrosshair$ExtractHud",
-    "MixinEffects$ExtractHud"
+    "MixinEffects$ExtractHud",
+    "MixinScreens$OpenInGui",
+    "MixinHotbar$ExtractHud"
   ]
 }

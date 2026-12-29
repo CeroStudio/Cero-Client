@@ -34,9 +34,9 @@ final class ModuleCheck {
     List<String> defaults() {
         List<String> problems = new ArrayList<>();
         ModuleApi modules = CeroApi.modules();
-        if (modules.all().size() != 23) problems.add("modules : " + modules.all().size());
+        if (modules.all().size() != 24) problems.add("modules : " + modules.all().size());
         for (Module module : modules.all()) {
-            boolean expected = module.id().equals("fps") || module.id().equals("zoom");
+            boolean expected = module.id().equals("fps") || module.id().equals("zoom") || module.id().equals("hotbar");
             if (module.isActive() != expected) problems.add("at first, " + module.id() + " active: " + module.isActive());
         }
         if (gameFov < 30 || Math.abs(gameFov - finalFov) > 0.001) problems.add("field of view at rest: " + gameFov + " -> " + finalFov);

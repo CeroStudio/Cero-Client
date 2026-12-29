@@ -69,6 +69,8 @@ final class ModernGame extends BaseGame {
     private final Field inventory;
     private final Field stacks;
     private final Method offHand;
+    private final Field selected;
+    private final Method mainArm;
     private final Method hitType;
     private final Method hitPlace;
     private final Method hitEntity;
@@ -210,6 +212,8 @@ final class ModernGame extends BaseGame {
         inventory = Reflect.field(playerType, "inventory");
         stacks = Reflect.field(inventory.getType(), "items");
         offHand = Reflect.method(playerType, "getOffhandItem");
+        selected = Reflect.field(inventory.getType(), "selected");
+        mainArm = Reflect.method(playerType, "getMainArm");
 
         hit = Reflect.field(game, "hitResult");
         hitType = Reflect.method(hit.getType(), "getType");
@@ -368,6 +372,18 @@ final class ModernGame extends BaseGame {
     @Override
     Object armorPiece(Object player, int index) {
         return Reflect.call(armor, player, slots[index]);
+    }
+
+    @Override
+    int selectedSlot() {
+        return (Integer) Reflect.get(selected, Reflect.get(inventory, Reflect.get(player, minecraft)));
+    }
+
+    @Override
+    int offHandSide() {
+        Object self = Reflect.get(player, minecraft);
+        if ((Boolean) Reflect.call(itemEmpty, Reflect.call(offHand, self))) return 0;
+        return ((Enum<?>) Reflect.call(mainArm, self)).name().equals("RIGHT") ? -1 : 1;
     }
 
     @Override

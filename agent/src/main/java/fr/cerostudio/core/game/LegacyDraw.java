@@ -82,6 +82,12 @@ final class LegacyDraw extends BaseDraw {
 
     @Override
     void start(Object context) {
+        measure();
+        gl.begin();
+    }
+
+    @Override
+    void measure() {
         try {
             Object scaled = resolution.getParameterTypes().length == 1
                     ? resolution.newInstance(minecraft)
@@ -92,7 +98,6 @@ final class LegacyDraw extends BaseDraw {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
-        gl.begin();
     }
 
     @Override

@@ -11,6 +11,7 @@
     "MixinPlayer$LegacyShape",
     "MixinCrosshair$Legacy",
     "MixinEffects$Legacy",
-    "MixinWidgets$LegacyWorldSlider"
+    "MixinWidgets$LegacyWorldSlider",
+    "MixinHotbar$Legacy"
   ]
 }

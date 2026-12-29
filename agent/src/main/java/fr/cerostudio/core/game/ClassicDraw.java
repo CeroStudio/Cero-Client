@@ -162,6 +162,7 @@ final class ClassicDraw extends BaseDraw {
 
     @Override
     public void rect(int x, int y, int width, int height, int argb) {
+        gl.tint(0xFFFFFFFF); // 1.19.4 would keep the one of the last texture
         if (usesPose) Reflect.call(rect, null, pose, x, y, x + width, y + height, argb);
         else Reflect.call(rect, null, x, y, x + width, y + height, argb);
     }
