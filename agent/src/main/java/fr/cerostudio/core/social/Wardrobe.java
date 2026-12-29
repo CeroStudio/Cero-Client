@@ -63,11 +63,13 @@ public final class Wardrobe {
     public static final class Look {
         public final String name;
         public final BufferedImage skin;
+        public final boolean slim;
         public final BufferedImage cape; // or null
 
-        private Look(String name, BufferedImage skin, BufferedImage cape) {
+        private Look(String name, BufferedImage skin, boolean slim, BufferedImage cape) {
             this.name = name;
             this.skin = skin;
+            this.slim = slim;
             this.cape = cape;
         }
     }
@@ -77,6 +79,7 @@ public final class Wardrobe {
     private static List<Item> previous = Collections.emptyList();
     private static List<Item> capes = Collections.emptyList();
     private static final Map<String, BufferedImage> PICTURES = new HashMap<>();
+    private static boolean playerSlim;
     private static boolean loaded;
     private static boolean previousLoaded;
     private static boolean busy;
@@ -90,7 +93,7 @@ public final class Wardrobe {
     static synchronized void clear() {
         skins = previous = capes = Collections.emptyList();
         PICTURES.clear();
-        loaded = previousLoaded = busy = false;
+        playerSlim = loaded = previousLoaded = busy = false;
         error = "";
         skin = cape = null;
         look = null;
@@ -107,9 +110,10 @@ public final class Wardrobe {
                     picture(json.get("id").getAsString(), json);
                     return true;
                 case "player":
-                    BufferedImage own = Skins.normal(image(json, "skin"));
+                    BufferedImage sent = image(json, "skin");
+                    BufferedImage own = Skins.normal(sent);
                     BufferedImage cloth = json.has("cape") ? image(json, "cape") : null;
-                    if (own != null) look = new Look(json.get("name").getAsString(), own, isCape(cloth) ? cloth : null);
+                    if (own != null) look = new Look(json.get("name").getAsString(), own, Skins.isSlim(sent), isCape(cloth) ? cloth : null);
                     return true;
                 case "worn_skin":
                     BufferedImage worn = Skins.normal(image(json));
@@ -155,11 +159,13 @@ public final class Wardrobe {
 
     private static void picture(String id, JsonObject json) throws IOException {
         BufferedImage image = image(json);
+        boolean slim = Skins.isSlim(image);
         if (!id.startsWith("cape-")) image = Skins.normal(image);
         else if (!isCape(image)) image = null;
         if (image == null) return;
         synchronized (Wardrobe.class) {
             PICTURES.put(id, image);
+            if (id.equals("player")) playerSlim = slim;
         }
     }
 
@@ -225,6 +231,12 @@ public final class Wardrobe {
             }
         }
         return PICTURES.get(id);
+    }
+
+    /** The arms of the current skin: Mojang knows them, its picture is only a guess. */
+    public static synchronized boolean isPlayerSlim() {
+        for (Item item : skins) if (item.worn) return item.slim;
+        return playerSlim;
     }
 
     public static synchronized boolean isLoaded() {

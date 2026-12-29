@@ -3,7 +3,6 @@ package fr.cerostudio.core.game;
 import fr.cerostudio.api.CeroApi;
 import fr.cerostudio.api.event.client.MouseButtonEvent;
 import fr.cerostudio.core.player.Portrait;
-import fr.cerostudio.core.player.Skins;
 import fr.cerostudio.core.social.Wardrobe;
 import fr.cerostudio.core.ui.Canvas;
 import fr.cerostudio.core.ui.MenuScreen;
@@ -180,7 +179,7 @@ final class TitlePainter {
         int steps = (int) Math.round(turn / TURN_STEP);
         int pixels = Math.round(h * canvas.scale());
         if (player == null || look != worn || steps != playerSteps || player.getHeight() != pixels) {
-            player = Portrait.draw(worn.skin, Skins.isSlim(worn.skin), worn.cape, steps * TURN_STEP, Math.round(pixels * PLAYER_RATIO), pixels);
+            player = Portrait.draw(worn.skin, worn.slim, worn.cape, steps * TURN_STEP, Math.round(pixels * PLAYER_RATIO), pixels);
             look = worn;
             playerSteps = steps;
         }

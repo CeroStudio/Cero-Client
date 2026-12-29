@@ -30,9 +30,9 @@ public final class Skins {
         return whole(skin);
     }
 
-    /** The arms of three pixels leave this column empty. */
-    public static boolean isSlim(BufferedImage skin) {
-        return skin.getRGB(54, 20) >>> 24 == 0;
+    /** The arms of three pixels leave this column empty. Only true of the skin as it was sent: normal() fills it. */
+    public static boolean isSlim(BufferedImage sent) {
+        return sent != null && sent.getWidth() == SIZE && sent.getHeight() == SIZE && sent.getRGB(54, 20) >>> 24 == 0;
     }
 
     /** An arm or a leg: two squares at the top, then four sides. */
