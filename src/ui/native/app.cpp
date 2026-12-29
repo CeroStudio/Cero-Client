@@ -3,6 +3,7 @@
 #include "net.hpp"
 #include "text.hpp"
 
+#include <algorithm>
 #include <atomic>
 #include <filesystem>
 #include <thread>
@@ -32,6 +33,9 @@ const char kLibrary[] = "libhusk.dylib";
 #else
 const char kLibrary[] = "libhusk.so";
 #endif
+
+// The look of someone without account.
+const char kSteve[] = "8667ba71b85a4004af54457a9734eed7";
 
 // For the functions of the C code that have no argument. Never deleted: its threads can still work when
 // the application stops.
@@ -111,9 +115,10 @@ void App::bind() {
     });
     ui.on_click("menu-quit", [this] { ui.quit(); });
     ui.on("escape", "", [this](const std::string&) {
-        for (const char* id : {"close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit", "world-invite"}) ui.set_hidden(id, true);
+        for (const char* id : {"close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit", "world-invite", "account-offline"}) ui.set_hidden(id, true);
         play_.show_versions(false);
         catalog_.close_pack();
+        catalog_.close_details();
         chat_.cancel();
     });
     ui.on_click("dialog-cancel", [this] { ui.set_hidden("dialog", true); });
@@ -121,7 +126,16 @@ void App::bind() {
         ui.set_hidden("dialog", true);
         if (confirmed_) confirmed_();
     });
-    ui.on_click("login", [this] { sign_in(); });
+    for (const char* id : {"login", "account-add"}) ui.on_click(id, [this] { sign_in(); });
+    for (const char* id : {"login-offline", "account-add-offline"}) ui.on_click(id, [this] { open_offline(); });
+    ui.on_click("offline-cancel", [this] { ui.set_hidden("account-offline", true); });
+    ui.on_click("offline-add", [this] { add_offline(); });
+    ui.on("submit", "offline-name", [this](const std::string&) { add_offline(); });
+    ui.on_row("click", "login-account", [this](const std::string& uuid, const std::string&) { use_account(uuid); });
+    ui.on_click("player-button", [this] {
+        show_page("settings");
+        settings_.open("account");
+    });
 }
 
 void App::run() {
@@ -143,9 +157,9 @@ void App::run() {
         show_page("login");
     } else {
         // Shows the last known state at once, then checks the account.
-        enter();
-        work([this] {
-            if (!storage::token().empty()) return rpc_set_idle();
+        enter("play");
+        work([this, offline = account_.offline] {
+            if (offline || !storage::token().empty()) return rpc_set_idle();
             rpc_set_login();
             ui.post([this] { show_page("login"); });
         });
@@ -154,18 +168,30 @@ void App::run() {
     playtime_.end_all(); // a game can stay open after the launcher
 }
 
-void App::enter() {
+void App::enter(const std::string& page) {
+    const bool offline = account_.offline;
     ui.set_text("player", account_.name);
-    show_page("play");
+    // They come from the servers, which want a Microsoft account.
+    for (const char* tab : {"tab:skins", "tab:message"}) ui.set_hidden(tab, offline);
+    show_page(page);
     std::string saved;
-    if (storage::read(storage::path("skin.png"), saved)) ui.set_picture("player", saved);
-    work([this, uuid = account_.uuid] {
-        const net::Reply skin = net::request("GET", "https://mc-heads.net/skin/" + uuid);
-        if (skin.ok()) ui.post([this, png = skin.body] { set_player_skin(png); });
-        const net::Reply head = net::request("GET", "https://mc-heads.net/avatar/" + uuid + "/64");
-        if (head.ok()) ui.set_picture("player-head", head.body);
+    if (!offline && storage::read(storage::path("skin.png"), saved)) ui.set_picture("player", saved);
+    work([this, uuid = account_.uuid, offline] {
+        const std::string shown = offline ? kSteve : uuid;
+        const auto receive = [&](const std::string& address, std::function<void(const std::string&)> then) {
+            const net::Reply reply = net::request("GET", "https://mc-heads.net/" + address);
+            if (reply.ok()) ui.post([this, uuid, body = reply.body, then] {
+                if (uuid == account_.uuid) then(body);
+            });
+        };
+        receive("skin/" + shown, [this, offline](const std::string& png) {
+            if (offline) ui.set_picture("player", png);
+            else set_player_skin(png);
+        });
+        receive("avatar/" + shown + "/64", [this](const std::string& png) { ui.set_picture("player-head", png); });
     });
-    friends_.sign_in();
+    if (offline) friends_.refresh();
+    else friends_.sign_in();
 }
 
 void App::set_player_skin(const std::string& png) {
@@ -179,7 +205,7 @@ void App::show_page(const std::string& page) {
     page_ = page;
     ui.set_hidden("tabs", login);
     refresh_tray();
-    if (login) ui.set_text("player", "");
+    if (login) show_login();
     for (const char* name : {"play", "instances", "content", "skins", "message", "settings", "login"}) ui.set_hidden(std::string("page:") + name, page != name);
     for (const char* name : {"play", "instances", "skins", "message", "settings"})
         ui.set_active(std::string("tab:") + name, page == name || (page == "content" && std::string(name) == "instances"));
@@ -208,7 +234,7 @@ void App::refresh_tray() {
 
     if (page_ != "login" && !account_.name.empty()) {
         add("", account_.name);
-        add("page:skins", ui.tr("nav.skins"), 1);
+        if (!account_.offline) add("page:skins", ui.tr("nav.skins"), 1);
         add("logout", ui.tr("settings.account.logout.button"), 1);
         add("", "");
         if (play_.running()) add("stop", ui.tr("play.close") + " Minecraft");
@@ -222,6 +248,8 @@ void App::refresh_tray() {
             add("page:instances", ui.tr("instances.title"), 1);
         }
         add("", "");
+    }
+    if (page_ != "login" && !account_.name.empty() && !account_.offline) {
         Lines online;
         for (const Friends::Friend& one : friends_.list())
             if (one.status != "offline") online.push_back({"chat:" + one.uuid, one.name + " · " + ui.tr("friends." + one.status), 1});
@@ -265,6 +293,7 @@ void App::tray_action(const std::string& id) {
     if (kind == "stop") return play_.stop();
     show_window();
     if (page_ == "login" || kind == "show") return;
+    if (account_.offline && (kind == "chat" || kind == "requests" || kind == "add-friend" || kind == "world" || value == "skins" || value == "message")) return;
     if (kind == "page") show_page(value);
     if (kind == "logout") ask_sign_out();
     if (kind == "play" || kind == "versions") show_page("play");
@@ -329,36 +358,118 @@ void App::close_window() {
 }
 
 void App::sign_in() {
-    ui.set_disabled("login", true);
-    ui.set_tr("login-text", "login.progress");
-    work([this] {
+    if (signing_in_ || changing_account_) return;
+    signing_in_ = true;
+    const auto show = [this](const char* text) {
+        for (const char* id : {"login", "account-add"}) ui.set_disabled(id, signing_in_);
+        ui.set_tr("login-text", text);
+        ui.set_tr("account-add-text", std::string(text) == "login.button" ? "settings.accounts.addMicrosoft" : text);
+    };
+    show("login.progress");
+    work([this, show] {
         const bool ok = ms_auth_login(storage::account_path().c_str()) == 0;
-        if (ok) rpc_set_idle();
-        ui.post([this, ok] {
-            ui.set_disabled("login", false);
-            ui.set_tr("login-text", ok ? "login.button" : "login.failed");
-            if (!ok) return;
-            account_ = storage::account();
-            enter();
+        ui.post([this, show, ok] {
+            signing_in_ = false;
+            show(ok ? "login.button" : "login.failed");
+            if (ok) change_account([] { return true; });
         });
     });
 }
 
-void App::ask_sign_out() {
-    confirm("settings.logoutModal.confirm", "settings.logoutModal.warning", "settings.account.logout.button", [this] { sign_out(); });
+void App::change_account(std::function<bool()> job, std::function<void()> failed) {
+    if (changing_account_) return;
+    changing_account_ = true;
+    settings_.show_accounts();
+    work([this, job = std::move(job), failed = std::move(failed)] {
+        const bool ok = job();
+        ui.post([this, ok, failed] {
+            changing_account_ = false;
+            if (!ok) {
+                if (failed) failed();
+                return settings_.show_accounts();
+            }
+            const bool login = page_ == "login";
+            leave();
+            account_ = storage::account();
+            const bool signed_in = !account_.name.empty();
+            work([signed_in] { signed_in ? rpc_set_idle() : rpc_set_login(); });
+            if (!signed_in) return show_page("login");
+            enter(login ? "play" : "settings");
+            // Too old, or removed by Microsoft.
+            work([this, uuid = account_.uuid, offline = account_.offline] {
+                if (offline || !storage::token().empty()) return;
+                ui.post([this, uuid] { if (uuid == account_.uuid) show_page("login"); });
+            });
+        });
+    });
 }
 
-void App::sign_out() {
-    account_remove(storage::account_path().c_str());
-    work([] { account_forget_secret(); });
-    remove(storage::path("skin.png").c_str());
-    ui.set_picture("player", "");
+void App::use_account(const std::string& uuid) {
+    change_account([uuid] { return account_use(storage::account_path().c_str(), uuid.c_str()) == 0; });
+}
+
+void App::open_offline() {
+    ui.set("offline-name", "value", "");
+    ui.set_text("offline-message", "");
+    ui.set_hidden("account-offline", false);
+    ui.focus("offline-name");
+}
+
+void App::add_offline() {
+    const std::string name = trimmed(ui.value("offline-name"));
+    if (!account_valid_name(name.c_str())) return ui.set_tr("offline-message", "friends.error.name");
+    change_account([this, name] {
+        const bool ok = account_add_offline(storage::account_path().c_str(), name.c_str()) == 0;
+        if (ok) ui.set_hidden("account-offline", true);
+        return ok;
+    }, [this] { ui.set_tr("offline-message", "content.error.write"); });
+}
+
+// The other accounts still work when the one in use does not.
+void App::show_login() {
+    ui.set_text("player", "");
+    std::vector<storage::Account> accounts = storage::other_accounts();
+    const storage::Account current = storage::account();
+    bool microsoft = !current.name.empty() && !current.offline;
+    for (const storage::Account& one : accounts) microsoft |= !one.offline;
+    ui.set_hidden("login-offline", !microsoft);
+    ui.clear("login-accounts");
+    ui.set_hidden("login-accounts", !microsoft || accounts.empty());
+    if (!microsoft) return;
+    for (const storage::Account& one : accounts) {
+        const std::string key = "login-account:" + one.uuid;
+        if (!ui.add("login-accounts", "login-account", key)) continue;
+        ui.set_text(key + "/name", one.name);
+        ui.set_tr(key + "/kind", one.offline ? "settings.accounts.offline" : "settings.accounts.microsoft");
+        if (!one.offline) friends_.show_head(key, one.uuid);
+    }
+}
+
+void App::ask_remove_account(const storage::Account& account) {
+    const std::vector<storage::Account> others = storage::other_accounts();
+    const bool last = account.uuid == account_.uuid && !account.offline
+        && std::none_of(others.begin(), others.end(), [](const storage::Account& one) { return !one.offline; });
+    const auto remove = [this, uuid = account.uuid] {
+        change_account([uuid] {
+            account_remove(storage::account_path().c_str(), uuid.c_str());
+            return true;
+        });
+    };
+    if (last) return confirm("settings.logoutModal.confirm", "settings.logoutModal.warning", "settings.account.logout.button", remove);
+    confirm("settings.accounts.removeTitle", "settings.accounts.removeText", "friends.remove", remove);
+    ui.set_text("dialog-text", filled(ui.tr("settings.accounts.removeText"), "{name}", account.name));
+}
+
+// Nothing of the account must stay on the screen.
+void App::leave() {
+    if (account_.uuid != storage::account().uuid) {
+        remove(storage::path("skin.png").c_str());
+        for (const char* picture : {"player", "player-head"}) ui.set_picture(picture, "");
+    }
     chat_.sign_out();
     worlds_.sign_out();
     notifications_.clear();
     friends_.sign_out();
-    rpc_set_login();
-    show_page("login");
 }
 
 int native_ui_run(void) {

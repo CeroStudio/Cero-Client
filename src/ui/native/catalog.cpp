@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <thread>
 
@@ -26,6 +27,9 @@ constexpr struct {
 constexpr unsigned kIcon = 88; // twice the size on the screen
 constexpr size_t kMaxPack = 512 * 1024 * 1024;
 constexpr size_t kMaxIcon = 2 * 1024 * 1024;
+const char kDetailsPicture[] = "details-picture";
+constexpr unsigned kPicture = 900;
+constexpr size_t kMaxPicture = 8 * 1024 * 1024;
 
 // While the player is still writing.
 constexpr auto kPause = std::chrono::milliseconds(300);
@@ -80,9 +84,29 @@ void Catalog::start() {
     });
     ui.on_row("click", "project", [this](const std::string& id, const std::string& part) {
         const size_t index = std::strtoul(id.c_str(), nullptr, 10);
-        if (part != "add" || index >= found_.size()) return;
+        if (index >= found_.size()) return;
+        if (part.empty()) {
+            details_index_ = index;
+            return open_details(found_[index], false);
+        }
+        if (part != "add") return;
         if (kind_ == content::Kind::modpack) open_pack(index);
         else install(found_[index].site, {found_[index].id});
+    });
+    ui.on_click("details-close", [this] { close_details(); });
+    ui.on_click("details-page", [this] {
+        const std::string page = content::page_of(details_.project.site, details_.project.id);
+        app_.work([page] { desktop::open_file(page); });
+    });
+    ui.on_click("details-install", [this] {
+        // The list can have changed under the window.
+        if (details_index_ >= found_.size() || found_[details_index_].id != details_.project.id) return;
+        if (kind_ == content::Kind::modpack) {
+            close_details();
+            return open_pack(details_index_);
+        }
+        install(details_.project.site, {details_.project.id});
+        if (!busy_.count(details_.project.id)) close_details(); // the reason is on the page
     });
     ui.on_click("content-import", [this] {
         desktop::pick_file(app_.ui.tr("content.import"), {{"mrpack", "zip"}, "\"mrpack\", \"zip\""}, kMaxPack, [this](desktop::PickedFile file) {
@@ -106,6 +130,14 @@ void Catalog::start() {
         const size_t index = std::strtoul(id.c_str(), nullptr, 10);
         if (index >= files_.size()) return;
         content::Item& item = files_[index];
+        if (part.empty() && !item.project.empty()) {
+            content::Project project;
+            project.site = item.site;
+            project.id = item.project;
+            project.title = item.title;
+            project.icon = item.icon;
+            return open_details(project, true);
+        }
         if (part == "update") install(item.site, {item.project});
         if (part == "remove") ask_remove(index);
         if (part == "enabled" && changing_allowed()) {
@@ -184,6 +216,7 @@ void Catalog::browse(bool browsing) {
 
 void Catalog::refresh_text() {
     if (!view_) return;
+    close_details();
     show_files();
     show_found();
 }
@@ -203,6 +236,7 @@ bool Catalog::changing_allowed() {
 
 // What does not depend on a row.
 void Catalog::show_state() {
+    show_details_state();
     husk::Window& ui = app_.ui;
     for (const auto& one : kKinds) {
         if (one.kind != kind_) continue;
@@ -355,6 +389,85 @@ void Catalog::show_project(size_t index) {
     ui.set_hidden(key + "/busy", !busy);
     ui.set_hidden(key + "/added", busy || !added);
     ui.set_hidden(key + "/add", busy || added);
+}
+
+// --- One project ---
+
+void Catalog::open_details(content::Project project, bool installed) {
+    husk::Window& ui = app_.ui;
+    const unsigned question = ++details_question_;
+    details_ = {};
+    details_.project = std::move(project);
+    details_installed_ = installed;
+    details_open_ = true;
+    ui.set("details-scroll", "scroll", "start");
+    ui.set("details-icon", "src", "content-" + details_.project.icon);
+    ui.set_picture(kDetailsPicture, "");
+    ui.set_hidden("details-picture", true);
+    ui.set_hidden("details-loading", false);
+    ui.set_hidden("details-error", true);
+    show_details();
+    ui.set_hidden("details", false);
+    app_.work([this, question, site = details_.project.site, id = details_.project.id] {
+        content::Details found = content::details(site, id);
+        app_.ui.post([this, question, found] {
+            if (question != details_question_) return;
+            app_.ui.set_hidden("details-loading", true);
+            app_.ui.set_hidden("details-error", found.ok);
+            if (!found.ok) return;
+            const std::string icon = details_.project.icon, author = details_.project.author;
+            details_ = found;
+            details_.project.icon = icon; // the picture that is already here
+            if (!author.empty()) details_.project.author = author;
+            show_details();
+        });
+        if (!found.ok || !picture_site(found.picture)) return;
+        const net::Reply reply = net::download(found.picture, "", kMaxPicture);
+        app_.ui.post([this, question, reply] {
+            if (question == details_question_ && reply.ok() && app_.ui.set_picture(kDetailsPicture, reply.body, kPicture)) app_.ui.set_hidden("details-picture", false);
+        });
+    });
+}
+
+void Catalog::show_details() {
+    husk::Window& ui = app_.ui;
+    const content::Project& project = details_.project;
+    ui.set_text("details-title", project.title);
+    const std::string downloads = project.downloads > 0 ? filled(ui.tr("content.downloads"), "{count}", shortened_number(ui, project.downloads)) : "";
+    ui.set_text("details-author", project.author + (project.author.empty() || downloads.empty() ? "" : " · ") + downloads);
+    ui.set_text("details-summary", project.summary);
+    std::string more;
+    int year, month, day;
+    if (std::sscanf(details_.date.c_str(), "%4d-%2d-%2d", &year, &month, &day) == 3) {
+        std::tm time = {};
+        time.tm_year = year - 1900;
+        time.tm_mon = month - 1;
+        time.tm_mday = day;
+        more = filled(ui.tr("content.updatedOn"), "{date}", written_date(ui, time));
+    }
+    if (!details_.license.empty()) more += (more.empty() ? "" : " · ") + filled(ui.tr("content.license"), "{name}", details_.license);
+    ui.set_text("details-more", more);
+    ui.set_hidden("details-more", more.empty());
+    show_details_state();
+}
+
+void Catalog::show_details_state() {
+    if (!details_open_) return;
+    husk::Window& ui = app_.ui;
+    const content::Project& project = details_.project;
+    const bool busy = busy_.count(project.id) > 0;
+    const bool added = details_installed_ || std::any_of(files_.begin(), files_.end(), [&](const content::Item& item) { return item.site == project.site && item.project == project.id; });
+    ui.set_hidden("details-busy", !busy);
+    ui.set_hidden("details-added", busy || !added);
+    ui.set_hidden("details-install", busy || added);
+}
+
+void Catalog::close_details() {
+    if (!details_open_) return;
+    ++details_question_;
+    details_open_ = false;
+    app_.ui.set_hidden("details", true);
+    app_.ui.set_picture(kDetailsPicture, "");
 }
 
 // --- Changes ---

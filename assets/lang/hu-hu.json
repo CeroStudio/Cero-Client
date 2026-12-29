@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Kilépés az ablak bezárásakor",
-        "desc": "Különben az indító az óra mellett marad"
+        "desc": "Különben az indító nyitva marad a tálcán"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Az indító verziója",
       "licenses": "Licencek",
-      "uses": "A CeroClient ezeket a projekteket használja:"
+      "uses": "A CeroClient ezeket a projekteket használja:",
+      "thanks": "Köszönet a készítőiknek."
     },
     "logoutModal": {
       "confirm": "Kijelentkezik ebből a fiókból?",
@@ -152,6 +153,18 @@
         "label": "Minecraft-fiók",
         "desc": "A neve és a skinje feje"
       }
+    },
+    "accounts": {
+      "title": "További fiókok",
+      "use": "Használat",
+      "add": "Hozzáadás",
+      "addMicrosoft": "Microsoft-fiók hozzáadása",
+      "addOffline": "Offline fiók hozzáadása",
+      "microsoft": "Microsoft",
+      "offline": "Offline fiók",
+      "offlineHint": "Játék a Microsoft szerverei nélkül, egyedül vagy az ezt engedélyező szervereken. A barátokhoz, az üzenetekhez és a skinekhez Microsoft-fiók kell.",
+      "removeTitle": "Eltávolítod ezt a fiókot?",
+      "removeText": "„{name}” törlődik ebből az indítóból. A világok és a beállítások megmaradnak."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Később",
       "version": "Előbb zárd be a futó játékot. Ez a világ {version} verziójú.",
       "offline": "Ez a barát nincs online."
-    }
+    },
+    "offlineAccount": "A barátokhoz Microsoft-fiók kell."
   },
   "notifications": {
     "request": "Barátkérelmet küldött",
@@ -428,7 +442,10 @@
       "pack": "Modcsomag olvasása...",
       "files": "Fájlok letöltése...",
       "unpack": "Telepítés..."
-    }
+    },
+    "openPage": "Weboldal megnyitása",
+    "updatedOn": "Frissítve: {date}",
+    "license": "Licenc: {name}"
   },
   "files": {
     "noPicker": "Ezen a rendszeren nincs fájlválasztó. Telepítse az xdg-desktop-portal csomagot."

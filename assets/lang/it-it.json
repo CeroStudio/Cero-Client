@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Esci alla chiusura della finestra",
-        "desc": "Altrimenti il launcher resta vicino all'orologio"
+        "desc": "Altrimenti il launcher resta aperto nella barra delle applicazioni"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Versione del launcher",
       "licenses": "Licenze",
-      "uses": "CeroClient usa questi progetti:"
+      "uses": "CeroClient usa questi progetti:",
+      "thanks": "Grazie a chi li crea."
     },
     "logoutModal": {
       "confirm": "Uscire da questo account?",
@@ -152,6 +153,18 @@
         "label": "Account Minecraft",
         "desc": "Il tuo nome e la testa della tua skin"
       }
+    },
+    "accounts": {
+      "title": "Altri account",
+      "use": "Usa",
+      "add": "Aggiungi",
+      "addMicrosoft": "Aggiungi un account Microsoft",
+      "addOffline": "Aggiungi un account offline",
+      "microsoft": "Microsoft",
+      "offline": "Account offline",
+      "offlineHint": "Per giocare senza i server di Microsoft, da soli o sui server che lo permettono. Amici, messaggi e skin richiedono un account Microsoft.",
+      "removeTitle": "Rimuovere questo account?",
+      "removeText": "\"{name}\" verrà rimosso da questo launcher. Mondi e impostazioni restano."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Più tardi",
       "version": "Chiudi prima il gioco in corso. Questo mondo è in {version}.",
       "offline": "Questo amico non è online."
-    }
+    },
+    "offlineAccount": "Per gli amici serve un account Microsoft."
   },
   "notifications": {
     "request": "Ti ha inviato una richiesta di amicizia",
@@ -428,7 +442,10 @@
       "pack": "Lettura del modpack...",
       "files": "Download dei file...",
       "unpack": "Installazione..."
-    }
+    },
+    "openPage": "Apri la pagina web",
+    "updatedOn": "Aggiornato il {date}",
+    "license": "Licenza: {name}"
   },
   "files": {
     "noPicker": "Questo sistema non ha un selettore di file. Installi xdg-desktop-portal."

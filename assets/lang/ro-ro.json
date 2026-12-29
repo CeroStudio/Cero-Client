@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Ieșire la închiderea ferestrei",
-        "desc": "Altfel, launcherul rămâne lângă ceas"
+        "desc": "Altfel, launcherul rămâne deschis în bara de activități"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Versiunea launcherului",
       "licenses": "Licențe",
-      "uses": "CeroClient folosește aceste proiecte:"
+      "uses": "CeroClient folosește aceste proiecte:",
+      "thanks": "Mulțumim celor care le creează."
     },
     "logoutModal": {
       "confirm": "Te deconectezi de la acest cont?",
@@ -152,6 +153,18 @@
         "label": "Cont Minecraft",
         "desc": "Numele și capul skinului dvs."
       }
+    },
+    "accounts": {
+      "title": "Alte conturi",
+      "use": "Folosește",
+      "add": "Adaugă",
+      "addMicrosoft": "Adaugă un cont Microsoft",
+      "addOffline": "Adaugă un cont offline",
+      "microsoft": "Microsoft",
+      "offline": "Cont offline",
+      "offlineHint": "Pentru a juca fără serverele Microsoft, singur sau pe serverele care permit asta. Prietenii, mesajele și skinurile cer un cont Microsoft.",
+      "removeTitle": "Elimini acest cont?",
+      "removeText": "„{name}” va fi eliminat din acest launcher. Lumile și setările tale rămân."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Mai târziu",
       "version": "Închideți mai întâi jocul pornit. Această lume este în {version}.",
       "offline": "Acest prieten nu este online."
-    }
+    },
+    "offlineAccount": "Prietenii cer un cont Microsoft."
   },
   "notifications": {
     "request": "Ți-a trimis o cerere de prietenie",
@@ -428,7 +442,10 @@
       "pack": "Se citește pachetul de moduri...",
       "files": "Se descarcă fișierele...",
       "unpack": "Se instalează..."
-    }
+    },
+    "openPage": "Deschide pagina web",
+    "updatedOn": "Actualizat la {date}",
+    "license": "Licență: {name}"
   },
   "files": {
     "noPicker": "Acest sistem nu are selector de fișiere. Instalați xdg-desktop-portal."

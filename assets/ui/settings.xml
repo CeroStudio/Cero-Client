@@ -228,7 +228,7 @@
                             <text id="account-name" class="title" size="13"/>
                             <text id="account-uuid" class="hint" size="10"/>
                         </column>
-                        <row class="tag"><text tr="settings.account.connected" size="10" weight="bold" color="online"/></row>
+                        <row class="tag"><text id="account-state" tr="settings.account.connected" size="10" weight="bold" color="online"/></row>
                     </row>
                     <stack class="separator"/>
                     <row class="setting">
@@ -237,6 +237,30 @@
                             <text tr="settings.account.logout.desc" class="hint"/>
                         </column>
                         <button id="logout" class="ghost" color="danger" hover-color="danger"><text tr="settings.account.logout.button" class="button-text"/></button>
+                    </row>
+                </column>
+                <column class="group">
+                    <text tr="settings.accounts.title" class="label" margin="12 16 8"/>
+                    <column id="accounts">
+                        <template id="account-row">
+                            <column>
+                                <stack class="separator"/>
+                                <row class="setting" padding="10 16">
+                                    <image id="head" width="32" height="32" pixelated="true" background="hover" radius="7"/>
+                                    <column gap="2" grow="1">
+                                        <text id="name" size="12"/>
+                                        <text id="kind" class="hint"/>
+                                    </column>
+                                    <button id="use" class="ghost"><text tr="settings.accounts.use" class="button-text"/></button>
+                                    <button id="remove" class="tool" hover-color="danger"><icon name="trash" width="14"/></button>
+                                </row>
+                            </column>
+                        </template>
+                    </column>
+                    <stack class="separator"/>
+                    <row class="setting" gap="8">
+                        <button id="account-add" class="ghost"><icon name="plus" width="12"/><text id="account-add-text" tr="settings.accounts.addMicrosoft" class="button-text"/></button>
+                        <button id="account-add-offline" class="ghost"><icon name="plus" width="12"/><text tr="settings.accounts.addOffline" class="button-text"/></button>
                     </row>
                 </column>
                 <column class="group">
@@ -262,12 +286,18 @@
                     </row>
                 </column>
                 <column class="group">
-                    <text tr="settings.about.licenses" class="label" margin="12 16 8"/>
-                    <stack class="separator"/>
-                    <column padding="12 16" gap="8">
-                        <text tr="settings.about.uses" size="12"/>
-                        <text class="hint" wrap="true" text="winit, tiny-skia, cosmic-text, image, softbuffer, smithay-clipboard, arboard, GLib, libcurl, zlib, cJSON, Miniz, tiny-remapper, Plus Jakarta Sans"/>
+                    <column padding="16 16 12" gap="4">
+                        <text tr="settings.about.uses" class="title" size="16"/>
+                        <text tr="settings.about.thanks" class="hint" size="12" wrap="true"/>
                     </column>
+                    <grid id="credits" cell="230" gap="4" padding="0 8 10">
+                        <template id="credit-row">
+                            <column class="item" click="true" gap="3" align="stretch">
+                                <text id="name" size="14" weight="bold"/>
+                                <text id="author" size="12" color="muted"/>
+                            </column>
+                        </template>
+                    </grid>
                 </column>
             </column>
         </scroll>

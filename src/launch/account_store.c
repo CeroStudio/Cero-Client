@@ -1,6 +1,7 @@
 #include "../../include/platform/platform_defines.h"
 #include "../../include/launch/account_store.h"
 #include "../../include/launch/mc_json.h"
+#include "../../include/crypto/md5.h"
 #include "../../include/net/ms_auth.h"
 #include "../../include/platform/keyring.h"
 #include "../../include/core/logger.h"
@@ -20,33 +21,62 @@
 #include <string.h>
 #include <time.h>
 
-static pthread_mutex_t state_lock = PTHREAD_MUTEX_INITIALIZER; /* never held while waiting for something */
+/* Held during everything here, even while the keyring answers: never call this on the main thread. */
+static pthread_mutex_t store_lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_mutex_t renewal_lock = PTHREAD_MUTEX_INITIALIZER;
-static unsigned generation = 0;
-static cJSON* cached = NULL; /* the keyring is not asked for each request */
 
-unsigned account_generation(void) {
-    pthread_mutex_lock(&state_lock);
-    const unsigned now = generation;
-    pthread_mutex_unlock(&state_lock);
-    return now;
-}
+/* What was read, once: the keyring is not asked for each request. */
+static struct {
+    cJSON* list;     /* every account, with its tokens */
+    char active[64]; /* uuid, empty if the player has to sign in */
+    int in_keyring;
+    cJSON* closed;   /* the file, when its tokens cannot be read now: they must not be lost */
+} known;
 
 static const char* text(const cJSON* json, const char* key) {
     const cJSON* item = cJSON_GetObjectItemCaseSensitive(json, key);
     return cJSON_IsString(item) ? item->valuestring : NULL;
 }
 
-/* Keeps a copy, unless the player signed out in the meantime. */
-static int keep(const cJSON* account, unsigned from) {
-    pthread_mutex_lock(&state_lock);
-    const int current = from == generation;
-    if (current) {
-        cJSON_Delete(cached);
-        cached = cJSON_Duplicate(account, 1);
+static int is_offline(const cJSON* account) {
+    return cJSON_IsTrue(cJSON_GetObjectItemCaseSensitive(account, "offline"));
+}
+
+static int has_tokens(const cJSON* account) {
+    return text(account, "mc_token") && text(account, "ms_refresh");
+}
+
+static cJSON* find_account(const char* uuid) {
+    cJSON* account;
+    cJSON_ArrayForEach(account, known.list) {
+        const char* id = text(account, "uuid");
+        if (id && strcmp(id, uuid) == 0) return account;
     }
-    pthread_mutex_unlock(&state_lock);
-    return current;
+    return NULL;
+}
+
+static cJSON* active_account(void) {
+    return known.active[0] ? find_account(known.active) : NULL;
+}
+
+/* The offline accounts are for someone who has the game. */
+static const cJSON* first_microsoft(void) {
+    const cJSON* account;
+    cJSON_ArrayForEach(account, known.list) if (!is_offline(account)) return account;
+    return NULL;
+}
+
+static void set_active(const cJSON* account) {
+    const char* uuid = account ? text(account, "uuid") : NULL;
+    snprintf(known.active, sizeof(known.active), "%s", uuid ? uuid : "");
+}
+
+static void set_tokens(cJSON* account, const char* mc_token, const char* ms_refresh) {
+    cJSON_DeleteItemFromObjectCaseSensitive(account, "mc_token");
+    cJSON_DeleteItemFromObjectCaseSensitive(account, "ms_refresh");
+    if (!mc_token || !ms_refresh) return;
+    cJSON_AddStringToObject(account, "mc_token", mc_token);
+    cJSON_AddStringToObject(account, "ms_refresh", ms_refresh);
 }
 
 /* Written beside, then put in place at once: a stop in the middle does not lose the account. */
@@ -149,116 +179,277 @@ static char* find_secret(const cJSON* file) {
 #endif
 }
 
-/* account has everything. Returns 0 if it could not be written. */
-static int write_account(const char* path, const cJSON* account, unsigned from) {
+/* The active account is at the first level, like when there was only one. */
+static cJSON* make_file(void) {
+    cJSON* active = active_account();
+    cJSON* file = active ? cJSON_Duplicate(active, 1) : cJSON_CreateObject();
+    cJSON* others = cJSON_CreateArray();
+    const cJSON* account;
+    cJSON_ArrayForEach(account, known.list) if (account != active) cJSON_AddItemToArray(others, cJSON_Duplicate(account, 1));
+    if (cJSON_GetArraySize(others)) cJSON_AddItemToObject(file, "others", others);
+    else cJSON_Delete(others);
+    return file;
+}
+
+/* The tokens of every account, or NULL if there are none. To free with cJSON_free. */
+static char* make_secret(void) {
     cJSON* secret = cJSON_CreateObject();
-    cJSON_AddStringToObject(secret, "mc_token", text(account, "mc_token"));
-    cJSON_AddStringToObject(secret, "ms_refresh", text(account, "ms_refresh"));
-    char* hidden = cJSON_PrintUnformatted(secret);
-    cJSON_Delete(secret);
-
-    cJSON* file = cJSON_Duplicate(account, 1);
-    if (hidden && hide_secret(file, hidden)) {
-        cJSON_DeleteItemFromObjectCaseSensitive(file, "mc_token");
-        cJSON_DeleteItemFromObjectCaseSensitive(file, "ms_refresh");
+    cJSON* others = cJSON_AddObjectToObject(secret, "others");
+    const cJSON* active = active_account();
+    const cJSON* account;
+    int count = 0;
+    cJSON_ArrayForEach(account, known.list) {
+        if (!has_tokens(account)) continue;
+        cJSON* place = secret;
+        if (account == active) cJSON_AddStringToObject(secret, "uuid", text(account, "uuid"));
+        else place = cJSON_AddObjectToObject(others, text(account, "uuid"));
+        cJSON_AddStringToObject(place, "mc_token", text(account, "mc_token"));
+        cJSON_AddStringToObject(place, "ms_refresh", text(account, "ms_refresh"));
+        count++;
     }
-    cJSON_free(hidden);
-    char* content = cJSON_Print(file);
-    const int in_keyring = text(file, "store") != NULL;
-    cJSON_Delete(file);
+    char* out = count ? cJSON_PrintUnformatted(secret) : NULL;
+    cJSON_Delete(secret);
+    return out;
+}
 
-    /* With the lock: signing out at this moment must win. */
-    pthread_mutex_lock(&state_lock);
-    const int current = from == generation;
-    const int ok = current && content && write_private(path, content);
-    pthread_mutex_unlock(&state_lock);
+static void keep_field(cJSON* file, const char* key) {
+    const char* value = text(known.closed, key);
+    if (value) cJSON_AddStringToObject(file, key, value);
+}
+
+/* Returns 0 if it could not be written. */
+static int write_accounts(const char* path) {
+    if (cJSON_GetArraySize(known.list) == 0) {
+        remove(path);
+        if (known.in_keyring) keyring_clear();
+        known.in_keyring = 0;
+        return 1;
+    }
+    cJSON* file = make_file();
+    int hidden = 0;
+    if (known.closed) {
+        /* The tokens stay where they are. */
+        keep_field(file, "store");
+        keep_field(file, "secret");
+        hidden = known.in_keyring;
+    } else {
+        char* secret = make_secret();
+        if (secret && hide_secret(file, secret)) {
+            hidden = strcmp(text(file, "store"), "keyring") == 0;
+            cJSON* other;
+            set_tokens(file, NULL, NULL);
+            cJSON_ArrayForEach(other, cJSON_GetObjectItemCaseSensitive(file, "others")) set_tokens(other, NULL, NULL);
+        }
+        cJSON_free(secret);
+    }
+    char* content = cJSON_Print(file);
+    cJSON_Delete(file);
+    const int ok = content && write_private(path, content);
     cJSON_free(content);
-    if (!current && in_keyring) keyring_clear();
-    if (current && !ok) log_msg("error", "The account cannot be written in %s\n", path);
+    if (ok && known.in_keyring && !hidden) keyring_clear();
+    if (ok) known.in_keyring = hidden;
+    else log_msg("error", "The accounts cannot be written in %s\n", path);
     return ok;
 }
 
-cJSON* account_load(const char* path) {
-    pthread_mutex_lock(&state_lock);
-    const unsigned from = generation;
-    cJSON* account = cached ? cJSON_Duplicate(cached, 1) : NULL;
-    pthread_mutex_unlock(&state_lock);
-    if (account) return account;
+/* The secret of an older version does not say whose it is: the active account. */
+static void read_secret(const cJSON* secret) {
+    const char* uuid = text(secret, "uuid");
+    cJSON* account = find_account(uuid ? uuid : known.active);
+    if (account && has_tokens(secret)) set_tokens(account, text(secret, "mc_token"), text(secret, "ms_refresh"));
+    const cJSON* other;
+    cJSON_ArrayForEach(other, cJSON_GetObjectItemCaseSensitive(secret, "others")) {
+        account = find_account(other->string);
+        if (account && has_tokens(other)) set_tokens(account, text(other, "mc_token"), text(other, "ms_refresh"));
+    }
+}
+
+static void read_accounts(const char* path) {
+    if (known.list && !known.closed) return;
+    cJSON_Delete(known.list);
+    cJSON_Delete(known.closed);
+    known.list = cJSON_CreateArray();
+    known.closed = NULL;
+    known.active[0] = '\0';
+    known.in_keyring = 0;
 
     char* content = read_file(path);
-    account = content ? cJSON_Parse(content) : NULL;
+    cJSON* file = content ? cJSON_Parse(content) : NULL;
     free(content);
-    if (!account) return NULL;
-
-    const int plain = text(account, "store") == NULL;
-    if (!plain) {
-        char* hidden = find_secret(account);
-        cJSON* secret = hidden ? cJSON_Parse(hidden) : NULL;
-        free(hidden);
+    if (!cJSON_IsObject(file)) {
+        cJSON_Delete(file);
+        return;
+    }
+    cJSON* others = cJSON_DetachItemFromObjectCaseSensitive(file, "others");
+    cJSON* other;
+    if (text(file, "uuid") && text(file, "name")) {
+        cJSON* account = cJSON_Duplicate(file, 1);
         cJSON_DeleteItemFromObjectCaseSensitive(account, "store");
         cJSON_DeleteItemFromObjectCaseSensitive(account, "secret");
-        if (text(secret, "mc_token") && text(secret, "ms_refresh")) {
-            cJSON_AddStringToObject(account, "mc_token", text(secret, "mc_token"));
-            cJSON_AddStringToObject(account, "ms_refresh", text(secret, "ms_refresh"));
+        cJSON_AddItemToArray(known.list, account);
+        set_active(account);
+    }
+    cJSON_ArrayForEach(other, others) {
+        if (text(other, "uuid") && text(other, "name") && !find_account(text(other, "uuid"))) cJSON_AddItemToArray(known.list, cJSON_Duplicate(other, 1));
+    }
+    cJSON_Delete(others);
+
+    const char* store = text(file, "store");
+    if (store) {
+        known.in_keyring = strcmp(store, "keyring") == 0;
+        char* hidden = find_secret(file);
+        cJSON* secret = hidden ? cJSON_Parse(hidden) : NULL;
+        free(hidden);
+        if (secret) {
+            read_secret(secret);
         } else {
-            log_msg("warn", "The tokens of the account cannot be read: the keyring is closed or changed\n");
+            log_msg("warn", "The tokens of the accounts cannot be read: the keyring is closed or changed\n");
+            known.closed = cJSON_Duplicate(file, 1);
         }
         cJSON_Delete(secret);
+    } else {
+        /* A file of an older version, or a keyring that did not exist the last time. */
+        const cJSON* account;
+        int plain = 0;
+        cJSON_ArrayForEach(account, known.list) plain |= has_tokens(account);
+        if (plain) write_accounts(path);
     }
-    if (!text(account, "mc_token") || !text(account, "ms_refresh")) {
-        cJSON_Delete(account);
-        return NULL;
-    }
-    /* A file of an older version, or a keyring that did not exist the last time. */
-    if (plain) write_account(path, account, from);
-    if (!keep(account, from)) {
-        cJSON_Delete(account);
-        return NULL;
-    }
+    cJSON_Delete(file);
+}
+
+cJSON* account_load(const char* path) {
+    pthread_mutex_lock(&store_lock);
+    read_accounts(path);
+    const cJSON* active = active_account();
+    cJSON* account = active && has_tokens(active) ? cJSON_Duplicate(active, 1) : NULL;
+    pthread_mutex_unlock(&store_lock);
     return account;
 }
 
-int account_save(const char* path, unsigned from, const char* uuid, const char* name,
-                 const char* mc_token, const char* ms_refresh) {
+static cJSON* make_account(const char* uuid, const char* name) {
     cJSON* account = cJSON_CreateObject();
     cJSON_AddStringToObject(account, "uuid", uuid);
     cJSON_AddStringToObject(account, "name", name);
-    cJSON_AddStringToObject(account, "mc_token", mc_token);
-    cJSON_AddStringToObject(account, "ms_refresh", ms_refresh);
     cJSON_AddNumberToObject(account, "saved_at", (double)time(NULL));
-    /* Kept even if the disk is full: this session can go on. */
-    const int current = keep(account, from);
-    const int ok = current && write_account(path, account, from);
-    cJSON_Delete(account);
+    return account;
+}
+
+static void put_account(cJSON* account) {
+    cJSON* old = find_account(text(account, "uuid"));
+    if (old) cJSON_ReplaceItemViaPointer(known.list, old, account);
+    else cJSON_AddItemToArray(known.list, account);
+}
+
+static int save(const char* path, const char* uuid, const char* name, const char* mc_token, const char* ms_refresh, int renewal) {
+    pthread_mutex_lock(&store_lock);
+    read_accounts(path);
+    int ok = 0;
+    if (!renewal || find_account(uuid)) {
+        cJSON* account = make_account(uuid, name);
+        set_tokens(account, mc_token, ms_refresh);
+        put_account(account);
+        if (!renewal) set_active(account);
+        /* The new tokens replace those that could not be read. */
+        cJSON_Delete(known.closed);
+        known.closed = NULL;
+        /* Kept in memory even if the disk is full: this session can go on. */
+        ok = write_accounts(path);
+    }
+    pthread_mutex_unlock(&store_lock);
     return ok ? 0 : -1;
 }
 
-void account_remove(const char* path) {
-    pthread_mutex_lock(&state_lock);
-    generation++;
-    cJSON_Delete(cached);
-    cached = NULL;
-    remove(path);
-    pthread_mutex_unlock(&state_lock);
+int account_save(const char* path, const char* uuid, const char* name, const char* mc_token, const char* ms_refresh) {
+    return save(path, uuid, name, mc_token, ms_refresh, 0);
 }
 
-void account_forget_secret(void) {
-    /* Not if another account was saved since. */
-    pthread_mutex_lock(&state_lock);
-    const int replaced = cached != NULL;
-    pthread_mutex_unlock(&state_lock);
-    if (!replaced) keyring_clear();
+int account_renew(const char* path, const char* uuid, const char* name, const char* mc_token, const char* ms_refresh) {
+    return save(path, uuid, name, mc_token, ms_refresh, 1);
+}
+
+int account_valid_name(const char* name) {
+    const size_t size = strlen(name);
+    return size >= 3 && size <= 16
+        && strspn(name, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_") == size;
+}
+
+/* The same as the game and the servers in offline mode. */
+void account_offline_uuid(const char* name, char out[33]) {
+    char written[64];
+    uint8_t digest[MD5_DIGEST_LENGTH];
+    const int size = snprintf(written, sizeof(written), "OfflinePlayer:%s", name);
+    md5((const uint8_t*)written, size < (int)sizeof(written) ? (size_t)size : sizeof(written) - 1, digest);
+    digest[6] = (uint8_t)((digest[6] & 0x0F) | 0x30);
+    digest[8] = (uint8_t)((digest[8] & 0x3F) | 0x80);
+    for (int i = 0; i < MD5_DIGEST_LENGTH; i++) snprintf(out + i * 2, 3, "%02x", digest[i]);
+}
+
+int account_add_offline(const char* path, const char* name) {
+    if (!account_valid_name(name)) return -1;
+    char uuid[33];
+    account_offline_uuid(name, uuid);
+    pthread_mutex_lock(&store_lock);
+    read_accounts(path);
+    int ok = 0;
+    if (first_microsoft()) {
+        cJSON* account = make_account(uuid, name);
+        cJSON_AddTrueToObject(account, "offline");
+        put_account(account);
+        set_active(account);
+        ok = write_accounts(path);
+    }
+    pthread_mutex_unlock(&store_lock);
+    return ok ? 0 : -1;
+}
+
+int account_use(const char* path, const char* uuid) {
+    pthread_mutex_lock(&store_lock);
+    read_accounts(path);
+    const cJSON* account = find_account(uuid);
+    int ok = 0;
+    if (account) {
+        set_active(account);
+        ok = write_accounts(path);
+    }
+    pthread_mutex_unlock(&store_lock);
+    return ok ? 0 : -1;
+}
+
+void account_remove(const char* path, const char* uuid) {
+    pthread_mutex_lock(&store_lock);
+    read_accounts(path);
+    cJSON* account = find_account(uuid);
+    if (account) {
+        cJSON_Delete(cJSON_DetachItemViaPointer(known.list, account));
+        const cJSON* microsoft = first_microsoft();
+        if (!microsoft) {
+            /* No token is left to protect. */
+            cJSON_Delete(known.closed);
+            known.closed = NULL;
+            set_active(NULL);
+        } else if (!active_account()) {
+            set_active(microsoft);
+        }
+        write_accounts(path);
+    }
+    pthread_mutex_unlock(&store_lock);
 }
 
 char* account_token(const char* path) {
     char* token = NULL;
     /* Two renewals at the same time would cancel each other. */
     pthread_mutex_lock(&renewal_lock);
-    if (ms_auth_validate(path) == 0 || ms_auth_refresh(path) == 0) {
-        cJSON* account = account_load(path);
-        const char* found = text(account, "mc_token");
-        if (found) token = strdup(found);
-        cJSON_Delete(account);
+    /* Again if the player changes the account in the meantime. */
+    for (int again = 1, tries = 0; again && tries < 3; tries++) {
+        again = 0;
+        cJSON* before = account_load(path);
+        if (before && (ms_auth_validate(path) == 0 || ms_auth_refresh(path) == 0)) {
+            cJSON* account = account_load(path);
+            again = !account || strcmp(text(account, "uuid"), text(before, "uuid")) != 0;
+            if (!again) token = strdup(text(account, "mc_token"));
+            cJSON_Delete(account);
+        }
+        cJSON_Delete(before);
     }
     pthread_mutex_unlock(&renewal_lock);
     return token;

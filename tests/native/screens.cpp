@@ -87,6 +87,10 @@ int main(int, char** argv) {
         check(text("friend:a2/name", "Malo_with_a_very_long_name_here"), "friends of the server");
         shot("play");
         shot("play-2x", 2200, 1200, 2);
+        ui.set("friend:a2/state", "hover", "true");
+        pause(700);
+        shot("friend-state");
+        ui.set("friend:a2/state", "hover", "false");
 
         check(click("choose-version"), "opens the versions");
         shot("versions");

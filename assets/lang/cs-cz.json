@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Ukončit při zavření okna",
-        "desc": "Jinak launcher zůstane vedle hodin"
+        "desc": "Jinak launcher zůstane otevřený na hlavním panelu"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Verze launcheru",
       "licenses": "Licence",
-      "uses": "CeroClient používá tyto projekty:"
+      "uses": "CeroClient používá tyto projekty:",
+      "thanks": "Děkujeme všem, kdo je tvoří."
     },
     "logoutModal": {
       "confirm": "Odhlásit se z tohoto účtu?",
@@ -152,6 +153,18 @@
         "label": "Účet Minecraft",
         "desc": "Vaše jméno a hlava vašeho skinu"
       }
+    },
+    "accounts": {
+      "title": "Další účty",
+      "use": "Použít",
+      "add": "Přidat",
+      "addMicrosoft": "Přidat účet Microsoft",
+      "addOffline": "Přidat offline účet",
+      "microsoft": "Microsoft",
+      "offline": "Offline účet",
+      "offlineHint": "Pro hraní bez serverů Microsoftu, o samotě nebo na serverech, které to dovolují. Přátelé, zprávy a skiny vyžadují účet Microsoft.",
+      "removeTitle": "Odebrat tento účet?",
+      "removeText": "„{name}“ bude z tohoto launcheru odebrán. Vaše světy a nastavení zůstanou."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Později",
       "version": "Nejdřív zavřete spuštěnou hru. Tento svět běží na {version}.",
       "offline": "Tento přítel není online."
-    }
+    },
+    "offlineAccount": "Přátelé vyžadují účet Microsoft."
   },
   "notifications": {
     "request": "Posílá vám žádost o přátelství",
@@ -428,7 +442,10 @@
       "pack": "Čtení modpacku...",
       "files": "Stahování souborů...",
       "unpack": "Instalace..."
-    }
+    },
+    "openPage": "Otevřít webovou stránku",
+    "updatedOn": "Aktualizováno {date}",
+    "license": "Licence: {name}"
   },
   "files": {
     "noPicker": "V tomto systému chybí okno pro výběr souboru. Nainstalujte xdg-desktop-portal."

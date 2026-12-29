@@ -9,7 +9,7 @@
         <scroll id="chat-people" grow="1" padding="6">
             <template id="chat-person">
                 <button padding="8 10" gap="10" radius="8" hover-background="hover" active-background="hover">
-                    <stack width="30" height="30">
+                    <stack id="state" width="30" height="30">
                         <image id="head" width="28" height="28" place="left top" pixelated="true" background="hover" radius="6"/>
                         <stack id="dot" place="right bottom" width="10" height="10" radius="5" border="card"/>
                     </stack>
@@ -27,7 +27,7 @@
         <text id="chat-choose" tr="chat.choose" class="hint" size="12" place="center center"/>
         <column id="chat-active" hidden="true">
             <row padding="12 16" gap="10">
-                <stack width="30" height="30">
+                <stack id="chat-state" width="30" height="30">
                     <image id="chat-head" width="28" height="28" place="left top" pixelated="true" background="hover" radius="6"/>
                     <stack id="chat-dot" place="right bottom" width="10" height="10" radius="5" border="card"/>
                 </stack>

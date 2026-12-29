@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Thoát khi đóng cửa sổ",
-        "desc": "Nếu không, launcher vẫn nằm cạnh đồng hồ"
+        "desc": "Nếu không, launcher vẫn mở trên thanh tác vụ"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Phiên bản launcher",
       "licenses": "Giấy phép",
-      "uses": "CeroClient sử dụng các dự án này:"
+      "uses": "CeroClient sử dụng các dự án này:",
+      "thanks": "Cảm ơn những người đã tạo ra chúng."
     },
     "logoutModal": {
       "confirm": "Đăng xuất khỏi tài khoản này?",
@@ -152,6 +153,18 @@
         "label": "Tài khoản Minecraft",
         "desc": "Tên và đầu skin của bạn"
       }
+    },
+    "accounts": {
+      "title": "Tài khoản khác",
+      "use": "Dùng",
+      "add": "Thêm",
+      "addMicrosoft": "Thêm tài khoản Microsoft",
+      "addOffline": "Thêm tài khoản ngoại tuyến",
+      "microsoft": "Microsoft",
+      "offline": "Tài khoản ngoại tuyến",
+      "offlineHint": "Để chơi không cần máy chủ của Microsoft, một mình hoặc trên các máy chủ cho phép. Bạn bè, tin nhắn và skin cần tài khoản Microsoft.",
+      "removeTitle": "Gỡ tài khoản này?",
+      "removeText": "\"{name}\" sẽ bị gỡ khỏi launcher này. Thế giới và cài đặt của bạn vẫn còn."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Để sau",
       "version": "Hãy đóng trò chơi đang chạy trước. Thế giới này dùng {version}.",
       "offline": "Người bạn này không trực tuyến."
-    }
+    },
+    "offlineAccount": "Bạn bè cần tài khoản Microsoft."
   },
   "notifications": {
     "request": "Đã gửi cho bạn lời mời kết bạn",
@@ -428,7 +442,10 @@
       "pack": "Đang đọc modpack...",
       "files": "Đang tải tệp...",
       "unpack": "Đang cài đặt..."
-    }
+    },
+    "openPage": "Mở trang web",
+    "updatedOn": "Cập nhật ngày {date}",
+    "license": "Giấy phép: {name}"
   },
   "files": {
     "noPicker": "Hệ thống này không có trình chọn tệp. Hãy cài đặt xdg-desktop-portal."

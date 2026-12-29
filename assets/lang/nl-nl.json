@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Afsluiten bij het sluiten van het venster",
-        "desc": "Anders blijft de launcher naast de klok"
+        "desc": "Anders blijft de launcher open in de taakbalk"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Versie van de launcher",
       "licenses": "Licenties",
-      "uses": "CeroClient gebruikt deze projecten:"
+      "uses": "CeroClient gebruikt deze projecten:",
+      "thanks": "Bedankt aan iedereen die ze maakt."
     },
     "logoutModal": {
       "confirm": "Uitloggen bij dit account?",
@@ -152,6 +153,18 @@
         "label": "Minecraft-account",
         "desc": "Je naam en het hoofd van je skin"
       }
+    },
+    "accounts": {
+      "title": "Andere accounts",
+      "use": "Gebruiken",
+      "add": "Toevoegen",
+      "addMicrosoft": "Microsoft-account toevoegen",
+      "addOffline": "Offline account toevoegen",
+      "microsoft": "Microsoft",
+      "offline": "Offline account",
+      "offlineHint": "Om te spelen zonder de servers van Microsoft, alleen of op servers die dit toestaan. Voor vrienden, berichten en skins is een Microsoft-account nodig.",
+      "removeTitle": "Dit account verwijderen?",
+      "removeText": "\"{name}\" wordt uit deze launcher verwijderd. Je werelden en instellingen blijven."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Later",
       "version": "Sluit eerst het lopende spel. Deze wereld draait op {version}.",
       "offline": "Deze vriend is niet online."
-    }
+    },
+    "offlineAccount": "Voor vrienden is een Microsoft-account nodig."
   },
   "notifications": {
     "request": "Heeft je een vriendschapsverzoek gestuurd",
@@ -428,7 +442,10 @@
       "pack": "Modpack lezen...",
       "files": "Bestanden downloaden...",
       "unpack": "Installeren..."
-    }
+    },
+    "openPage": "Webpagina openen",
+    "updatedOn": "Bijgewerkt op {date}",
+    "license": "Licentie: {name}"
   },
   "files": {
     "noPicker": "Dit systeem heeft geen bestandskiezer. Installeer xdg-desktop-portal."

@@ -61,6 +61,7 @@
     - [x] Démarrer Forge
     - [x] Démarrer Quilt
 - [x] **Connexion au compte Microsoft**
+    - [x] Plusieurs comptes, et des comptes hors-ligne pour ceux qui en ont un
 - [x] Créer un installateur
 - [x] Créer un système de mise à jour (Updater)
 - [x] Réécrire le lanceur en C/C++

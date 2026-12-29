@@ -27,7 +27,7 @@
         <scroll id="content-files">
             <column id="files" gap="6">
                 <template id="file">
-                    <row class="card" radius="12" padding="10 14" gap="14">
+                    <row class="card" radius="12" padding="10 14" gap="14" click="true" hover-border="track">
                         <stack width="36" height="36" radius="8" background="hover"><icon name="package" width="16" place="center center" color="muted"/><image id="icon" radius="8"/></stack>
                         <column grow="1" gap="2">
                             <text id="title" size="13" weight="bold"/>
@@ -45,7 +45,7 @@
             <column gap="6">
                 <column id="found" gap="6">
                     <template id="project">
-                        <row class="card" radius="12" padding="10 14" gap="14">
+                        <row class="card" radius="12" padding="10 14" gap="14" click="true" hover-border="track">
                             <stack width="44" height="44" radius="8" background="hover"><icon name="package" width="16" place="center center" color="muted"/><image id="icon" radius="8"/></stack>
                             <column grow="1" gap="2">
                                 <text id="title" size="13" weight="bold"/>

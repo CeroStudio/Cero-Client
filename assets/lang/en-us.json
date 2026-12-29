@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Quit when the window closes",
-        "desc": "Otherwise the launcher stays near the clock"
+        "desc": "Otherwise the launcher stays open in the taskbar"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Launcher version",
       "licenses": "Licenses",
-      "uses": "CeroClient uses these projects:"
+      "uses": "CeroClient uses these projects:",
+      "thanks": "Thank you to the people who make them."
     },
     "logoutModal": {
       "confirm": "Log out of this account?",
@@ -152,6 +153,18 @@
         "label": "Minecraft account",
         "desc": "Your username and the head of your skin"
       }
+    },
+    "accounts": {
+      "title": "Other accounts",
+      "use": "Use",
+      "add": "Add",
+      "addMicrosoft": "Add a Microsoft account",
+      "addOffline": "Add an offline account",
+      "microsoft": "Microsoft",
+      "offline": "Offline account",
+      "offlineHint": "To play without the Microsoft servers, alone or on servers that allow it. Friends, messages and skins need a Microsoft account.",
+      "removeTitle": "Remove this account?",
+      "removeText": "\"{name}\" will be removed from this launcher. Your worlds and settings stay."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Later",
       "version": "Close the current game first. This world is in {version}.",
       "offline": "This friend is not online."
-    }
+    },
+    "offlineAccount": "Friends need a Microsoft account."
   },
   "notifications": {
     "request": "Sent you a friend request",
@@ -428,7 +442,10 @@
       "pack": "Reading the modpack...",
       "files": "Downloading files...",
       "unpack": "Installing..."
-    }
+    },
+    "openPage": "Open the web page",
+    "updatedOn": "Updated on {date}",
+    "license": "License: {name}"
   },
   "files": {
     "noPicker": "This system has no file picker. Install xdg-desktop-portal."

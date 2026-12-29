@@ -1,5 +1,6 @@
 #include "storage.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <mutex>
 #include <cstdlib>
@@ -98,11 +99,29 @@ std::string account_path() {
     return build_account_path(path, sizeof(path)) ? path : "";
 }
 
-Account account() {
+namespace {
+
+Json account_file() {
     std::string content;
-    if (!read(account_path(), content)) return {};
-    Json json = parse_json(content);
-    return {text_of(json.get(), "name"), text_of(json.get(), "uuid")};
+    return read(account_path(), content) ? parse_json(content) : nullptr;
+}
+
+Account read_account(const cJSON* json) { return {text_of(json, "name"), text_of(json, "uuid"), is_true(json, "offline")}; }
+
+} // namespace
+
+Account account() { return read_account(account_file().get()); }
+
+std::vector<Account> other_accounts() {
+    std::vector<Account> out;
+    const Json file = account_file();
+    const cJSON* one;
+    cJSON_ArrayForEach(one, cJSON_GetObjectItemCaseSensitive(file.get(), "others")) {
+        Account account = read_account(one);
+        if (!account.name.empty() && !account.uuid.empty()) out.push_back(std::move(account));
+    }
+    std::sort(out.begin(), out.end(), [](const Account& a, const Account& b) { return a.offline != b.offline ? b.offline : a.name < b.name; });
+    return out;
 }
 
 std::string token() {

@@ -16,5 +16,15 @@
             </grid>
             <text id="login-text" tr="login.button" size="13.5"/>
         </button>
+        <column id="login-accounts" hidden="true" width="100%" gap="4" margin="14 0 0 0">
+            <template id="login-account">
+                <row class="item" click="true" gap="10">
+                    <image id="head" width="24" height="24" pixelated="true" background="hover" radius="6"/>
+                    <text id="name" size="12" grow="1"/>
+                    <text id="kind" class="hint"/>
+                </row>
+            </template>
+        </column>
+        <button id="login-offline" class="ghost" hidden="true" border="#00000000" margin="10 0 0 0"><text tr="settings.accounts.addOffline" class="button-text"/></button>
     </column>
 </stack>

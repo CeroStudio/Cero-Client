@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "关闭窗口时退出",
-        "desc": "否则启动器会留在时钟旁边"
+        "desc": "否则启动器会在任务栏中保持打开"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "启动器版本",
       "licenses": "许可证",
-      "uses": "CeroClient 使用了以下项目:"
+      "uses": "CeroClient 使用了以下项目:",
+      "thanks": "感谢它们的创作者。"
     },
     "logoutModal": {
       "confirm": "要退出此账号吗？",
@@ -152,6 +153,18 @@
         "label": "Minecraft 账号",
         "desc": "您的用户名和皮肤头像"
       }
+    },
+    "accounts": {
+      "title": "其他账号",
+      "use": "使用",
+      "add": "添加",
+      "addMicrosoft": "添加 Microsoft 账号",
+      "addOffline": "添加离线账号",
+      "microsoft": "Microsoft",
+      "offline": "离线账号",
+      "offlineHint": "无需 Microsoft 服务器即可单人游戏，或在允许离线的服务器上游戏。好友、消息和皮肤需要 Microsoft 账号。",
+      "removeTitle": "移除此账号？",
+      "removeText": "“{name}”将从此启动器中移除。您的世界和设置会保留。"
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "稍后",
       "version": "请先关闭正在运行的游戏。这个世界使用 {version}。",
       "offline": "该好友不在线。"
-    }
+    },
+    "offlineAccount": "好友功能需要 Microsoft 账号。"
   },
   "notifications": {
     "request": "向您发送了好友请求",
@@ -428,7 +442,10 @@
       "pack": "正在读取整合包...",
       "files": "正在下载文件...",
       "unpack": "正在安装..."
-    }
+    },
+    "openPage": "打开网页",
+    "updatedOn": "更新于 {date}",
+    "license": "许可证：{name}"
   },
   "files": {
     "noPicker": "此系统没有文件选择器。请安装 xdg-desktop-portal。"

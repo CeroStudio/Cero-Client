@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "ウィンドウを閉じたら終了",
-        "desc": "オフの場合、ランチャーは時計の近くに残ります"
+        "desc": "オフの場合、ランチャーはタスクバーで開いたままになります"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "ランチャーのバージョン",
       "licenses": "ライセンス",
-      "uses": "CeroClient が使用しているプロジェクト:"
+      "uses": "CeroClient が使用しているプロジェクト:",
+      "thanks": "開発者の皆さんに感謝します。"
     },
     "logoutModal": {
       "confirm": "このアカウントからログアウトしますか？",
@@ -152,6 +153,18 @@
         "label": "Minecraft アカウント",
         "desc": "ユーザー名とスキンの頭"
       }
+    },
+    "accounts": {
+      "title": "その他のアカウント",
+      "use": "使用",
+      "add": "追加",
+      "addMicrosoft": "Microsoft アカウントを追加",
+      "addOffline": "オフラインアカウントを追加",
+      "microsoft": "Microsoft",
+      "offline": "オフラインアカウント",
+      "offlineHint": "Microsoft のサーバーを使わずに、1 人で、または許可しているサーバーでプレイできます。フレンド、メッセージ、スキンには Microsoft アカウントが必要です。",
+      "removeTitle": "このアカウントを削除しますか？",
+      "removeText": "「{name}」をこのランチャーから削除します。ワールドと設定は残ります。"
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "後で",
       "version": "先に起動中のゲームを閉じてください。このワールドは {version} です。",
       "offline": "このフレンドはオンラインではありません。"
-    }
+    },
+    "offlineAccount": "フレンドには Microsoft アカウントが必要です。"
   },
   "notifications": {
     "request": "フレンド申請が届きました",
@@ -428,7 +442,10 @@
       "pack": "Modパックを読み込み中...",
       "files": "ファイルをダウンロード中...",
       "unpack": "インストール中..."
-    }
+    },
+    "openPage": "ウェブページを開く",
+    "updatedOn": "更新日: {date}",
+    "license": "ライセンス: {name}"
   },
   "files": {
     "noPicker": "このシステムにはファイル選択画面がありません。xdg-desktop-portal をインストールしてください。"

@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Pencere kapanınca çık",
-        "desc": "Aksi halde başlatıcı saatin yanında kalır"
+        "desc": "Aksi halde başlatıcı görev çubuğunda açık kalır"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Başlatıcı sürümü",
       "licenses": "Lisanslar",
-      "uses": "CeroClient şu projeleri kullanır:"
+      "uses": "CeroClient şu projeleri kullanır:",
+      "thanks": "Onları geliştiren herkese teşekkürler."
     },
     "logoutModal": {
       "confirm": "Bu hesaptan çıkılsın mı?",
@@ -152,6 +153,18 @@
         "label": "Minecraft hesabı",
         "desc": "Adınız ve görünümünüzün başı"
       }
+    },
+    "accounts": {
+      "title": "Diğer hesaplar",
+      "use": "Kullan",
+      "add": "Ekle",
+      "addMicrosoft": "Microsoft hesabı ekle",
+      "addOffline": "Çevrimdışı hesap ekle",
+      "microsoft": "Microsoft",
+      "offline": "Çevrimdışı hesap",
+      "offlineHint": "Microsoft sunucuları olmadan, tek başınıza veya buna izin veren sunucularda oynamak için. Arkadaşlar, mesajlar ve skinler Microsoft hesabı gerektirir.",
+      "removeTitle": "Bu hesap kaldırılsın mı?",
+      "removeText": "\"{name}\" bu başlatıcıdan kaldırılacak. Dünyalarınız ve ayarlarınız kalır."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Daha sonra",
       "version": "Önce açık oyunu kapatın. Bu dünya {version} sürümünde.",
       "offline": "Bu arkadaş çevrimiçi değil."
-    }
+    },
+    "offlineAccount": "Arkadaşlar için Microsoft hesabı gerekir."
   },
   "notifications": {
     "request": "Size arkadaşlık isteği gönderdi",
@@ -428,7 +442,10 @@
       "pack": "Mod paketi okunuyor...",
       "files": "Dosyalar indiriliyor...",
       "unpack": "Yükleniyor..."
-    }
+    },
+    "openPage": "Web sayfasını aç",
+    "updatedOn": "Güncelleme: {date}",
+    "license": "Lisans: {name}"
   },
   "files": {
     "noPicker": "Bu sistemde dosya seçici yok. xdg-desktop-portal paketini yükleyin."

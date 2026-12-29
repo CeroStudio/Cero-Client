@@ -352,7 +352,7 @@ int fetch_forge_profile(const LaunchCtx* ctx, const char* client_dir,
         char promos_path[MAX_PATH_SIZE];
         snprintf(promos_path, sizeof(promos_path), "%s/cache/forge_promotions.json", client_dir);
         ensure_parent_dirs(promos_path);
-        if (!download_file(FORGE_PROMOS, promos_path)) {
+        if (!download_file(FORGE_PROMOS, promos_path) && !file_exists(promos_path)) {
             log_msg("error", "Cannot fetch Forge promotions list\n");
             return 0;
         }
@@ -664,7 +664,7 @@ int fetch_neoforge_profile(const LaunchCtx* ctx, const char* client_dir,
         char versions_path[MAX_PATH_SIZE];
         snprintf(versions_path, sizeof(versions_path), "%s/cache/neoforge_versions.json", client_dir);
         ensure_parent_dirs(versions_path);
-        if (!download_file(NEOFORGE_VERSIONS_API, versions_path)) {
+        if (!download_file(NEOFORGE_VERSIONS_API, versions_path) && !file_exists(versions_path)) {
             log_msg("error", "Cannot fetch NeoForge version list\n");
             return 0;
         }

@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Zakończ po zamknięciu okna",
-        "desc": "W przeciwnym razie launcher zostaje obok zegara"
+        "desc": "W przeciwnym razie launcher pozostaje otwarty na pasku zadań"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Wersja launchera",
       "licenses": "Licencje",
-      "uses": "CeroClient korzysta z tych projektów:"
+      "uses": "CeroClient korzysta z tych projektów:",
+      "thanks": "Dziękujemy ich twórcom."
     },
     "logoutModal": {
       "confirm": "Wylogować się z tego konta?",
@@ -152,6 +153,18 @@
         "label": "Konto Minecraft",
         "desc": "Twoja nazwa i głowa Twojego skina"
       }
+    },
+    "accounts": {
+      "title": "Inne konta",
+      "use": "Użyj",
+      "add": "Dodaj",
+      "addMicrosoft": "Dodaj konto Microsoft",
+      "addOffline": "Dodaj konto offline",
+      "microsoft": "Microsoft",
+      "offline": "Konto offline",
+      "offlineHint": "Do gry bez serwerów Microsoftu, w pojedynkę lub na serwerach, które na to pozwalają. Znajomi, wiadomości i skiny wymagają konta Microsoft.",
+      "removeTitle": "Usunąć to konto?",
+      "removeText": "„{name}” zostanie usunięte z tego launchera. Światy i ustawienia pozostaną."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Później",
       "version": "Najpierw zamknij uruchomioną grę. Ten świat działa w {version}.",
       "offline": "Ten znajomy nie jest online."
-    }
+    },
+    "offlineAccount": "Znajomi wymagają konta Microsoft."
   },
   "notifications": {
     "request": "Wysyła ci zaproszenie do znajomych",
@@ -428,7 +442,10 @@
       "pack": "Odczytywanie paczki modów...",
       "files": "Pobieranie plików...",
       "unpack": "Instalowanie..."
-    }
+    },
+    "openPage": "Otwórz stronę internetową",
+    "updatedOn": "Zaktualizowano {date}",
+    "license": "Licencja: {name}"
   },
   "files": {
     "noPicker": "W tym systemie brakuje okna wyboru plików. Zainstaluj xdg-desktop-portal."

@@ -377,6 +377,50 @@ bool available(Site site) {
     return site == Site::modrinth || curseforge("status").ok();
 }
 
+Details details(Site site, const std::string& project) {
+    Details out;
+    out.project.site = site;
+    out.project.id = project;
+    if (site == Site::curseforge) {
+        const net::Reply reply = curseforge("mods/" + net::escaped(project));
+        const Json json = parse_json(reply.body);
+        const cJSON* data = child(json.get(), "data");
+        out.ok = reply.ok() && data;
+        out.project.title = text_of(data, "name");
+        out.project.summary = text_of(data, "summary");
+        out.project.author = text_of(cJSON_GetArrayItem(child(data, "authors"), 0), "name");
+        out.project.icon = text_of(child(data, "logo"), "thumbnailUrl");
+        out.project.downloads = number(data, "downloadCount");
+        out.date = text_of(data, "dateModified");
+        out.picture = text_of(cJSON_GetArrayItem(child(data, "screenshots"), 0), "thumbnailUrl");
+        return out;
+    }
+    const std::string address = std::string(kModrinth) + "/project/" + net::escaped(project);
+    const net::Reply reply = net::request("GET", address);
+    const Json json = parse_json(reply.body);
+    out.ok = reply.ok() && json;
+    if (!out.ok) return out;
+    out.project.title = text_of(json.get(), "title");
+    out.project.summary = text_of(json.get(), "description");
+    out.project.icon = text_of(json.get(), "icon_url");
+    out.project.downloads = number(json.get(), "downloads");
+    out.date = text_of(json.get(), "updated");
+    out.license = text_of(child(json.get(), "license"), "name");
+    if (out.license.empty()) out.license = text_of(child(json.get(), "license"), "id");
+    const cJSON *picture, *chosen = cJSON_GetArrayItem(child(json.get(), "gallery"), 0);
+    cJSON_ArrayForEach(picture, child(json.get(), "gallery")) if (is_true(picture, "featured")) chosen = picture;
+    out.picture = text_of(chosen, "url");
+    const net::Reply team = net::request("GET", address + "/members");
+    const Json members = parse_json(team.body);
+    for (int i = 0; team.ok() && i < std::min(cJSON_GetArraySize(members.get()), 3); ++i)
+        out.project.author += (i ? ", " : "") + text_of(child(cJSON_GetArrayItem(members.get(), i), "user"), "username");
+    return out;
+}
+
+std::string page_of(Site site, const std::string& project) {
+    return (site == Site::curseforge ? "https://www.curseforge.com/projects/" : "https://modrinth.com/project/") + net::escaped(project);
+}
+
 Found search(Site site, Kind kind, const Target& target, const std::string& text, int offset) {
     Found found;
     if (site == Site::modrinth) {

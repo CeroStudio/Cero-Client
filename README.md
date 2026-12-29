@@ -63,6 +63,7 @@
 	- [x] Start Forge
     - [x] Start Quilt
 - [x] **Connect Microsoft Account**
+    - [x] Several accounts, and offline accounts for those who have one
 - [x] Create an Installer
 - [x] Create an Updater
 - [x] Rewrite the Launcher in C/C++

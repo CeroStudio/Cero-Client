@@ -3,6 +3,7 @@
 #include "../../include/vendor/cJSON.h"
 #include "../../include/launch/mc_json.h"
 #include "../../include/config/config.h"
+#include "../../include/platform/paths.h"
 #include "../../include/net/download.h"
 #include "../../include/utils/file_utils.h"
 #include "../../include/core/logger.h"
@@ -47,7 +48,7 @@ int fetch_quilt_profile(const char* client_dir,
                 "%s/cache/quilt_loaders_%s.json", client_dir, mc_version);
         ensure_parent_dirs(list_path);
 
-        if (download_file(list_url, list_path) == 0) {
+        if (!download_file(list_url, list_path) && !file_exists(list_path)) {
             log_msg("error", "Cannot fetch Quilt loader list for %s\n", mc_version);
             return 0;
         }
@@ -82,7 +83,7 @@ int fetch_quilt_profile(const char* client_dir,
             "%s/versions/%s/%s.json", client_dir, out_id, out_id);
     ensure_parent_dirs(out_json_path);
 
-    if (download_file(profile_url, out_json_path) == 0) {
+    if (!download_file(profile_url, out_json_path) && !file_exists(out_json_path)) {
         log_msg("error", "Cannot download Quilt profile from %s\n", profile_url);
         return 0;
     }

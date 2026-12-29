@@ -32,6 +32,10 @@ std::string answer(App& app, const std::string& command, const std::string& id, 
     if (command == "value") return ui.value(id);
     if (command == "type") ui.set(id, "value", value);
     if (command == "shot") return ui.snapshot(id.c_str(), 1100, 600, 1) ? "ok" : "no";
+    if (command == "hover") {
+        ui.set(id, "hover", "true");
+        std::this_thread::sleep_for(std::chrono::milliseconds(700));
+    }
     if (command == "submit") {
         ui.set(id, "submit", "true");
         std::this_thread::sleep_for(std::chrono::milliseconds(60));

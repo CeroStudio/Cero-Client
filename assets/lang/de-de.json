@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Beim Schließen des Fensters beenden",
-        "desc": "Sonst bleibt der Launcher neben der Uhr"
+        "desc": "Sonst bleibt der Launcher in der Taskleiste geöffnet"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Launcher-Version",
       "licenses": "Lizenzen",
-      "uses": "CeroClient verwendet diese Projekte:"
+      "uses": "CeroClient verwendet diese Projekte:",
+      "thanks": "Danke an alle, die sie entwickeln."
     },
     "logoutModal": {
       "confirm": "Von diesem Konto abmelden?",
@@ -152,6 +153,18 @@
         "label": "Minecraft-Konto",
         "desc": "Dein Name und der Kopf deines Skins"
       }
+    },
+    "accounts": {
+      "title": "Weitere Konten",
+      "use": "Verwenden",
+      "add": "Hinzufügen",
+      "addMicrosoft": "Microsoft-Konto hinzufügen",
+      "addOffline": "Offline-Konto hinzufügen",
+      "microsoft": "Microsoft",
+      "offline": "Offline-Konto",
+      "offlineHint": "Zum Spielen ohne die Microsoft-Server, allein oder auf Servern, die es erlauben. Freunde, Nachrichten und Skins brauchen ein Microsoft-Konto.",
+      "removeTitle": "Dieses Konto entfernen?",
+      "removeText": "„{name}“ wird aus diesem Launcher entfernt. Deine Welten und Einstellungen bleiben."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Später",
       "version": "Schließe zuerst das laufende Spiel. Diese Welt läuft in {version}.",
       "offline": "Dieser Freund ist nicht online."
-    }
+    },
+    "offlineAccount": "Für Freunde brauchst du ein Microsoft-Konto."
   },
   "notifications": {
     "request": "Hat dir eine Freundschaftsanfrage gesendet",
@@ -428,7 +442,10 @@
       "pack": "Modpack wird gelesen...",
       "files": "Dateien werden heruntergeladen...",
       "unpack": "Installation..."
-    }
+    },
+    "openPage": "Webseite öffnen",
+    "updatedOn": "Aktualisiert am {date}",
+    "license": "Lizenz: {name}"
   },
   "files": {
     "noPicker": "Auf diesem System fehlt die Dateiauswahl. Installieren Sie xdg-desktop-portal."

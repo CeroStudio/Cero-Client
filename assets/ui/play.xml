@@ -85,7 +85,8 @@
                         <icon name="close" width="10" place="center center" color="#00000000" hover-color="muted"/>
                         <button id="remove" width="20" height="20" radius="5" hover-background="track"/>
                     </stack>
-                    <stack id="dot" width="7" height="7" radius="4"/>
+                    <!-- Easier to point at than the dot alone. -->
+                    <stack id="state" width="19" height="24" margin="0 -6 0 -6"><stack id="dot" place="center center" width="7" height="7" radius="4"/></stack>
                 </row>
             </template>
         </scroll>

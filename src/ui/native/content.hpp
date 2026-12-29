@@ -36,6 +36,16 @@ struct Found {
 };
 // The modpacks do not depend on the target.
 Found search(Site site, Kind kind, const Target& target, const std::string& text, int offset);
+
+struct Details {
+    bool ok = false;
+    Project project;
+    std::string picture, license, date;
+};
+Details details(Site site, const std::string& project);
+// For the browser.
+std::string page_of(Site site, const std::string& project);
+
 // CurseForge needs a key, that only our server has.
 bool available(Site site);
 

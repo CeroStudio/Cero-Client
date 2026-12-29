@@ -253,6 +253,8 @@ The game computes the pose, the light and the colors; we draw the shape. The tex
 - [x] Play page: versions as cards, with CeroClient or the original game
 - [x] Friends, messages with files, skins and capes
 - [x] Settings: game window, storage, network, Discord, interface, account
+- [x] Several Microsoft accounts, and offline accounts once one of them owns the game (`tests/native/accounts.py`)
+- [x] A version that is already installed starts without any network
 - [x] Installer and updates on Windows, macOS, Linux and FreeBSD
 - [x] 20 languages
 - [ ] Move the folder of the game to another disk
@@ -266,6 +268,7 @@ The Play menu never loads the mods of Fabric or Forge: this is only for the inst
 - [x] CurseForge through our server (`server/curseforge.go`), shown once the server has a `CURSEFORGE_KEY`
 - [ ] Check CurseForge with a real key
 - [x] Install a whole mod pack as a new instance, from the catalog or from a file (`.mrpack`, `.zip` of CurseForge)
+- [x] Details of a project on click: picture, author, license, and its web page
 - [ ] Share a mod pack with a friend through a key
   - The server never stores the mods: only the list (game, loader, references and hashes of the files)
   - The launcher of the friend downloads everything again from Modrinth and CurseForge

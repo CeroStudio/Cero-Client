@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Avsluta när fönstret stängs",
-        "desc": "Annars ligger launchern kvar vid klockan"
+        "desc": "Annars ligger launchern kvar öppen i aktivitetsfältet"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Launcherns version",
       "licenses": "Licenser",
-      "uses": "CeroClient använder dessa projekt:"
+      "uses": "CeroClient använder dessa projekt:",
+      "thanks": "Tack till alla som skapar dem."
     },
     "logoutModal": {
       "confirm": "Logga ut från det här kontot?",
@@ -152,6 +153,18 @@
         "label": "Minecraft-konto",
         "desc": "Ditt namn och huvudet på ditt skin"
       }
+    },
+    "accounts": {
+      "title": "Andra konton",
+      "use": "Använd",
+      "add": "Lägg till",
+      "addMicrosoft": "Lägg till ett Microsoft-konto",
+      "addOffline": "Lägg till ett offlinekonto",
+      "microsoft": "Microsoft",
+      "offline": "Offlinekonto",
+      "offlineHint": "För att spela utan Microsofts servrar, ensam eller på servrar som tillåter det. Vänner, meddelanden och skins kräver ett Microsoft-konto.",
+      "removeTitle": "Ta bort kontot?",
+      "removeText": "”{name}” tas bort från den här launchern. Dina världar och inställningar finns kvar."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Senare",
       "version": "Stäng först spelet som körs. Den här världen kör {version}.",
       "offline": "Den här vännen är inte online."
-    }
+    },
+    "offlineAccount": "Vänner kräver ett Microsoft-konto."
   },
   "notifications": {
     "request": "Har skickat en vänförfrågan till dig",
@@ -428,7 +442,10 @@
       "pack": "Läser modpaketet...",
       "files": "Laddar ner filer...",
       "unpack": "Installerar..."
-    }
+    },
+    "openPage": "Öppna webbsidan",
+    "updatedOn": "Uppdaterad {date}",
+    "license": "Licens: {name}"
   },
   "files": {
     "noPicker": "Det här systemet saknar filväljare. Installera xdg-desktop-portal."

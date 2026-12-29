@@ -17,6 +17,8 @@
     <color name="bright-hover" value="#E5E5E5"/>
     <color name="stop" value="#E74C3C"/>
     <color name="stop-hover" value="#C0392B"/>
+    <color name="tip" value="#27272A"/>
+    <color name="tip-line" value="#FFFFFF1A"/>
     <color name="danger" value="#F87171"/>
     <color name="online" value="#4ADE80"/>
     <color name="ingame" value="#60A5FA"/>

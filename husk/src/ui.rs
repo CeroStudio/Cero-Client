@@ -23,6 +23,9 @@ const KNOB: f32 = 14.0;
 const SCROLL_SECONDS: f32 = 0.08;
 const SKIN_SECONDS: f32 = 1.0 / 30.0;
 const CARET_SECONDS: f32 = 0.5;
+/// Before the text about the element under the mouse.
+const TIP_SECONDS: f32 = 0.25;
+const TIP_SIZE: f32 = 11.0;
 const MAX_DEPTH: usize = 64;
 
 #[derive(Clone, Copy, PartialEq, Default, Debug)]
@@ -260,6 +263,9 @@ pub struct Ui {
     focus: Option<usize>,
     caret_time: f32,
     skin_time: f32,
+    /// Element under the mouse that explains itself, and for how long.
+    tip: Option<(usize, f32)>,
+    tip_area: Option<Area>,
 }
 
 fn text(bytes: Option<Vec<u8>>, path: &str) -> Result<String, String> {
@@ -312,6 +318,8 @@ impl Ui {
             focus: None,
             caret_time: 0.0,
             skin_time: 0.0,
+            tip: None,
+            tip_area: None,
         };
         let root = Blueprint { tag: Tag::Stack, attrs: vec![], children: vec![] };
         ui.root = ui.insert(&root, 0, "").expect("no attribute");
@@ -571,6 +579,9 @@ impl Ui {
         if self.turning.is_some_and(|(turned, ..)| turned == node) {
             self.turning = None;
         }
+        if self.tip.is_some_and(|(tip, _)| tip == node) {
+            self.tip = None;
+        }
         self.moved = true;
     }
 
@@ -623,6 +634,13 @@ impl Ui {
             ("yaw", Tag::Skin) => node.view.yaw = value.parse::<f32>().ok().filter(|v| v.is_finite()).ok_or("invalid number")?.to_radians(),
             ("focus", Tag::Input) => {
                 self.set_focus(Some(index));
+                return Ok(());
+            }
+            // As if the mouse was on it.
+            ("hover", _) => {
+                self.layout();
+                let Rect { x, y, w, h } = self.node(index).rect;
+                self.mouse_moved(on.then_some(((x + w / 2.0) * self.scale, (y + h / 2.0) * self.scale)));
                 return Ok(());
             }
             // Like the Enter key.
@@ -815,7 +833,7 @@ impl Ui {
             }
         }
         // An empty layer lets the mouse reach what is under it.
-        let solid = shown.clickable || shown.reveals || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Slider | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
+        let solid = shown.clickable || shown.reveals || shown.attr("tip").is_some() || shown.is("block") || shown.is("drag") || matches!(shown.tag, Tag::Input | Tag::Slider | Tag::Skin | Tag::Text | Tag::Icon | Tag::Image)
             || shown.turns()
             || shown.scroll.hidden > 0.0 // the wheel also works between its lines
             || shown.style.background.normal.is_some();
@@ -905,9 +923,21 @@ impl Ui {
         for node in self.nodes.iter_mut().flatten() {
             node.hovered = false;
         }
+        let tip = path.iter().copied().find(|node| self.node(*node).attr("tip").is_some());
+        if tip != self.tip.map(|(node, _)| node) {
+            self.tip = tip.map(|node| (node, 0.0));
+            self.repaint_tip();
+        }
         for node in path {
             let shown = self.node_mut(node);
             shown.hovered = !shown.disabled;
+        }
+    }
+
+    /// Where the tip was painted.
+    fn repaint_tip(&mut self) {
+        if let Some(area) = self.tip_area.take() {
+            self.damage = Some(self.damage.map_or(area, |damage| damage.union(area)));
         }
     }
 
@@ -1143,6 +1173,15 @@ impl Ui {
                 self.repaint_moving(index);
             }
         }
+        if let Some((node, time)) = self.tip.filter(|(_, time)| *time < TIP_SECONDS + HOVER_SECONDS) {
+            self.tip = Some((node, time + seconds));
+            if time + seconds > TIP_SECONDS {
+                self.repaint_tip();
+                let area = self.tip_place(node).0;
+                self.damage = Some(self.damage.map_or(area, |damage| damage.union(area)));
+            }
+            moving = true;
+        }
         if let Some(field) = self.focus.filter(|_| focused) {
             let before = self.caret_shown();
             self.caret_time += seconds;
@@ -1215,6 +1254,7 @@ impl Ui {
         if let Some(mut painter) = damage.and_then(|damage| Painter::with(damage, std::mem::take(&mut self.memory))) {
             let color = self.theme.color("text").unwrap_or(Color { r: 1.0, g: 1.0, b: 1.0, a: 1.0 });
             self.paint(self.root, &mut painter, Look { color, opacity: 1.0, hover: 0.0, active: false });
+            self.paint_tip(&mut painter);
             if self.cut_corners {
                 painter.cut_corners(whole, self.window_radius().map(|radius| radius * self.scale));
             }
@@ -1320,6 +1360,32 @@ impl Ui {
         for child in self.node(index).children.clone() {
             self.paint(child, painter, look);
         }
+    }
+
+    /// Above the element, or under it at the top of the window.
+    fn tip_place(&mut self, node: usize) -> (Area, Rc<Shaped>) {
+        let rect = self.node(node).rect;
+        let key = self.node(node).attr("tip").unwrap_or("").to_string();
+        let content = self.languages.get(&key).to_string();
+        let shaped = self.texts.shape(&content, Font { size: TIP_SIZE * self.scale, bold: false, spacing: 0.0 }, None);
+        let (w, h) = (shaped.width / self.scale + 18.0, shaped.height / self.scale + 12.0);
+        let x = (rect.x + (rect.w - w) / 2.0).min(self.size.0 - w - 6.0).max(6.0);
+        let y = if rect.y - h - 5.0 < 6.0 { rect.y + rect.h + 5.0 } else { rect.y - h - 5.0 };
+        (self.area(Rect { x, y, w, h }), shaped)
+    }
+
+    fn paint_tip(&mut self, painter: &mut Painter) {
+        let Some((node, time)) = self.tip.filter(|(_, time)| *time > TIP_SECONDS) else { return };
+        let opacity = ((time - TIP_SECONDS) / HOVER_SECONDS).min(1.0);
+        let (area, shaped) = self.tip_place(node);
+        let color = |name: &str, default: &str| self.theme.color(name).or_else(|| Color::parse(default)).map(|color| color.fade(opacity));
+        let (Some(background), Some(line), Some(ink)) = (color("tip", "#27272A"), color("tip-line", "#FFFFFF1A"), color("text", "#FFFFFF")) else { return };
+        let radius = [6.0 * self.scale; 4];
+        painter.fill(area, radius, background);
+        painter.outline(area, radius, self.scale.round().max(1.0), line);
+        let (x, y) = ((area.x0 - painter.area.x0) as f32, (area.y0 - painter.area.y0) as f32 + ((area.height() as f32 - shaped.height) / 2.0).round());
+        self.texts.draw(&mut painter.pixels, &shaped, x, y, area.width() as f32, Align::Center, ink);
+        self.tip_area = Some(area);
     }
 
     fn paint_text(&mut self, index: usize, painter: &mut Painter, look: Look) {
@@ -1664,6 +1730,31 @@ mod tests {
         assert_eq!(click(&mut ui, 100.0, 50.0).as_deref(), Some("under"));
         ui.set("under", "disabled", "true").unwrap();
         assert_eq!(click(&mut ui, 100.0, 50.0), None);
+    }
+
+    #[test]
+    fn explains_what_is_under_the_mouse() {
+        let mut ui = ui(r##"<stack background="#000000"><button id="dot" tip="Online" place="right bottom" width="10" height="10"/></stack>"##);
+        let painted = |ui: &Ui| ui.frame.as_ref().unwrap().pixels().iter().filter(|pixel| pixel.red() > 0).count();
+        ui.set("dot", "hover", "true").unwrap();
+        ui.tick(0.05, true);
+        ui.frame();
+        assert_eq!(painted(&ui), 0, "not at once");
+        while ui.tick(0.05, true).is_some() {
+            ui.frame();
+        }
+        ui.frame();
+        let area = ui.tip_area.unwrap();
+        assert!(painted(&ui) > 100 && area.x1 <= 200 && area.y0 >= 0 && area.y1 <= 90, "{area:?}");
+        assert_eq!(click(&mut ui, 195.0, 95.0).as_deref(), Some("dot"));
+        ui.mouse_moved(Some((5.0, 5.0)));
+        ui.frame();
+        assert_eq!(painted(&ui), 0, "it goes with the mouse");
+        ui.set("dot", "hover", "true").unwrap();
+        ui.remove("dot").unwrap();
+        ui.tick(0.5, true);
+        ui.frame();
+        assert_eq!(painted(&ui), 0);
     }
 
     #[test]

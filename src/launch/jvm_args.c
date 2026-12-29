@@ -1,3 +1,4 @@
+#include "../../include/launch/account.h"
 #include "../../include/launch/jvm_args.h"
 #include "../../include/config/config.h"
 #include "../../include/config/settings.h"
@@ -189,7 +190,7 @@ int build_launch_argv(const LaunchParams* p, const char** argv, int max_argv,
     argv[n++] = "--uuid";        argv[n++] = p->uuid;
     argv[n++] = "--accessToken"; argv[n++] = p->token;
     argv[n++] = "--userProperties"; argv[n++] = "{}";
-    argv[n++] = "--userType";    argv[n++] = "msa";
+    argv[n++] = "--userType";    argv[n++] = strcmp(p->token, OFFLINE_TOKEN) == 0 ? "legacy" : "msa";
     argv[n++] = "--versionType"; argv[n++] = "release";
     argv[n++] = "--ceroMcVersion"; argv[n++] = p->vanilla_version;
 

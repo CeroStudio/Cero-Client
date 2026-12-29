@@ -3,6 +3,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 extern "C" {
 #include "../../../include/vendor/cJSON.h"
@@ -34,8 +35,12 @@ void reset_settings();
 
 struct Account {
     std::string name, uuid;
+    bool offline = false; // plays without the servers of Microsoft, so without friends nor skins
 };
+// The one in use. Without name, the player has to sign in.
 Account account();
+// The other ones, those of Microsoft first.
+std::vector<Account> other_accounts();
 std::string account_path();
 // Token of the Minecraft account, renewed if needed. Can take time. Empty if the player must sign in again.
 std::string token();

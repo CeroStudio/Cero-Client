@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Quitter en fermant la fenêtre",
-        "desc": "Sinon, le launcher reste près de l'horloge"
+        "desc": "Sinon, le launcher reste ouvert dans la barre des tâches"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Version du launcher",
       "licenses": "Licences",
-      "uses": "CeroClient utilise ces projets :"
+      "uses": "CeroClient utilise ces projets :",
+      "thanks": "Merci à celles et ceux qui les créent."
     },
     "logoutModal": {
       "confirm": "Se déconnecter de ce compte ?",
@@ -152,6 +153,18 @@
         "label": "Compte Minecraft",
         "desc": "Votre pseudo et la tête de votre skin"
       }
+    },
+    "accounts": {
+      "title": "Autres comptes",
+      "use": "Utiliser",
+      "add": "Ajouter",
+      "addMicrosoft": "Ajouter un compte Microsoft",
+      "addOffline": "Ajouter un compte hors-ligne",
+      "microsoft": "Microsoft",
+      "offline": "Compte hors-ligne",
+      "offlineHint": "Pour jouer sans les serveurs de Microsoft, en solo ou sur les serveurs qui l'acceptent. Les amis, les messages et les skins demandent un compte Microsoft.",
+      "removeTitle": "Retirer ce compte ?",
+      "removeText": "« {name} » sera retiré de ce launcher. Vos mondes et vos paramètres restent."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Plus tard",
       "version": "Fermez d'abord le jeu en cours. Ce monde est en {version}.",
       "offline": "Cet ami n'est pas en ligne."
-    }
+    },
+    "offlineAccount": "Les amis demandent un compte Microsoft."
   },
   "notifications": {
     "request": "Vous a envoyé une demande d'ami",
@@ -428,7 +442,10 @@
       "pack": "Lecture du modpack...",
       "files": "Téléchargement des fichiers...",
       "unpack": "Installation..."
-    }
+    },
+    "openPage": "Ouvrir la page web",
+    "updatedOn": "Mis à jour le {date}",
+    "license": "Licence : {name}"
   },
   "files": {
     "noPicker": "Ce système n'a pas de sélecteur de fichiers. Installez xdg-desktop-portal."

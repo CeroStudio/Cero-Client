@@ -622,6 +622,7 @@ void Chat::show_people() {
         ui.set(key + "/name", "opacity", one.status == "offline" ? "0.5" : "1");
         ui.set_tr(key + "/status", "friends." + one.status);
         ui.set(key + "/dot", "background", one.status);
+        ui.set(key + "/state", "tip", "friends." + one.status);
         ui.set_hidden(key + "/unread", unread == 0);
         ui.set_text(key + "/count", unread > 9 ? "9+" : std::to_string(unread));
         app_.friends().show_head(key, one.uuid);
@@ -654,6 +655,7 @@ void Chat::show_header() {
         ui.set_text("chat-name", one.name);
         ui.set_tr("chat-status", "friends." + one.status);
         ui.set("chat-dot", "background", one.status);
+        ui.set("chat-state", "tip", "friends." + one.status);
         ui.set("chat-head", "src", "head-" + one.uuid);
     }
     show_state();

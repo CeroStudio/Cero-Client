@@ -35,13 +35,15 @@ int ms_auth_validate(const char* file) {
 }
 
 int ms_auth_refresh(const char* file) {
-    const unsigned generation = account_generation();
     cJSON* account = account_load(file);
     if (!account) return -1;
+    char uuid[64], name[64];
+    snprintf(uuid, sizeof(uuid), "%s", cJSON_GetObjectItem(account, "uuid")->valuestring);
+    snprintf(name, sizeof(name), "%s", cJSON_GetObjectItem(account, "name")->valuestring);
     cJSON_Delete(account);
     renewals++;
     pause_ms(300);
-    account_save(file, generation, "u", "Renewed", "new-token", "new-refresh");
+    account_renew(file, uuid, name, "new-token", "new-refresh");
     return 0;
 }
 
@@ -59,10 +61,24 @@ int main(int argc, char** argv) {
             printf("%s\n", token ? token : "-");
             free(token);
         } else if (strcmp(argv[i], "save") == 0) {
-            printf("%d\n", account_save(path, account_generation(), "u", "Alice", "a-token", "a-refresh"));
+            printf("%d\n", account_save(path, "a", "Alice", "a-token", "a-refresh"));
         } else if (strcmp(argv[i], "sign-out") == 0) {
-            account_remove(path);
-            account_forget_secret();
+            account_remove(path, "u");
+        } else if (strncmp(argv[i], "use:", 4) == 0) {
+            printf("%d\n", account_use(path, argv[i] + 4));
+        } else if (strncmp(argv[i], "remove:", 7) == 0) {
+            account_remove(path, argv[i] + 7);
+        } else if (strncmp(argv[i], "offline:", 8) == 0) {
+            printf("%d\n", account_add_offline(path, argv[i] + 8));
+        } else if (strncmp(argv[i], "uuid:", 5) == 0) {
+            char uuid[33];
+            account_offline_uuid(argv[i] + 5, uuid);
+            printf("%s\n", uuid);
+        } else if (strcmp(argv[i], "use-during") == 0) {
+            pthread_create(&threads[0], NULL, ask, NULL);
+            pause_ms(150);
+            account_use(path, "a");
+            pthread_join(threads[0], NULL);
         } else if (strcmp(argv[i], "together") == 0) {
             for (int t = 0; t < 8; t++) pthread_create(&threads[t], NULL, ask, NULL);
             for (int t = 0; t < 8; t++) pthread_join(threads[t], NULL);
@@ -70,8 +86,7 @@ int main(int argc, char** argv) {
         } else if (strcmp(argv[i], "sign-out-during") == 0) {
             pthread_create(&threads[0], NULL, ask, NULL);
             pause_ms(150);
-            account_remove(path);
-            account_forget_secret();
+            account_remove(path, "u");
             pthread_join(threads[0], NULL);
         }
     }

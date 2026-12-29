@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Sair ao fechar a janela",
-        "desc": "Caso contrário, o launcher fica perto do relógio"
+        "desc": "Caso contrário, o launcher fica aberto na barra de tarefas"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Versão do launcher",
       "licenses": "Licenças",
-      "uses": "O CeroClient usa estes projetos:"
+      "uses": "O CeroClient usa estes projetos:",
+      "thanks": "Obrigado a quem os cria."
     },
     "logoutModal": {
       "confirm": "Sair desta conta?",
@@ -152,6 +153,18 @@
         "label": "Conta do Minecraft",
         "desc": "Seu nome e a cabeça da sua skin"
       }
+    },
+    "accounts": {
+      "title": "Outras contas",
+      "use": "Usar",
+      "add": "Adicionar",
+      "addMicrosoft": "Adicionar uma conta Microsoft",
+      "addOffline": "Adicionar uma conta offline",
+      "microsoft": "Microsoft",
+      "offline": "Conta offline",
+      "offlineHint": "Para jogar sem os servidores da Microsoft, sozinho ou em servidores que permitem. Amigos, mensagens e skins exigem uma conta Microsoft.",
+      "removeTitle": "Remover esta conta?",
+      "removeText": "\"{name}\" será removida deste launcher. Seus mundos e configurações continuam."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Mais tarde",
       "version": "Feche primeiro o jogo aberto. Este mundo está na {version}.",
       "offline": "Este amigo não está online."
-    }
+    },
+    "offlineAccount": "Os amigos exigem uma conta Microsoft."
   },
   "notifications": {
     "request": "Enviou um pedido de amizade para você",
@@ -428,7 +442,10 @@
       "pack": "Lendo o modpack...",
       "files": "Baixando arquivos...",
       "unpack": "Instalando..."
-    }
+    },
+    "openPage": "Abrir a página web",
+    "updatedOn": "Atualizado em {date}",
+    "license": "Licença: {name}"
   },
   "files": {
     "noPicker": "Este sistema não tem seletor de arquivos. Instale o xdg-desktop-portal."

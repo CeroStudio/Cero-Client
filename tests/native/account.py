@@ -3,6 +3,7 @@
 
 With a fake keyring on a bus of its own: the real one and the real account are never used.
 """
+import hashlib
 import json
 import os
 import shlex
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.join(ROOT, "tests", "native")
@@ -24,12 +26,12 @@ def check(ok, what):
 
 
 def build(exe):
-    objects = [exe + "-" + str(i) + ".o" for i in range(5)]
+    objects = [exe + "-" + str(i) + ".o" for i in range(6)]
     glib = shlex.split(subprocess.check_output(["pkg-config", "--cflags", "--libs", "gio-2.0"], text=True))
     include = "-I" + os.path.join(ROOT, "include")
-    for source, target in zip(("tests/native/account.c", "src/launch/account_store.c", "src/launch/mc_json.c", "src/vendor/cJSON.c"), objects):
+    for source, target in zip(("tests/native/account.c", "src/launch/account_store.c", "src/launch/mc_json.c", "src/vendor/cJSON.c", "src/crypto/md5.c"), objects):
         subprocess.run(["cc", "-D_GNU_SOURCE", include, "-c", os.path.join(ROOT, source), "-o", target], check=True)
-    subprocess.run(["c++", "-std=c++17", include, "-c", os.path.join(ROOT, "src/platform/keyring.cpp"), "-o", objects[4], *glib], check=True)
+    subprocess.run(["c++", "-std=c++17", include, "-c", os.path.join(ROOT, "src/platform/keyring.cpp"), "-o", objects[5], *glib], check=True)
     subprocess.run(["c++", *objects, "-o", exe, *glib, "-ldl", "-pthread"], check=True)
 
 
@@ -110,6 +112,37 @@ def main():
         check(pc.run("open", "sign-out-during", "token") == ["-"], "signing out during a renewal")
         check(not os.path.exists(pc.path) and pc.kept() is None, "does not bring the account back")
         check(pc.run("open", "sign-out", "save", "token") == ["0", "a-token"], "another account can sign in")
+
+        # Several accounts.
+        offline = uuid.UUID(bytes=hashlib.md5(b"OfflinePlayer:Steve_1").digest(), version=3).hex
+        for mode in ("open", "none"):
+            pc = Computer(folder, exe, "several-" + mode)
+            check(pc.run(mode, "offline:Steve_1") == ["-1"] and not os.path.exists(pc.path), f"{mode}: no offline account without a Microsoft account")
+            pc.old_file()
+            check(pc.run(mode, "save", "token") == ["0", "a-token"], "a second account is used at once")
+            names = lambda: (json.loads(pc.file()).get("name"), sorted(one["name"] for one in json.loads(pc.file()).get("others", [])))
+            check(names() == ("Alice", ["Old"]), "the first one stays")
+            check(("a-token" in pc.file()) == (mode == "none") and ("old-token" in pc.file()) == (mode == "none"), "the tokens of both are at the same place")
+            check(pc.run(mode, "token", "use:u", "token") == ["a-token", "0", "old-token"], "each one has its token")
+            check(pc.run(mode, "token", "use:nobody") == ["old-token", "-1"], "kept at the next start")
+            check(pc.run(mode, "offline:Steve_1", "token") == ["0", "-"] and json.loads(pc.file())["uuid"] == offline, "an offline account has no token, and the uuid of the game")
+            check(pc.run(mode, "offline:no", "offline:a b c", "offline:" + "x" * 17, "offline:é_é_é") == ["-1"] * 4, "bad names are refused")
+            check(pc.run(mode, "use:a", "token", "remove:a", "token") == ["0", "a-token", "old-token"], "a removed account leaves its place to the other Microsoft account")
+            check("a-refresh" not in pc.file() + (pc.kept() or ""), "nothing of it is left")
+            check(pc.run(mode, "use:" + offline, "remove:u", "token") == ["0", "-"] and names() == (None, ["Steve_1"]), "without Microsoft account, the offline one waits")
+            check("old-" not in pc.file() + (pc.kept() or ""), "no token left")
+            check(pc.run(mode, "offline:Steve_2", "save", "use:" + offline) == ["-1", "0", "0"], "until the player signs in again")
+
+        pc = Computer(folder, exe, "closed")
+        pc.old_file()
+        pc.run("open", "save", "offline:Steve_1")
+        check(pc.run("none", "use:u", "token", "use:" + offline) == ["0", "-", "0"], "keyring gone: the account can still change")
+        check(pc.run("open", "use:a", "token", "use:u", "token") == ["0", "a-token", "0", "old-token"], "it comes back: no token was lost or mixed")
+
+        pc = Computer(folder, exe, "changing")
+        pc.old_file(age=30 * 3600)
+        pc.run("open", "save", "use:u")
+        check(pc.run("open", "use-during", "token", "use:u", "token") == ["a-token", "0", "new-token"], "changing during a renewal: the new tokens go to the right account")
 
         check(not [name for name in os.listdir(pc.home) if name.endswith(".tmp")], "no file left behind")
     print(failures, "failure(s)")

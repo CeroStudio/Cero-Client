@@ -75,6 +75,35 @@
         </column>
     </stack>
 
+    <!-- About a mod, a pack or a shader. -->
+    <stack id="details" hidden="true" background="shade" block="true">
+        <column place="center center" width="500" class="card" padding="22" gap="14">
+            <row gap="14">
+                <stack width="52" height="52" radius="10" background="hover"><icon name="package" width="20" place="center center" color="muted"/><image id="details-icon" radius="10"/></stack>
+                <column grow="1" gap="3">
+                    <text id="details-title" class="title" size="16"/>
+                    <text id="details-author" class="hint" size="12"/>
+                </column>
+                <spinner id="details-loading" width="16" height="16" color="muted"/>
+                <button id="details-close" class="tool"><icon name="close" width="12"/></button>
+            </row>
+            <scroll id="details-scroll" max-height="330">
+                <column gap="14" align="stretch">
+                    <image id="details-picture" src="details-picture" hidden="true" width="456" height="230" fit="cover" radius="10"/>
+                    <text id="details-summary" size="13" wrap="true"/>
+                    <text id="details-more" class="hint" wrap="true"/>
+                    <text id="details-error" tr="content.error.search" hidden="true" size="11.5" color="danger"/>
+                </column>
+            </scroll>
+            <row justify="end" gap="8">
+                <row id="details-added" hidden="true" gap="6" color="online" margin="0 8 0 0"><icon name="check" width="12"/><text tr="content.installed" class="button-text"/></row>
+                <spinner id="details-busy" hidden="true" width="16" height="16" color="muted" margin="0 8 0 0"/>
+                <button id="details-page" class="ghost"><text tr="content.openPage" class="button-text"/></button>
+                <button id="details-install" class="primary"><icon name="download" width="12"/><text tr="content.install" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+
     <stack id="pack" hidden="true" background="shade" block="true">
         <column place="center center" width="440" class="card" padding="22" gap="14">
             <text id="pack-title" class="title"/>

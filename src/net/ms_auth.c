@@ -633,7 +633,7 @@ int ms_auth_login(const char* save_path) {
     }
 
     /* This session goes on even if nothing could be written. */
-    account_save(save_path, account_generation(), uuid, name, mc, ms_refresh);
+    account_save(save_path, uuid, name, mc, ms_refresh);
 
     log_msg("info", "Login OK: %s\n", name);
 
@@ -690,7 +690,6 @@ static int refresh_ms_token(const char* refresh_token,
 }
 
 int ms_auth_refresh(const char* path) {
-    const unsigned generation = account_generation();
     cJSON* j = account_load(path);
     if (!j) {
         log_msg("warn", "ms_auth_refresh: no saved account\n");
@@ -771,7 +770,7 @@ int ms_auth_refresh(const char* path) {
         cJSON_Delete(pj);
     }
 
-    account_save(path, generation, uuid, name, mc, ms_refresh_new);
+    account_renew(path, uuid, name, mc, ms_refresh_new);
 
     log_msg("info", "ms_auth_refresh: OK, account refreshed for %s\n", name);
 

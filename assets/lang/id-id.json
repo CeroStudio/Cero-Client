@@ -45,7 +45,7 @@
       },
       "quit": {
         "label": "Keluar saat jendela ditutup",
-        "desc": "Jika tidak, launcher tetap di dekat jam"
+        "desc": "Jika tidak, launcher tetap terbuka di bilah tugas"
       }
     },
     "appearance": {
@@ -85,7 +85,8 @@
     "about": {
       "version": "Versi launcher",
       "licenses": "Lisensi",
-      "uses": "CeroClient menggunakan proyek-proyek ini:"
+      "uses": "CeroClient menggunakan proyek-proyek ini:",
+      "thanks": "Terima kasih kepada para pembuatnya."
     },
     "logoutModal": {
       "confirm": "Keluar dari akun ini?",
@@ -152,6 +153,18 @@
         "label": "Akun Minecraft",
         "desc": "Nama dan kepala skin Anda"
       }
+    },
+    "accounts": {
+      "title": "Akun lain",
+      "use": "Gunakan",
+      "add": "Tambah",
+      "addMicrosoft": "Tambah akun Microsoft",
+      "addOffline": "Tambah akun offline",
+      "microsoft": "Microsoft",
+      "offline": "Akun offline",
+      "offlineHint": "Untuk bermain tanpa server Microsoft, sendirian atau di server yang mengizinkannya. Teman, pesan, dan skin memerlukan akun Microsoft.",
+      "removeTitle": "Hapus akun ini?",
+      "removeText": "\"{name}\" akan dihapus dari launcher ini. Dunia dan pengaturan Anda tetap ada."
     }
   },
   "play": {
@@ -240,7 +253,8 @@
       "later": "Nanti",
       "version": "Tutup dulu game yang berjalan. Dunia ini memakai {version}.",
       "offline": "Teman ini tidak online."
-    }
+    },
+    "offlineAccount": "Teman memerlukan akun Microsoft."
   },
   "notifications": {
     "request": "Mengirimi Anda permintaan pertemanan",
@@ -428,7 +442,10 @@
       "pack": "Membaca modpack...",
       "files": "Mengunduh file...",
       "unpack": "Memasang..."
-    }
+    },
+    "openPage": "Buka halaman web",
+    "updatedOn": "Diperbarui pada {date}",
+    "license": "Lisensi: {name}"
   },
   "files": {
     "noPicker": "Sistem ini tidak memiliki pemilih file. Instal xdg-desktop-portal."

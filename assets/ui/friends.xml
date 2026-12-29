@@ -11,6 +11,19 @@
         </column>
     </stack>
 
+    <stack id="account-offline" hidden="true" background="shade" block="true">
+        <column place="center center" width="380" class="card" padding="22" gap="10">
+            <text tr="settings.accounts.offline" class="title"/>
+            <text tr="settings.accounts.offlineHint" class="hint" size="12" wrap="true"/>
+            <input id="offline-name" placeholder="friends.username" class="input" height="36" max="16"/>
+            <text id="offline-message" size="11" color="danger" wrap="true"/>
+            <row justify="end" gap="8">
+                <button id="offline-cancel" class="ghost"><text tr="common.cancel" class="button-text"/></button>
+                <button id="offline-add" class="primary"><text tr="settings.accounts.add" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+
     <stack id="world-invite" hidden="true" background="shade" block="true">
         <column place="center center" width="360" class="card" padding="22" gap="8">
             <text id="world-title" class="title" wrap="true"/>

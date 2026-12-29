@@ -22,7 +22,7 @@
                 <button id="tab:settings" class="tab"><icon name="settings" width="14"/><text tr="nav.settings" class="tab-text"/></button>
             </row>
             <row gap="8" place="right center">
-                <text id="player" size="12" color="muted" margin="0 8 0 0"/>
+                <button id="player-button" class="tab" margin="0 4 0 0"><text id="player" size="12"/></button>
                 <button id="minimize" class="tool"><icon name="minus" width="12"/></button>
                 <button id="close" class="tool" hover-background="stop"><icon name="close" width="12"/></button>
             </row>

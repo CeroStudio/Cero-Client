@@ -355,9 +355,11 @@ void Friends::show() {
     });
     refresh_text();
     ui.set_hidden("friends-message", true);
-    ui.set_hidden("friends-hint", reachable_ && !friends_.empty());
-    ui.set_tr("friends-hint", !reachable_ ? "maintenance.desc" : loaded_ ? "friends.empty" : "friends.loading");
-    ui.set_disabled("add-friend", !reachable_);
+    const bool offline = app_.account().offline;
+    ui.set_hidden("friends-hint", !offline && reachable_ && !friends_.empty());
+    ui.set_tr("friends-hint", offline ? "friends.offlineAccount" : !reachable_ ? "maintenance.desc" : loaded_ ? "friends.empty" : "friends.loading");
+    ui.set_disabled("add-friend", offline || !reachable_);
+    ui.set_disabled("requests", offline);
     ui.clear("friends");
     for (const Friend& one : friends_) {
         const std::string key = "friend:" + one.uuid;
@@ -365,6 +367,7 @@ void Friends::show() {
         ui.set_text(key + "/name", one.name);
         ui.set(key + "/name", "opacity", one.status == "offline" ? "0.4" : "1");
         ui.set(key + "/dot", "background", one.status);
+        ui.set(key + "/state", "tip", "friends." + one.status);
         ui.set_hidden(key + "/world", !app_.worlds().invited_by(one.uuid));
         show_head(key, one.uuid);
     }

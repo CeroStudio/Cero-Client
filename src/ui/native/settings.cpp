@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <filesystem>
+#include <iterator>
 #include <utility>
 
 extern "C" {
@@ -25,6 +26,35 @@ constexpr long kRamStep = 512;
 constexpr long kMostDownloads = 32;
 // Fields that hold a number.
 constexpr std::pair<const char*, const char*> kNumbers[] = {{"game-width", "gameWidth"}, {"game-height", "gameHeight"}};
+
+// What CeroClient is made with. The licenses are in THIRD_PARTY_LICENSES.txt.
+constexpr struct {
+    const char *name, *author, *site;
+} kCredits[] = {
+    {"Mixin", "SpongePowered, FabricMC", "https://github.com/FabricMC/Mixin"},
+    {"tiny-remapper", "FabricMC", "https://github.com/FabricMC/tiny-remapper"},
+    {"ASM", "OW2", "https://asm.ow2.io"},
+    {"Guava, Gson", "Google", "https://github.com/google"},
+    {"Modrinth", "Rinth, Inc.", "https://modrinth.com"},
+    {"CurseForge", "Overwolf", "https://www.curseforge.com"},
+    {"laby.net", "LabyMedia", "https://laby.net"},
+    {"MCHeads", "mc-heads.net", "https://mc-heads.net"},
+    {"winit, softbuffer", "rust-windowing", "https://github.com/rust-windowing"},
+    {"tiny-skia, roxmltree", "Yevhenii Reizner", "https://github.com/linebender/tiny-skia"},
+    {"cosmic-text", "Jeremy Soller, System76", "https://github.com/pop-os/cosmic-text"},
+    {"image", "image-rs", "https://github.com/image-rs/image"},
+    {"ash", "Maik Klein, Benjamin Saunders, Marijn Suijten", "https://github.com/ash-rs/ash"},
+    {"glam", "Cameron Hart", "https://github.com/bitshifter/glam-rs"},
+    {"smithay-clipboard", "Kirill Chibisov, Elinor Berger", "https://github.com/smithay/smithay-clipboard"},
+    {"arboard", "1Password", "https://github.com/1Password/arboard"},
+    {"libcurl", "Daniel Stenberg", "https://curl.se"},
+    {"GLib", "GNOME", "https://gitlab.gnome.org/GNOME/glib"},
+    {"zlib", "Jean-loup Gailly, Mark Adler", "https://zlib.net"},
+    {"cJSON", "Dave Gamble", "https://github.com/DaveGamble/cJSON"},
+    {"Miniz", "Rich Geldreich", "https://github.com/richgel999/miniz"},
+    {"Plus Jakarta Sans", "Tokotype", "https://github.com/tokotype/PlusJakartaSans"},
+    {"Phosphor Icons", "Phosphor", "https://phosphoricons.com"},
+};
 
 const char* disk_name(const std::string& part) {
     if (part == "instances") return "nav.instances";
@@ -97,6 +127,22 @@ void Settings::start() {
         show();
     });
     ui.on_click("logout", [this] { app_.ask_sign_out(); });
+    ui.on_row("click", "account", [this](const std::string& uuid, const std::string& button) {
+        if (button == "use") return app_.use_account(uuid);
+        if (button != "remove") return;
+        for (const storage::Account& one : storage::other_accounts())
+            if (one.uuid == uuid) return app_.ask_remove_account(one);
+    });
+    for (size_t i = 0; i < std::size(kCredits); ++i) {
+        const std::string row = "credit:" + std::to_string(i);
+        ui.add("credits", "credit-row", row);
+        ui.set_text(row + "/name", kCredits[i].name);
+        ui.set_text(row + "/author", kCredits[i].author);
+    }
+    ui.on_row("click", "credit", [](const std::string& index, const std::string&) {
+        const size_t i = std::strtoul(index.c_str(), nullptr, 10);
+        if (i < std::size(kCredits)) desktop::open_file(kCredits[i].site);
+    });
     ui.on_click("settings-reset", [this] {
         app_.confirm("settings.data.reset.title", "settings.data.reset.confirm", "settings.data.reset.button", [this] { reset(); });
     });
@@ -147,8 +193,27 @@ void Settings::show() {
         ui.set_active("language:" + code, code == ui.language());
         if (code == ui.language()) ui.set_text("language", name);
     }
-    ui.set_text("account-name", app_.account().name);
-    ui.set_text("account-uuid", app_.account().uuid);
+    show_accounts();
+}
+
+void Settings::show_accounts() {
+    husk::Window& ui = app_.ui;
+    const storage::Account& active = app_.account();
+    const bool changing = app_.changing_account();
+    ui.set_text("account-name", active.name);
+    ui.set_text("account-uuid", active.uuid);
+    ui.set_tr("account-state", active.offline ? "settings.accounts.offline" : "settings.account.connected");
+    ui.set("account-state", "color", active.offline ? "muted" : "online");
+    for (const char* id : {"logout", "account-add-offline"}) ui.set_disabled(id, changing);
+    ui.clear("accounts");
+    for (const storage::Account& one : storage::other_accounts()) {
+        const std::string row = "account:" + one.uuid;
+        if (!ui.add("accounts", "account-row", row)) continue;
+        ui.set_text(row + "/name", one.name);
+        ui.set_tr(row + "/kind", one.offline ? "settings.accounts.offline" : "settings.accounts.microsoft");
+        for (const char* button : {"/use", "/remove"}) ui.set_disabled(row + button, changing);
+        if (!one.offline) app_.friends().show_head(row, one.uuid);
+    }
 }
 
 void Settings::show_ram() {

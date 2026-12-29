@@ -153,6 +153,7 @@ public:
     void import(std::string content);
     // Not while it is being installed.
     void close_pack();
+    void close_details();
     void refresh_text();
 
 private:
@@ -175,6 +176,9 @@ private:
     void choose_release(size_t index);
     void install_pack();
     void work_on_pack(const std::string& title, std::function<modpack::Result(const modpack::Progress&)> job);
+    void open_details(content::Project project, bool installed);
+    void show_details();
+    void show_details_state();
     void show_pack_error(const std::string& key);
     void show_picture(const std::string& key, const std::string& url);
     void next_picture();
@@ -194,6 +198,12 @@ private:
     int loading_pictures_ = 0;
     bool curseforge_ = false;
     unsigned view_ = 0; // changes with the instance or the kind
+
+    // Window about a project.
+    content::Details details_;
+    bool details_open_ = false, details_installed_ = false;
+    size_t details_index_ = 0; // of found_
+    unsigned details_question_ = 0;
 
     // Window of a modpack.
     std::vector<content::PackRelease> releases_;
@@ -495,9 +505,10 @@ public:
     explicit Settings(App& app) : app_(app) {}
     void start();
     void show();
+    void open(const std::string& section);
+    void show_accounts();
 
 private:
-    void open(const std::string& section);
     void show_ram();
     void show_network();
     void show_disk();
@@ -537,8 +548,13 @@ public:
     // The launcher is the window that the player uses.
     bool focused() const { return focused_ && !hidden_; }
     const storage::Account& account() const { return account_; }
-    void sign_out();
-    void ask_sign_out();
+    // Several accounts can be kept, one is in use.
+    void sign_in();
+    void ask_sign_out() { ask_remove_account(account_); }
+    void ask_remove_account(const storage::Account& account);
+    void use_account(const std::string& uuid);
+    void open_offline();
+    bool changing_account() const { return changing_account_; }
     // The menu of the icon near the clock, when something it shows changes.
     void refresh_tray();
     const std::vector<desktop::Line>& tray() const { return tray_lines_; }
@@ -556,12 +572,17 @@ public:
 
 private:
     void bind();
-    void enter();
-    void sign_in();
+    void enter(const std::string& page);
+    void leave();
+    // "job" changes the file of the accounts.
+    void change_account(std::function<bool()> job, std::function<void()> failed = nullptr);
+    void show_login();
+    void add_offline();
 
     std::string page_;
     storage::Account account_;
     std::function<void()> confirmed_;
+    bool changing_account_ = false, signing_in_ = false;
     bool tray_ = false, hidden_ = false, focused_ = true;
     std::vector<desktop::Line> tray_lines_;
     Playtime playtime_;
