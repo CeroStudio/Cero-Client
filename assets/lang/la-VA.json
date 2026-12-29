@@ -1,0 +1,432 @@
+{
+  "name": "Latina (Gaulia)",
+  "nav": {
+    "play": "Ludere",
+    "instances": "Instantiae",
+    "message": "Nuntius",
+    "settings": "Optiones",
+    "skins": "Species"
+  },
+  "closeMenu": {
+    "hide": "Launcher occultare",
+    "quit": "Launcher claudere"
+  },
+  "common": {
+    "save": "Servare",
+    "cancel": "Abrogare"
+  },
+  "settings": {
+    "title": "Optiones",
+    "nav": {
+      "game": "Ludus",
+      "interface": "Interfacies",
+      "account": "Ratio",
+      "about": "De applicatione",
+      "storage": "Repositio",
+      "network": "Rete"
+    },
+    "performance": {
+      "title": "Effectus"
+    },
+    "ram": {
+      "label": "RAM assignata",
+      "detected": "{size} in hoc computatro reperta"
+    },
+    "launch": {
+      "title": "Initium",
+      "hide": {
+        "label": "Launcher initio claudere"
+      },
+      "reopen": {
+        "label": "Reapertio ad reditum"
+      },
+      "quit": {
+        "label": "Exire fenestra clausa"
+      }
+    },
+    "appearance": {
+      "title": "Aspectus",
+      "theme": {
+        "label": "Thema"
+      },
+      "lang": {
+        "label": "Lingua"
+      }
+    },
+    "notifications": {
+      "label": "Notificationes"
+    },
+    "account": {
+      "active": "Ratio activum",
+      "connected": "Coniunctus",
+      "logout": {
+        "label": "Disconnectere",
+        "button": "Disiunctio"
+      }
+    },
+    "data": {
+      "title": "Data",
+      "reset": {
+        "label": "Optiones ad statum pristinum restituere",
+        "button": "Restituere",
+        "title": "Optionesne restituere?",
+        "confirm": "Ratio, instantiae et species non mutantur."
+      }
+    },
+    "about": {
+      "version": "Versio launcher",
+      "licenses": "Licentiae",
+      "uses": "CeroClient his inceptis utitur:",
+      "thanks": "Gratias iis qui ea creant."
+    },
+    "logoutModal": {
+      "confirm": "Ab hoc rationene discedere?",
+      "warning": "Ut iterum ludatis, per Microsoft denuo coniungendum erit."
+    },
+    "window": {
+      "title": "Fenestra ludi",
+      "auto": "Automaticum",
+      "fullscreen": {
+        "label": "Plenus velum"
+      },
+      "size": {
+        "label": "Resolutio"
+      }
+    },
+    "java": {
+      "label": "Optiones Java",
+      "desc": "Provectum: optio falsa ludum incipere prohibere potest"
+    },
+    "storage": {
+      "open": "Aperire",
+      "clear": "Delere",
+      "free": "{size} libera",
+      "running": "Primum Minecraft claude",
+      "title": "Haecne fascicula delere?",
+      "confirm": "Ad proximum initium iterum recepta erunt.",
+      "confirmTemporary": "Acta vetera et fasciculi temporarii delebuntur.",
+      "launcher": "Fasciculi launcher",
+      "player": "Fasciculi tui",
+      "games": "Versiones et bibliothecae",
+      "assets": "Sonitus et texturae ludi",
+      "java": "Java",
+      "temporary": "Acta et fasciculi temporarii",
+      "worlds": "Mundi"
+    },
+    "network": {
+      "speed": {
+        "label": "Limitation celeritatis"
+      },
+      "none": "Sine limite",
+      "rate": "{size} MB/s",
+      "count": {
+        "label": "Receptio simultanea"
+      }
+    },
+    "discord": {
+      "show": {
+        "label": "Activitatem meam ostendere"
+      },
+      "details": {
+        "label": "Singula sessionis ludi"
+      },
+      "time": {
+        "label": "Tempus praeteritum"
+      },
+      "player": {
+        "label": "Ratio Minecraft"
+      }
+    },
+    "accounts": {
+      "title": "Aliae rationes",
+      "use": "Uti",
+      "add": "Addere",
+      "addMicrosoft": "Rationem Microsoft addere",
+      "addOffline": "Rationem sine interreti addere",
+      "microsoft": "Microsoft",
+      "offline": "Ratio sine interreti",
+      "offlineHint": "Amici, nuntii et species rationem Microsoft requirunt.",
+      "removeTitle": "Hanc rationem removere?",
+      "removeText": "« {name} » ex hoc launcher removebitur."
+    }
+  },
+  "play": {
+    "launch": "Ludere",
+    "close": "Fermer",
+    "search": "Quaerere...",
+    "friends": "Amici",
+    "online": "in linea",
+    "requests": "Petitio",
+    "addFriend": "Amicum addere"
+  },
+  "instances": {
+    "title": "Mes instances",
+    "new": "Nova instantia",
+    "empty": "Nunc nulla instantia",
+    "play": "Ludere",
+    "launching": "Inceptio...",
+    "running": "In ludo",
+    "never": "Numquam incepta",
+    "lastPlayed": "Ultima sessio: {date}",
+    "delete": "Delere",
+    "createTitle": "Nova instantia",
+    "editTitle": "Instantiam mutare",
+    "deleteTitle": "Instantiam delere",
+    "name": "Nomen",
+    "namePlaceholder": "Mea instantia",
+    "gameVersion": "Versio ludi",
+    "loaderVersion": "Versio oneratoris",
+    "showSnapshots": "Versiones experimentales et antiquas ostendere",
+    "loaderAuto": "Automaticum (novissima)",
+    "loadingVersions": "Onus...",
+    "stable": "stabilis",
+    "recommended": "commendata",
+    "fetchError": "Versiones onerare non potest.",
+    "noLoaderVersion": "{loader} pro Minecraft {version} praesto non est.",
+    "create": "Creare",
+    "ram": "Memoria (RAM)",
+    "ramUseDefault": "Valoribus praedefinitis uti",
+    "ramDefault": "Praedefinitum",
+    "deleteConfirm": "« {name} » ex indice delere? Fasciculi (mundi, modi) in disco manebunt.",
+    "errName": "Instantiae nomen da.",
+    "errGeneric": "Error accidit.",
+    "sizeMb": "{size} MB",
+    "sizeGb": "{size} GB",
+    "stopping": "Clausura...",
+    "noMatch": "Nulla versio inventa",
+    "decimal": ","
+  },
+  "time": {
+    "played": "Tempus lusus: {time}",
+    "total": "{time} omnino",
+    "minutes": "{m} min",
+    "hours": "{h} h",
+    "hoursMinutes": "{h} h {m} min"
+  },
+  "maintenance": {
+    "desc": "Servitor non praesto; nova coniunctio automatice temptabitur..."
+  },
+  "friends": {
+    "empty": "Nunc nulli amici",
+    "ingame": "In ludo",
+    "online": "In linea",
+    "offline": "Extra lineam",
+    "loading": "Onus...",
+    "noRequests": "Nullae petitiones",
+    "received": "Acceptae",
+    "sent": "Missae",
+    "username": "Nomen usoris Minecraft",
+    "send": "Mittere",
+    "remove": "Removere",
+    "removeTitle": "Hunc amicum removere?",
+    "removeHint": "{name} iam non videbit quando in linea sis.",
+    "error": {
+      "notFound": "Hic lusor numquam CeroClient coniunctus est.",
+      "self": "Te ipsum addere non potes.",
+      "already": "Iam amici estis.",
+      "requested": "Petitio iam missa est.",
+      "blocked": "Hunc lusorem addere non potes.",
+      "name": "Nomen usoris invalidum."
+    },
+    "world": {
+      "title": "{name} te in mundum suum invitat",
+      "join": "Iungere",
+      "later": "Postea",
+      "version": "Primum ludum currentem claude. Hic mundus versione {version} utitur.",
+      "offline": "Hic amicus extra lineam est."
+    },
+    "offlineAccount": "Amici rationem Microsoft requirunt."
+  },
+  "notifications": {
+    "request": "Tibi petitionem amicitiae misit",
+    "accepted": "Petitionem tuam amicitiae accepit"
+  },
+  "tray": {
+    "show": "CeroClient ostendere",
+    "versions": "Versiones",
+    "folders": "Folder aperire",
+    "game": "Ludus",
+    "screenshots": "Imagines tegumenti",
+    "packs": "Fasciculi opum",
+    "report": "Problema nuntiare"
+  },
+  "login": {
+    "title": "Salve",
+    "button": "Per Microsoft coniungere",
+    "progress": "Coniunctio in progressu...",
+    "failed": "Coniunctio defecit; iterum tenta."
+  },
+  "launch": {
+    "title": "Initium",
+    "init": "Initium...",
+    "phase": {
+      "account": "Ratio",
+      "manifest": "Versio",
+      "client": "Ludus",
+      "libraries": "Bibliothecae",
+      "natives": "Fasciculi systematis",
+      "assets": "Opes",
+      "java": "Java",
+      "start": "Initium"
+    },
+    "step": {
+      "account": "Ratio oneratur...",
+      "token": "Sessio renovatur...",
+      "manifest": "Index versionum accipitur...",
+      "metadata": "Metadata recipiuntur...",
+      "client": "Ludus recipitur...",
+      "remap": "Ludus praeparatur...",
+      "libraries": "Bibliothecae recipiuntur...",
+      "natives": "Fasciculi systematis extrahuntur...",
+      "assets": "Opes recipiuntur...",
+      "java": "Java verificatur...",
+      "prepare": "Initium praeparatur...",
+      "start": "Inceptum!",
+      "fabric_profile": "Profilum Fabric recipitur...",
+      "fabric_libraries": "Bibliothecae Fabric recipiuntur...",
+      "quilt_profile": "Profilum Quilt recipitur...",
+      "forge_find": "Versio Forge quaeritur...",
+      "forge_installer": "Installator Forge recipitur...",
+      "forge_libraries": "Bibliothecae Forge recipiuntur...",
+      "forge_install": "Forge instituitur...",
+      "neoforge_find": "Versio NeoForge quaeritur...",
+      "neoforge_installer": "Installator NeoForge recipitur...",
+      "neoforge_libraries": "Bibliothecae NeoForge recipiuntur...",
+      "neoforge_install": "NeoForge instituitur...",
+      "waiting": "Alterum initium exspectatur..."
+    },
+    "error": {
+      "account": "Ratio invalida; iterum coniungere.",
+      "version": "Versio non inventa.",
+      "client": "Ludum recipere non potest.",
+      "client_hash": "Fasciculus ludi corruptus aut adulteratus est.",
+      "java": "Java non invenitur.",
+      "remap": "Praeparatio ludi defecit.",
+      "version_file": "Fasciculus versionis legi non potest.",
+      "instance": "Instantia non inventa.",
+      "start": "Ludum incipere non potest.",
+      "fabric": "Fabric institui non potuit.",
+      "quilt": "Quilt institui non potuit.",
+      "forge": "Forge institui non potuit.",
+      "neoforge": "NeoForge institui non potuit."
+    }
+  },
+  "skins": {
+    "import": "Importare",
+    "importing": "Missio in progressu...",
+    "choose": "Speciem eligere",
+    "all": "Omnia",
+    "favorites": "Dilecta",
+    "history": "Antiqua",
+    "noHistory": "laby.net nullam speciem antiquam huius rationis novit.",
+    "capes": "Pallia",
+    "noCape": "Nullum pallium",
+    "wornCape": "Gestum",
+    "current": "Species praesens",
+    "worn": "Gestum",
+    "wear": "Hanc speciem induere",
+    "wearing": "Mutatio...",
+    "delete": "Delere",
+    "deleteTitle": "Hanc speciem delere?",
+    "deleteHint": "Species tua Minecraft non mutabitur.",
+    "slim": "Brachia gracilia",
+    "classic": "Brachia classica",
+    "empty": "Nunc nulla species hic.",
+    "noFavorite": "Nunc nihil dilectum.",
+    "error": {
+      "offline": "Servitor attingi non potest.",
+      "session": "Sessio expiravit; iterum coniungere.",
+      "file": "Hic fasciculus species Minecraft valida non est.",
+      "size": "Hic fasciculus 1 MB excedit.",
+      "quota": "Limes missionis hodiernus attigit.",
+      "history": "laby.net attingi non potest.",
+      "mojang": "Servitia Minecraft non respondent.",
+      "generic": "Error accidit."
+    }
+  },
+  "chat": {
+    "title": "Colloquia",
+    "choose": "Amicum elige cum quo colloquaris",
+    "nothing": "Nunc nulli nuntii",
+    "write": "Nuntium scribere...",
+    "send": "Mittere",
+    "me": "Ego",
+    "edited": "mutatus",
+    "today": "Hodie",
+    "date": "{day}/{month}/{year}",
+    "attach": "Fasciculum adiungere",
+    "size": "{size} MB",
+    "quota": "{used} MB ex {limit} MB hodie missi",
+    "deleteTitle": "Hunc nuntium delere?",
+    "deleteHint": "Etiam amico tuo non apparebit.",
+    "error": {
+      "friends": "Iam amici non estis.",
+      "long": "Hic nuntius nimis longus est.",
+      "fast": "Nimii nuntii simul missi sunt.",
+      "size": "Hic fasciculus 25 MB excedit.",
+      "quota": "Limes missionis fasciculorum hodiernus attigit.",
+      "type": "Solum imagines, soni et pelliculae accipiuntur."
+    }
+  },
+  "startup": {
+    "failed": "CeroClient interfaciem ostendere non potest. Installatorem iterum mitte ut fasciculi reficiantur.\n\n{error}"
+  },
+  "content": {
+    "folder": "Folder aperire",
+    "mods": "Modi",
+    "packs": "Fasciculi texturarum",
+    "shaders": "Umbrae",
+    "search": "Quaerere",
+    "back": "Ad fasciculos redire",
+    "update": "Renovare",
+    "updateAll": "Omnia renovare ({count})",
+    "install": "Installer",
+    "installed": "Institutum",
+    "more": "Plura ostendere",
+    "downloads": "{count} recepta",
+    "noMods": "Nullus modus in hac instantia",
+    "noPacks": "Nullus fasciculus texturarum in hac instantia",
+    "noShaders": "Nullae umbrae in hac instantia",
+    "noResult": "Nullus eventus pro hac versione",
+    "addMods": "Modos addere",
+    "addPacks": "Fasciculos addere",
+    "addShaders": "Umbras addere",
+    "running": "Primum ludum huius instantiae claude.",
+    "remove": "Delere",
+    "removeTitle": "Hunc fasciculum delere?",
+    "removeText": "« {name} » ex hac instantia delebitur.",
+    "removeNeeded": "« {name} » delebitur, sed hi modi eo indigent: {mods}.",
+    "withNeeds": "Institutum, cum modis necessariis additis: {count}.",
+    "error": {
+      "network": "Receptio defecit.",
+      "search": "Situm attingere non potest.",
+      "need": "« {name} » necessarium est, sed pro hac versione non exstat.",
+      "version": "« {name} » pro hac versione non exstat.",
+      "refused": "Auctor « {name} » receptionem tantum in situ CurseForge permittit.",
+      "taken": "Alius fasciculus nomen {name} iam habet.",
+      "write": "Fasciculos mutare non potest.",
+      "generic": "Error accidit.",
+      "pack": "Hic fasciculus modorum validus non est.",
+      "packRefused": "Auctor huius fasciculi modorum receptionem tantum in situ CurseForge permittit. Ibi eum recipe, deinde fasciculum importa.",
+      "noCurseforge": "Hic fasciculus modorum ex CurseForge venit, quod nunc praesto non est.",
+      "gone": "Nonnulli fasciculi huius fasciculi modorum in CurseForge iam non exstant."
+    },
+    "modpacks": "Fasciculi modorum",
+    "import": "Fasciculum importare",
+    "packVersion": "Versio fasciculi modorum",
+    "noModpack": "Nullus fasciculus modorum inventus",
+    "missingTitle": "Modi a te ipso addendi",
+    "missingText": "Fasciculus modorum institutus est, sed hi auctores receptionem tantum in situ CurseForge permittunt: {mods}. Fasciculos eorum in directorium modorum pone.",
+    "step": {
+      "pack": "Lectio fasciculi modorum...",
+      "files": "Fasciculi recipiuntur...",
+      "unpack": "Institutio..."
+    },
+    "openPage": "Paginam interretialem aperire",
+    "updatedOn": "Renovatum die {date}",
+    "license": "Licentia: {name}"
+  },
+  "files": {
+    "noPicker": "Haec ratio electorem fasciculorum non habet. xdg-desktop-portal institue."
+  }
+}
