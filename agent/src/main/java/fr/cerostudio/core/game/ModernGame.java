@@ -110,6 +110,7 @@ final class ModernGame extends BaseGame {
         player = Reflect.field(game, "player");
         fps = Reflect.field(game, "fps");
         options = Reflect.get(Reflect.field(game, "options"), minecraft);
+        language = Reflect.findField(options.getClass(), "languageCode");
 
         // 26.2 moved the screen and the HUD from Minecraft and Options to Gui.
         Object gui = Reflect.get(Reflect.field(game, "gui"), minecraft);

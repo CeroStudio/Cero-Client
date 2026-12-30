@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Properties;
 
 /** Texts of cero/lang/&lt;language&gt;.properties. */
@@ -30,6 +31,12 @@ public final class LangApi {
         } catch (IOException e) {
             System.err.println("[CeroApi] Unreadable translation (" + this.language + "): " + e);
         }
+    }
+
+    /** From the code of Minecraft ("fr_fr", "fr_FR" up to 1.10) to ours ("fr"). */
+    public static String fromGame(String code) {
+        String language = code.toLowerCase(Locale.ROOT).split("[_-]")[0];
+        return LANGUAGES.contains(language) ? language : LANGUAGES.get(0);
     }
 
     public String language() {

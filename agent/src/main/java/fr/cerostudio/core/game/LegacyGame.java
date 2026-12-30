@@ -108,6 +108,7 @@ final class LegacyGame extends BaseGame {
         displayHeight = Reflect.field(game, "field_71440_d");
         fps = Reflect.field(game, "field_71470_ab");
         options = Reflect.get(Reflect.field(game, "field_71474_y"), minecraft);
+        language = Reflect.findField(options.getClass(), "field_74363_ab");
         hideGui = Reflect.field(options.getClass(), "field_74319_N");
 
         debugScreen = Reflect.field(options.getClass(), "field_74330_P");

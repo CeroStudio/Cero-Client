@@ -333,7 +333,7 @@ final class FriendsPanel {
     }
 
     private void place(Ui ui, Social.Conversation conversation, int width) {
-        Locale locale = new Locale(CeroApi.launcherSettings().language());
+        Locale locale = new Locale(CeroApi.lang().language());
         DateFormat days = DateFormat.getDateInstance(DateFormat.LONG, locale);
         DateFormat times = DateFormat.getTimeInstance(DateFormat.SHORT, locale);
         int maxWidth = Math.max(80, width * 4 / 5) - 2 * BUBBLE_MARGIN;

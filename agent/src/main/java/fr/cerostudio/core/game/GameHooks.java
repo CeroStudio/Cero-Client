@@ -111,6 +111,10 @@ public final class GameHooks {
             // The invitations can arrive at once.
             if (game != null) guard(Hook.GAME, Social::start);
         }
+        if (game != null) guard(Hook.GAME, () -> {
+            String language = game.language();
+            if (language != null) CeroApi.followLanguage(language);
+        });
         CeroApi.events().post(new ClientTickEvent(ClientTickEvent.Phase.END));
         WorldTracker.onClientTick(minecraft);
         if (game == null) return;

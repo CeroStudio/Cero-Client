@@ -41,7 +41,7 @@ public final class CeroApi {
     private static HttpApi httpApi;
     private static ConfigApi configApi;
     private static ModuleApi moduleApi;
-    private static LangApi langApi;
+    private static volatile LangApi langApi;
     private static LauncherSettings launcherSettings;
     private static LoggerApi loggerApi;
     private static VersionApi versionApi;
@@ -163,9 +163,15 @@ public final class CeroApi {
         return require(configApi, "ConfigApi");
     }
 
-    /** Translations, in the language of the launcher. */
+    /** Translations, in the language of Minecraft. Until the game is ready, in the one of the launcher. */
     public static LangApi lang() {
         return require(langApi, "LangApi");
+    }
+
+    /** Follows the language of Minecraft, given with its own code: "fr_fr". */
+    public static void followLanguage(String gameCode) {
+        String language = LangApi.fromGame(gameCode);
+        if (!language.equals(lang().language())) langApi = new LangApi(language);
     }
 
     public static LauncherSettings launcherSettings() {

@@ -40,6 +40,7 @@ abstract class BaseGame implements GameApi {
     Field keyState;
     final Map<GameKey, Field> keys = new EnumMap<>(GameKey.class);
     Object options;
+    Field language;
 
     BaseGame(Object minecraft) {
         this.minecraft = minecraft;
@@ -48,6 +49,11 @@ abstract class BaseGame implements GameApi {
 
     static BaseGame create(Object minecraft, boolean legacy) throws ReflectiveOperationException {
         return legacy ? new LegacyGame(minecraft) : new ModernGame(minecraft);
+    }
+
+    /** Code of the language of the game, such as "fr_fr". Null if it is unknown. */
+    final String language() {
+        return language == null ? null : (String) Reflect.get(language, options);
     }
 
     /** The open screen, or null. */

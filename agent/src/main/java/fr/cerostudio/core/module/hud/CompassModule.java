@@ -15,6 +15,7 @@ public final class CompassModule extends HudModule {
     private static final int FADE = 25; // last degrees of each side
 
     private String[] letters;
+    private LangApi lettersLang;
 
     public CompassModule() {
         super("compass", false, Corner.TOP_CENTER, 0, 4);
@@ -32,8 +33,9 @@ public final class CompassModule extends HudModule {
 
     @Override
     protected void draw(Draw draw, int width, int height) {
-        if (letters == null) {
-            LangApi lang = CeroApi.lang();
+        LangApi lang = CeroApi.lang();
+        if (lettersLang != lang) {
+            lettersLang = lang;
             letters = letters(lang.get("direction.0"), lang.get("direction.2"), lang.get("direction.4"), lang.get("direction.6"));
         }
         background(draw, 0, 0, width, height, backgroundColor.get());
