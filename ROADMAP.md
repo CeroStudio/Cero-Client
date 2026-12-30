@@ -13,7 +13,7 @@ Checked on 2026-12-28. The details are in each step.
 | Modules | Item cooldowns, state of the toggles, degrees on the compass, moving the scoreboard and the boss bars |
 | Cosmetics | Our player model on the other versions, then other cosmetics |
 | Servers | API: forbidden modules, waypoints |
-| Instances | CurseForge with a real key, sharing a mod pack through a key |
+| Instances | CurseForge with a real key |
 | Systems | Most features were only tested on Linux: Windows and macOS |
 
 ## Scope
@@ -273,11 +273,11 @@ The Play menu never loads the mods of Fabric or Forge: this is only for the inst
 - [ ] Check CurseForge with a real key
 - [x] Install a whole mod pack as a new instance, from the catalog or from a file (`.mrpack`, `.zip` of CurseForge)
 - [x] Details of a project on click: picture, author, license, and its web page
-- [ ] Share a mod pack with a friend through a key
+- [x] Export an instance to a file (`.mrpack`), with the custom mods and the settings of the mods, without the worlds nor the options of the player
+- [x] Share a mod pack with a friend through a key (`server/packs.go`), for 30 days
   - The server never stores the mods: only the list (game, loader, references and hashes of the files)
   - The launcher of the friend downloads everything again from Modrinth and CurseForge
-  - With a custom mod in it, the friend is told that its archive is needed, with a button to download it
-  - To decide: where this archive is downloaded from, as it is not on the server
+  - With a custom mod in it, both are told: the player sends the exported file, and the friend has a button to import it
 
 Test: `tests/native/content.py`, with the real Modrinth and a real game.
 

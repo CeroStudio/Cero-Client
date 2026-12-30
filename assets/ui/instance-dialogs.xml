@@ -135,4 +135,50 @@
             </row>
         </column>
     </stack>
+
+    <!-- An instance, for a friend. -->
+    <stack id="share" hidden="true" background="shade" block="true">
+        <column place="center center" width="440" class="card" padding="22" gap="14">
+            <text id="share-title" class="title"/>
+            <column id="share-choice" gap="14">
+                <column gap="8">
+                    <text tr="content.keyAbout" size="12" color="muted" wrap="true"/>
+                    <button id="share-key" class="primary"><text tr="content.createKey" class="button-text"/></button>
+                </column>
+                <column gap="8">
+                    <text tr="content.fileAbout" size="12" color="muted" wrap="true"/>
+                    <button id="share-file" class="ghost"><icon name="package" width="13"/><text tr="content.export" class="button-text"/></button>
+                </column>
+            </column>
+            <column id="share-work" hidden="true" gap="10">
+                <text id="share-step" size="12" color="muted"/>
+                <progress id="share-bar" height="3" radius="2" background="track" color="bright"/>
+            </column>
+            <column id="share-done" hidden="true" gap="10">
+                <row gap="10" padding="10 14" background="field" border="line" radius="8">
+                    <text id="share-code" size="18" weight="bold" grow="1"/>
+                    <button id="share-copy" class="tool"><icon id="share-copy-icon" name="copy" width="14"/></button>
+                </row>
+                <text id="share-days" class="hint" wrap="true"/>
+                <text id="share-unknown" hidden="true" size="12" wrap="true"/>
+            </column>
+            <text id="share-error" hidden="true" size="11" color="danger" wrap="true"/>
+            <row justify="end" gap="8">
+                <button id="share-cancel" class="ghost"><text tr="content.close" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
+
+    <stack id="key" hidden="true" background="shade" block="true">
+        <column place="center center" width="400" class="card" padding="22" gap="14">
+            <text tr="content.useKey" class="title"/>
+            <text tr="content.keyAsk" size="12" color="muted" wrap="true"/>
+            <input id="key-value" placeholder="XXXX-XXXX-XXXX" class="input" height="36" max="40"/>
+            <text id="key-error" tr="content.error.key" hidden="true" size="11" color="danger" wrap="true"/>
+            <row justify="end" gap="8">
+                <button id="key-cancel" class="ghost"><text tr="common.cancel" class="button-text"/></button>
+                <button id="key-install" class="primary"><text tr="content.install" class="button-text"/></button>
+            </row>
+        </column>
+    </stack>
 </stack>

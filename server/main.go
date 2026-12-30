@@ -67,6 +67,9 @@ func main() {
 	mux.HandleFunc("GET /api/curseforge/{path...}", authMiddleware(handleCurseforge))
 	mux.HandleFunc("POST /api/curseforge/{path...}", authMiddleware(handleCurseforgeList))
 
+	mux.HandleFunc("POST /api/packs", authMiddleware(handlePackShare))
+	mux.HandleFunc("GET /api/packs/{key}", authMiddleware(handlePackGet))
+
 	var handler http.Handler = mux
 	handler = messagesRateLimit(handler)
 	handler = generalAPIRateLimit(handler)

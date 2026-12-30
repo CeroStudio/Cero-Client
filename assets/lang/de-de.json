@@ -409,7 +409,12 @@
       "pack": "Diese Datei ist kein gültiges Modpack.",
       "packRefused": "Der Autor dieses Modpacks erlaubt Downloads nur auf der CurseForge-Website. Lade es dort herunter und importiere dann die Datei.",
       "noCurseforge": "Dieses Modpack stammt von CurseForge, das gerade nicht verfügbar ist.",
-      "gone": "Einige Dateien dieses Modpacks gibt es auf CurseForge nicht mehr."
+      "gone": "Einige Dateien dieses Modpacks gibt es auf CurseForge nicht mehr.",
+      "key": "Dieser Schlüssel existiert nicht oder gilt nicht mehr.",
+      "account": "Für Schlüssel ist ein verbundenes Microsoft-Konto nötig.",
+      "share": "Der Schlüssel konnte nicht erstellt werden.",
+      "empty": "In dieser Instanz gibt es nichts zu teilen.",
+      "read": "Eine Datei dieser Instanz ist nicht lesbar."
     },
     "modpacks": "Modpacks",
     "import": "Datei importieren",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Modpack wird gelesen...",
       "files": "Dateien werden heruntergeladen...",
-      "unpack": "Installation..."
+      "unpack": "Installation...",
+      "look": "Dateien werden gelesen...",
+      "write": "Datei wird geschrieben...",
+      "share": "Schlüssel wird erstellt..."
     },
     "openPage": "Webseite öffnen",
     "updatedOn": "Aktualisiert am {date}",
-    "license": "Lizenz: {name}"
+    "license": "Lizenz: {name}",
+    "share": "Teilen",
+    "shareTitle": "„{name}“ teilen",
+    "useKey": "Schlüssel verwenden",
+    "keyAsk": "Gib den Schlüssel ein, den du von deinem Freund bekommen hast.",
+    "keyAbout": "Mit einem Schlüssel lädt ein Freund dieselben Mods, Pakete und Shader erneut herunter. Die Einstellungen der Mods sind nicht enthalten.",
+    "createKey": "Schlüssel erstellen",
+    "fileAbout": "Die Datei enthält auch deine eigenen Mods und die Einstellungen der Mods (Ordner config). Prüfe, dass nichts Privates darin steht.",
+    "export": "In eine Datei exportieren",
+    "exported": "Exportiert: {name}",
+    "keyDays": "Dieser Schlüssel gilt {count} Tage.",
+    "keyUnknown": "Diese Dateien gibt es auf keiner Website, dein Freund bekommt sie also nicht: {mods}. Schick ihm auch die exportierte Datei.",
+    "unknownText": "Das Modpack ist installiert, aber diese Dateien gibt es auf keiner Website: {mods}. Bitte deinen Freund um die exportierte Datei und importiere sie.",
+    "close": "Schließen"
   },
   "files": {
     "noPicker": "Auf diesem System fehlt die Dateiauswahl. Installieren Sie xdg-desktop-portal."

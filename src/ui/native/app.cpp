@@ -120,6 +120,8 @@ void App::bind() {
         for (const char* id : {"close-veil", "dialog", "friend-add", "requests-dialog", "instance-new", "instance-edit", "world-invite", "account-offline"}) ui.set_hidden(id, true);
         play_.show_versions(false);
         catalog_.close_pack();
+        catalog_.close_share();
+        catalog_.close_key();
         catalog_.close_details();
         chat_.cancel();
     });

@@ -409,7 +409,12 @@
       "pack": "This file is not a valid modpack.",
       "packRefused": "The author of this modpack only allows downloads on the CurseForge website. Download it there, then import the file.",
       "noCurseforge": "This modpack comes from CurseForge, which is not available right now.",
-      "gone": "Some files of this modpack no longer exist on CurseForge."
+      "gone": "Some files of this modpack no longer exist on CurseForge.",
+      "key": "This key does not exist or no longer works.",
+      "account": "Keys need a connected Microsoft account.",
+      "share": "The key could not be created.",
+      "empty": "There is nothing to share in this instance.",
+      "read": "A file of this instance cannot be read."
     },
     "modpacks": "Modpacks",
     "import": "Import a file",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Reading the modpack...",
       "files": "Downloading files...",
-      "unpack": "Installing..."
+      "unpack": "Installing...",
+      "look": "Reading the files...",
+      "write": "Writing the file...",
+      "share": "Creating the key..."
     },
     "openPage": "Open the web page",
     "updatedOn": "Updated on {date}",
-    "license": "License: {name}"
+    "license": "License: {name}",
+    "share": "Share",
+    "shareTitle": "Share “{name}”",
+    "useKey": "Use a key",
+    "keyAsk": "Write the key that your friend gave you.",
+    "keyAbout": "With a key, a friend downloads the same mods, packs and shaders again. The settings of the mods are not included.",
+    "createKey": "Create a key",
+    "fileAbout": "The file also contains your own mods and the settings of the mods (config folder). Check that they hold nothing private.",
+    "export": "Export to a file",
+    "exported": "Exported: {name}",
+    "keyDays": "This key works for {count} days.",
+    "keyUnknown": "These files are not on any site, so your friend will not get them: {mods}. Also send the exported file.",
+    "unknownText": "The modpack is installed, but these files are not on any site: {mods}. Ask your friend for the exported file, then import it.",
+    "close": "Close"
   },
   "files": {
     "noPicker": "This system has no file picker. Install xdg-desktop-portal."

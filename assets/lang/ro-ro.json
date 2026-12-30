@@ -409,7 +409,12 @@
       "pack": "Acest fișier nu este un pachet de moduri valid.",
       "packRefused": "Autorul acestui pachet de moduri permite descărcarea doar de pe site-ul CurseForge. Descărcați-l de acolo, apoi importați fișierul.",
       "noCurseforge": "Acest pachet de moduri vine de pe CurseForge, care nu este disponibil acum.",
-      "gone": "Unele fișiere ale acestui pachet de moduri nu mai există pe CurseForge."
+      "gone": "Unele fișiere ale acestui pachet de moduri nu mai există pe CurseForge.",
+      "key": "Această cheie nu există sau nu mai funcționează.",
+      "account": "Cheile necesită un cont Microsoft conectat.",
+      "share": "Cheia nu a putut fi creată.",
+      "empty": "Nu este nimic de distribuit în această instanță.",
+      "read": "Un fișier al acestei instanțe nu poate fi citit."
     },
     "modpacks": "Pachete de moduri",
     "import": "Importă un fișier",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Se citește pachetul de moduri...",
       "files": "Se descarcă fișierele...",
-      "unpack": "Se instalează..."
+      "unpack": "Se instalează...",
+      "look": "Se citesc fișierele...",
+      "write": "Se scrie fișierul...",
+      "share": "Se creează cheia..."
     },
     "openPage": "Deschide pagina web",
     "updatedOn": "Actualizat la {date}",
-    "license": "Licență: {name}"
+    "license": "Licență: {name}",
+    "share": "Distribuie",
+    "shareTitle": "Distribuie „{name}”",
+    "useKey": "Folosește o cheie",
+    "keyAsk": "Scrie cheia primită de la prietenul tău.",
+    "keyAbout": "Cu o cheie, un prieten descarcă din nou aceleași moduri, pachete și shadere. Setările modurilor nu sunt incluse.",
+    "createKey": "Creează o cheie",
+    "fileAbout": "Fișierul conține și modurile tale proprii și setările modurilor (dosarul config). Verifică să nu fie nimic privat în ele.",
+    "export": "Exportă într-un fișier",
+    "exported": "Exportat: {name}",
+    "keyDays": "Valabilitatea cheii, în zile: {count}.",
+    "keyUnknown": "Aceste fișiere nu sunt pe niciun site, deci prietenul tău nu le va primi: {mods}. Trimite și fișierul exportat.",
+    "unknownText": "Pachetul de moduri este instalat, dar aceste fișiere nu sunt pe niciun site: {mods}. Cere-i prietenului tău fișierul exportat, apoi importă-l.",
+    "close": "Închide"
   },
   "files": {
     "noPicker": "Acest sistem nu are selector de fișiere. Instalați xdg-desktop-portal."

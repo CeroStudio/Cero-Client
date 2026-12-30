@@ -409,7 +409,12 @@
       "pack": "Tento soubor není platný modpack.",
       "packRefused": "Autor tohoto modpacku povoluje stahování jen na webu CurseForge. Stáhněte ho tam a pak soubor importujte.",
       "noCurseforge": "Tento modpack pochází z CurseForge, který teď není dostupný.",
-      "gone": "Některé soubory tohoto modpacku už na CurseForge neexistují."
+      "gone": "Některé soubory tohoto modpacku už na CurseForge neexistují.",
+      "key": "Tento klíč neexistuje nebo už nefunguje.",
+      "account": "Klíče vyžadují připojený účet Microsoft.",
+      "share": "Klíč se nepodařilo vytvořit.",
+      "empty": "V této instanci není co sdílet.",
+      "read": "Soubor této instance nelze přečíst."
     },
     "modpacks": "Modpacky",
     "import": "Importovat soubor",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Čtení modpacku...",
       "files": "Stahování souborů...",
-      "unpack": "Instalace..."
+      "unpack": "Instalace...",
+      "look": "Čtení souborů...",
+      "write": "Zápis souboru...",
+      "share": "Vytváření klíče..."
     },
     "openPage": "Otevřít webovou stránku",
     "updatedOn": "Aktualizováno {date}",
-    "license": "Licence: {name}"
+    "license": "Licence: {name}",
+    "share": "Sdílet",
+    "shareTitle": "Sdílet „{name}“",
+    "useKey": "Použít klíč",
+    "keyAsk": "Napište klíč, který vám dal kamarád.",
+    "keyAbout": "S klíčem si kamarád znovu stáhne stejné mody, balíčky a shadery. Nastavení modů není zahrnuto.",
+    "createKey": "Vytvořit klíč",
+    "fileAbout": "Soubor obsahuje i vaše vlastní mody a nastavení modů (složka config). Zkontrolujte, že v nich není nic soukromého.",
+    "export": "Exportovat do souboru",
+    "exported": "Exportováno: {name}",
+    "keyDays": "Platnost klíče ve dnech: {count}.",
+    "keyUnknown": "Tyto soubory nejsou na žádném webu, takže je kamarád nedostane: {mods}. Pošlete mu i exportovaný soubor.",
+    "unknownText": "Modpack je nainstalován, ale tyto soubory nejsou na žádném webu: {mods}. Požádejte kamaráda o exportovaný soubor a importujte ho.",
+    "close": "Zavřít"
   },
   "files": {
     "noPicker": "V tomto systému chybí okno pro výběr souboru. Nainstalujte xdg-desktop-portal."

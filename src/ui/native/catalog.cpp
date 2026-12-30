@@ -45,6 +45,14 @@ std::string shortened_number(const husk::Window& ui, double value) {
 
 std::string key_of(const char* list, size_t index) { return std::string(list) + ":" + std::to_string(index); }
 
+// The first ones.
+std::string listed(const std::vector<std::string>& names) {
+    constexpr size_t kMax = 12;
+    std::string text;
+    for (size_t i = 0; i < names.size() && i < kMax; ++i) text += (i ? ", " : "") + names[i];
+    return text + (names.size() > kMax ? "..." : "");
+}
+
 bool picture_site(const std::string& url) {
     return url.rfind("https://cdn.modrinth.com/", 0) == 0 || url.rfind("https://media.forgecdn.net/", 0) == 0;
 }
@@ -108,14 +116,22 @@ void Catalog::start() {
         install(details_.project.site, {details_.project.id});
         if (!busy_.count(details_.project.id)) close_details(); // the reason is on the page
     });
-    ui.on_click("content-import", [this] {
-        desktop::pick_file(app_.ui.tr("content.import"), {{"mrpack", "zip"}, "\"mrpack\", \"zip\""}, kMaxPack, [this](desktop::PickedFile file) {
-            app_.ui.post([this, file = std::move(file)]() mutable {
-                if (file.no_picker) say(app_.ui.tr("files.noPicker"), true);
-                else if (file.too_big) say(app_.ui.tr("content.error.pack"), true);
-                else import(std::move(file.content));
-            });
-        });
+    ui.on_click("content-import", [this] { pick_pack(); });
+    ui.on_click("content-key", [this] { open_key(); });
+    ui.on_click("key-install", [this] { use_key(); });
+    ui.on("submit", "key-value", [this](const std::string&) { use_key(); });
+    ui.on_click("key-cancel", [this] { close_key(); });
+    ui.on_click("content-share", [this] { open_share(); });
+    ui.on_click("share-file", [this] { share_file(); });
+    ui.on_click("share-key", [this] { share_key(); });
+    ui.on_click("share-copy", [this] {
+        app_.ui.copy(modpack::written_key(shared_key_));
+        app_.ui.set("share-copy-icon", "name", "check");
+    });
+    ui.on_click("share-cancel", [this] {
+        if (!share_stop_) return close_share();
+        *share_stop_ = true; // at the next step
+        app_.ui.set_disabled("share-cancel", true);
     });
     ui.on_row("click", "pack-release", [this](const std::string& id, const std::string&) { choose_release(std::strtoul(id.c_str(), nullptr, 10)); });
     ui.on_click("pack-install", [this] { install_pack(); });
@@ -152,6 +168,8 @@ void Catalog::open_modpacks() {
     husk::Window& ui = app_.ui;
     id_.clear();
     target_ = {};
+    name_.clear();
+    build_.clear();
     kind_ = content::Kind::modpack;
     site_ = content::Site::modrinth;
     ++view_;
@@ -183,6 +201,8 @@ void Catalog::open(const Instances::Instance& instance) {
     instance_get_dir(instance.id.c_str(), folder, sizeof(folder));
     id_ = instance.id;
     target_ = {folder, instance.game, instance.loader};
+    name_ = instance.name;
+    build_ = instance.build;
     husk::Window& ui = app_.ui;
     ui.set_text("content-name", instance.name);
     ui.set_hidden("content-game", false);
@@ -250,7 +270,9 @@ void Catalog::show_state() {
     if (modpacks) ui.set_tr("content-empty", failed_ ? "content.error.search" : "content.noModpack");
     ui.set_hidden("content-folder", modpacks);
     ui.set_hidden("content-browse", modpacks);
+    ui.set_hidden("content-share", modpacks);
     ui.set_hidden("content-import", !modpacks);
+    ui.set_hidden("content-key", !modpacks);
     ui.set_hidden("content-search", !browsing_);
     ui.set_hidden("content-sites", !browsing_ || !curseforge_);
     ui.set_active("content-site:modrinth", site_ == content::Site::modrinth);
@@ -617,17 +639,123 @@ void Catalog::work_on_pack(const std::string& title, std::function<modpack::Resu
             }
             close_pack();
             app_.show_page("instances");
-            if (result.missing.empty()) return;
-            std::string names;
-            for (size_t i = 0; i < result.missing.size() && i < 12; ++i) names += (i ? ", " : "") + result.missing[i];
-            if (result.missing.size() > 12) names += "...";
+            if (result.missing.empty() && result.unknown.empty()) return;
+            const std::string unknown = filled(app_.ui.tr("content.unknownText"), "{mods}", listed(result.unknown));
+            if (result.missing.empty()) {
+                app_.confirm("content.missingTitle", "content.unknownText", "content.import", [this] {
+                    open_modpacks(); // where its errors are shown
+                    pick_pack();
+                });
+                return app_.ui.set_text("dialog-text", unknown);
+            }
             app_.confirm("content.missingTitle", "content.missingText", "content.folder", [this, id = result.instance] {
                 char folder[4096];
                 instance_get_dir(id.c_str(), folder, sizeof(folder));
                 const std::string mods = content::make_folder(content::Kind::mod, {folder, "", ""});
                 app_.work([mods] { desktop::open_file(mods); });
             });
-            app_.ui.set_text("dialog-text", filled(app_.ui.tr("content.missingText"), "{mods}", names));
+            app_.ui.set_text("dialog-text", filled(app_.ui.tr("content.missingText"), "{mods}", listed(result.missing)) + (result.unknown.empty() ? "" : "\n\n" + unknown));
+        });
+    });
+}
+
+void Catalog::pick_pack() {
+    desktop::pick_file(app_.ui.tr("content.import"), {{"mrpack", "zip"}, "\"mrpack\", \"zip\""}, kMaxPack, [this](desktop::PickedFile file) {
+        app_.ui.post([this, file = std::move(file)]() mutable {
+            if (file.no_picker) say(app_.ui.tr("files.noPicker"), true);
+            else if (file.too_big) say(app_.ui.tr("content.error.pack"), true);
+            else import(std::move(file.content));
+        });
+    });
+}
+
+// --- For a friend ---
+
+void Catalog::open_key() {
+    app_.ui.set("key-value", "value", "");
+    app_.ui.set_hidden("key-error", true);
+    app_.ui.set_hidden("key", false);
+    app_.ui.focus("key-value");
+}
+
+void Catalog::close_key() { app_.ui.set_hidden("key", true); }
+
+void Catalog::use_key() {
+    if (pack_stop_) return;
+    const std::string key = modpack::read_key(app_.ui.value("key-value"));
+    app_.ui.set_hidden("key-error", !key.empty());
+    if (key.empty()) return;
+    close_key();
+    ++pack_question_;
+    work_on_pack(app_.ui.tr("content.useKey"), [key](const modpack::Progress& progress) { return modpack::receive(key, progress); });
+}
+
+// "choice", "work" or "done".
+void Catalog::show_share(const char* part, const std::string& error) {
+    husk::Window& ui = app_.ui;
+    for (const char* one : {"choice", "work", "done"}) ui.set_hidden(std::string("share-") + one, std::string(one) != part);
+    ui.set_disabled("share-cancel", false);
+    ui.set_hidden("share-error", error.empty());
+    if (!error.empty()) ui.set_tr("share-error", error);
+}
+
+void Catalog::open_share() {
+    if (share_stop_ || id_.empty()) return;
+    app_.ui.set_text("share-title", filled(app_.ui.tr("content.shareTitle"), "{name}", name_));
+    show_share("choice", "");
+    app_.ui.set_hidden("share", false);
+}
+
+void Catalog::close_share() {
+    if (!share_stop_) app_.ui.set_hidden("share", true);
+}
+
+modpack::Progress Catalog::share_progress() {
+    const auto stop = share_stop_ = std::make_shared<std::atomic<bool>>(false);
+    app_.ui.set_tr("share-step", "content.step.look");
+    app_.ui.set_progress("share-bar", 0);
+    show_share("work", "");
+    return [this, stop](const char* step, int percent) {
+        app_.ui.post([this, step = std::string(step), percent] {
+            app_.ui.set_tr("share-step", step);
+            app_.ui.set_progress("share-bar", percent / 100.0);
+        });
+        return !*stop;
+    };
+}
+
+void Catalog::share_file() {
+    if (share_stop_) return;
+    app_.work([this, source = modpack::Source{name_, build_, target_}, progress = share_progress()] {
+        const modpack::Exported result = modpack::save(source, progress);
+        app_.ui.post([this, result] {
+            share_stop_.reset();
+            if (result.error == "content.stopped") return close_share();
+            if (!result.error.empty()) return show_share("choice", result.error);
+            close_share();
+            const size_t cut = result.path.find_last_of("/\\");
+            say(filled(app_.ui.tr("content.exported"), "{name}", result.path.substr(cut + 1)), false);
+            app_.work([folder = result.path.substr(0, cut)] { desktop::open_file(folder); });
+        });
+    });
+}
+
+void Catalog::share_key() {
+    if (share_stop_) return;
+    app_.work([this, source = modpack::Source{name_, build_, target_}, progress = share_progress()] {
+        const modpack::Shared result = modpack::share(source, progress);
+        app_.ui.post([this, result] {
+            share_stop_.reset();
+            if (result.error == "content.stopped") return close_share();
+            if (!result.error.empty()) return show_share("choice", result.error);
+            husk::Window& ui = app_.ui;
+            shared_key_ = result.key;
+            ui.set_text("share-code", modpack::written_key(result.key));
+            ui.set("share-copy-icon", "name", "copy");
+            ui.set_text("share-days", filled(ui.tr("content.keyDays"), "{count}", std::to_string(result.days)));
+            ui.set_hidden("share-unknown", result.unknown.empty());
+            ui.set_text("share-unknown", filled(ui.tr("content.keyUnknown"), "{mods}", listed(result.unknown)));
+            show_share("done", "");
         });
     });
 }

@@ -153,6 +153,8 @@ public:
     void import(std::string content);
     // Not while it is being installed.
     void close_pack();
+    void close_share();
+    void close_key();
     void close_details();
     void refresh_text();
 
@@ -180,6 +182,14 @@ private:
     void show_details();
     void show_details_state();
     void show_pack_error(const std::string& key);
+    void pick_pack();
+    void open_share();
+    void show_share(const char* part, const std::string& error);
+    modpack::Progress share_progress();
+    void share_file();
+    void share_key();
+    void open_key();
+    void use_key();
     void show_picture(const std::string& key, const std::string& url);
     void next_picture();
     void forget_pictures();
@@ -187,6 +197,7 @@ private:
     App& app_;
     std::string id_;
     content::Target target_;
+    std::string name_, build_; // of the instance
     content::Kind kind_ = content::Kind::mod;
     content::Site site_ = content::Site::modrinth;
     bool browsing_ = false, loaded_ = false, searching_ = false, failed_ = false, more_ = false;
@@ -211,6 +222,8 @@ private:
     size_t release_ = 0;
     unsigned pack_question_ = 0;
     std::shared_ptr<std::atomic<bool>> pack_stop_; // while one is installed
+    std::shared_ptr<std::atomic<bool>> share_stop_; // while one is prepared for a friend
+    std::string shared_key_;
 
     std::shared_ptr<std::atomic<unsigned>> question_ = std::make_shared<std::atomic<unsigned>>(0);
 };

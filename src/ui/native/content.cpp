@@ -335,6 +335,26 @@ void identify_files(Kind kind, const Target& target, const std::vector<Item>& it
 
 } // namespace
 
+bool find_sources(const std::vector<std::string>& hashes, std::map<std::string, Source>& out) {
+    constexpr size_t kAtOnce = 100; // the answers are long
+    for (size_t begin = 0; begin < hashes.size(); begin += kAtOnce) {
+        const std::vector<std::string> some(hashes.begin() + begin, hashes.begin() + std::min(begin + kAtOnce, hashes.size()));
+        const net::Reply reply = net::request("POST", std::string(kModrinth) + "/version_files", "", "{\"algorithm\":\"sha1\",\"hashes\":" + quoted(some) + "}");
+        const Json json = parse_json(reply.body);
+        if (!reply.ok() || !json) return false;
+        const cJSON *one, *file;
+        cJSON_ArrayForEach(one, json.get()) cJSON_ArrayForEach(file, child(one, "files")) {
+            const cJSON* known = child(file, "hashes");
+            if (one->string && text_of(known, "sha1") == one->string && starts_with(text_of(file, "url"), "https://cdn.modrinth.com/"))
+                out[one->string] = {text_of(file, "url"), text_of(known, "sha512"), number(file, "size")};
+        }
+    }
+    return true;
+}
+
+std::string hash_of(const std::string& path) { return file_sha1(fs::path(path)); }
+std::string path_of(Kind kind, const Target& target, const Item& item) { return place(kind, target, item).string(); }
+
 const char* folder_of(Kind kind) { return info(kind).folder; }
 
 std::string make_folder(Kind kind, const Target& target) {

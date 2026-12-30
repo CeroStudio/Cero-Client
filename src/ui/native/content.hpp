@@ -2,6 +2,7 @@
 // Everything here can take time: never on the main thread.
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 
@@ -72,6 +73,16 @@ struct PackRelease {
 bool pack_releases(Site site, const std::string& project, std::vector<PackRelease>& out);
 // Files that a modpack put in the folder.
 void remember(Kind kind, const Target& target, const std::vector<Item>& items);
+
+// Files that Modrinth has, by hash. False if the site did not answer.
+struct Source {
+    std::string url, sha512;
+    double size = 0;
+};
+bool find_sources(const std::vector<std::string>& hashes, std::map<std::string, Source>& out);
+// Of a file. Empty if it cannot be read.
+std::string hash_of(const std::string& path);
+std::string path_of(Kind kind, const Target& target, const Item& item);
 
 const char* folder_of(Kind kind);
 // Creates it if needed.

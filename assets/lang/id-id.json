@@ -409,7 +409,12 @@
       "pack": "File ini bukan modpack yang valid.",
       "packRefused": "Pembuat modpack ini hanya mengizinkan unduhan di situs CurseForge. Unduh di sana, lalu impor filenya.",
       "noCurseforge": "Modpack ini berasal dari CurseForge, yang sedang tidak tersedia.",
-      "gone": "Beberapa file modpack ini sudah tidak ada di CurseForge."
+      "gone": "Beberapa file modpack ini sudah tidak ada di CurseForge.",
+      "key": "Kunci ini tidak ada atau sudah tidak berlaku.",
+      "account": "Kunci memerlukan akun Microsoft yang terhubung.",
+      "share": "Kunci tidak dapat dibuat.",
+      "empty": "Tidak ada yang bisa dibagikan di instance ini.",
+      "read": "Ada file di instance ini yang tidak dapat dibaca."
     },
     "modpacks": "Modpack",
     "import": "Impor file",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Membaca modpack...",
       "files": "Mengunduh file...",
-      "unpack": "Memasang..."
+      "unpack": "Memasang...",
+      "look": "Membaca file...",
+      "write": "Menulis file...",
+      "share": "Membuat kunci..."
     },
     "openPage": "Buka halaman web",
     "updatedOn": "Diperbarui pada {date}",
-    "license": "Lisensi: {name}"
+    "license": "Lisensi: {name}",
+    "share": "Bagikan",
+    "shareTitle": "Bagikan “{name}”",
+    "useKey": "Gunakan kunci",
+    "keyAsk": "Tulis kunci yang diberikan temanmu.",
+    "keyAbout": "Dengan kunci, teman mengunduh ulang mod, paket, dan shader yang sama. Pengaturan mod tidak disertakan.",
+    "createKey": "Buat kunci",
+    "fileAbout": "File ini juga berisi mod milikmu dan pengaturan mod (folder config). Pastikan tidak ada hal pribadi di dalamnya.",
+    "export": "Ekspor ke file",
+    "exported": "Diekspor: {name}",
+    "keyDays": "Kunci ini berlaku selama {count} hari.",
+    "keyUnknown": "File ini tidak ada di situs mana pun, jadi temanmu tidak akan mendapatkannya: {mods}. Kirim juga file hasil ekspor.",
+    "unknownText": "Modpack sudah terpasang, tetapi file ini tidak ada di situs mana pun: {mods}. Minta file hasil ekspor kepada temanmu, lalu impor.",
+    "close": "Tutup"
   },
   "files": {
     "noPicker": "Sistem ini tidak memiliki pemilih file. Instal xdg-desktop-portal."

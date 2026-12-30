@@ -409,7 +409,12 @@
       "pack": "Bu dosya geçerli bir mod paketi değil.",
       "packRefused": "Bu mod paketinin yapımcısı yalnızca CurseForge sitesinden indirmeye izin veriyor. Oradan indirin, ardından dosyayı içe aktarın.",
       "noCurseforge": "Bu mod paketi CurseForge'dan geliyor ve şu anda kullanılamıyor.",
-      "gone": "Bu mod paketinin bazı dosyaları artık CurseForge'da yok."
+      "gone": "Bu mod paketinin bazı dosyaları artık CurseForge'da yok.",
+      "key": "Bu anahtar yok veya artık çalışmıyor.",
+      "account": "Anahtarlar için bağlı bir Microsoft hesabı gerekir.",
+      "share": "Anahtar oluşturulamadı.",
+      "empty": "Bu kurulumda paylaşılacak bir şey yok.",
+      "read": "Bu kurulumun bir dosyası okunamıyor."
     },
     "modpacks": "Mod paketleri",
     "import": "Dosya içe aktar",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Mod paketi okunuyor...",
       "files": "Dosyalar indiriliyor...",
-      "unpack": "Yükleniyor..."
+      "unpack": "Yükleniyor...",
+      "look": "Dosyalar okunuyor...",
+      "write": "Dosya yazılıyor...",
+      "share": "Anahtar oluşturuluyor..."
     },
     "openPage": "Web sayfasını aç",
     "updatedOn": "Güncelleme: {date}",
-    "license": "Lisans: {name}"
+    "license": "Lisans: {name}",
+    "share": "Paylaş",
+    "shareTitle": "Paylaş: {name}",
+    "useKey": "Anahtar kullan",
+    "keyAsk": "Arkadaşının verdiği anahtarı yaz.",
+    "keyAbout": "Anahtarla arkadaşın aynı modları, paketleri ve shader'ları yeniden indirir. Modların ayarları dahil değildir.",
+    "createKey": "Anahtar oluştur",
+    "fileAbout": "Dosya kendi modlarını ve modların ayarlarını da içerir (config klasörü). İçinde özel bir şey olmadığını kontrol et.",
+    "export": "Dosyaya aktar",
+    "exported": "Dışa aktarıldı: {name}",
+    "keyDays": "Bu anahtar {count} gün çalışır.",
+    "keyUnknown": "Bu dosyalar hiçbir sitede yok, bu yüzden arkadaşın bunları alamaz: {mods}. Dışa aktarılan dosyayı da gönder.",
+    "unknownText": "Mod paketi yüklendi, ancak bu dosyalar hiçbir sitede yok: {mods}. Arkadaşından dışa aktarılan dosyayı iste, sonra içe aktar.",
+    "close": "Kapat"
   },
   "files": {
     "noPicker": "Bu sistemde dosya seçici yok. xdg-desktop-portal paketini yükleyin."

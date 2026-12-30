@@ -409,7 +409,12 @@
       "pack": "Ten plik nie jest prawidłową paczką modów.",
       "packRefused": "Autor tej paczki modów zezwala na pobieranie tylko na stronie CurseForge. Pobierz ją tam, a potem zaimportuj plik.",
       "noCurseforge": "Ta paczka modów pochodzi z CurseForge, który jest teraz niedostępny.",
-      "gone": "Niektóre pliki tej paczki modów nie istnieją już na CurseForge."
+      "gone": "Niektóre pliki tej paczki modów nie istnieją już na CurseForge.",
+      "key": "Ten klucz nie istnieje lub już nie działa.",
+      "account": "Klucze wymagają połączonego konta Microsoft.",
+      "share": "Nie udało się utworzyć klucza.",
+      "empty": "W tej instancji nie ma nic do udostępnienia.",
+      "read": "Nie można odczytać pliku tej instancji."
     },
     "modpacks": "Paczki modów",
     "import": "Importuj plik",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Odczytywanie paczki modów...",
       "files": "Pobieranie plików...",
-      "unpack": "Instalowanie..."
+      "unpack": "Instalowanie...",
+      "look": "Odczytywanie plików...",
+      "write": "Zapisywanie pliku...",
+      "share": "Tworzenie klucza..."
     },
     "openPage": "Otwórz stronę internetową",
     "updatedOn": "Zaktualizowano {date}",
-    "license": "Licencja: {name}"
+    "license": "Licencja: {name}",
+    "share": "Udostępnij",
+    "shareTitle": "Udostępnij „{name}”",
+    "useKey": "Użyj klucza",
+    "keyAsk": "Wpisz klucz otrzymany od znajomego.",
+    "keyAbout": "Dzięki kluczowi znajomy ponownie pobierze te same mody, paczki i shadery. Ustawienia modów nie są dołączone.",
+    "createKey": "Utwórz klucz",
+    "fileAbout": "Plik zawiera też twoje własne mody i ustawienia modów (folder config). Sprawdź, czy nie ma tam nic prywatnego.",
+    "export": "Eksportuj do pliku",
+    "exported": "Wyeksportowano: {name}",
+    "keyDays": "Ten klucz działa przez {count} dni.",
+    "keyUnknown": "Tych plików nie ma na żadnej stronie, więc znajomy ich nie otrzyma: {mods}. Wyślij też wyeksportowany plik.",
+    "unknownText": "Paczka modów jest zainstalowana, ale tych plików nie ma na żadnej stronie: {mods}. Poproś znajomego o wyeksportowany plik i zaimportuj go.",
+    "close": "Zamknij"
   },
   "files": {
     "noPicker": "W tym systemie brakuje okna wyboru plików. Zainstaluj xdg-desktop-portal."

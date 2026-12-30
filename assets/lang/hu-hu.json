@@ -409,7 +409,12 @@
       "pack": "Ez a fájl nem érvényes modcsomag.",
       "packRefused": "A modcsomag szerzője csak a CurseForge oldalán engedélyezi a letöltést. Töltse le ott, majd importálja a fájlt.",
       "noCurseforge": "Ez a modcsomag a CurseForge-ról származik, amely most nem érhető el.",
-      "gone": "A modcsomag néhány fájlja már nem létezik a CurseForge-on."
+      "gone": "A modcsomag néhány fájlja már nem létezik a CurseForge-on.",
+      "key": "Ez a kulcs nem létezik, vagy már nem működik.",
+      "account": "A kulcsokhoz csatlakoztatott Microsoft-fiók szükséges.",
+      "share": "A kulcsot nem sikerült létrehozni.",
+      "empty": "Ebben a példányban nincs mit megosztani.",
+      "read": "A példány egyik fájlja nem olvasható."
     },
     "modpacks": "Modcsomagok",
     "import": "Fájl importálása",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Modcsomag olvasása...",
       "files": "Fájlok letöltése...",
-      "unpack": "Telepítés..."
+      "unpack": "Telepítés...",
+      "look": "Fájlok olvasása...",
+      "write": "Fájl írása...",
+      "share": "Kulcs létrehozása..."
     },
     "openPage": "Weboldal megnyitása",
     "updatedOn": "Frissítve: {date}",
-    "license": "Licenc: {name}"
+    "license": "Licenc: {name}",
+    "share": "Megosztás",
+    "shareTitle": "„{name}” megosztása",
+    "useKey": "Kulcs használata",
+    "keyAsk": "Írd be a barátodtól kapott kulcsot.",
+    "keyAbout": "A kulccsal a barátod újra letölti ugyanazokat a modokat, csomagokat és shadereket. A modok beállításai nincsenek benne.",
+    "createKey": "Kulcs létrehozása",
+    "fileAbout": "A fájl a saját modjaidat és a modok beállításait (config mappa) is tartalmazza. Ellenőrizd, hogy nincs-e benne semmi személyes.",
+    "export": "Exportálás fájlba",
+    "exported": "Exportálva: {name}",
+    "keyDays": "Ez a kulcs {count} napig működik.",
+    "keyUnknown": "Ezek a fájlok egyik oldalon sincsenek fent, ezért a barátod nem kapja meg őket: {mods}. Küldd el az exportált fájlt is.",
+    "unknownText": "A modcsomag telepítve van, de ezek a fájlok egyik oldalon sincsenek fent: {mods}. Kérd el a barátodtól az exportált fájlt, majd importáld.",
+    "close": "Bezárás"
   },
   "files": {
     "noPicker": "Ezen a rendszeren nincs fájlválasztó. Telepítse az xdg-desktop-portal csomagot."

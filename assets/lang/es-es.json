@@ -409,7 +409,12 @@
       "pack": "Este archivo no es un modpack válido.",
       "packRefused": "El autor de este modpack solo permite descargarlo en la web de CurseForge. Descárgalo allí y luego importa el archivo.",
       "noCurseforge": "Este modpack viene de CurseForge, que no está disponible en este momento.",
-      "gone": "Algunos archivos de este modpack ya no existen en CurseForge."
+      "gone": "Algunos archivos de este modpack ya no existen en CurseForge.",
+      "key": "Esta clave no existe o ya no funciona.",
+      "account": "Las claves necesitan una cuenta de Microsoft conectada.",
+      "share": "No se ha podido crear la clave.",
+      "empty": "No hay nada que compartir en esta instancia.",
+      "read": "No se puede leer un archivo de esta instancia."
     },
     "modpacks": "Modpacks",
     "import": "Importar un archivo",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Leyendo el modpack...",
       "files": "Descargando archivos...",
-      "unpack": "Instalando..."
+      "unpack": "Instalando...",
+      "look": "Leyendo los archivos...",
+      "write": "Escribiendo el archivo...",
+      "share": "Creando la clave..."
     },
     "openPage": "Abrir la página web",
     "updatedOn": "Actualizado el {date}",
-    "license": "Licencia: {name}"
+    "license": "Licencia: {name}",
+    "share": "Compartir",
+    "shareTitle": "Compartir «{name}»",
+    "useKey": "Usar una clave",
+    "keyAsk": "Escribe la clave que te ha dado tu amigo.",
+    "keyAbout": "Con una clave, un amigo vuelve a descargar los mismos mods, paquetes y shaders. Los ajustes de los mods no se incluyen.",
+    "createKey": "Crear una clave",
+    "fileAbout": "El archivo también contiene tus propios mods y los ajustes de los mods (carpeta config). Comprueba que no haya nada privado.",
+    "export": "Exportar a un archivo",
+    "exported": "Exportado: {name}",
+    "keyDays": "Esta clave funciona durante {count} días.",
+    "keyUnknown": "Estos archivos no están en ningún sitio web, así que tu amigo no los tendrá: {mods}. Envíale también el archivo exportado.",
+    "unknownText": "El modpack está instalado, pero estos archivos no están en ningún sitio web: {mods}. Pide a tu amigo el archivo exportado e impórtalo.",
+    "close": "Cerrar"
   },
   "files": {
     "noPicker": "Este sistema no tiene selector de archivos. Instale xdg-desktop-portal."

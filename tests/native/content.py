@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests the mods, packs and shaders of the instances with the real launcher.
 
-    python3 tests/native/content.py [mods] [curseforge] [offline] [packs] [game]
+    python3 tests/native/content.py [mods] [curseforge] [offline] [packs] [share] [game]
 
 After build.py. Uses the real Modrinth. CurseForge needs a secret key: a small local server answers in its place.
 The accounts are fake. The pictures go to tests/out/content.
@@ -298,6 +298,136 @@ def packs(exe):
     one.quit()
 
 
+class Keys(CurseForge):
+    """Also keeps the shared lists, like server/packs.go."""
+    shared = {}
+    KEY = "ABCDEFGH2345"
+
+    def do_POST(self):
+        if self.path != "/api/packs":
+            return super().do_POST()
+        Keys.shared[self.KEY] = self.rfile.read(int(self.headers["Content-Length"]))
+        self.send(201, json.dumps({"key": self.KEY, "days": 30}).encode())
+
+    def do_GET(self):
+        if not self.path.startswith("/api/packs/"):
+            return super().do_GET()
+        found = Keys.shared.get(self.path[11:])
+        self.send(200 if found else 404, found or b"{}")
+
+    def send(self, status, body):
+        self.send_response(status)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+def share(exe):
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Keys)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    one = Launcher("share", exe, url=f"http://localhost:{server.server_port}")
+    at = os.path.join(one.root, "instances", FABRIC)
+
+    def put(name, content):
+        os.makedirs(os.path.dirname(os.path.join(at, name)), exist_ok=True)
+        with open(os.path.join(at, name), "wb") as f:
+            f.write(content)
+
+    def tree(id):
+        at = os.path.join(one.root, "instances", id)
+        return sorted(os.path.relpath(os.path.join(d, f), at) for d, _, files in os.walk(at) for f in files if f != "cero-content.json")
+
+    def made(count):
+        ok = wait(lambda: len(one.saved()) == count, 60)
+        known = {o["id"] for o in ONES} | {o["id"] for o in seen}
+        new = next((o for o in one.saved() if o["id"] not in known), None)
+        if new:
+            seen.append(new)
+        return new if ok else None
+
+    seen = []
+    one.click(f"instance:{FABRIC}/content")
+    one.click("content-share")
+    one.click("share-key")
+    check(one.shows("share-error", "Il n'y a rien à partager dans cette instance.", 20), "nothing to share")
+    one.click("share-cancel")
+
+    with urllib.request.urlopen(SODIUM) as reply:
+        put("mods/sodium é.jar.disabled", reply.read())
+    with urllib.request.urlopen(MODMENU) as reply:
+        put("mods/modmenu.jar", reply.read())
+    put("mods/mine.jar", b"mine")
+    put("resourcepacks/Folder/pack.mcmeta", b"{}")
+    put("config/a/b.json", b"{}")
+    put("saves/World/level.dat", b"private")
+    put("options.txt", b"lastServer:private")
+    put("servers.dat", b"private")
+
+    one.click("content-share")
+    one.picture("share")
+    check(one.click("share-file"), "export")
+    file = os.path.join(one.root, "exports", "Fabric.mrpack")
+    check(wait(lambda: os.path.exists(file), 60), "a file")
+    check(one.shows("content-message", "Exporté : Fabric.mrpack"), "the player is told")
+    with zipfile.ZipFile(file) as pack:
+        index = json.loads(pack.read("modrinth.index.json"))
+        inside = sorted(pack.namelist())
+    check(inside == ["modrinth.index.json", "overrides/config/a/b.json", "overrides/mods/mine.jar", "overrides/resourcepacks/Folder/pack.mcmeta"], f"nothing private: {inside}")
+    check(sorted(f["path"] for f in index["files"]) == ["mods/modmenu.jar", "mods/sodium é.jar.disabled"], "the others are only named")
+    check(all(len(f["hashes"]["sha512"]) == 128 and f["fileSize"] > 0 for f in index["files"]) and index["dependencies"]["fabric-loader"], "as the format wants")
+    one.do("import", file)
+    new = made(4)
+    check(new and tree(new["id"]) == ["config/a/b.json", "mods/mine.jar", "mods/modmenu.jar", "mods/sodium é.jar.disabled", "resourcepacks/Folder/pack.mcmeta"], "imported: the same files")
+
+    # One that only CurseForge knows is not needed here: the list says where each file comes from.
+    one.click(f"instance:{FABRIC}/content")
+    one.click("content-share")
+    one.click("share-key")
+    check(one.shows("share-code", "ABCD-EFGH-2345", 30), "a key")
+    check("mine.jar" in one.do("value", "share-unknown") and "Folder" in one.do("value", "share-unknown"), "the player knows what is missing")
+    one.picture("share-key")
+    check(one.click("share-copy"), "copied")
+    one.click("share-cancel")
+    sent = json.loads(Keys.shared[Keys.KEY])
+    check(sorted(f["file"] for f in sent["files"]) == ["modmenu.jar", "sodium é.jar"] and sorted(sent["missing"]) == ["Folder", "mine.jar"], "only a list")
+    sent["files"].append({"kind": "mods", "file": "x.jar", "sha1": MODMENU_SHA1, "site": "curseforge", "project": "5", "release": "77"})
+    sent["files"] = [f for f in sent["files"] if f["file"] != "modmenu.jar"]
+    Keys.shared[Keys.KEY] = json.dumps(sent).encode()
+
+    one.click("content-back")
+    one.click("modpacks")
+    one.click("content-key")
+    one.do("type", "key-value", "abc")
+    one.click("key-install")
+    check(one.do("value", "key-error") != "" and len(one.saved()) == 4, "not a key")
+    one.picture("key")
+    one.do("type", "key-value", "2222-2222-2222")
+    one.click("key-install")
+    check(one.shows("pack-error", "Cette clé n'existe pas ou ne fonctionne plus.", 20), "an unknown key")
+    one.click("pack-cancel")
+    one.click("content-key")
+    one.do("type", "key-value", " abcd-efgh-2345 ")
+    one.click("key-install")
+    new = made(5)
+    check(new and (new["name"], new["mcVersion"], new["loader"]) == ("Fabric", GAME, "fabric"), "installed with the key")
+    check(new and tree(new["id"]) == ["mods/modmenu.jar", "mods/sodium é.jar.disabled"], "with the files of both sites")
+    check(wait(lambda: "mine.jar" in one.do("value", "dialog-text"), 5), "the friend knows what is missing")
+    one.picture("key-missing")
+    one.click("dialog-cancel")
+
+    # What a bad server must not do.
+    for name, change in {"outside": {"file": "../../x.jar"}, "other folder": {"kind": "config"}, "without hash": {"sha1": ""}}.items():
+        Keys.shared[Keys.KEY] = json.dumps({**sent, "files": [{"kind": "mods", "file": "x.jar", "sha1": MODMENU_SHA1, "site": "modrinth", **change}]}).encode()
+        one.click("modpacks")
+        one.click("content-key")
+        one.do("type", "key-value", "ABCDEFGH2345")
+        one.click("key-install")
+        check(one.shows("pack-error", "Cette clé n'existe pas ou ne fonctionne plus.", 20) and len(one.saved()) == 5, "refused: " + name)
+        one.click("pack-cancel")
+    check(not [f for f in os.listdir(os.path.join(one.root, "instances")) if f[0] == "."], "nothing stays")
+    one.quit()
+
+
 def offline(exe):
     one = Launcher("offline", exe, False)
     os.makedirs(one.folder(FABRIC))
@@ -357,7 +487,7 @@ def game(exe):
 
 def main():
     instances.OUT = OUT
-    stories = {"mods": mods, "curseforge": curseforge, "offline": offline, "packs": packs, "game": game}
+    stories = {"mods": mods, "curseforge": curseforge, "offline": offline, "packs": packs, "share": share, "game": game}
     chosen = [name for name in stories if name in sys.argv[1:] or not sys.argv[1:]]
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT)

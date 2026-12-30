@@ -24,13 +24,6 @@ constexpr Loader kLoaders[] = {
 const char kGameVersions[] = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 constexpr long kRamStep = 512;
 
-std::string versions_url(const std::string& loader, const std::string& game) {
-    if (loader == "fabric") return "https://meta.fabricmc.net/v2/versions/loader/" + net::escaped(game);
-    if (loader == "quilt") return "https://meta.quiltmc.org/v3/versions/loader/" + net::escaped(game);
-    if (loader == "forge") return "https://files.minecraftforge.net/net/minecraftforge/forge/promotions_slim.json";
-    return "https://maven.neoforged.net/api/maven/versions/releases/net/neoforged/neoforge";
-}
-
 long number(const cJSON* object, const char* key) {
     const cJSON* item = cJSON_GetObjectItemCaseSensitive(object, key);
     return cJSON_IsNumber(item) ? static_cast<long>(item->valuedouble) : 0;
@@ -338,7 +331,7 @@ void Instances::find_loaders() {
     if (loader_ == "vanilla" || game_.empty()) return;
     ui.set_hidden("builds-loading", false);
 
-    const std::string url = versions_url(loader_, game_);
+    const std::string url = modpack::versions_url(loader_, game_);
     const auto known = answers_.find(url);
     if (known != answers_.end()) return list_loaders(known->second);
     app_.work([this, question, url] {

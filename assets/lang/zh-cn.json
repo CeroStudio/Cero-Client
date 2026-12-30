@@ -409,7 +409,12 @@
       "pack": "此文件不是有效的整合包。",
       "packRefused": "此整合包的作者只允许在 CurseForge 网站上下载。请在那里下载，然后导入文件。",
       "noCurseforge": "此整合包来自 CurseForge，目前无法使用。",
-      "gone": "此整合包的部分文件在 CurseForge 上已不存在。"
+      "gone": "此整合包的部分文件在 CurseForge 上已不存在。",
+      "key": "此密钥不存在或已失效。",
+      "account": "使用密钥需要已连接的 Microsoft 账户。",
+      "share": "无法创建密钥。",
+      "empty": "此实例中没有可分享的内容。",
+      "read": "无法读取此实例中的某个文件。"
     },
     "modpacks": "整合包",
     "import": "导入文件",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "正在读取整合包...",
       "files": "正在下载文件...",
-      "unpack": "正在安装..."
+      "unpack": "正在安装...",
+      "look": "正在读取文件...",
+      "write": "正在写入文件...",
+      "share": "正在创建密钥..."
     },
     "openPage": "打开网页",
     "updatedOn": "更新于 {date}",
-    "license": "许可证：{name}"
+    "license": "许可证：{name}",
+    "share": "分享",
+    "shareTitle": "分享“{name}”",
+    "useKey": "使用密钥",
+    "keyAsk": "输入好友给你的密钥。",
+    "keyAbout": "好友可以用密钥重新下载相同的模组、资源包和光影。不包含模组的设置。",
+    "createKey": "创建密钥",
+    "fileAbout": "文件还包含你自己的模组和模组设置（config 文件夹）。请确认其中没有隐私内容。",
+    "export": "导出为文件",
+    "exported": "已导出：{name}",
+    "keyDays": "此密钥的有效期为 {count} 天。",
+    "keyUnknown": "这些文件不在任何网站上，好友无法获得：{mods}。请把导出的文件也发给好友。",
+    "unknownText": "整合包已安装，但这些文件不在任何网站上：{mods}。请向好友索取导出的文件，然后导入。",
+    "close": "关闭"
   },
   "files": {
     "noPicker": "此系统没有文件选择器。请安装 xdg-desktop-portal。"

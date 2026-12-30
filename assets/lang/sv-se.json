@@ -409,7 +409,12 @@
       "pack": "Filen är inte ett giltigt modpaket.",
       "packRefused": "Modpaketets skapare tillåter bara nedladdning på CurseForges webbplats. Ladda ner det där och importera sedan filen.",
       "noCurseforge": "Modpaketet kommer från CurseForge, som inte är tillgängligt just nu.",
-      "gone": "Vissa filer i modpaketet finns inte längre på CurseForge."
+      "gone": "Vissa filer i modpaketet finns inte längre på CurseForge.",
+      "key": "Nyckeln finns inte eller fungerar inte längre.",
+      "account": "Nycklar kräver ett anslutet Microsoft-konto.",
+      "share": "Det gick inte att skapa nyckeln.",
+      "empty": "Det finns inget att dela i den här instansen.",
+      "read": "En fil i den här instansen kan inte läsas."
     },
     "modpacks": "Modpaket",
     "import": "Importera en fil",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Läser modpaketet...",
       "files": "Laddar ner filer...",
-      "unpack": "Installerar..."
+      "unpack": "Installerar...",
+      "look": "Läser filerna...",
+      "write": "Skriver filen...",
+      "share": "Skapar nyckeln..."
     },
     "openPage": "Öppna webbsidan",
     "updatedOn": "Uppdaterad {date}",
-    "license": "Licens: {name}"
+    "license": "Licens: {name}",
+    "share": "Dela",
+    "shareTitle": "Dela ”{name}”",
+    "useKey": "Använd en nyckel",
+    "keyAsk": "Skriv nyckeln som du fick av din vän.",
+    "keyAbout": "Med en nyckel laddar en vän ner samma moddar, paket och shaders igen. Moddarnas inställningar ingår inte.",
+    "createKey": "Skapa en nyckel",
+    "fileAbout": "Filen innehåller även dina egna moddar och moddarnas inställningar (mappen config). Kontrollera att inget privat finns där.",
+    "export": "Exportera till en fil",
+    "exported": "Exporterad: {name}",
+    "keyDays": "Nyckeln fungerar i {count} dagar.",
+    "keyUnknown": "De här filerna finns inte på någon webbplats, så din vän får dem inte: {mods}. Skicka även den exporterade filen.",
+    "unknownText": "Modpaketet är installerat, men de här filerna finns inte på någon webbplats: {mods}. Be din vän om den exporterade filen och importera den.",
+    "close": "Stäng"
   },
   "files": {
     "noPicker": "Det här systemet saknar filväljare. Installera xdg-desktop-portal."

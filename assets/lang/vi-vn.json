@@ -409,7 +409,12 @@
       "pack": "Tệp này không phải là modpack hợp lệ.",
       "packRefused": "Tác giả của modpack này chỉ cho phép tải trên trang CurseForge. Hãy tải ở đó rồi nhập tệp.",
       "noCurseforge": "Modpack này đến từ CurseForge, hiện không khả dụng.",
-      "gone": "Một số tệp của modpack này không còn trên CurseForge."
+      "gone": "Một số tệp của modpack này không còn trên CurseForge.",
+      "key": "Mã này không tồn tại hoặc không còn dùng được.",
+      "account": "Cần có tài khoản Microsoft đã kết nối để dùng mã.",
+      "share": "Không thể tạo mã.",
+      "empty": "Không có gì để chia sẻ trong phiên bản cài đặt này.",
+      "read": "Không thể đọc một tệp của phiên bản cài đặt này."
     },
     "modpacks": "Modpack",
     "import": "Nhập tệp",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Đang đọc modpack...",
       "files": "Đang tải tệp...",
-      "unpack": "Đang cài đặt..."
+      "unpack": "Đang cài đặt...",
+      "look": "Đang đọc các tệp...",
+      "write": "Đang ghi tệp...",
+      "share": "Đang tạo mã..."
     },
     "openPage": "Mở trang web",
     "updatedOn": "Cập nhật ngày {date}",
-    "license": "Giấy phép: {name}"
+    "license": "Giấy phép: {name}",
+    "share": "Chia sẻ",
+    "shareTitle": "Chia sẻ “{name}”",
+    "useKey": "Dùng mã",
+    "keyAsk": "Nhập mã mà bạn của bạn đã gửi.",
+    "keyAbout": "Với mã này, bạn bè sẽ tải lại đúng các mod, gói và shader đó. Không bao gồm cài đặt của mod.",
+    "createKey": "Tạo mã",
+    "fileAbout": "Tệp cũng chứa các mod riêng của bạn và cài đặt của mod (thư mục config). Hãy kiểm tra để chắc chắn không có gì riêng tư.",
+    "export": "Xuất ra tệp",
+    "exported": "Đã xuất: {name}",
+    "keyDays": "Mã này dùng được trong {count} ngày.",
+    "keyUnknown": "Các tệp này không có trên trang nào nên bạn của bạn sẽ không nhận được: {mods}. Hãy gửi kèm tệp đã xuất.",
+    "unknownText": "Modpack đã được cài, nhưng các tệp này không có trên trang nào: {mods}. Hãy xin bạn của bạn tệp đã xuất rồi nhập vào.",
+    "close": "Đóng"
   },
   "files": {
     "noPicker": "Hệ thống này không có trình chọn tệp. Hãy cài đặt xdg-desktop-portal."

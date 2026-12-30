@@ -90,6 +90,15 @@ func initDB() *sql.DB {
                 FOREIGN KEY(owner_uuid) REFERENCES users(uuid) ON DELETE CASCADE
         );
 
+        CREATE TABLE IF NOT EXISTS shared_packs (
+                key         TEXT PRIMARY KEY,
+                owner_uuid  TEXT NOT NULL,
+                content     TEXT NOT NULL,
+                expires_at  INTEGER NOT NULL,
+                FOREIGN KEY(owner_uuid) REFERENCES users(uuid) ON DELETE CASCADE
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_pack_owner ON shared_packs(owner_uuid, expires_at);
         CREATE INDEX IF NOT EXISTS idx_msg_conv ON messages(from_uuid, to_uuid, sent_at);
         CREATE INDEX IF NOT EXISTS idx_att_msg   ON attachments(message_id);
         CREATE INDEX IF NOT EXISTS idx_att_owner ON attachments(owner_uuid, created_at);

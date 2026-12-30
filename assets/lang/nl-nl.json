@@ -409,7 +409,12 @@
       "pack": "Dit bestand is geen geldig modpack.",
       "packRefused": "De maker van dit modpack staat downloads alleen toe op de website van CurseForge. Download het daar en importeer daarna het bestand.",
       "noCurseforge": "Dit modpack komt van CurseForge, dat nu niet beschikbaar is.",
-      "gone": "Sommige bestanden van dit modpack bestaan niet meer op CurseForge."
+      "gone": "Sommige bestanden van dit modpack bestaan niet meer op CurseForge.",
+      "key": "Deze sleutel bestaat niet of werkt niet meer.",
+      "account": "Voor sleutels is een verbonden Microsoft-account nodig.",
+      "share": "De sleutel kon niet worden gemaakt.",
+      "empty": "Er valt niets te delen in deze instantie.",
+      "read": "Een bestand van deze instantie kan niet worden gelezen."
     },
     "modpacks": "Modpacks",
     "import": "Bestand importeren",
@@ -420,11 +425,27 @@
     "step": {
       "pack": "Modpack lezen...",
       "files": "Bestanden downloaden...",
-      "unpack": "Installeren..."
+      "unpack": "Installeren...",
+      "look": "Bestanden lezen...",
+      "write": "Bestand schrijven...",
+      "share": "Sleutel maken..."
     },
     "openPage": "Webpagina openen",
     "updatedOn": "Bijgewerkt op {date}",
-    "license": "Licentie: {name}"
+    "license": "Licentie: {name}",
+    "share": "Delen",
+    "shareTitle": "“{name}” delen",
+    "useKey": "Sleutel gebruiken",
+    "keyAsk": "Typ de sleutel die je van je vriend hebt gekregen.",
+    "keyAbout": "Met een sleutel downloadt een vriend dezelfde mods, packs en shaders opnieuw. De instellingen van de mods zitten er niet bij.",
+    "createKey": "Sleutel maken",
+    "fileAbout": "Het bestand bevat ook je eigen mods en de instellingen van de mods (map config). Controleer of er niets privés in staat.",
+    "export": "Exporteren naar een bestand",
+    "exported": "Geëxporteerd: {name}",
+    "keyDays": "Deze sleutel werkt {count} dagen.",
+    "keyUnknown": "Deze bestanden staan op geen enkele site, dus je vriend krijgt ze niet: {mods}. Stuur ook het geëxporteerde bestand.",
+    "unknownText": "Het modpack is geïnstalleerd, maar deze bestanden staan op geen enkele site: {mods}. Vraag je vriend om het geëxporteerde bestand en importeer het.",
+    "close": "Sluiten"
   },
   "files": {
     "noPicker": "Dit systeem heeft geen bestandskiezer. Installeer xdg-desktop-portal."

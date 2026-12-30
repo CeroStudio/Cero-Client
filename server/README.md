@@ -40,6 +40,11 @@ Both games connect here, and the server passes on what they send: the players ne
 This traffic uses the connection of the server, twice: it comes in, then goes out. A guest is limited to 2 MB per second
 on average, a host to 7 guests, and the whole server to 100 guests (`RELAY_MAX`). Nothing is kept.
 
+## Keys of the modpacks
+
+A player shares the mods of an instance with a key. The server only keeps the list (version, loader, names and hashes
+of the files), never the mods, for 30 days and at most 20 keys per player.
+
 ## CurseForge
 
 The launcher finds the mods of CurseForge through this server, because its API needs a key that must stay secret.
